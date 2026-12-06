@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪首届AI智造杯极客大赛活动招募海报</title>
+  <style>
+/* ==========================================================================
+   BYD Enterprise Poster Craft Design System (100% Offline, Zero CDN)
+   Inspired by Swiss International Style, Apple Bento & Editorial Graphic Design
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
+  --font-kai: "SimKai", "KaiTi", serif;
+  --font-mono: "Consolas", "Bahnschrift", monospace;
+}
+
+html, body {
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+}
+
+/* Standard Poster Canvas Sizes */
+.poster-canvas {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-canvas.fixed-9-16 {
+  height: 1920px;
+}
+
+.poster-canvas.fixed-3-4 {
+  min-height: 1440px;
+  height: 1440px;
+}
+
+.poster-canvas.auto-long {
+  min-height: 1920px;
+  height: auto;
+}
+
+/* 1. Film / Paper Grain Texture Overlay (Eliminates flat digital look) */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* 2. Precision Swiss Architectural Grid Background */
+.bg-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 90px 90px;
+  background-image:
+    linear-gradient(to right, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+}
+
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dot-color, rgba(255, 255, 255, 0.12)) 1.2px, transparent 1.2px);
+}
+
+/* 3. Editorial Corner Registration Marks (+) */
+.reg-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+.reg-mark::before, .reg-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.45;
+}
+.reg-mark::before { top: 8px; left: 0; width: 18px; height: 1.5px; }
+.reg-mark::after  { top: 0; left: 8px; width: 1.5px; height: 18px; }
+.reg-tl { top: 36px; left: 36px; }
+.reg-tr { top: 36px; right: 36px; }
+.reg-bl { bottom: 36px; left: 36px; }
+.reg-br { bottom: 36px; right: 36px; }
+
+/* 4. Bleed Hollow Typographic Watermark */
+.bleed-watermark {
+  position: absolute;
+  font-family: "Bahnschrift", "Impact", sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--watermark-stroke, rgba(255, 255, 255, 0.07));
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 5. Hairline Luminous Bento Card */
+.bento-glass {
+  position: relative;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+/* 6. Constructivist Hazard Stripe Bar */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFB800,
+    #FFB800 18px,
+    #0B1320 18px,
+    #0B1320 36px
+  );
+}
+
+/* 7. Monospace Editorial Eyebrow / Tag */
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 8. QR Footer Box Helper */
+.qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.qr-frame svg, .qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+</style>
+  <style>
+    .hack-poster {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 77, 45, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 52%, rgba(34, 211, 238, 0.15) 0%, transparent 45%),
+        #090E1C;
+      color: #F8FAFC;
+      --grid-color: rgba(255, 255, 255, 0.045);
+      padding: 50px 58px 48px;
+      justify-content: space-between;
+    }
+
+    .hack-top {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hack-brand {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #E2E8F0;
+    }
+    .hack-brand b {
+      color: #FF5533;
+      margin-right: 6px;
+    }
+    .hack-status {
+      background: #FF5533;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 18px;
+      padding: 8px 20px;
+      border-radius: 6px;
+      letter-spacing: 0.1em;
+    }
+
+    /* Headline Block */
+    .hack-title-zone {
+      position: relative;
+      z-index: 5;
+      margin-top: 14px;
+    }
+    .hack-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: #22D3EE;
+      margin-bottom: 10px;
+    }
+    .hack-h1 {
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1.07;
+      color: #FFFFFF;
+      letter-spacing: -0.015em;
+    }
+    .hack-h1 span {
+      background: linear-gradient(90deg, #FF6B4A 0%, #FFB800 55%, #22D3EE 100%);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    /* Defensive Hybrid Layer 2: Framed Geometric Cutout Showcase for AI Art */
+    .framed-hero-box {
+      position: relative;
+      z-index: 5;
+      height: 472px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48);
+      margin: 14px 0;
+    }
+    .framed-hero-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .framed-hero-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 14, 28, 0.86) 0%, rgba(9, 14, 28, 0.1) 55%, transparent 100%);
+    }
+    .hero-overlay-bar {
+      position: absolute;
+      bottom: 22px;
+      left: 28px;
+      right: 28px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .prize-callout {
+      background: rgba(9, 14, 28, 0.82);
+      border: 1px solid rgba(255, 107, 74, 0.65);
+      backdrop-filter: blur(10px);
+      padding: 14px 24px;
+      border-radius: 14px;
+    }
+    .prize-label {
+      font-size: 16px;
+      color: #CBD5E1;
+      letter-spacing: 0.1em;
+    }
+    .prize-num {
+      font-family: "Bahnschrift", sans-serif;
+      font-size: 44px;
+      font-weight: 900;
+      color: #FFB800;
+      line-height: 1.05;
+    }
+    .track-pills {
+      display: flex;
+      gap: 12px;
+    }
+    .track-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      color: #67E8F9;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    /* Two-Track Info + Milestones */
+    .info-columns {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+    }
+    .info-box {
+      border-radius: 20px;
+      padding: 26px 28px;
+      background: rgba(19, 28, 49, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .box-h3 {
+      font-size: 25px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .box-h3::before {
+      content: "";
+      width: 8px;
+      height: 22px;
+      background: #FF5533;
+      border-radius: 4px;
+    }
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .bullet-list li {
+      font-size: 21px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+    .bullet-list li b {
+      color: #FFFFFF;
+    }
+
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+      font-size: 20px;
+    }
+    .step-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .step-date {
+      font-family: "Bahnschrift", monospace;
+      font-weight: 700;
+      color: #22D3EE;
+      font-size: 21px;
+    }
+    .step-name {
+      font-weight: 700;
+      color: #F1F5F9;
+    }
+
+    /* Bottom Recruit CTA */
+    .hack-footer {
+      position: relative;
+      z-index: 5;
+      border-radius: 20px;
+      padding: 24px 32px;
+      background: linear-gradient(90deg, #FF5533 0%, #E11D48 100%);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .hf-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+    .hf-desc {
+      font-size: 20px;
+      color: #FFE4E6;
+      line-height: 1.48;
+    }
+    .hf-qr {
+      width: 122px;
+      height: 122px;
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas fixed-9-16 hack-poster">
+    <div class="bg-grid-lines"></div>
+    <div class="grain-overlay"></div>
+
+    <!-- 1. Header -->
+    <header class="hack-top">
+      <div class="hack-brand"><b>BYD</b> 比亚迪集团大数据管理部 × 集团团委联合主办</div>
+      <div class="hack-status">全集团火热报名中</div>
+    </header>
+
+    <!-- 2. Bold Title -->
+    <section class="hack-title-zone">
+      <div class="hack-eyebrow">BYD 1ST AI AGENT HACKATHON // 2026-2027</div>
+      <h1 class="hack-h1">首届「AI 智造杯」<br><span>智能体创新极客大赛</span></h1>
+    </section>
+
+    <!-- 3. Framed AI Visual Showcase -->
+    <section class="framed-hero-box">
+      <img src="./assets/hero.jpg" alt="AI Hackathon Visual">
+      <div class="hero-overlay-bar">
+        <div class="prize-callout">
+          <div class="prize-label">大赛总奖金与算力激励池</div>
+          <div class="prize-num">¥ 500,000</div>
+        </div>
+        <div class="track-pills">
+          <span class="track-pill">赛道A：办公提效 Skill</span>
+          <span class="track-pill">赛道B：研发与工业智造</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Participation Highlights & Schedule -->
+    <section class="info-columns">
+      <div class="info-box">
+        <h3 class="box-h3">参赛亮点与支持权益</h3>
+        <ul class="bullet-list">
+          <li><b>零门槛跨界组队：</b>全集团在职员工均可报名（1-5人/队，鼓励业务+研发混编）。</li>
+          <li><b>专属算力与导师：</b>免费开放 DeepSeek / Qwen 内部接口额度，AI专家一对一辅导。</li>
+          <li><b>直通集团推广：</b>获奖 Skill 直接内置进集团桌面智能体，享全集团署名荣誉！</li>
+        </ul>
+      </div>
+
+      <div class="info-box">
+        <h3 class="box-h3">大赛关键赛程节点</h3>
+        <div class="step-row">
+          <span class="step-name">创意征集与组队报名</span>
+          <span class="step-date">12.08 - 12.22</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">赛前训练营 &amp; 环境开通</span>
+          <span class="step-date">12.24 - 12.26</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">极客开发与初赛评审</span>
+          <span class="step-date">12.27 - 01.10</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">坪山总部巅峰路演决赛</span>
+          <span class="step-date">2027.01.18</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Bottom CTA -->
+    <footer class="hack-footer">
+      <div>
+        <div class="hf-title">代码不设限，创意即生产力！立即扫码集结战队</div>
+        <p class="hf-desc">报名截止：2026年12月22日 24:00 ｜ 大赛答疑企微群：扫码进入活动主页一键加入</p>
+      </div>
+      <div class="hf-qr">
+        <img src="./assets/qr.svg" alt="大赛招募报名二维码" style="width:100%;height:100%;display:block;">
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

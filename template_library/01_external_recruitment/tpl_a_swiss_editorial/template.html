@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪集团·大数据管理部AI研发中心招聘海报</title>
+  <style>
+/* ==========================================================================
+   BYD Enterprise Poster Craft Design System (100% Offline, Zero CDN)
+   Inspired by Swiss International Style, Apple Bento & Editorial Graphic Design
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
+  --font-kai: "SimKai", "KaiTi", serif;
+  --font-mono: "Consolas", "Bahnschrift", monospace;
+}
+
+html, body {
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+}
+
+/* Standard Poster Canvas Sizes */
+.poster-canvas {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-canvas.fixed-9-16 {
+  height: 1920px;
+}
+
+.poster-canvas.fixed-3-4 {
+  min-height: 1440px;
+  height: 1440px;
+}
+
+.poster-canvas.auto-long {
+  min-height: 1920px;
+  height: auto;
+}
+
+/* 1. Film / Paper Grain Texture Overlay (Eliminates flat digital look) */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* 2. Precision Swiss Architectural Grid Background */
+.bg-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 90px 90px;
+  background-image:
+    linear-gradient(to right, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+}
+
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dot-color, rgba(255, 255, 255, 0.12)) 1.2px, transparent 1.2px);
+}
+
+/* 3. Editorial Corner Registration Marks (+) */
+.reg-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+.reg-mark::before, .reg-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.45;
+}
+.reg-mark::before { top: 8px; left: 0; width: 18px; height: 1.5px; }
+.reg-mark::after  { top: 0; left: 8px; width: 1.5px; height: 18px; }
+.reg-tl { top: 36px; left: 36px; }
+.reg-tr { top: 36px; right: 36px; }
+.reg-bl { bottom: 36px; left: 36px; }
+.reg-br { bottom: 36px; right: 36px; }
+
+/* 4. Bleed Hollow Typographic Watermark */
+.bleed-watermark {
+  position: absolute;
+  font-family: "Bahnschrift", "Impact", sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--watermark-stroke, rgba(255, 255, 255, 0.07));
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 5. Hairline Luminous Bento Card */
+.bento-glass {
+  position: relative;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+/* 6. Constructivist Hazard Stripe Bar */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFB800,
+    #FFB800 18px,
+    #0B1320 18px,
+    #0B1320 36px
+  );
+}
+
+/* 7. Monospace Editorial Eyebrow / Tag */
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 8. QR Footer Box Helper */
+.qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.qr-frame svg, .qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+</style>
+  <style>
+    .swiss-poster {
+      background: #F3F1EC;
+      color: #111315;
+      --grid-color: rgba(17, 19, 21, 0.06);
+      --watermark-stroke: rgba(17, 19, 21, 0.065);
+      padding: 58px 64px 54px;
+      justify-content: space-between;
+    }
+
+    /* Top Editorial Masthead */
+    .masthead {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 26px;
+      border-bottom: 2.5px solid #111315;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .byd-mark {
+      font-family: "Bahnschrift", sans-serif;
+      font-weight: 900;
+      font-size: 38px;
+      letter-spacing: 0.14em;
+      color: #D61F2C;
+      line-height: 1;
+    }
+    .brand-divider {
+      width: 2px;
+      height: 28px;
+      background: #111315;
+    }
+    .dept-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #111315;
+    }
+    .recruit-pill {
+      background: #D61F2C;
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 700;
+      padding: 10px 22px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Hero Section with Swiss Asymmetric Geometry */
+    .hero-zone {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      padding: 40px 0 36px;
+      border-bottom: 1.5px solid #C9C5BC;
+      align-items: center;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: #D61F2C;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      color: #111315;
+      margin-bottom: 24px;
+    }
+    .hero-title .accent {
+      color: #D61F2C;
+    }
+    .hero-lead {
+      font-size: 25px;
+      line-height: 1.55;
+      color: #3A3D42;
+      font-weight: 500;
+      max-width: 580px;
+    }
+    .hero-art {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .coord-caption {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.16em;
+      color: #686B72;
+    }
+
+    /* Benefit Tags Strip */
+    .tags-strip {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      gap: 14px;
+      padding: 24px 0;
+      border-bottom: 1.5px solid #C9C5BC;
+      flex-wrap: wrap;
+    }
+    .tag-chip {
+      border: 1.5px solid #111315;
+      padding: 9px 20px;
+      font-size: 20px;
+      font-weight: 700;
+      background: #FFFFFF;
+      color: #111315;
+    }
+    .tag-chip.highlight {
+      background: #111315;
+      color: #F3F1EC;
+    }
+
+    /* Job Positions Swiss Table-Grid */
+    .jobs-section {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 22px 0 14px;
+    }
+    .section-header h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #111315;
+    }
+    .section-header span {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: #686B72;
+      letter-spacing: 0.15em;
+    }
+
+    .job-card {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      padding: 28px 0;
+      border-top: 1.5px solid #111315;
+      align-items: start;
+    }
+    .job-num {
+      font-family: "Bahnschrift", sans-serif;
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 0.92;
+      color: #D61F2C;
+    }
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 16px;
+    }
+    .job-name {
+      font-size: 33px;
+      font-weight: 800;
+      color: #111315;
+    }
+    .job-meta {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      background: #E5E1D8;
+      color: #111315;
+      padding: 6px 16px;
+      white-space: nowrap;
+    }
+    .job-desc {
+      font-size: 22px;
+      line-height: 1.55;
+      color: #3F434A;
+      margin-bottom: 12px;
+    }
+    .job-req {
+      font-size: 19px;
+      color: #686B72;
+      font-weight: 600;
+    }
+    .job-req strong {
+      color: #111315;
+    }
+
+    /* Footer CTA Bar */
+    .footer-bar {
+      position: relative;
+      z-index: 5;
+      background: #111315;
+      color: #F3F1EC;
+      padding: 34px 40px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 36px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .apply-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .apply-title::before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      background: #D61F2C;
+    }
+    .apply-row {
+      font-size: 21px;
+      line-height: 1.65;
+      color: #D0D3D9;
+    }
+    .apply-row b {
+      color: #FFFFFF;
+    }
+    .qr-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .qr-box {
+      width: 144px;
+      height: 144px;
+      background: #FFFFFF;
+      padding: 10px;
+    }
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .qr-label {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #F3F1EC;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas fixed-9-16 swiss-poster">
+    <div class="bg-grid-lines"></div>
+    <div class="grain-overlay"></div>
+
+    <!-- Corner Registration Marks -->
+    <div class="reg-mark reg-tl"></div>
+    <div class="reg-mark reg-tr"></div>
+    <div class="reg-mark reg-bl"></div>
+    <div class="reg-mark reg-br"></div>
+
+    <!-- Oversized Bleed Typographic Watermark -->
+    <div class="bleed-watermark" style="font-size: 290px; top: 148px; right: -55px;">2026</div>
+
+    <!-- 1. Masthead -->
+    <header class="masthead">
+      <div class="brand-lockup">
+        <span class="byd-mark">BYD</span>
+        <span class="brand-divider"></span>
+        <span class="dept-name">大数据管理部 · AI研发中心</span>
+      </div>
+      <div class="recruit-pill">2026 全球社会招聘 · 热招中</div>
+    </header>
+
+    <!-- 2. Swiss Asymmetric Hero -->
+    <section class="hero-zone">
+      <div>
+        <div class="hero-kicker">WE ARE HIRING // AI INFRA &amp; AGENT</div>
+        <h1 class="hero-title">智算领航<br>定义下一代<br><span class="accent">企业智能体</span></h1>
+        <p class="hero-lead">面向比亚迪集团数十万员工与研产供销全链路场景，构建自主可控的大模型工程底座与智能办公生态。</p>
+      </div>
+      <div class="hero-art">
+        <!-- Pure-Code Swiss Bauhaus Geometric Emblem -->
+        <svg width="310" height="310" viewBox="0 0 310 310" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="155" cy="155" r="142" fill="none" stroke="#111315" stroke-width="2"/>
+          <circle cx="155" cy="155" r="106" fill="none" stroke="#111315" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <path d="M155 13 A142 142 0 0 1 297 155 L155 155 Z" fill="#D61F2C"/>
+          <circle cx="155" cy="155" r="62" fill="#111315"/>
+          <circle cx="155" cy="155" r="22" fill="#F3F1EC"/>
+          <line x1="0" y1="155" x2="310" y2="155" stroke="#111315" stroke-width="2"/>
+          <line x1="155" y1="0" x2="155" y2="310" stroke="#111315" stroke-width="2"/>
+          <rect x="28" y="28" width="22" height="22" fill="#D61F2C"/>
+        </svg>
+        <div class="coord-caption">SHENZHEN · XI'AN · SHANGHAI</div>
+      </div>
+    </section>
+
+    <!-- 3. Highlights Strip -->
+    <section class="tags-strip">
+      <span class="tag-chip highlight">千卡智算集群支撑</span>
+      <span class="tag-chip">亿级工业与办公真实场景</span>
+      <span class="tag-chip">技术为王 · 创新为本</span>
+      <span class="tag-chip">成就梦想 · 全球舞台</span>
+    </section>
+
+    <!-- 4. Open Positions -->
+    <section class="jobs-section">
+      <div class="section-header">
+        <h2>热招核心岗位</h2>
+        <span>OPEN POSITIONS // 01 — 03</span>
+      </div>
+
+      <div class="job-card">
+        <div class="job-num">01</div>
+        <div>
+          <div class="job-top">
+            <h3 class="job-name">大模型智能体研发工程师 (Agent)</h3>
+            <span class="job-meta">深圳坪山 · F-G级</span>
+          </div>
+          <p class="job-desc">负责集团桌面智能体规划推理引擎、复杂办公 Skill 编排框架、沙箱工具链与上下文记忆系统研发。</p>
+          <p class="job-req"><strong>核心要求：</strong>精通 Python/TypeScript，具备复杂 Agent 工作流、MCP 工具生态或代码生成落地经验。</p>
+        </div>
+      </div>
+
+      <div class="job-card">
+        <div class="job-num">02</div>
+        <div>
+          <div class="job-top">
+            <h3 class="job-name">多模态大模型算法工程师 (VLM)</h3>
+            <span class="job-meta">深圳 / 上海 · E-G级</span>
+          </div>
+          <p class="job-desc">负责集团内部视觉理解、复杂工程文档解析、版面视觉质检及可控图像生成模型的微调与高并发推理优化。</p>
+          <p class="job-req"><strong>核心要求：</strong>熟悉 Qwen-VL / DeepSeek / Diffusion 体系，有 SFT、RLHF 或 vLLM/TensorRT 加速经验。</p>
+        </div>
+      </div>
+
+      <div class="job-card">
+        <div class="job-num">03</div>
+        <div>
+          <div class="job-top">
+            <h3 class="job-name">AI 桌面端与交互架构专家</h3>
+            <span class="job-meta">深圳 / 西安 · F-G级</span>
+          </div>
+          <p class="job-desc">主导面向全集团员工的桌面智能体客户端架构、高性能本地渲染沙箱、多智能体协同交互体验设计。</p>
+          <p class="job-req"><strong>核心要求：</strong>精通现代前端架构与 Electron / WebView 内核机制，追求极致工程品质与交互细节。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Footer CTA -->
+    <footer class="footer-bar">
+      <div>
+        <div class="apply-title">外部社招快速投递通道</div>
+        <p class="apply-row"><b>官网直投：</b>登录比亚迪招聘官网 <b>job.byd.com</b> 搜索「大数据管理部-AI」一键投递</p>
+        <p class="apply-row"><b>社招/内推邮箱：</b><b>ai-recruit@byd.com</b>（邮件命名：岗位名称 + 姓名 + 工作年限）</p>
+      </div>
+      <div class="qr-col">
+        <div class="qr-box">
+          <img src="./assets/qr.svg" alt="招聘投递二维码">
+        </div>
+        <span class="qr-label">扫码查看详细岗位</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

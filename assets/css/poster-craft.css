@@ -1,0 +1,162 @@
+/* ==========================================================================
+   BYD Enterprise Poster Craft Design System (100% Offline, Zero CDN)
+   Inspired by Swiss International Style, Apple Bento & Editorial Graphic Design
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
+  --font-kai: "SimKai", "KaiTi", serif;
+  --font-mono: "Consolas", "Bahnschrift", monospace;
+}
+
+html, body {
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+}
+
+/* Standard Poster Canvas Sizes */
+.poster-canvas {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-canvas.fixed-9-16 {
+  height: 1920px;
+}
+
+.poster-canvas.fixed-3-4 {
+  min-height: 1440px;
+  height: 1440px;
+}
+
+.poster-canvas.auto-long {
+  min-height: 1920px;
+  height: auto;
+}
+
+/* 1. Film / Paper Grain Texture Overlay (Eliminates flat digital look) */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* 2. Precision Swiss Architectural Grid Background */
+.bg-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 90px 90px;
+  background-image:
+    linear-gradient(to right, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+}
+
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dot-color, rgba(255, 255, 255, 0.12)) 1.2px, transparent 1.2px);
+}
+
+/* 3. Editorial Corner Registration Marks (+) */
+.reg-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+.reg-mark::before, .reg-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.45;
+}
+.reg-mark::before { top: 8px; left: 0; width: 18px; height: 1.5px; }
+.reg-mark::after  { top: 0; left: 8px; width: 1.5px; height: 18px; }
+.reg-tl { top: 36px; left: 36px; }
+.reg-tr { top: 36px; right: 36px; }
+.reg-bl { bottom: 36px; left: 36px; }
+.reg-br { bottom: 36px; right: 36px; }
+
+/* 4. Bleed Hollow Typographic Watermark */
+.bleed-watermark {
+  position: absolute;
+  font-family: "Bahnschrift", "Impact", sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--watermark-stroke, rgba(255, 255, 255, 0.07));
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 5. Hairline Luminous Bento Card */
+.bento-glass {
+  position: relative;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+/* 6. Constructivist Hazard Stripe Bar */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFB800,
+    #FFB800 18px,
+    #0B1320 18px,
+    #0B1320 36px
+  );
+}
+
+/* 7. Monospace Editorial Eyebrow / Tag */
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 8. QR Footer Box Helper */
+.qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.qr-frame svg, .qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

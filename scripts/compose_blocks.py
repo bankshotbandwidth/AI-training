@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Phase 1.5 Composable 10-Block Lego Poster Engine (Multi-Aspect, 100% Offline, Multi-BU Neutral).
+Supports 5 Enterprise Aspect Ratios:
+  - 9:16   (1080x1920) Phone poster / auto-long
+  - 3:4    (1080x1440) Social / Xiaohongshu card
+  - 16:9   (1920x1080) Conference screen / Live cover (auto landscape layout)
+  - 1:1    (1080x1080) Square notice / Moments grid
+  - 2.35:1 (1800x766)  WeChat Official Account header / Intranet Banner
+Supports 10 Composable Lego Information Blocks:
+  masthead, hero, kpi_wall, guest_wall, timeline, comparison,
+  process_steps, quote_callout, svg_bar_chart, footer
+"""
+import argparse
+import html as html_lib
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from font_loader import get_local_font_css
+from make_qrcode import generate_qr_svg
+
+ASPECT_DIMS = {
+    "9:16": (1080, 1920, False),
+    "3:4": (1080, 1440, False),
+    "16:9": (1920, 1080, True),
+    "1:1": (1080, 1080, False),
+    "2.35:1": (1800, 766, True),
+}
+
+THEMES = {
+    "byd_swiss_red": {
+        "dark": False, "bg": "#F3F1EC", "surface": "#FFFFFF", "ink": "#111315",
+        "muted": "#4B5058", "accent": "#D61F2C", "accent2": "#111315",
+        "border": "#D8D4CB", "grid": "rgba(17,19,21,0.055)", "wm": "rgba(17,19,21,0.06)",
+    },
+    "byd_tech_dark": {
+        "dark": True, "bg": "#070B14", "surface": "rgba(16,24,43,0.86)", "ink": "#F8FAFC",
+        "muted": "#94A3B8", "accent": "#00E5FF", "accent2": "#3B82F6",
+        "border": "rgba(56,189,248,0.22)", "grid": "rgba(148,163,184,0.055)", "wm": "rgba(56,189,248,0.075)",
+    },
+    "byd_security_amber": {
+        "dark": True, "bg": "#0B1320", "surface": "#131F33", "ink": "#F8FAFC",
+        "muted": "#B6C2D4", "accent": "#FFB800", "accent2": "#EF4444",
+        "border": "#263854", "grid": "rgba(255,184,0,0.05)", "wm": "rgba(255,184,0,0.07)",
+    },
+    "byd_ceremony_gold": {
+        "dark": True, "bg": "#0E0D0B", "surface": "rgba(229,195,132,0.055)", "ink": "#F5EFE6",
+        "muted": "#C4B9A5", "accent": "#E5C384", "accent2": "#B88E4A",
+        "border": "rgba(229,195,132,0.28)", "grid": "rgba(229,195,132,0.035)", "wm": "rgba(229,195,132,0.06)",
+    },
+    "byd_green_esg": {
+        "dark": True, "bg": "#071A14", "surface": "rgba(12,42,33,0.82)", "ink": "#ECFDF5",
+        "muted": "#A7F3D0", "accent": "#10B981", "accent2": "#34D399",
+        "border": "rgba(16,185,129,0.28)", "grid": "rgba(16,185,129,0.05)", "wm": "rgba(16,185,129,0.07)",
+    },
+}
+
+
+def esc(v) -> str:
+    return html_lib.escape(str(v or ""), quote=True)
+
+
+def _btn_ink(accent: str) -> str:
+    return "#0B1320" if accent.upper() in ("#FFB800", "#00E5FF", "#E5C384", "#38BDF8", "#10B981", "#34D399") else "#FFFFFF"
+
+
+def _svg_art(kind: str, accent: str, accent2: str, size: int = 220) -> str:
+    if kind == "none":
+        return ""
+    if kind == "cube":
+        return f"""<svg width="{size}" height="{size}" viewBox="0 0 248 248" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="124" cy="124" r="112" fill="none" stroke="{accent}" stroke-width="1.5" opacity="0.28"/>
+          <polygon points="124,28 208,76 124,124 40,76" fill="{accent}" opacity="0.28" stroke="{accent}" stroke-width="2"/>
+          <polygon points="40,76 124,124 124,220 40,172" fill="{accent2}" opacity="0.25" stroke="{accent}" stroke-width="1.8"/>
+          <polygon points="208,76 124,124 124,220 208,172" fill="{accent}" opacity="0.16" stroke="{accent}" stroke-width="1.8"/>
+          <circle cx="124" cy="124" r="18" fill="{accent}"/>
+        </svg>"""
+    if kind == "starburst":
+        return f"""<svg width="{size}" height="{size}" viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="105" cy="105" r="90" fill="none" stroke="{accent}" stroke-width="1.4" opacity="0.65"/>
+          <circle cx="105" cy="105" r="64" fill="none" stroke="{accent}" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.55"/>
+          <polygon points="105,28 121,89 182,105 121,121 105,182 89,121 28,105 89,89" fill="{accent}"/>
+          <circle cx="105" cy="105" r="10" fill="#0E0D0B"/>
+        </svg>"""
+    return f"""<svg width="{size}" height="{size}" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="130" cy="130" r="116" fill="none" stroke="{accent}" stroke-width="2" opacity="0.35"/>
+      <circle cx="130" cy="130" r="84" fill="none" stroke="{accent}" stroke-width="2" stroke-dasharray="8 8"/>
+      <path d="M130 14 A116 116 0 0 1 246 130 L130 130 Z" fill="{accent}" opacity="0.88"/>
+      <circle cx="130" cy="130" r="38" fill="{accent2}"/><circle cx="130" cy="130" r="14" fill="#FFFFFF"/>
+    </svg>"""
+
+
+def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
+    btype = blk.get("type")
+    accent, accent2, ink, muted, surf, bd = t["accent"], t["accent2"], t["ink"], t["muted"], t["surface"], t["border"]
+
+    if btype == "masthead":
+        bm = esc(blk.get("brand_mark", ""))
+        org = esc(blk.get("org_name", ""))
+        badge = esc(blk.get("badge", ""))
+        left = []
+        if bm:
+            left.append(f'<span style="font-family:var(--font-numeric);font-size:32px;font-weight:900;letter-spacing:0.14em;color:{accent};">{bm}</span>')
+        if bm and org:
+            left.append(f'<span style="width:2px;height:22px;background:{bd};"></span>')
+        if org:
+            left.append(f'<span style="font-size:20px;font-weight:800;color:{ink};">{org}</span>')
+        right = f'<span style="background:{accent};color:{_btn_ink(accent)};font-family:var(--font-mono);font-size:16px;font-weight:800;padding:8px 18px;border-radius:6px;letter-spacing:0.1em;">{badge}</span>' if badge else ""
+        if not left and not right:
+            return ""
+        return f'<header style="position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:2px solid {bd};"><div style="display:flex;align-items:center;gap:14px;">{"".join(left)}</div>{right}</header>'
+
+    if btype == "hero":
+        kicker = esc(blk.get("kicker", ""))
+        title = esc(blk.get("title", ""))
+        sub = esc(blk.get("subtitle", ""))
+        svg_kind = blk.get("svg_type", "orbital")
+        h1_sz = 64 if compact else (78 if is_landscape else 72)
+        units = sum(1.0 if ord(c) > 127 else 0.55 for c in str(blk.get("title", "")))
+        if not is_landscape:
+            if units > 11:
+                h1_sz = 52
+            elif units > 8.5:
+                h1_sz = 60
+        art = _svg_art(svg_kind, accent, accent2, size=190 if compact else 220)
+        if art:
+            return f"""<section style="position:relative;z-index:5;display:grid;grid-template-columns:1.45fr 0.55fr;gap:24px;align-items:center;padding:{'10px 0' if compact else '18px 0'};">
+              <div>
+                {f'<div style="font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:0.22em;color:{accent};margin-bottom:10px;">{kicker}</div>' if kicker else ''}
+                <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.12;color:{ink};margin-bottom:14px;">{title}</h1>
+                {f'<p style="font-size:{20 if compact else 23}px;line-height:1.55;color:{muted};">{sub}</p>' if sub else ''}
+              </div>
+              <div style="display:flex;justify-content:flex-end;">{art}</div>
+            </section>"""
+        return f"""<section style="position:relative;z-index:5;padding:{'8px 0' if compact else '16px 0'};">
+          {f'<div style="font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:0.22em;color:{accent};margin-bottom:10px;">{kicker}</div>' if kicker else ''}
+          <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.12;color:{ink};margin-bottom:14px;">{title}</h1>
+          {f'<p style="font-size:{20 if compact else 23}px;line-height:1.55;color:{muted};">{sub}</p>' if sub else ''}
+        </section>"""
+
+    if btype == "kpi_wall":
+        items = blk.get("items") or []
+        cols = min(4, max(2, len(items)))
+        cells = "".join(
+            f'<div style="background:{surf};border:1.5px solid {bd};border-top:4px solid {accent};border-radius:14px;padding:20px 22px;">'
+            f'<div style="font-family:var(--font-numeric);font-size:{48 if compact else 58}px;font-weight:900;line-height:1;color:{accent};margin-bottom:8px;">{esc(it.get("num",""))}</div>'
+            f'<div style="font-size:20px;font-weight:800;color:{ink};margin-bottom:4px;">{esc(it.get("label",""))}</div>'
+            f'<div style="font-size:16px;color:{muted};">{esc(it.get("sub",""))}</div></div>'
+            for it in items
+        )
+        return f'<section style="position:relative;z-index:5;display:grid;grid-template-columns:repeat({cols},1fr);gap:16px;">{cells}</section>'
+
+    if btype == "guest_wall":
+        guests = blk.get("guests") or []
+        cols = min(4, max(2, len(guests)))
+        cards = []
+        for g in guests:
+            name = esc(g.get("name", ""))
+            photo = g.get("photo_path")
+            if photo:
+                flt = "filter:grayscale(100%) contrast(1.12);" if g.get("monochrome") else ""
+                avatar = f'<img src="{esc(photo)}" alt="{name}" style="width:82px;height:82px;border-radius:50%;object-fit:cover;border:2.5px solid {accent};{flt}">'
+            else:
+                initial = esc((g.get("name") or "专")[:1])
+                avatar = f'<div style="width:76px;height:76px;border-radius:50%;background:{accent};color:{_btn_ink(accent)};display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;flex-shrink:0;">{initial}</div>'
+            cards.append(
+                f'<div style="background:{surf};border:1px solid {bd};border-radius:16px;padding:20px;display:flex;align-items:center;gap:16px;">'
+                f'{avatar}<div><div style="font-size:22px;font-weight:800;color:{ink};margin-bottom:4px;">{name}</div>'
+                f'<div style="font-size:17px;color:{accent};font-weight:700;">{esc(g.get("role",""))}</div>'
+                f'<div style="font-size:16px;color:{muted};margin-top:2px;">{esc(g.get("org",""))}</div></div></div>'
+            )
+        hd = f'<h2 style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(blk.get("title","特邀嘉宾"))}</h2>' if blk.get("title") else ""
+        return f'<section style="position:relative;z-index:5;">{hd}<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:16px;">{"".join(cards)}</div></section>'
+
+    if btype == "timeline":
+        items = blk.get("items") or []
+        rows = "".join(
+            f'<div style="display:grid;grid-template-columns:150px 20px 1fr;gap:12px;align-items:start;">'
+            f'<div style="font-family:var(--font-numeric);font-size:21px;font-weight:700;color:{accent};">{esc(it.get("time",""))}</div>'
+            f'<div style="display:flex;flex-direction:column;align-items:center;padding-top:7px;"><span style="width:10px;height:10px;border-radius:50%;background:{accent};"></span><span style="width:2px;height:36px;background:{bd};margin-top:5px;"></span></div>'
+            f'<div><div style="font-size:21px;font-weight:800;color:{ink};margin-bottom:3px;">{esc(it.get("title",""))}</div><div style="font-size:17px;color:{muted};">{esc(it.get("meta",""))}</div></div></div>'
+            for it in items
+        )
+        hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:14px;">{esc(blk.get("title","核心议程"))}</div>' if blk.get("title") else ""
+        return f'<section style="position:relative;z-index:5;background:{surf};border:1px solid {bd};border-radius:18px;padding:24px 28px;">{hd}<div style="display:flex;flex-direction:column;gap:12px;">{rows}</div></section>'
+
+    if btype == "comparison":
+        l_items = "".join(f'<li style="font-size:18.5px;line-height:1.55;color:{muted};">• {esc(x)}</li>' for x in (blk.get("left_items") or []))
+        r_items = "".join(f'<li style="font-size:18.5px;line-height:1.55;color:{ink};font-weight:600;">✓ {esc(x)}</li>' for x in (blk.get("right_items") or []))
+        return f"""<section style="position:relative;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+          <div style="background:{surf};border:1px solid {bd};border-radius:16px;padding:22px 26px;">
+            <div style="font-size:21px;font-weight:800;color:{muted};margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid {bd};">{esc(blk.get("left_title","对比方案 A"))}</div>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">{l_items}</ul>
+          </div>
+          <div style="background:{surf};border:2px solid {accent};border-radius:16px;padding:22px 26px;">
+            <div style="font-size:21px;font-weight:900;color:{accent};margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid {bd};">{esc(blk.get("right_title","推荐方案 B"))}</div>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">{r_items}</ul>
+          </div>
+        </section>"""
+
+    if btype == "process_steps":
+        steps = blk.get("steps") or []
+        cols = len(steps) or 1
+        cells = "".join(
+            f'<div style="background:{surf};border:1px solid {bd};border-radius:14px;padding:18px 20px;position:relative;">'
+            f'<div style="font-family:var(--font-numeric);font-size:28px;font-weight:900;color:{accent};margin-bottom:6px;">0{i+1}</div>'
+            f'<div style="font-size:20px;font-weight:800;color:{ink};margin-bottom:4px;">{esc(s.get("title",""))}</div>'
+            f'<div style="font-size:16.5px;color:{muted};line-height:1.48;">{esc(s.get("desc",""))}</div></div>'
+            for i, s in enumerate(steps)
+        )
+        hd = f'<h2 style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(blk.get("title","参与流程"))}</h2>' if blk.get("title") else ""
+        return f'<section style="position:relative;z-index:5;">{hd}<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:14px;">{cells}</div></section>'
+
+    if btype == "quote_callout":
+        return f"""<section style="position:relative;z-index:5;background:{surf};border-left:8px solid {accent};border-radius:0 14px 14px 0;padding:22px 28px;">
+          <p style="font-size:22px;font-weight:700;line-height:1.58;color:{ink};">“{esc(blk.get("quote",""))}”</p>
+          {f'<div style="margin-top:10px;font-size:17px;color:{accent};font-weight:700;text-align:right;">—— {esc(blk.get("author",""))}</div>' if blk.get("author") else ''}
+        </section>"""
+
+    if btype == "svg_bar_chart":
+        bars = blk.get("bars") or []
+        unit = esc(blk.get("unit", ""))
+        row_h = 54
+        svg_h = max(60, len(bars) * row_h + 12)
+        svg_rows = []
+        for idx, b in enumerate(bars):
+            val = float(b.get("value", 0))
+            max_v = float(b.get("max_value", 100)) or 100.0
+            bar_w = max(24, int(520 * min(1.0, val / max_v)))
+            y = idx * row_h + 10
+            fill = accent if b.get("highlight") else accent2
+            svg_rows.append(
+                f'<text x="0" y="{y + 24}" fill="{ink}" font-size="19" font-weight="700">{esc(b.get("label",""))}</text>'
+                f'<rect x="210" y="{y + 6}" width="520" height="24" rx="6" fill="{bd}" opacity="0.35"/>'
+                f'<rect x="210" y="{y + 6}" width="{bar_w}" height="24" rx="6" fill="{fill}"/>'
+                f'<text x="{224 + bar_w}" y="{y + 25}" fill="{accent if b.get("highlight") else ink}" font-size="20" font-weight="800">{val:g}{unit}</text>'
+            )
+        hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(blk.get("title","核心数据表现"))}</div>' if blk.get("title") else ""
+        return f'<section style="position:relative;z-index:5;background:{surf};border:1px solid {bd};border-radius:18px;padding:24px 28px;">{hd}<svg width="100%" viewBox="0 0 860 {svg_h}" xmlns="http://www.w3.org/2000/svg">{"".join(svg_rows)}</svg></section>'
+
+    if btype == "framed_cutout":
+        hpath = blk.get("hero_path") or ""
+        if not hpath or not Path(hpath).exists():
+            return ""
+        h_px = int(blk.get("height", 380))
+        badge_l = esc(blk.get("left_badge", ""))
+        badge_r = esc(blk.get("right_badge", ""))
+        overlay = ""
+        if badge_l or badge_r:
+            overlay = (
+                f'<div style="position:absolute;bottom:18px;left:22px;right:22px;z-index:3;display:flex;justify-content:space-between;align-items:center;">'
+                f'{f"<span style=background:rgba(9,14,28,0.82);border:1px solid {accent};color:{accent};padding:8px 18px;border-radius:10px;font-size:18px;font-weight:800;>{badge_l}</span>" if badge_l else "<span></span>"}'
+                f'{f"<span style=background:rgba(9,14,28,0.82);border:1px solid {bd};color:#FFFFFF;padding:8px 18px;border-radius:10px;font-size:18px;font-weight:700;>{badge_r}</span>" if badge_r else ""}'
+                f'</div>'
+            )
+        return (
+            f'<section style="position:relative;z-index:5;height:{h_px}px;border-radius:20px;overflow:hidden;border:1.5px solid {bd};">'
+            f'<img src="{Path(hpath).resolve().as_uri()}" alt="Hero Frame" style="width:100%;height:100%;object-fit:cover;display:block;">'
+            f'<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.68) 0%,transparent 55%);"></div>'
+            f'{overlay}</section>'
+        )
+
+    if btype == "footer":
+        ft_t = esc(blk.get("title", ""))
+        ft_lines = "".join(f'<p style="font-size:18.5px;line-height:1.55;opacity:0.88;">{esc(ln)}</p>' for ln in (blk.get("lines") or []))
+        qr = blk.get("qrcode") or {}
+        right = ""
+        if qr.get("enabled") and qr.get("value"):
+            svg = generate_qr_svg(qr["value"], fg="#0B1320", bg="#FFFFFF", border=2)
+            right = f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:112px;height:112px;background:#FFFFFF;padding:7px;border-radius:10px;">{svg}</div><span style="font-size:14px;font-weight:700;">{esc(qr.get("caption","扫码查看"))}</span></div>'
+        elif blk.get("badge_text"):
+            right = f'<div style="border-left:2px solid {bd};padding-left:24px;font-size:21px;font-weight:900;color:{accent};white-space:nowrap;">{esc(blk.get("badge_text",""))}</div>'
+        cols = "1fr auto" if right else "1fr"
+        ft_bg = "#111315" if not t["dark"] else surf
+        ft_ink = "#FFFFFF" if not t["dark"] else ink
+        return f'<footer style="position:relative;z-index:5;background:{ft_bg};color:{ft_ink};border:1px solid {bd};border-left:8px solid {accent};border-radius:14px;padding:22px 30px;display:grid;grid-template-columns:{cols};gap:24px;align-items:center;"><div>{f"<h3 style=font-size:23px;font-weight:900;margin-bottom:6px;>{ft_t}</h3>" if ft_t else ""}{ft_lines}</div>{right}</footer>'
+
+    return ""
+
+
+def compose_blocks_to_html(spec: dict) -> str:
+    aspect = spec.get("aspect_ratio", "9:16")
+    w, h, is_landscape = ASPECT_DIMS.get(aspect, (1080, 1920, False))
+    auto_long = bool(spec.get("auto_long", False))
+    compact = aspect in ("1:1", "2.35:1")
+
+    t = dict(THEMES.get(spec.get("theme", "byd_tech_dark"), THEMES["byd_tech_dark"]))
+    for k, v in (spec.get("theme_tokens") or {}).items():
+        if v:
+            t[k] = v
+
+    blocks = spec.get("blocks") or []
+    rendered = [render_block(b, t, is_landscape=is_landscape, compact=compact) for b in blocks]
+    rendered = [r for r in rendered if r]
+
+    pad = "38px 56px" if aspect == "2.35:1" else ("48px 64px" if is_landscape else "46px 58px")
+    height_css = f"min-height:{h}px;height:auto;" if auto_long else f"height:{h}px;"
+    canvas_cls = "auto-long" if auto_long else "fixed-canvas"
+    wm = esc(spec.get("watermark", ""))
+    wm_html = f'<div class="bleed-watermark" style="font-size:{200 if compact else 280}px;top:70px;right:-30px;">{wm}</div>' if wm else ""
+
+    # Phase 2 Defensive AI Hero Stage (top_feather for portrait, side_feather for landscape, auto-fallback if missing)
+    ai_stage_html = ""
+    ai_spacer_html = ""
+    hero_cfg = spec.get("ai_hero") or {}
+    hpath = hero_cfg.get("hero_path") or ""
+    if hero_cfg.get("enabled") and hpath and Path(hpath).exists():
+        h_uri = Path(hpath).resolve().as_uri()
+        slot_style = hero_cfg.get("slot_style", "side_feather" if is_landscape else "top_feather")
+        if slot_style == "side_feather" and is_landscape:
+            ai_stage_html = f"""
+    <div style="position:absolute;top:0;right:0;width:{int(w*0.54)}px;height:{h}px;z-index:1;overflow:hidden;">
+      <img src="{h_uri}" alt="AI Hero" style="width:100%;height:100%;object-fit:cover;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to right,{t['bg']} 0%,rgba(0,0,0,0.08) 38%,transparent 100%);"></div>
+    </div>"""
+        elif slot_style == "top_feather":
+            stage_h = int(hero_cfg.get("stage_height", 580))
+            spacer_h = int(hero_cfg.get("spacer_height", 300))
+            ai_stage_html = f"""
+    <div style="position:absolute;top:0;left:0;width:{w}px;height:{stage_h}px;z-index:1;overflow:hidden;">
+      <img src="{h_uri}" alt="AI Hero" style="width:100%;height:100%;object-fit:cover;object-position:center 45%;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.32) 0%,transparent 28%,{t['bg']} 94%);"></div>
+    </div>"""
+            ai_spacer_html = f'<div style="height:{spacer_h}px;flex-shrink:0;"></div>'
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{esc(spec.get("title", "Composed Poster"))}</title>
+  <style>
+{get_local_font_css()}
+*, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
+html, body {{ width: {w}px; margin: 0; padding: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; font-family: var(--font-sans); }}
+.poster-canvas {{
+  position: relative; width: {w}px; {height_css} overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: {'18px' if compact else '22px'};
+  background: {t['bg']}; color: {t['ink']}; padding: {pad};
+}}
+.bg-grid {{
+  position: absolute; inset: 0; pointer-events: none; background-size: 80px 80px;
+  background-image: linear-gradient(to right, {t['grid']} 1px, transparent 1px), linear-gradient(to bottom, {t['grid']} 1px, transparent 1px);
+}}
+.grain-overlay {{
+  position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.038; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}}
+.bleed-watermark {{
+  position: absolute; font-family: var(--font-numeric); font-weight: 900; line-height: 0.84;
+  color: transparent; -webkit-text-stroke: 2px {t['wm']}; pointer-events: none; user-select: none; white-space: nowrap; z-index: 1;
+}}
+  </style>
+</head>
+<body>
+  <div class="poster-canvas {canvas_cls}">
+    <div class="bg-grid"></div>
+    <div class="grain-overlay"></div>
+    {wm_html}
+    {ai_stage_html}
+    {ai_spacer_html}
+    {"".join(rendered)}
+  </div>
+</body>
+</html>
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Compose 10-Block Multi-Aspect Lego Poster HTML")
+    parser.add_argument("spec_json", type=Path)
+    parser.add_argument("output_html", type=Path)
+    args = parser.parse_args()
+    spec = json.loads(args.spec_json.read_text(encoding="utf-8"))
+    html_out = compose_blocks_to_html(spec)
+    args.output_html.parent.mkdir(parents=True, exist_ok=True)
+    args.output_html.write_text(html_out, encoding="utf-8")
+    print(f"Composed multi-aspect Lego HTML ({spec.get('aspect_ratio','9:16')}) -> {args.output_html}")
+
+
+if __name__ == "__main__":
+    main()

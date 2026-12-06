@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪集团AI与数据安全合规宣导海报（生图协同·无二维码版）</title>
+  <style>
+/* ==========================================================================
+   BYD Enterprise Poster Craft Design System (100% Offline, Zero CDN)
+   Inspired by Swiss International Style, Apple Bento & Editorial Graphic Design
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
+  --font-kai: "SimKai", "KaiTi", serif;
+  --font-mono: "Consolas", "Bahnschrift", monospace;
+}
+
+html, body {
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+}
+
+/* Standard Poster Canvas Sizes */
+.poster-canvas {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-canvas.fixed-9-16 {
+  height: 1920px;
+}
+
+.poster-canvas.fixed-3-4 {
+  min-height: 1440px;
+  height: 1440px;
+}
+
+.poster-canvas.auto-long {
+  min-height: 1920px;
+  height: auto;
+}
+
+/* 1. Film / Paper Grain Texture Overlay (Eliminates flat digital look) */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* 2. Precision Swiss Architectural Grid Background */
+.bg-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 90px 90px;
+  background-image:
+    linear-gradient(to right, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+}
+
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dot-color, rgba(255, 255, 255, 0.12)) 1.2px, transparent 1.2px);
+}
+
+/* 3. Editorial Corner Registration Marks (+) */
+.reg-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+.reg-mark::before, .reg-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.45;
+}
+.reg-mark::before { top: 8px; left: 0; width: 18px; height: 1.5px; }
+.reg-mark::after  { top: 0; left: 8px; width: 1.5px; height: 18px; }
+.reg-tl { top: 36px; left: 36px; }
+.reg-tr { top: 36px; right: 36px; }
+.reg-bl { bottom: 36px; left: 36px; }
+.reg-br { bottom: 36px; right: 36px; }
+
+/* 4. Bleed Hollow Typographic Watermark */
+.bleed-watermark {
+  position: absolute;
+  font-family: "Bahnschrift", "Impact", sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--watermark-stroke, rgba(255, 255, 255, 0.07));
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 5. Hairline Luminous Bento Card */
+.bento-glass {
+  position: relative;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+/* 6. Constructivist Hazard Stripe Bar */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFB800,
+    #FFB800 18px,
+    #0B1320 18px,
+    #0B1320 36px
+  );
+}
+
+/* 7. Monospace Editorial Eyebrow / Tag */
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 8. QR Footer Box Helper */
+.qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.qr-frame svg, .qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+</style>
+  <style>
+    .sec-hybrid {
+      background: #080E1A;
+      color: #F8FAFC;
+      justify-content: space-between;
+    }
+
+    .stripe-edge {
+      height: 18px;
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    /* Top Feathered 3D Titanium Shield Stage */
+    .shield-stage {
+      position: absolute;
+      top: 18px;
+      left: 0;
+      width: 1080px;
+      height: 640px;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .shield-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+    }
+    .shield-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(8, 14, 26, 0.58) 0%,
+        rgba(8, 14, 26, 0.08) 28%,
+        rgba(8, 14, 26, 0.18) 64%,
+        rgba(8, 14, 26, 0.94) 88%,
+        #080E1A 100%
+      );
+    }
+
+    .sec-body {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      padding: 36px 60px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sec-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-org {
+      font-size: 21px;
+      font-weight: 800;
+      color: #F1F5F9;
+      letter-spacing: 0.06em;
+    }
+    .sec-org span {
+      color: #FFB800;
+    }
+    .sec-pill {
+      background: #FFB800;
+      color: #080E1A;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 8px 20px;
+      letter-spacing: 0.1em;
+    }
+
+    .shield-window {
+      height: 390px;
+    }
+
+    /* High-Authority Centered Headline */
+    .sec-title-box {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: #FFB800;
+      margin-bottom: 12px;
+    }
+    .sec-main-h1 {
+      font-size: 68px;
+      font-weight: 900;
+      line-height: 1.14;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      white-space: nowrap;
+    }
+    .sec-main-h1 span {
+      color: #FFB800;
+    }
+    .sec-slogan {
+      font-size: 23px;
+      color: #CBD5E1;
+    }
+
+    /* 2x2 Rules Grid */
+    .rules-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 14px 0;
+    }
+    .r-box {
+      background: rgba(17, 27, 46, 0.92);
+      border: 1.5px solid #233452;
+      border-top: 5px solid #FFB800;
+      padding: 24px 26px;
+    }
+    .r-box.red-top {
+      border-top-color: #EF4444;
+    }
+    .r-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .r-no {
+      font-family: "Bahnschrift", sans-serif;
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1;
+      color: #FFB800;
+    }
+    .r-box.red-top .r-no {
+      color: #F87171;
+    }
+    .r-tag {
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 12px;
+      letter-spacing: 0.08em;
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    .r-tag.gold {
+      background: rgba(255, 184, 0, 0.15);
+      color: #FDE047;
+      border-color: rgba(255, 184, 0, 0.45);
+    }
+    .r-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+    .r-desc {
+      font-size: 18.5px;
+      line-height: 1.62;
+      color: #B6C2D4;
+    }
+
+    /* Clean QR-Free Full-Width Authority Colophon Footer */
+    .authority-footer {
+      background: #F8FAFC;
+      color: #080E1A;
+      border-left: 12px solid #FFB800;
+      padding: 26px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+    .af-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: #080E1A;
+      margin-bottom: 6px;
+    }
+    .af-sub {
+      font-size: 19px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .af-hotline {
+      text-align: right;
+      border-left: 2px solid #CBD5E1;
+      padding-left: 28px;
+      flex-shrink: 0;
+    }
+    .hl-label {
+      font-size: 16px;
+      color: #64748B;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .hl-num {
+      font-family: "Bahnschrift", sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      color: #D61F2C;
+      line-height: 1.1;
+    }
+    .hl-mail {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: #080E1A;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas fixed-9-16 sec-hybrid">
+    <div class="grain-overlay"></div>
+    <div class="hazard-stripe stripe-edge"></div>
+
+    <!-- AI 3D Titanium Shield Hero -->
+    <div class="shield-stage">
+      <img src="./assets/hero.jpg" alt="3D Cyber Security Titanium Shield">
+    </div>
+
+    <div class="sec-body">
+      <!-- 1. Header -->
+      <header class="sec-nav">
+        <div class="sec-org"><span>BYD</span> 比亚迪集团 ｜ 大数据管理部 × 信息安全部</div>
+        <div class="sec-pill">数据安全宣传月专题</div>
+      </header>
+
+      <!-- Shield Showcase Breathing Space -->
+      <div class="shield-window"></div>
+
+      <!-- 2. Main Headline -->
+      <section class="sec-title-box">
+        <div class="sec-kicker">ENTERPRISE AI SECURITY GOVERNANCE // 2026</div>
+        <h1 class="sec-main-h1">严守数据红线 · <span>智享安全办公</span></h1>
+        <p class="sec-slogan">全员使用人工智能工具须严格恪守「两严禁 · 两规范」基本准则</p>
+      </section>
+
+      <!-- 3. 2x2 Rules -->
+      <section class="rules-2x2">
+        <div class="r-box red-top">
+          <div class="r-hd">
+            <span class="r-no">01</span>
+            <span class="r-tag">一级红线 · 严禁</span>
+          </div>
+          <h3 class="r-title">严禁向公网AI输入核心机密</h3>
+          <p class="r-desc">未公开车型参数、核心算法源码、供应链报价及财务数据严禁粘贴至任何外部网页大模型或非授信应用。</p>
+        </div>
+
+        <div class="r-box red-top">
+          <div class="r-hd">
+            <span class="r-no">02</span>
+            <span class="r-tag">隐私底线 · 严禁</span>
+          </div>
+          <h3 class="r-title">严禁违规上传个人敏感隐私</h3>
+          <p class="r-desc">车主实名信息、车辆轨迹、员工身份证号与薪酬绩效数据未经脱敏审批严禁上传，落实最小权限授权。</p>
+        </div>
+
+        <div class="r-box">
+          <div class="r-hd">
+            <span class="r-no">03</span>
+            <span class="r-tag gold">工具合规 · 规范</span>
+          </div>
+          <h3 class="r-title">认准集团内网官方桌面智能体</h3>
+          <p class="r-desc">日常文档处理、代码辅助与海报生成请统一使用集团内网官方智能体，确保业务数据全程不出内网。</p>
+        </div>
+
+        <div class="r-box">
+          <div class="r-hd">
+            <span class="r-no">04</span>
+            <span class="r-tag gold">内容把关 · 规范</span>
+          </div>
+          <h3 class="r-title">对外发布须经人工双重复核</h3>
+          <p class="r-desc">AI 辅助起草的公文、宣传物料、技术方案与商业条款，对外发布前须由业务责任人复核事实与版权合规。</p>
+        </div>
+      </section>
+
+      <!-- 4. Clean QR-Free Authority Footer -->
+      <footer class="authority-footer">
+        <div>
+          <div class="af-title">安全合规无小事 · 人人都是第一责任人</div>
+          <div class="af-sub">依据《比亚迪集团生成式人工智能安全使用管理规范 V2.0》联合宣导发布</div>
+        </div>
+        <div class="af-hotline">
+          <div class="hl-label">内网安全咨询 / 异常上报</div>
+          <div class="hl-num">88-11099</div>
+          <div class="hl-mail">infosec@byd.com</div>
+        </div>
+      </footer>
+    </div>
+
+    <div class="hazard-stripe stripe-edge"></div>
+  </div>
+</body>
+</html>

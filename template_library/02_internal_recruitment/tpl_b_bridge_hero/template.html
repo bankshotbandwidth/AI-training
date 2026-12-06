@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪集团内部活水招聘海报（生图协同·光桥跃升·无二维码版）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", sans-serif;
+      --font-mono: "Consolas", "Bahnschrift", monospace;
+    }
+    html, body {
+      width: 1080px; margin: 0; padding: 0; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased; font-family: var(--font-sans);
+    }
+    .poster-canvas {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: #F1F4F9; color: #0F172A;
+    }
+    .grain-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.035; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Top Feathered Light 3D Crystal Bridge Hero */
+    .hero-stage {
+      position: absolute; top: 0; left: 0; width: 1080px; height: 670px; z-index: 1; overflow: hidden;
+    }
+    .hero-stage img { width: 100%; height: 100%; object-fit: cover; object-position: center 44%; }
+    .hero-stage::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(241, 244, 249, 0.52) 0%,
+        rgba(241, 244, 249, 0.04) 24%,
+        rgba(241, 244, 249, 0.08) 66%,
+        rgba(241, 244, 249, 0.90) 86%,
+        #F1F4F9 100%
+      );
+    }
+
+    .content-layer {
+      position: relative; z-index: 10; flex: 1;
+      padding: 46px 62px 48px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; }
+    .brand-chip {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(8px);
+      padding: 10px 22px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .byd-red { font-family: "Bahnschrift", sans-serif; font-size: 32px; font-weight: 900; letter-spacing: 0.14em; color: #D61F2C; }
+    .sep { width: 1.5px; height: 22px; background: #0F172A; }
+    .dept-s { font-size: 20px; font-weight: 800; color: #0F172A; }
+    .tag-blue {
+      background: #0052D9; color: #FFFFFF; font-size: 18px; font-weight: 800;
+      padding: 10px 22px; border-radius: 8px; letter-spacing: 0.08em;
+    }
+
+    .visual-window { height: 390px; }
+
+    .headline-sec {
+      border-bottom: 2px solid #0F172A; padding-bottom: 22px;
+    }
+    .kicker {
+      font-family: var(--font-mono); font-size: 17px; font-weight: 700;
+      letter-spacing: 0.24em; color: #0052D9; margin-bottom: 10px;
+    }
+    .h1-big { font-size: 74px; font-weight: 900; line-height: 1.1; color: #0F172A; margin-bottom: 12px; }
+    .h1-big span { color: #0052D9; }
+    .pitch { font-size: 22px; color: #334155; line-height: 1.5; }
+
+    .roles-list { display: flex; flex-direction: column; gap: 15px; margin: 16px 0; }
+    .role-card {
+      background: #FFFFFF; border: 1px solid #D9E2F2; border-left: 6px solid #0052D9;
+      border-radius: 14px; padding: 22px 26px; display: grid; grid-template-columns: 72px 1fr; gap: 14px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+    }
+    .role-card.crimson { border-left-color: #D61F2C; }
+    .r-no { font-family: "Bahnschrift", sans-serif; font-size: 46px; font-weight: 900; color: #0052D9; line-height: 0.95; }
+    .role-card.crimson .r-no { color: #D61F2C; }
+    .r-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .r-name { font-size: 28px; font-weight: 800; color: #0F172A; }
+    .r-meta { background: #EBF2FF; color: #0052D9; font-family: var(--font-mono); font-size: 17px; font-weight: 700; padding: 5px 14px; border-radius: 6px; }
+    .r-body { font-size: 19.5px; line-height: 1.56; color: #475569; }
+
+    /* Clean QR-Free Internal Footer */
+    .footer-banner {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+      color: #FFFFFF; border-radius: 18px; padding: 28px 36px;
+      display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    }
+    .fb-title { font-size: 25px; font-weight: 900; margin-bottom: 8px; }
+    .fb-line { font-size: 19px; color: #CBD5E1; line-height: 1.62; }
+    .fb-line b { color: #FFFFFF; }
+    .fb-right {
+      border-left: 1.5px solid rgba(148, 163, 184, 0.35); padding-left: 26px; flex-shrink: 0;
+    }
+    .fb-k { font-family: var(--font-mono); font-size: 14px; color: #60A5FA; letter-spacing: 0.14em; margin-bottom: 4px; }
+    .fb-v { font-size: 23px; font-weight: 800; color: #FFFFFF; }
+    .fb-s { font-size: 17px; color: #93C5FD; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas">
+    <div class="grain-overlay"></div>
+    <div class="hero-stage">
+      <img src="./assets/hero.jpg" alt="Internal Mobility Crystal Bridge">
+    </div>
+
+    <div class="content-layer">
+      <header class="nav-bar">
+        <div class="brand-chip">
+          <span class="byd-red">BYD</span>
+          <span class="sep"></span>
+          <span class="dept-s">大数据管理部 · AI 部门内部活水</span>
+        </div>
+        <div class="tag-blue">集团内部转岗绿色通道</div>
+      </header>
+
+      <div class="visual-window"></div>
+
+      <section class="headline-sec">
+        <div class="kicker">BYD INTERNAL MOBILITY // CONFIDENTIAL FAST TRACK</div>
+        <h1 class="h1-big">跨界跃升 · <span>共筑 AI 新舞台</span></h1>
+        <p class="pitch">司龄与福利无缝延续 · 面试全程严格保密 · 诚邀集团各事业部技术与产品骨干内部活水加入！</p>
+      </section>
+
+      <section class="roles-list">
+        <div class="role-card crimson">
+          <div class="r-no">01</div>
+          <div>
+            <div class="r-hd">
+              <h3 class="r-name">桌面智能体应用研发工程师</h3>
+              <span class="r-meta">深圳坪山 · F-G级</span>
+            </div>
+            <p class="r-body">开发面向全集团的办公与研发提效 Skill；欢迎各事业部具备 Python / 前端 / 后端基础的工程师跨界加入。</p>
+          </div>
+        </div>
+
+        <div class="role-card">
+          <div class="r-no">02</div>
+          <div>
+            <div class="r-hd">
+              <h3 class="r-name">AI 产品经理（办公智能体方向）</h3>
+              <span class="r-meta">深圳坪山 · E-G级</span>
+            </div>
+            <p class="r-body">深入洞察集团职能与研发痛点，策划高频刚需 AI 工具链；欢迎熟悉内部业务流、热爱 AI 的同仁转型。</p>
+          </div>
+        </div>
+
+        <div class="role-card">
+          <div class="r-no">03</div>
+          <div>
+            <div class="r-hd">
+              <h3 class="r-name">大模型测试与评测工程专家</h3>
+              <span class="r-meta">深圳 / 西安 · F-G级</span>
+            </div>
+            <p class="r-body">构建智能体多轮交互、代码生成与多模态出图自动化评测集与质量门禁，保障十万级员工稳定办公体验。</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-banner">
+        <div>
+          <h3 class="fb-title">集团内部活水申请通道</h3>
+          <p class="fb-line"><b>HR 门户直投：</b>内网登录 HR 门户 → 内部活水专栏 → 搜索「大数据管理部」</p>
+          <p class="fb-line"><b>内网邮箱直递：</b><b>ai-mobility@byd.com</b>（无需顾虑，全程保密沟通）</p>
+        </div>
+        <div class="fb-right">
+          <div class="fb-k">DIRECT WEWORK</div>
+          <div class="fb-v">企微：陈工</div>
+          <div class="fb-s">工号 806219</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

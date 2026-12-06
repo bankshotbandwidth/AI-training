@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪AI赋能实战训练营培训宣传海报（生图协同·光棱智启3D主视觉）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", sans-serif;
+      --font-mono: "Consolas", "Bahnschrift", monospace;
+    }
+    html, body {
+      width: 1080px; margin: 0; padding: 0; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased; font-family: var(--font-sans);
+    }
+    .poster-canvas {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: #080F20; color: #F8FAFC;
+    }
+    .grain-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.04; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Top Feathered 3D Glass Prism Hero */
+    .prism-stage {
+      position: absolute; top: 0; left: 0; width: 1080px; height: 670px; z-index: 1; overflow: hidden;
+    }
+    .prism-stage img { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+    .prism-stage::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(8, 15, 32, 0.65) 0%,
+        rgba(8, 15, 32, 0.10) 26%,
+        rgba(8, 15, 32, 0.24) 60%,
+        rgba(8, 15, 32, 0.94) 86%,
+        #080F20 100%
+      );
+    }
+
+    .layer-body {
+      position: relative; z-index: 10; flex: 1;
+      padding: 46px 62px 48px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .top-row { display: flex; justify-content: space-between; align-items: center; }
+    .brand-l { font-size: 21px; font-weight: 800; color: #F1F5F9; letter-spacing: 0.06em; }
+    .brand-l b { color: #FBBF24; margin-right: 8px; }
+    .pill-gold {
+      background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #FDE68A; font-family: var(--font-mono); font-size: 16px; font-weight: 700;
+      padding: 8px 20px; border-radius: 999px; letter-spacing: 0.14em; backdrop-filter: blur(8px);
+    }
+
+    .prism-window { height: 370px; }
+
+    .title-area { text-align: center; margin-bottom: 14px; }
+    .t-kicker {
+      font-family: var(--font-mono); font-size: 17px; font-weight: 700;
+      letter-spacing: 0.26em; color: #FBBF24; margin-bottom: 12px;
+    }
+    .t-h1 {
+      font-size: 76px; font-weight: 900; line-height: 1.1;
+      background: linear-gradient(180deg, #FFFFFF 35%, #FDE68A 100%);
+      -webkit-background-clip: text; color: transparent; margin-bottom: 14px;
+    }
+    .t-sub { font-size: 23px; color: #CBD5E1; line-height: 1.5; }
+
+    .modules-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0; }
+    .m-card {
+      border-radius: 18px; padding: 24px 26px;
+      background: linear-gradient(160deg, rgba(22, 34, 62, 0.88) 0%, rgba(12, 20, 40, 0.94) 100%);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .m-tag { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #FBBF24; letter-spacing: 0.14em; }
+    .m-no { font-family: "Bahnschrift", sans-serif; font-size: 28px; font-weight: 800; color: rgba(148, 163, 184, 0.35); }
+    .m-title { font-size: 26px; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; }
+    .m-desc { font-size: 19px; line-height: 1.56; color: #94A3B8; }
+
+    .cta-box {
+      border-radius: 20px; padding: 24px 32px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(37, 99, 235, 0.24));
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+    }
+    .cta-h3 { font-size: 26px; font-weight: 900; color: #FFFFFF; margin-bottom: 8px; }
+    .cta-p { font-size: 19px; color: #E2E8F0; line-height: 1.55; }
+    .cta-p b { color: #FDE047; }
+    .cta-qr { width: 120px; height: 120px; background: #FFFFFF; padding: 8px; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas">
+    <div class="grain-overlay"></div>
+    <div class="prism-stage">
+      <img src="./assets/hero.jpg" alt="AI Prism Knowledge Visual">
+    </div>
+
+    <div class="layer-body">
+      <header class="top-row">
+        <div class="brand-l"><b>BYD</b> 比亚迪大学 × 大数据管理部联合主办</div>
+        <div class="pill-gold">AI BOOTCAMP // 2026</div>
+      </header>
+
+      <div class="prism-window"></div>
+
+      <section class="title-area">
+        <div class="t-kicker">ILLUMINATE PRODUCTIVITY WITH ENTERPRISE AI</div>
+        <h1 class="t-h1">全员 AI 办公实战训练营</h1>
+        <p class="t-sub">4 大核心课程 · 12 小时内网真机演练 · 结业颁发「集团 AI 效率认证证书」</p>
+      </section>
+
+      <section class="modules-2x2">
+        <div class="m-card">
+          <div class="m-head"><span class="m-tag">PROMPT CRAFT</span><span class="m-no">01</span></div>
+          <h3 class="m-title">结构化提示词与文档精读</h3>
+          <p class="m-desc">攻克长文档提炼、纪要生成、制度比对与商务翻译，文字产出效率全面跃升。</p>
+        </div>
+        <div class="m-card">
+          <div class="m-head"><span class="m-tag">SMART DATA</span><span class="m-no">02</span></div>
+          <h3 class="m-title">零代码智能数据分析</h3>
+          <p class="m-desc">自然语言清洗 Excel 台账、定位经营异常指标，一键生成汇报级可视化图表。</p>
+        </div>
+        <div class="m-card">
+          <div class="m-head"><span class="m-tag">SKILL BUILDER</span><span class="m-no">03</span></div>
+          <h3 class="m-title">部门专属办公 Skill 定制</h3>
+          <p class="m-desc">基于桌面智能体将团队高频 SOP 封装成一键复用工具，赋能跨部门协同。</p>
+        </div>
+        <div class="m-card">
+          <div class="m-head"><span class="m-tag">AI SAFETY</span><span class="m-no">04</span></div>
+          <h3 class="m-title">企业级安全与合规实务</h3>
+          <p class="m-desc">掌握内网脱敏规范、事实核验与版权红线，做到高效办公与数据零风险并重。</p>
+        </div>
+      </section>
+
+      <footer class="cta-box">
+        <div>
+          <h3 class="cta-h3">12月24日开营 · 立即扫码锁定席位</h3>
+          <p class="cta-p">形式：<b>坪山总部线下工作坊 + 比亚迪学习平台同步直播</b><br>入营即赠《企业 AI 提效实战百例手册》，完成实操任务计入年度必修学分。</p>
+        </div>
+        <div class="cta-qr">
+          <img src="./assets/qr.svg" alt="训练营报名二维码" style="width:100%;height:100%;display:block;">
+        </div>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

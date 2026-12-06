@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪集团·大数据管理部AI研发中心招聘海报（生图协同版）</title>
+  <style>
+/* ==========================================================================
+   BYD Enterprise Poster Craft Design System (100% Offline, Zero CDN)
+   Inspired by Swiss International Style, Apple Bento & Editorial Graphic Design
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
+  --font-kai: "SimKai", "KaiTi", serif;
+  --font-mono: "Consolas", "Bahnschrift", monospace;
+}
+
+html, body {
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+}
+
+/* Standard Poster Canvas Sizes */
+.poster-canvas {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-canvas.fixed-9-16 {
+  height: 1920px;
+}
+
+.poster-canvas.fixed-3-4 {
+  min-height: 1440px;
+  height: 1440px;
+}
+
+.poster-canvas.auto-long {
+  min-height: 1920px;
+  height: auto;
+}
+
+/* 1. Film / Paper Grain Texture Overlay (Eliminates flat digital look) */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* 2. Precision Swiss Architectural Grid Background */
+.bg-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 90px 90px;
+  background-image:
+    linear-gradient(to right, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+}
+
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dot-color, rgba(255, 255, 255, 0.12)) 1.2px, transparent 1.2px);
+}
+
+/* 3. Editorial Corner Registration Marks (+) */
+.reg-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+.reg-mark::before, .reg-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.45;
+}
+.reg-mark::before { top: 8px; left: 0; width: 18px; height: 1.5px; }
+.reg-mark::after  { top: 0; left: 8px; width: 1.5px; height: 18px; }
+.reg-tl { top: 36px; left: 36px; }
+.reg-tr { top: 36px; right: 36px; }
+.reg-bl { bottom: 36px; left: 36px; }
+.reg-br { bottom: 36px; right: 36px; }
+
+/* 4. Bleed Hollow Typographic Watermark */
+.bleed-watermark {
+  position: absolute;
+  font-family: "Bahnschrift", "Impact", sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--watermark-stroke, rgba(255, 255, 255, 0.07));
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 5. Hairline Luminous Bento Card */
+.bento-glass {
+  position: relative;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+/* 6. Constructivist Hazard Stripe Bar */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFB800,
+    #FFB800 18px,
+    #0B1320 18px,
+    #0B1320 36px
+  );
+}
+
+/* 7. Monospace Editorial Eyebrow / Tag */
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 8. QR Footer Box Helper */
+.qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.qr-frame svg, .qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+</style>
+  <style>
+    .recruit-hybrid {
+      background: #F4F0E8;
+      color: #111315;
+      justify-content: space-between;
+    }
+
+    /* Top Full-Bleed Architectural AI Hero with Soft Warm-Ivory Feather */
+    .arch-hero-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 670px;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .arch-hero-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+    }
+    .arch-hero-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(244, 240, 232, 0.55) 0%,
+        rgba(244, 240, 232, 0.04) 24%,
+        rgba(244, 240, 232, 0.05) 68%,
+        rgba(244, 240, 232, 0.88) 88%,
+        #F4F0E8 100%
+      );
+    }
+
+    .layer-content {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      padding: 46px 62px 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 10px 22px;
+      border: 1px solid rgba(17, 19, 21, 0.1);
+    }
+    .byd-mark {
+      font-family: "Bahnschrift", sans-serif;
+      font-weight: 900;
+      font-size: 32px;
+      letter-spacing: 0.14em;
+      color: #C81D25;
+      line-height: 1;
+    }
+    .brand-sep {
+      width: 1.5px;
+      height: 22px;
+      background: #111315;
+    }
+    .dept-label {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111315;
+      letter-spacing: 0.05em;
+    }
+    .status-badge {
+      background: #C81D25;
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 10px 22px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Breathing space showcasing the futuristic headquarters building */
+    .building-window {
+      height: 410px;
+    }
+
+    /* Headline Block over Clean Warm Ivory */
+    .title-section {
+      border-bottom: 2px solid #111315;
+      padding-bottom: 24px;
+    }
+    .title-kicker {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: #C81D25;
+      margin-bottom: 10px;
+    }
+    .main-h1 {
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #111315;
+      margin-bottom: 14px;
+      letter-spacing: -0.015em;
+    }
+    .main-h1 span {
+      color: #C81D25;
+    }
+    .sub-pitch {
+      font-size: 23px;
+      color: #42464D;
+      line-height: 1.5;
+    }
+
+    /* Jobs List */
+    .jobs-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .job-row {
+      background: #FFFFFF;
+      border: 1px solid #DFD9CE;
+      border-left: 6px solid #111315;
+      padding: 22px 28px;
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 16px;
+      align-items: start;
+      box-shadow: 0 8px 22px rgba(17, 19, 21, 0.04);
+    }
+    .job-row.featured {
+      border-left-color: #C81D25;
+    }
+    .j-idx {
+      font-family: "Bahnschrift", sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 0.95;
+      color: #C81D25;
+    }
+    .j-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .j-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: #111315;
+    }
+    .j-tag {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      background: #F4F0E8;
+      color: #111315;
+      padding: 5px 14px;
+    }
+    .j-desc {
+      font-size: 19.5px;
+      line-height: 1.56;
+      color: #4B5058;
+    }
+
+    /* Clean Apply Footer (with Optional QR) */
+    .apply-footer {
+      background: #14161A;
+      color: #F4F0E8;
+      padding: 28px 36px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+    }
+    .af-h3 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+    .af-line {
+      font-size: 20px;
+      line-height: 1.62;
+      color: #CBD5E1;
+    }
+    .af-line b {
+      color: #FFFFFF;
+    }
+    .af-qr {
+      width: 126px;
+      height: 126px;
+      background: #FFFFFF;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas fixed-9-16 recruit-hybrid">
+    <div class="grain-overlay"></div>
+
+    <!-- AI Architectural Hero -->
+    <div class="arch-hero-stage">
+      <img src="./assets/hero.jpg" alt="BYD AI Headquarters Architecture">
+    </div>
+
+    <div class="layer-content">
+      <!-- 1. Top Masthead -->
+      <header class="masthead">
+        <div class="brand-lockup">
+          <span class="byd-mark">BYD</span>
+          <span class="brand-sep"></span>
+          <span class="dept-label">大数据管理部 · AI研发中心</span>
+        </div>
+        <div class="status-badge">2026 全球社会招聘 · 热招中</div>
+      </header>
+
+      <!-- Architectural Showcase Window -->
+      <div class="building-window"></div>
+
+      <!-- 2. Editorial Headline -->
+      <section class="title-section">
+        <div class="title-kicker">BUILD THE FUTURE OF ENTERPRISE AI // SHENZHEN · XI'AN · SHANGHAI</div>
+        <h1 class="main-h1">智算领航 · 诚邀<span>AI 造物者</span></h1>
+        <p class="sub-pitch">千卡智算集群底座 × 数十万员工真实办公与工业场景，共建集团下一代自主可控智能体生态。</p>
+      </section>
+
+      <!-- 3. 3 Job Cards -->
+      <section class="jobs-wrap">
+        <div class="job-row featured">
+          <div class="j-idx">01</div>
+          <div>
+            <div class="j-head">
+              <h3 class="j-title">大模型智能体研发工程师 (Agent)</h3>
+              <span class="j-tag">深圳坪山 · F-G级</span>
+            </div>
+            <p class="j-desc">主导集团桌面智能体规划推理、办公 Skill 编排框架与安全工具沙箱研发；精通 Python/TS 及复杂 Agent 落地。</p>
+          </div>
+        </div>
+
+        <div class="job-row">
+          <div class="j-idx">02</div>
+          <div>
+            <div class="j-head">
+              <h3 class="j-title">多模态算法工程师 (VLM / 图像生成)</h3>
+              <span class="j-tag">深圳 / 上海 · E-G级</span>
+            </div>
+            <p class="j-desc">深耕视觉理解、文档版面解析、视觉质检与可控生图微调推理优化；熟悉 Qwen-VL / DeepSeek / Diffusion 体系。</p>
+          </div>
+        </div>
+
+        <div class="job-row">
+          <div class="j-idx">03</div>
+          <div>
+            <div class="j-head">
+              <h3 class="j-title">AI 桌面端与交互架构专家</h3>
+              <span class="j-tag">深圳 / 西安 · F-G级</span>
+            </div>
+            <p class="j-desc">负责桌面智能体客户端核心交互容器、高性能本地离屏渲染引擎与多智能体协同体验构建。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Apply Footer -->
+      <footer class="apply-footer">
+        <div>
+          <h3 class="af-h3">外部社招快速投递通道（Build Your Dreams）</h3>
+          <p class="af-line"><b>官网直投：</b>登录比亚迪招聘官网 <b>job.byd.com</b> 搜索「大数据管理部-AI」</p>
+          <p class="af-line"><b>社招邮箱：</b><b>ai-recruit@byd.com</b>（主题注明：应聘岗位 + 姓名 + 工作年限）</p>
+        </div>
+        <div class="af-qr">
+          <img src="./assets/qr.svg" alt="招聘投递二维码" style="width:100%;height:100%;display:block;">
+        </div>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪首届AI智造杯极客大赛活动招募海报（纯前端先锋红黑动能排印风）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", sans-serif;
+      --font-mono: "Consolas", "Bahnschrift", monospace;
+    }
+    html, body {
+      width: 1080px; margin: 0; padding: 0; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased; font-family: var(--font-sans);
+    }
+    .poster-canvas {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background:
+        radial-gradient(circle at 86% 24%, rgba(214, 31, 44, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 12% 76%, rgba(255, 184, 0, 0.14) 0%, transparent 44%),
+        #0B0C10;
+      color: #F8FAFC;
+      padding: 50px 58px 48px;
+    }
+    .bg-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-size: 76px 76px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    }
+    .grain-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.04; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .bleed-watermark {
+      position: absolute; top: 108px; right: -38px; z-index: 1; pointer-events: none;
+      font-family: "Bahnschrift", "Impact", sans-serif; font-size: 310px; font-weight: 900; line-height: 0.82;
+      color: transparent; -webkit-text-stroke: 2px rgba(214, 31, 44, 0.16);
+    }
+
+    .top-bar { position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center; }
+    .brand-h { font-size: 21px; font-weight: 800; color: #E2E8F0; letter-spacing: 0.06em; }
+    .brand-h b { color: #D61F2C; font-size: 28px; margin-right: 10px; letter-spacing: 0.14em; }
+    .hot-pill {
+      background: #D61F2C; color: #FFFFFF; font-size: 18px; font-weight: 900;
+      padding: 9px 22px; letter-spacing: 0.12em;
+    }
+
+    /* Kinetic Typography Hero */
+    .hero-kinetic {
+      position: relative; z-index: 5; margin-top: 16px;
+      border-top: 3px solid #D61F2C; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16);
+      padding: 32px 0 30px;
+    }
+    .k-eyebrow {
+      font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+      letter-spacing: 0.26em; color: #FFB800; margin-bottom: 14px;
+    }
+    .k-h1 {
+      font-size: 88px; font-weight: 900; line-height: 1.08; color: #FFFFFF; letter-spacing: -0.015em;
+    }
+    .k-h1 .red-block {
+      display: inline-block; background: #D61F2C; color: #FFFFFF; padding: 2px 20px; margin-top: 10px;
+    }
+
+    /* Bold Prize Monolith Banner */
+    .prize-monolith {
+      position: relative; z-index: 5; margin: 22px 0;
+      background: linear-gradient(125deg, #171923 0%, #241218 100%);
+      border: 2px solid #D61F2C; padding: 30px 38px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center;
+    }
+    .pm-label { font-size: 19px; font-weight: 700; color: #FCA5A5; letter-spacing: 0.1em; margin-bottom: 6px; }
+    .pm-amount {
+      font-family: "Bahnschrift", sans-serif; font-size: 84px; font-weight: 900; line-height: 1;
+      color: #FFB800; letter-spacing: -0.02em;
+    }
+    .pm-tracks { display: flex; flex-direction: column; gap: 12px; }
+    .track-bar {
+      background: rgba(255, 255, 255, 0.06); border-left: 5px solid #FFB800;
+      padding: 12px 18px; font-size: 20px; font-weight: 800; color: #FFFFFF;
+    }
+    .track-bar.red { border-left-color: #D61F2C; }
+
+    /* Two Columns: Perks & Timeline */
+    .mid-grid {
+      position: relative; z-index: 5; display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px;
+    }
+    .panel {
+      background: #14161F; border: 1.5px solid rgba(255, 255, 255, 0.12); padding: 28px 30px;
+    }
+    .p-hd {
+      font-size: 25px; font-weight: 900; color: #FFFFFF; margin-bottom: 18px;
+      padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .p-hd span { color: #D61F2C; margin-right: 8px; }
+    .perk-ul { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+    .perk-ul li { font-size: 20px; line-height: 1.55; color: #CBD5E1; }
+    .perk-ul li b { color: #FFFFFF; }
+
+    .tl-step {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.14); font-size: 20px;
+    }
+    .tl-step:last-child { border-bottom: none; padding-bottom: 0; }
+    .tl-s-name { font-weight: 700; color: #F1F5F9; }
+    .tl-s-date { font-family: "Bahnschrift", monospace; font-weight: 800; color: #FFB800; font-size: 21px; }
+
+    /* Bottom Crimson CTA */
+    .cta-strip {
+      position: relative; z-index: 5; background: #D61F2C; color: #FFFFFF;
+      padding: 26px 34px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+      margin-top: 16px;
+    }
+    .cs-h3 { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+    .cs-p { font-size: 19.5px; color: #FFE4E6; line-height: 1.52; }
+    .cs-qr { width: 124px; height: 124px; background: #FFFFFF; padding: 8px; }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas">
+    <div class="bg-grid"></div>
+    <div class="grain-overlay"></div>
+    <div class="bleed-watermark">AI</div>
+
+    <header class="top-bar">
+      <div class="brand-h"><b>BYD</b> 比亚迪集团大数据管理部 × 集团团委联合主办</div>
+      <div class="hot-pill">全集团极客火热招募中</div>
+    </header>
+
+    <section class="hero-kinetic">
+      <div class="k-eyebrow">BYD 1ST AGENT HACKATHON // BUILD YOUR DREAMS</div>
+      <h1 class="k-h1">首届「AI 智造杯」<br><span class="red-block">智能体创新极客大赛</span></h1>
+    </section>
+
+    <section class="prize-monolith">
+      <div>
+        <div class="pm-label">大赛总奖金与专属算力激励池</div>
+        <div class="pm-amount">¥ 500,000</div>
+      </div>
+      <div class="pm-tracks">
+        <div class="track-bar red">赛道 A：全员办公提效 Skill</div>
+        <div class="track-bar">赛道 B：研发与工业智造智能体</div>
+      </div>
+    </section>
+
+    <section class="mid-grid">
+      <div class="panel">
+        <h3 class="p-hd"><span>//</span>参赛规则与专属权益</h3>
+        <ul class="perk-ul">
+          <li><b>全员跨界组队：</b>集团在职员工均可报名，1-5 人成团，鼓励业务与研发混编。</li>
+          <li><b>免费算力护航：</b>开放内部 DeepSeek / Qwen 专属额度，AI 研发导师全程辅导。</li>
+          <li><b>直通集团推广：</b>获奖 Skill 内置进集团桌面智能体，享全集团署名表彰！</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3 class="p-hd"><span>//</span>大赛关键赛程节点</h3>
+        <div class="tl-step"><span class="tl-s-name">创意征集与战队报名</span><span class="tl-s-date">12.08 - 12.22</span></div>
+        <div class="tl-step"><span class="tl-s-name">赛前训练营与环境开通</span><span class="tl-s-date">12.24 - 12.26</span></div>
+        <div class="tl-step"><span class="tl-s-name">极客冲刺与初赛评审</span><span class="tl-s-date">12.27 - 01.10</span></div>
+        <div class="tl-step"><span class="tl-s-name">坪山总部巅峰总决赛</span><span class="tl-s-date">2027.01.18</span></div>
+      </div>
+    </section>
+
+    <footer class="cta-strip">
+      <div>
+        <h3 class="cs-h3">代码不设限，创意即生产力！立即扫码集结战队</h3>
+        <p class="cs-p">报名截止：2026年12月22日 24:00 ｜ 扫码进入大赛主页一键组队并加入官方答疑企微群</p>
+      </div>
+      <div class="cs-qr">
+        <img src="./assets/qr.svg" alt="大赛报名二维码" style="width:100%;height:100%;display:block;">
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

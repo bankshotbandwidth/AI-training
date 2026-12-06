@@ -1,0 +1,256 @@
+{
+  "brand": "BYD 比亚迪集团 · 大数据管理部 AI研发中心",
+  "version": "1.0.0",
+  "total_scenarios": 8,
+  "total_templates": 16,
+  "scenarios": [
+    {
+      "id": "01_external_recruitment",
+      "name": "外部招聘",
+      "picker_image": "01_external_recruitment/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_swiss_editorial",
+          "name": "瑞士国际网格风（纯前端）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "01_external_recruitment/tpl_a_swiss_editorial/template.html",
+          "preview": "01_external_recruitment/tpl_a_swiss_editorial/preview.png",
+          "assets": [
+            "assets/qr.svg"
+          ]
+        },
+        {
+          "id": "tpl_b_arch_hero",
+          "name": "未来总部建筑大片（生图协同）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "01_external_recruitment/tpl_b_arch_hero/template.html",
+          "preview": "01_external_recruitment/tpl_b_arch_hero/preview.png",
+          "assets": [
+            "assets/hero.jpg",
+            "assets/qr.svg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "02_internal_recruitment",
+      "name": "内部招聘（活水）",
+      "picker_image": "02_internal_recruitment/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_bento_clean",
+          "name": "极简科技蓝活水卡（纯前端·无码）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": false,
+          "html": "02_internal_recruitment/tpl_a_bento_clean/template.html",
+          "preview": "02_internal_recruitment/tpl_a_bento_clean/preview.png",
+          "assets": []
+        },
+        {
+          "id": "tpl_b_bridge_hero",
+          "name": "晶透跃升光桥大片（生图协同·无码）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": false,
+          "html": "02_internal_recruitment/tpl_b_bridge_hero/template.html",
+          "preview": "02_internal_recruitment/tpl_b_bridge_hero/preview.png",
+          "assets": [
+            "assets/hero.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03_event_agenda",
+      "name": "活动议程",
+      "picker_image": "03_event_agenda/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_dark_timeline",
+          "name": "暗黑极光Bento时间轴（纯前端）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "03_event_agenda/tpl_a_dark_timeline/template.html",
+          "preview": "03_event_agenda/tpl_a_dark_timeline/preview.png",
+          "assets": [
+            "assets/qr.svg"
+          ]
+        },
+        {
+          "id": "tpl_b_optical_stage",
+          "name": "光纤环视窗日程（生图协同·无码）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": false,
+          "html": "03_event_agenda/tpl_b_optical_stage/template.html",
+          "preview": "03_event_agenda/tpl_b_optical_stage/preview.png",
+          "assets": [
+            "assets/hero.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04_invitation",
+      "name": "商务邀请函",
+      "picker_image": "04_invitation/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_oriental_gold",
+          "name": "东方鎏金星芒杂志风（纯前端）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "04_invitation/tpl_a_oriental_gold/template.html",
+          "preview": "04_invitation/tpl_a_oriental_gold/preview.png",
+          "assets": [
+            "assets/qr.svg"
+          ]
+        },
+        {
+          "id": "tpl_b_silk_gala",
+          "name": "香槟鎏金丝绸盛典（生图协同·无码）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": false,
+          "html": "04_invitation/tpl_b_silk_gala/template.html",
+          "preview": "04_invitation/tpl_b_silk_gala/preview.png",
+          "assets": [
+            "assets/hero.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05_training_promo",
+      "name": "培训宣传",
+      "picker_image": "05_training_promo/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_editorial_grid",
+          "name": "现代学院派瑞士蓝白（纯前端）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "05_training_promo/tpl_a_editorial_grid/template.html",
+          "preview": "05_training_promo/tpl_a_editorial_grid/preview.png",
+          "assets": [
+            "assets/qr.svg"
+          ]
+        },
+        {
+          "id": "tpl_b_prism_hero",
+          "name": "光棱智启3D主视觉（生图协同）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "05_training_promo/tpl_b_prism_hero/template.html",
+          "preview": "05_training_promo/tpl_b_prism_hero/preview.png",
+          "assets": [
+            "assets/hero.jpg",
+            "assets/qr.svg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06_product_launch",
+      "name": "产品上线",
+      "picker_image": "06_product_launch/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_keynote_mesh",
+          "name": "暗黑发布会极光立方（纯前端·无码）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": false,
+          "html": "06_product_launch/tpl_a_keynote_mesh/template.html",
+          "preview": "06_product_launch/tpl_a_keynote_mesh/preview.png",
+          "assets": []
+        },
+        {
+          "id": "tpl_b_crystal_core",
+          "name": "曜石晶体AI核心大片（生图协同）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "06_product_launch/tpl_b_crystal_core/template.html",
+          "preview": "06_product_launch/tpl_b_crystal_core/preview.png",
+          "assets": [
+            "assets/hero.jpg",
+            "assets/qr.svg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07_security_compliance",
+      "name": "安全合规",
+      "picker_image": "07_security_compliance/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_hazard_grid",
+          "name": "工业警示斜纹红线（纯前端）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "07_security_compliance/tpl_a_hazard_grid/template.html",
+          "preview": "07_security_compliance/tpl_a_hazard_grid/preview.png",
+          "assets": [
+            "assets/qr.svg"
+          ]
+        },
+        {
+          "id": "tpl_b_titanium_shield",
+          "name": "3D钛金安全护盾（生图协同·无码）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": false,
+          "html": "07_security_compliance/tpl_b_titanium_shield/template.html",
+          "preview": "07_security_compliance/tpl_b_titanium_shield/preview.png",
+          "assets": [
+            "assets/hero.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08_event_recruitment",
+      "name": "活动招募",
+      "picker_image": "08_event_recruitment/picker.png",
+      "templates": [
+        {
+          "id": "tpl_a_kinetic_typo",
+          "name": "先锋红黑动能排印（纯前端）",
+          "track": "pure_frontend",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "08_event_recruitment/tpl_a_kinetic_typo/template.html",
+          "preview": "08_event_recruitment/tpl_a_kinetic_typo/preview.png",
+          "assets": [
+            "assets/qr.svg"
+          ]
+        },
+        {
+          "id": "tpl_b_ribbon_framed",
+          "name": "流光赛道几何画框（生图协同）",
+          "track": "hybrid_ai_visual",
+          "inline_css": true,
+          "has_qr_slot": true,
+          "html": "08_event_recruitment/tpl_b_ribbon_framed/template.html",
+          "preview": "08_event_recruitment/tpl_b_ribbon_framed/preview.png",
+          "assets": [
+            "assets/hero.jpg",
+            "assets/qr.svg"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪桌面智能体技术沙龙暨培训宣传海报</title>
+  <style>
+/* ==========================================================================
+   BYD Enterprise Poster Craft Design System (100% Offline, Zero CDN)
+   Inspired by Swiss International Style, Apple Bento & Editorial Graphic Design
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
+  --font-kai: "SimKai", "KaiTi", serif;
+  --font-mono: "Consolas", "Bahnschrift", monospace;
+}
+
+html, body {
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+}
+
+/* Standard Poster Canvas Sizes */
+.poster-canvas {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-canvas.fixed-9-16 {
+  height: 1920px;
+}
+
+.poster-canvas.fixed-3-4 {
+  min-height: 1440px;
+  height: 1440px;
+}
+
+.poster-canvas.auto-long {
+  min-height: 1920px;
+  height: auto;
+}
+
+/* 1. Film / Paper Grain Texture Overlay (Eliminates flat digital look) */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* 2. Precision Swiss Architectural Grid Background */
+.bg-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 90px 90px;
+  background-image:
+    linear-gradient(to right, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+}
+
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dot-color, rgba(255, 255, 255, 0.12)) 1.2px, transparent 1.2px);
+}
+
+/* 3. Editorial Corner Registration Marks (+) */
+.reg-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+.reg-mark::before, .reg-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.45;
+}
+.reg-mark::before { top: 8px; left: 0; width: 18px; height: 1.5px; }
+.reg-mark::after  { top: 0; left: 8px; width: 1.5px; height: 18px; }
+.reg-tl { top: 36px; left: 36px; }
+.reg-tr { top: 36px; right: 36px; }
+.reg-bl { bottom: 36px; left: 36px; }
+.reg-br { bottom: 36px; right: 36px; }
+
+/* 4. Bleed Hollow Typographic Watermark */
+.bleed-watermark {
+  position: absolute;
+  font-family: "Bahnschrift", "Impact", sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--watermark-stroke, rgba(255, 255, 255, 0.07));
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 5. Hairline Luminous Bento Card */
+.bento-glass {
+  position: relative;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+/* 6. Constructivist Hazard Stripe Bar */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFB800,
+    #FFB800 18px,
+    #0B1320 18px,
+    #0B1320 36px
+  );
+}
+
+/* 7. Monospace Editorial Eyebrow / Tag */
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 8. QR Footer Box Helper */
+.qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.qr-frame svg, .qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+</style>
+  <style>
+    .dark-agenda {
+      background:
+        radial-gradient(circle at 86% 14%, rgba(0, 229, 255, 0.22) 0%, rgba(0, 229, 255, 0) 42%),
+        radial-gradient(circle at 14% 28%, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0) 48%),
+        radial-gradient(circle at 78% 76%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0) 46%),
+        #070A12;
+      color: #F8FAFC;
+      --grid-color: rgba(148, 163, 184, 0.06);
+      --watermark-stroke: rgba(56, 189, 248, 0.075);
+      padding: 56px 62px 52px;
+      justify-content: space-between;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 21px;
+      font-weight: 700;
+      color: #E2E8F0;
+      letter-spacing: 0.06em;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #00E5FF;
+      box-shadow: 0 0 16px #00E5FF;
+    }
+    .issue-badge {
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: rgba(0, 229, 255, 0.1);
+      color: #67E8F9;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    /* Hero Zone */
+    .hero-block {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1.45fr 0.55fr;
+      align-items: center;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: #38BDF8;
+      letter-spacing: 0.24em;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .main-title {
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      background: linear-gradient(120deg, #FFFFFF 20%, #BAE6FD 68%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 20px;
+    }
+    .sub-desc {
+      font-size: 24px;
+      line-height: 1.55;
+      color: #94A3B8;
+      max-width: 600px;
+    }
+    .radar-svg-wrap {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    /* 3-Column Bento Meta Strip */
+    .meta-bento {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 18px;
+      margin: 22px 0;
+    }
+    .meta-cell {
+      border-radius: 18px;
+      padding: 22px 24px;
+    }
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      color: #38BDF8;
+      margin-bottom: 8px;
+    }
+    .meta-val {
+      font-size: 23px;
+      font-weight: 800;
+      color: #F8FAFC;
+      line-height: 1.35;
+    }
+    .meta-sub {
+      font-size: 18px;
+      color: #94A3B8;
+      margin-top: 4px;
+    }
+
+    /* Agenda Timeline Container */
+    .agenda-panel {
+      position: relative;
+      z-index: 5;
+      border-radius: 24px;
+      padding: 32px 38px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 22px;
+    }
+    .panel-head h2 {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+    }
+    .panel-head span {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: #64748B;
+      letter-spacing: 0.16em;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .tl-item {
+      display: grid;
+      grid-template-columns: 162px 24px 1fr;
+      align-items: start;
+      gap: 12px;
+    }
+    .tl-time {
+      font-family: "Bahnschrift", monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: #38BDF8;
+      padding-top: 3px;
+    }
+    .tl-node-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      padding-top: 9px;
+    }
+    .tl-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #00E5FF;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
+      flex-shrink: 0;
+    }
+    .tl-line {
+      width: 2px;
+      flex: 1;
+      min-height: 52px;
+      background: linear-gradient(to bottom, rgba(56, 189, 248, 0.55), rgba(56, 189, 248, 0.08));
+      margin-top: 8px;
+    }
+    .tl-item:last-child .tl-line {
+      display: none;
+    }
+    .tl-topic {
+      font-size: 23.5px;
+      font-weight: 800;
+      color: #F1F5F9;
+      line-height: 1.38;
+      margin-bottom: 6px;
+    }
+    .tl-speaker {
+      font-size: 20px;
+      color: #94A3B8;
+    }
+    .tl-speaker b {
+      color: #CBD5E1;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .footer-cta {
+      position: relative;
+      z-index: 5;
+      border-radius: 22px;
+      padding: 26px 34px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(59, 130, 246, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-top: 18px;
+    }
+    .cta-headline {
+      font-size: 28px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+    .cta-note {
+      font-size: 20px;
+      color: #BAE6FD;
+      line-height: 1.5;
+    }
+    .qr-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .qr-card {
+      width: 128px;
+      height: 128px;
+      background: #FFFFFF;
+      padding: 9px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas fixed-9-16 dark-agenda">
+    <div class="bg-grid-lines"></div>
+    <div class="grain-overlay"></div>
+
+    <div class="bleed-watermark" style="font-size: 240px; top: 96px; left: -24px;">AGENT</div>
+
+    <!-- 1. Top Header -->
+    <header class="top-bar">
+      <div class="brand-tag">
+        <span class="brand-dot"></span>
+        <span>BYD 比亚迪集团 · 大数据管理部 AI中心</span>
+      </div>
+      <div class="issue-badge">TECH TRAINING // VOL.14</div>
+    </header>
+
+    <!-- 2. Hero + Parametric Orbital SVG -->
+    <section class="hero-block">
+      <div>
+        <div class="eyebrow">AI AGENT WORKFLOW &amp; SKILL WORKSHOP</div>
+        <h1 class="main-title">桌面智能体<br>全员实战培训沙龙</h1>
+        <p class="sub-desc">从零掌握办公自动化核心技巧：文档精炼、数据洞察、合规审查与部门专属 Skill 快速构建。</p>
+      </div>
+      <div class="radar-svg-wrap">
+        <svg width="252" height="252" viewBox="0 0 286 286" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00E5FF"/>
+              <stop offset="100%" stop-color="#6366F1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="143" cy="143" r="130" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5"/>
+          <circle cx="143" cy="143" r="98" fill="none" stroke="url(#cyanGrad)" stroke-width="2" stroke-dasharray="10 8"/>
+          <circle cx="143" cy="143" r="64" fill="rgba(14,165,233,0.12)" stroke="#00E5FF" stroke-width="1.8"/>
+          <polygon points="143,45 228,192 58,192" fill="none" stroke="rgba(165,243,252,0.55)" stroke-width="1.5"/>
+          <polygon points="143,241 228,94 58,94" fill="none" stroke="rgba(99,102,241,0.55)" stroke-width="1.5"/>
+          <circle cx="143" cy="143" r="18" fill="#00E5FF"/>
+          <circle cx="143" cy="45" r="6" fill="#FFFFFF"/>
+          <circle cx="228" cy="192" r="6" fill="#38BDF8"/>
+          <circle cx="58" cy="192" r="6" fill="#818CF8"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. Key Event Meta Bento -->
+    <section class="meta-bento">
+      <div class="bento-glass meta-cell">
+        <div class="meta-label">DATE &amp; TIME</div>
+        <div class="meta-val">12月18日 (周五)</div>
+        <div class="meta-sub">14:00 — 17:30</div>
+      </div>
+      <div class="bento-glass meta-cell">
+        <div class="meta-label">OFFLINE VENUE</div>
+        <div class="meta-val">坪山总部 · 六角大楼</div>
+        <div class="meta-sub">3F 第一国际报告厅 (限200席)</div>
+      </div>
+      <div class="bento-glass meta-cell">
+        <div class="meta-label">ONLINE LIVE</div>
+        <div class="meta-val">企微会议同步直播</div>
+        <div class="meta-sub">会议号：892-401-668</div>
+      </div>
+    </section>
+
+    <!-- 4. Agenda Timeline -->
+    <section class="bento-glass agenda-panel">
+      <div class="panel-head">
+        <h2>核心议程安排</h2>
+        <span>PROGRAM SCHEDULE // 5 SESSIONS</span>
+      </div>
+
+      <div class="timeline-list">
+        <div class="tl-item">
+          <div class="tl-time">14:00 - 14:25</div>
+          <div class="tl-node-col"><span class="tl-dot"></span><span class="tl-line"></span></div>
+          <div>
+            <div class="tl-topic">开场致辞：集团 AI 办公提效战略与桌面智能体全景演进</div>
+            <div class="tl-speaker"><b>林致远</b> ｜ 大数据管理部总监</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-time">14:25 - 15:10</div>
+          <div class="tl-node-col"><span class="tl-dot"></span><span class="tl-line"></span></div>
+          <div>
+            <div class="tl-topic">高频办公神器拆解：长文档精读、周报提炼与海报一键生成</div>
+            <div class="tl-speaker"><b>周敏华</b> ｜ 桌面智能体产品负责人</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-time">15:10 - 15:55</div>
+          <div class="tl-node-col"><span class="tl-dot"></span><span class="tl-line"></span></div>
+          <div>
+            <div class="tl-topic">进阶实战：30 分钟手把手编写部门专属业务自动化 Skill</div>
+            <div class="tl-speaker"><b>陈思源</b> ｜ AI 平台首席架构师</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-time">16:05 - 16:50</div>
+          <div class="tl-node-col"><span class="tl-dot"></span><span class="tl-line"></span></div>
+          <div>
+            <div class="tl-topic">跨事业部标杆分享：研发质检、HR 招聘与供应链协同提效实例</div>
+            <div class="tl-speaker"><b>王凯旋</b> ｜ 大数据智能应用专家</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-time">16:50 - 17:30</div>
+          <div class="tl-node-col"><span class="tl-dot"></span><span class="tl-line"></span></div>
+          <div>
+            <div class="tl-topic">现场 Clinic 诊所答疑 &amp; 年度「AI 提效先锋个人」颁奖互动</div>
+            <div class="tl-speaker"><b>AI 研发中心专家团</b> ｜ 现场手把手配置环境与排障</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Bottom Registration CTA -->
+    <footer class="footer-cta">
+      <div>
+        <div class="cta-headline">立即扫码报名 · 解锁个人办公超级助理</div>
+        <p class="cta-note">报名即赠内部《桌面智能体高阶提示词与 Skill 模板库》电子手册，现场签到享定制周边好礼。</p>
+      </div>
+      <div class="qr-wrap">
+        <div class="qr-card">
+          <img src="./assets/qr.svg" alt="培训报名二维码">
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

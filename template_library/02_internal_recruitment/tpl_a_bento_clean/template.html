@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪集团内部活水招聘海报（纯前端极简科技蓝·无二维码版）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", sans-serif;
+      --font-mono: "Consolas", "Bahnschrift", monospace;
+    }
+    html, body {
+      width: 1080px; margin: 0; padding: 0; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased; font-family: var(--font-sans);
+    }
+    .poster-canvas {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(0, 82, 217, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 10% 82%, rgba(214, 31, 44, 0.08) 0%, transparent 42%),
+        #F2F5FA;
+      color: #0F172A;
+      padding: 54px 62px 50px;
+    }
+    .bg-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-size: 72px 72px;
+      background-image:
+        linear-gradient(to right, rgba(0, 82, 217, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 82, 217, 0.055) 1px, transparent 1px);
+    }
+    .grain-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.035; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .bleed-watermark {
+      position: absolute; top: 130px; right: -44px; z-index: 1; pointer-events: none;
+      font-family: "Bahnschrift", "Impact", sans-serif; font-size: 260px; font-weight: 900; line-height: 0.85;
+      color: transparent; -webkit-text-stroke: 2px rgba(0, 82, 217, 0.075);
+    }
+
+    /* Header */
+    .top-bar {
+      position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 24px; border-bottom: 2px solid #0F172A;
+    }
+    .brand-group { display: flex; align-items: center; gap: 16px; }
+    .byd-word { font-family: "Bahnschrift", sans-serif; font-size: 36px; font-weight: 900; letter-spacing: 0.14em; color: #D61F2C; }
+    .sep { width: 2px; height: 26px; background: #0F172A; }
+    .dept-txt { font-size: 21px; font-weight: 800; color: #0F172A; letter-spacing: 0.05em; }
+    .mobility-pill {
+      background: #0052D9; color: #FFFFFF; font-size: 18px; font-weight: 800;
+      padding: 10px 22px; border-radius: 6px; letter-spacing: 0.08em;
+    }
+
+    /* Hero */
+    .hero-grid {
+      position: relative; z-index: 5; display: grid; grid-template-columns: 1.38fr 0.62fr;
+      gap: 20px; align-items: center; padding: 30px 0 22px;
+    }
+    .kicker {
+      font-family: var(--font-mono); font-size: 17px; font-weight: 700;
+      letter-spacing: 0.22em; color: #0052D9; margin-bottom: 14px;
+    }
+    .h1-main {
+      font-size: 72px; font-weight: 900; line-height: 1.14; color: #0F172A;
+      letter-spacing: -0.015em; margin-bottom: 18px; white-space: nowrap;
+    }
+    .h1-main span { color: #0052D9; }
+    .hero-sub {
+      font-size: 23px; line-height: 1.56; color: #334155; font-weight: 500;
+    }
+
+    /* 3 Internal Mobility Perks */
+    .perks-row {
+      position: relative; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    }
+    .perk-card {
+      background: #FFFFFF; border: 1.5px solid #D9E2F2; border-top: 5px solid #0052D9;
+      border-radius: 14px; padding: 20px 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .perk-card.red { border-top-color: #D61F2C; }
+    .perk-k { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #0052D9; letter-spacing: 0.14em; margin-bottom: 6px; }
+    .perk-card.red .perk-k { color: #D61F2C; }
+    .perk-t { font-size: 24px; font-weight: 800; color: #0F172A; margin-bottom: 4px; }
+    .perk-d { font-size: 18px; color: #475569; line-height: 1.45; }
+
+    /* Open Internal Roles */
+    .roles-box {
+      position: relative; z-index: 5; display: flex; flex-direction: column; gap: 16px; margin: 18px 0;
+    }
+    .roles-hd {
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .roles-hd h2 { font-size: 25px; font-weight: 900; color: #0F172A; letter-spacing: 0.08em; }
+    .roles-hd span { font-family: var(--font-mono); font-size: 16px; color: #64748B; letter-spacing: 0.14em; }
+
+    .role-item {
+      background: #FFFFFF; border: 1.5px solid #DCE4F2; border-radius: 16px;
+      padding: 24px 28px; display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: start;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.045);
+    }
+    .r-num { font-family: "Bahnschrift", sans-serif; font-size: 48px; font-weight: 900; color: #0052D9; line-height: 0.95; }
+    .r-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .r-name { font-size: 29px; font-weight: 800; color: #0F172A; }
+    .r-badge {
+      background: #E8F1FF; color: #0052D9; font-family: var(--font-mono);
+      font-size: 17px; font-weight: 700; padding: 5px 14px; border-radius: 6px;
+    }
+    .r-desc { font-size: 20px; line-height: 1.56; color: #334155; }
+
+    /* Clean QR-Free Internal Channel Footer */
+    .internal-footer {
+      position: relative; z-index: 5;
+      background: linear-gradient(135deg, #0F172A 0%, #172554 100%);
+      color: #F8FAFC; border-radius: 20px; padding: 30px 38px;
+      display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 28px; align-items: center;
+    }
+    .if-h3 { font-size: 26px; font-weight: 900; color: #FFFFFF; margin-bottom: 10px; }
+    .if-p { font-size: 19.5px; line-height: 1.65; color: #CBD5E1; }
+    .if-p b { color: #FFFFFF; }
+    .if-contact {
+      border-left: 1.5px solid rgba(148, 163, 184, 0.3); padding-left: 28px;
+    }
+    .ic-k { font-family: var(--font-mono); font-size: 15px; color: #60A5FA; letter-spacing: 0.14em; margin-bottom: 6px; }
+    .ic-v { font-size: 24px; font-weight: 800; color: #FFFFFF; margin-bottom: 4px; }
+    .ic-s { font-size: 18px; color: #93C5FD; }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas">
+    <div class="bg-grid"></div>
+    <div class="grain-overlay"></div>
+    <div class="bleed-watermark">MOVE</div>
+
+    <!-- 1. Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="byd-word">BYD</span>
+        <span class="sep"></span>
+        <span class="dept-txt">大数据管理部 · AI 部门内部活水</span>
+      </div>
+      <div class="mobility-pill">集团内部转岗绿色通道</div>
+    </header>
+
+    <!-- 2. Hero + Parametric Ascending Arcs SVG -->
+    <section class="hero-grid">
+      <div>
+        <div class="kicker">INTERNAL MOBILITY // BUILD YOUR DREAMS</div>
+        <h1 class="h1-main">内部活水 · <span>跃升新境</span><br>共创集团 AI 底座</h1>
+        <p class="hero-sub">如果你怀揣技术热忱、渴望投身大模型与智能体核心战场——无需离开比亚迪，在集团内开启全新的职业跃迁！</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <svg width="268" height="268" viewBox="0 0 268 268" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="14" width="240" height="240" rx="28" fill="#FFFFFF" stroke="#D9E2F2" stroke-width="2"/>
+          <path d="M52 206 C86 188, 114 134, 212 66" fill="none" stroke="#0052D9" stroke-width="10" stroke-linecap="round"/>
+          <path d="M52 170 C92 152, 128 112, 184 66" fill="none" stroke="#D61F2C" stroke-width="6" stroke-linecap="round" stroke-dasharray="12 10"/>
+          <polygon points="218,60 192,62 208,82" fill="#0052D9"/>
+          <circle cx="52" cy="206" r="10" fill="#0F172A"/>
+          <circle cx="132" cy="134" r="12" fill="#FFFFFF" stroke="#0052D9" stroke-width="5"/>
+          <line x1="40" y1="224" x2="228" y2="224" stroke="#CBD5E1" stroke-width="2"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. 3 Internal Mobility Perks -->
+    <section class="perks-row">
+      <div class="perk-card">
+        <div class="perk-k">CONFIDENTIAL</div>
+        <div class="perk-t">全程严格保密</div>
+        <div class="perk-d">意向沟通与面试全流程保密，无后顾之忧</div>
+      </div>
+      <div class="perk-card red">
+        <div class="perk-k">CONTINUITY</div>
+        <div class="perk-t">司龄福利无缝延续</div>
+        <div class="perk-d">工号、司龄、年假与职级体系完整承接</div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-k">FAST TRACK</div>
+        <div class="perk-t">免初筛直面技术官</div>
+        <div class="perk-d">熟悉集团业务优先录用，最快 7 天定岗</div>
+      </div>
+    </section>
+
+    <!-- 4. Internal Open Roles -->
+    <section class="roles-box">
+      <div class="roles-hd">
+        <h2>本期内部活水热招岗位</h2>
+        <span>INTERNAL POSITIONS // 01 — 03</span>
+      </div>
+
+      <div class="role-item">
+        <div class="r-num">01</div>
+        <div>
+          <div class="r-top">
+            <h3 class="r-name">桌面智能体应用研发工程师</h3>
+            <span class="r-badge">深圳坪山 · F-G级</span>
+          </div>
+          <p class="r-desc">基于集团大模型底座开发办公与研发提效 Skill；欢迎各事业部有 Python / 前端 / 后端基础的工程师跨界加入。</p>
+        </div>
+      </div>
+
+      <div class="role-item">
+        <div class="r-num">02</div>
+        <div>
+          <div class="r-top">
+            <h3 class="r-name">AI 产品经理（办公智能体方向）</h3>
+            <span class="r-badge">深圳坪山 · E-G级</span>
+          </div>
+          <p class="r-desc">深入洞察集团职能与研发痛点，策划高频刚需 AI 工具链；欢迎懂内部业务流、对 AI 有极高热情的同事转型。</p>
+        </div>
+      </div>
+
+      <div class="role-item">
+        <div class="r-num">03</div>
+        <div>
+          <div class="r-top">
+            <h3 class="r-name">大模型测试与评测工程专家</h3>
+            <span class="r-badge">深圳 / 西安 · F-G级</span>
+          </div>
+          <p class="r-desc">构建智能体多轮对话、代码生成与多模态出图自动化评测集与质量门禁，护航全集团十万级用户稳定体验。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Clean QR-Free Internal Channel Footer -->
+    <footer class="internal-footer">
+      <div>
+        <h3 class="if-h3">集团内部活水申请路径</h3>
+        <p class="if-p"><b>方式一：</b>登录集团内网 <b>HR 门户 → 内部活水专栏</b>，搜索「大数据管理部」一键投递</p>
+        <p class="if-p"><b>方式二：</b>直接发送个人简历或内网工作履历至 <b>ai-mobility@byd.com</b></p>
+      </div>
+      <div class="if-contact">
+        <div class="ic-k">DIRECT CONTACT</div>
+        <div class="ic-v">企微直联：陈工</div>
+        <div class="ic-s">工号 806219（欢迎随时咨询）</div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

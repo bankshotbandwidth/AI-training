@@ -1,0 +1,20 @@
+# Runtime & temporary directories
+workspace/
+output/
+templates/
+assets/ai_heroes/
+assets/qrcodes/
+assets/curated_heroes/remaining_27_prompts.json
+
+# Python cache & environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

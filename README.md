@@ -1,0 +1,57 @@
+# Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
+
+面向企业内部桌面智能体打造的**纯内网离线办公海报制作 Skill**，采用 **「一套共享底座 + 可插拔双视觉内核」** 架构：
+- **内核 A（纯前端平面构成引擎）**：融合业界顶尖前端/画布设计 Skill 思路，内置 4 款免费商用离线展示字体、5 大办公画幅与 10 大乐高信息积木，零外部生图依赖、秒级出图；
+- **内核 B（防御型生图视觉包）**：内置 **8 大场景 × 5 种设计师级风格 = 40 张**无字无水印离线精选底图（总计仅 `14.5 MB`），通过 `top_feather` / `side_feather` / `framed_cutout` 三种防御式视窗挂载，并支持可选实时生图与自动熔断降级。
+
+---
+
+## 核心特性
+- **中台通用去部门化**：严禁写死任何开发部门署名；顶部品牌标、部门名称、二维码均为 100% 动态可选槽位（无链接/图片时自动隐藏二维码，切换无码通栏落款）。
+- **全办公 5 大画幅矩阵**：原生支持 `9:16`（手机海报/长图）、`3:4`（社群卡片）、`16:9`（4K 会议室大屏欢迎页）、`1:1`（方图通知）、`2.35:1`（微信公众号头图）。
+- **10 大乐高信息积木**：自由组合 `masthead`、`hero`、`kpi_wall`、`guest_wall`、`timeline`、`comparison`、`process_steps`、`quote_callout`、`svg_bar_chart`（纯代码矢量柱状图）、`footer`。
+- **纯内网零依赖离线渲染 + 5 维硬检**：自动调用本机 Edge/Chrome 离屏 `@2x` 渲染，拦截一切外网请求，自动检测破图、溢出（支持 `--auto-long` 自动拉长）、碰撞与**中文标题末行单字寡行折行**。
+- **多轮无损微调状态机**：基于 `poster_state.json` 支持锁底图改字、换色、增删二维码与版本回滚（`< 2s` 重出）。
+
+---
+
+## 目录结构
+```text
+├── SKILL.md                         # 核心 Agent Skill 指令（含宿主内置工具占位符）
+├── docs/ARCHITECTURE_DESIGN.md      # 完整技术架构与开发指导文档
+├── references/
+│   ├── pure-frontend-craft.md       # 纯前端平面海报权威设计法则与 Anti-Slop 黑名单
+│   ├── copywriting-rules.md         # 8 大场景海报级短文案提炼规范
+│   ├── lego-blocks-spec.md          # 5 大画幅、10 大乐高积木与参考图风格迁移规范
+│   └── hybrid-ai-visual-spec.md     # Phase 2 防御式 AI 视窗与熔断降级规范
+├── scripts/
+│   ├── render_template.py           # 8 大场景参数化自包含 HTML 模板引擎
+│   ├── compose_blocks.py            # 5 画幅 × 10 积木乐高拼装与 AI 视窗挂载引擎
+│   ├── patch_poster.py              # 会话状态持久化与多轮增量 Patch / 回滚引擎
+│   ├── render_and_inspect.py        # 本机 Edge/Chrome 离线 @2x 渲染 + 5 维硬检引擎
+│   ├── make_qrcode.py               # 零外部依赖纯 Python 离线矢量 SVG 二维码生成器
+│   └── font_loader.py               # 本地免费商用展示字体自动扫描挂载器
+├── assets/
+│   ├── fonts/                       # 内置 4 款 SIL OFL 1.1 免费商用离线展示字体
+│   ├── curated_heroes/              # 40 张（8 场景 × 5 风格）离线精选无字底图 + manifest.json
+│   └── css/poster-craft.css         # 平面质感基础样式参考
+├── template_library/                # 8 大场景 × 16 套自包含示范模板、预览图与选版 picker.png
+└── tests/                           # 单元测试、Phase 1.5/2 测试、端到端套件与 50 条黄金评测集
+```
+
+---
+
+## 快速集成到桌面智能体
+1. **替换宿主内置工具名**：打开 [SKILL.md](SKILL.md)，将顶部映射表中的 2 个占位符全局替换为你们桌面智能体宿主对应的真实工具名：
+   - `{{TOOL_VLM_INSPECT}}` → 内部多模态视觉质检工具（如 `Qwen-VL`）
+   - `{{TOOL_IMAGE_GENERATE}}` → 内部文生图工具（如 `Qwen-Image 2.1`，Phase 2 可选增强）
+2. **本地运行环境要求**：Python 3.10+、`playwright`（无需下载 Chromium，自动复用员工本机自带的 Microsoft Edge / Google Chrome）。
+3. **一键运行自动化测试**：
+   ```powershell
+   python tests/test_step1_renderer.py
+   python tests/test_step2_template_engine.py
+   python tests/test_step3_patch_engine.py
+   python tests/test_phase1_5_upgrades.py
+   python tests/test_phase2_visual_pack.py
+   python tests/run_e2e_suite.py
+   ```

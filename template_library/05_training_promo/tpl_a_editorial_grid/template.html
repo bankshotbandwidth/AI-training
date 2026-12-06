@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪AI赋能实战训练营培训宣传海报（纯前端现代学院派瑞士风）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", sans-serif;
+      --font-mono: "Consolas", "Bahnschrift", monospace;
+    }
+    html, body {
+      width: 1080px; margin: 0; padding: 0; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased; font-family: var(--font-sans);
+    }
+    .poster-canvas {
+      position: relative; width: 1080px; height: 1920px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: #F6F7FA; color: #0B192C;
+      padding: 54px 62px 50px;
+    }
+    .bg-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-size: 90px 90px;
+      background-image:
+        linear-gradient(to right, rgba(11, 25, 44, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(11, 25, 44, 0.055) 1px, transparent 1px);
+    }
+    .grain-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.035; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Top Academic Masthead */
+    .mast {
+      position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 22px; border-bottom: 3px solid #0B192C;
+    }
+    .mast-left { font-size: 21px; font-weight: 800; color: #0B192C; letter-spacing: 0.06em; }
+    .mast-left b { color: #D61F2C; font-family: "Bahnschrift", sans-serif; font-size: 32px; letter-spacing: 0.14em; margin-right: 12px; }
+    .camp-badge {
+      background: #0B192C; color: #FFFFFF; font-family: var(--font-mono);
+      font-size: 17px; font-weight: 700; padding: 9px 20px; letter-spacing: 0.14em;
+    }
+
+    /* Bold Blue Hero Band */
+    .hero-banner {
+      position: relative; z-index: 5;
+      background: linear-gradient(135deg, #003E9C 0%, #0052D9 62%, #0B192C 100%);
+      color: #FFFFFF; padding: 42px 44px; border-radius: 20px;
+      display: grid; grid-template-columns: 1.38fr 0.62fr; gap: 20px; align-items: center;
+      margin-top: 22px; overflow: hidden;
+    }
+    .hb-kicker {
+      font-family: var(--font-mono); font-size: 16px; font-weight: 700;
+      letter-spacing: 0.24em; color: #7DD3FC; margin-bottom: 14px;
+    }
+    .hb-h1 {
+      font-size: 74px; font-weight: 900; line-height: 1.1; margin-bottom: 16px; color: #FFFFFF;
+    }
+    .hb-h1 span { color: #FDE047; }
+    .hb-sub { font-size: 22px; line-height: 1.55; color: #DBEAFE; }
+
+    /* KPI Strip */
+    .kpi-strip {
+      position: relative; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 18px; margin: 20px 0;
+    }
+    .kpi-cell {
+      background: #FFFFFF; border: 1.5px solid #D8E1EE; border-radius: 14px; padding: 20px 24px;
+      display: flex; align-items: baseline; gap: 12px;
+    }
+    .kpi-num { font-family: "Bahnschrift", sans-serif; font-size: 46px; font-weight: 900; color: #0052D9; line-height: 1; }
+    .kpi-txt { font-size: 19px; font-weight: 700; color: #1E293B; }
+
+    /* 4 Course Modules */
+    .course-sec { position: relative; z-index: 5; }
+    .sec-hd {
+      display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px;
+    }
+    .sec-hd h2 { font-size: 26px; font-weight: 900; color: #0B192C; letter-spacing: 0.06em; }
+    .sec-hd span { font-family: var(--font-mono); font-size: 16px; color: #64748B; letter-spacing: 0.14em; }
+
+    .mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .mod-card {
+      background: #FFFFFF; border: 1.5px solid #D8E1EE; border-left: 6px solid #0052D9;
+      border-radius: 14px; padding: 24px 26px;
+    }
+    .mod-card.accent { border-left-color: #D61F2C; }
+    .mod-tag {
+      font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: #0052D9;
+      letter-spacing: 0.14em; margin-bottom: 8px;
+    }
+    .mod-card.accent .mod-tag { color: #D61F2C; }
+    .mod-title { font-size: 26px; font-weight: 800; color: #0B192C; margin-bottom: 10px; }
+    .mod-desc { font-size: 19.5px; line-height: 1.58; color: #475569; }
+
+    /* Audience & Cert Bar */
+    .cert-bar {
+      position: relative; z-index: 5; background: #EAF1FF; border: 1.5px solid #BFDBFE;
+      border-radius: 14px; padding: 20px 28px; display: flex; justify-content: space-between; align-items: center;
+      margin: 18px 0;
+    }
+    .cert-item { font-size: 20px; font-weight: 700; color: #0B192C; }
+    .cert-item b { color: #0052D9; }
+
+    /* Footer with QR */
+    .train-footer {
+      position: relative; z-index: 5; background: #0B192C; color: #FFFFFF;
+      border-radius: 18px; padding: 26px 34px; display: grid; grid-template-columns: 1fr auto;
+      gap: 28px; align-items: center;
+    }
+    .tf-h3 { font-size: 27px; font-weight: 900; margin-bottom: 8px; color: #FFFFFF; }
+    .tf-p { font-size: 19.5px; line-height: 1.6; color: #CBD5E1; }
+    .tf-p b { color: #FDE047; }
+    .tf-qr { width: 124px; height: 124px; background: #FFFFFF; padding: 8px; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas">
+    <div class="bg-grid"></div>
+    <div class="grain-overlay"></div>
+
+    <!-- 1. Header -->
+    <header class="mast">
+      <div class="mast-left"><b>BYD</b> 比亚迪大学 × 大数据管理部联合出品</div>
+      <div class="camp-badge">AI EMPOWERMENT // 2026</div>
+    </header>
+
+    <!-- 2. Bold Academy Hero -->
+    <section class="hero-banner">
+      <div>
+        <div class="hb-kicker">BYD ENGINEERING CULTURE · HANDS-ON BOOTCAMP</div>
+        <h1 class="hb-h1">全员 AI 办公<br><span>实战赋能</span>训练营</h1>
+        <p class="hb-sub">践行「技术为王，创新为本」——从零掌握大模型提示词工程、数据分析与个人效率工具开发。</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <svg width="248" height="248" viewBox="0 0 248 248" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="124,18 222,74 222,174 124,230 26,174 26,74" fill="rgba(255,255,255,0.07)" stroke="#7DD3FC" stroke-width="2"/>
+          <polygon points="124,52 190,90 190,158 124,196 58,158 58,90" fill="rgba(253,224,71,0.14)" stroke="#FDE047" stroke-width="2"/>
+          <line x1="124" y1="18" x2="124" y2="230" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+          <line x1="26" y1="74" x2="222" y2="174" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+          <line x1="222" y1="74" x2="26" y2="174" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+          <circle cx="124" cy="124" r="22" fill="#FDE047"/>
+          <circle cx="124" cy="124" r="8" fill="#0B192C"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. KPI Strip -->
+    <section class="kpi-strip">
+      <div class="kpi-cell"><span class="kpi-num">4大</span><span class="kpi-txt">核心实战模块</span></div>
+      <div class="kpi-cell"><span class="kpi-num">12h</span><span class="kpi-txt">高密度案例精讲</span></div>
+      <div class="kpi-cell"><span class="kpi-num">100%</span><span class="kpi-txt">内网真机实操</span></div>
+    </section>
+
+    <!-- 4. Course Modules -->
+    <section class="course-sec">
+      <div class="sec-hd">
+        <h2>四大进阶课程体系</h2>
+        <span>CURRICULUM // MODULE 01 - 04</span>
+      </div>
+      <div class="mod-grid">
+        <div class="mod-card">
+          <div class="mod-tag">MODULE 01 // PROMPT</div>
+          <h3 class="mod-title">结构化提示词与文档精读</h3>
+          <p class="mod-desc">攻克长报告提炼、会议纪要生成、制度比对与多语种商务翻译，让文字产出效率提升 5 倍。</p>
+        </div>
+        <div class="mod-card">
+          <div class="mod-tag">MODULE 02 // DATA</div>
+          <h3 class="mod-title">零代码智能数据分析可视化</h3>
+          <p class="mod-desc">用自然语言直接清洗 Excel 台账、定位经营异常指标并自动输出管理层汇报级统计图表。</p>
+        </div>
+        <div class="mod-card accent">
+          <div class="mod-tag">MODULE 03 // SKILL</div>
+          <h3 class="mod-title">部门专属办公 Skill 定制</h3>
+          <p class="mod-desc">基于集团桌面智能体，手把手沉淀团队高频 SOP（海报生成、周报汇总、合规初审）。</p>
+        </div>
+        <div class="mod-card">
+          <div class="mod-tag">MODULE 04 // SAFETY</div>
+          <h3 class="mod-title">企业级 AI 安全与合规实务</h3>
+          <p class="mod-desc">掌握内网脱敏规范、幻觉事实核验与版权红线，做到高效率与零风险并重。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Certification & Target -->
+    <section class="cert-bar">
+      <div class="cert-item"><b>面向对象：</b>全集团职能、研发及管理骨干</div>
+      <div class="cert-item"><b>结业权益：</b>计入年度学分 + 获颁「AI 效率认证证书」</div>
+    </section>
+
+    <!-- 6. Registration Footer -->
+    <footer class="train-footer">
+      <div>
+        <h3 class="tf-h3">2026年12月24日正式开营 · 限额火热报名中</h3>
+        <p class="tf-p">授课形式：<b>坪山总部线下工作坊 + 比亚迪学习平台同步直播</b><br>扫码立即锁定席位，入营即领《企业 AI 提效实战百例手册》</p>
+      </div>
+      <div class="tf-qr">
+        <img src="./assets/qr.svg" alt="培训报名二维码" style="width:100%;height:100%;display:block;">
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

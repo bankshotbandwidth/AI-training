@@ -1,0 +1,327 @@
+{
+  "version": "2.1.0",
+  "target_per_scenario": 5,
+  "currently_available": 40,
+  "heroes": [
+    {
+      "id": "sc01_01",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_01.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "未来总部白银红流线建筑"
+    },
+    {
+      "id": "sc01_02",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_02.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暗黑电光青AI芯片晶格"
+    },
+    {
+      "id": "sc01_03",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_03.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "瑞士纯白折纸与先锋红光刃"
+    },
+    {
+      "id": "sc01_04",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_04.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晨曦银白跨海大桥全球视野"
+    },
+    {
+      "id": "sc01_05",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_05.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暗黑钛金同心环与红宝石核"
+    },
+    {
+      "id": "sc02_01",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_01.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "珠光白晶透蓝红跃升光桥"
+    },
+    {
+      "id": "sc02_02",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晨光天青通透玻璃成长阶梯"
+    },
+    {
+      "id": "sc02_03",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_03.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深蓝青金双光轨交汇融合"
+    },
+    {
+      "id": "sc02_04",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_04.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅灰亚克力几何积木协同"
+    },
+    {
+      "id": "sc02_05",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_05.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深靛蓝银白星轨工程节点"
+    },
+    {
+      "id": "sc03_01",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_01.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深海蓝青光纤波与磨砂玻璃环"
+    },
+    {
+      "id": "sc03_02",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "极简浅灰现代穹顶建筑光影"
+    },
+    {
+      "id": "sc03_03",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_03.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "曜石大会舞台光束与玻璃声波"
+    },
+    {
+      "id": "sc03_04",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_04.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "极光青蓝流体玻璃球体阵列"
+    },
+    {
+      "id": "sc03_05",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_05.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暖金炭黑极简时间刻度圆环"
+    },
+    {
+      "id": "sc04_01",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_01.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "玄黑香槟鎏金流动丝绸星尘"
+    },
+    {
+      "id": "sc04_02",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "东方新中式水墨远山与鎏金线"
+    },
+    {
+      "id": "sc04_03",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_03.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深蓝丝绒水晶棱镜与银白星芒"
+    },
+    {
+      "id": "sc04_04",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_04.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "尊贵酒红丝绸浪潮与金线光弧"
+    },
+    {
+      "id": "sc04_05",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_05.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "象牙白大理石浮雕与玫瑰金拱"
+    },
+    {
+      "id": "sc05_01",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_01.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深靛蓝光棱玻璃蓝金折射"
+    },
+    {
+      "id": "sc05_02",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "清新薄荷青纯白透明几何阶梯"
+    },
+    {
+      "id": "sc05_03",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_03.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深海蓝发光神经网络水晶光球"
+    },
+    {
+      "id": "sc05_04",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_04.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "包豪斯深蓝琥珀几何阶梯光柱"
+    },
+    {
+      "id": "sc05_05",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_05.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "奶白影棚透明水晶罗盘金针"
+    },
+    {
+      "id": "sc06_01",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_01.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "曜石棱镜与发光青蓝AI立方核"
+    },
+    {
+      "id": "sc06_02",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "银白液态水银流体与科技蓝环"
+    },
+    {
+      "id": "sc06_03",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_03.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深空黑红蓝激光地平线折射"
+    },
+    {
+      "id": "sc06_04",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_04.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "等距悬浮磨砂玻璃卡片霓虹边"
+    },
+    {
+      "id": "sc06_05",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_05.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暗黑拉丝金属能量环蓝金光晕"
+    },
+    {
+      "id": "sc07_01",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_01.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "拉丝钛金3D几何盾牌琥珀核"
+    },
+    {
+      "id": "sc07_02",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "冷白陶瓷与深海蓝玻璃安全盾"
+    },
+    {
+      "id": "sc07_03",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_03.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深海军蓝加密光学晶格激光线"
+    },
+    {
+      "id": "sc07_04",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_04.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暗黑工业红黄警示几何光栅"
+    },
+    {
+      "id": "sc07_05",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_05.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深墨绿钛银精密保险库圆环"
+    },
+    {
+      "id": "sc08_01",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_01.jpg",
+      "tone": "dark",
+      "slot_style": "framed_cutout",
+      "style_tag": "炽烈红橙电光青拉丝钛金赛道"
+    },
+    {
+      "id": "sc08_02",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "framed_cutout",
+      "style_tag": "暖白多巴胺红青黄活力流体"
+    },
+    {
+      "id": "sc08_03",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_03.jpg",
+      "tone": "dark",
+      "slot_style": "framed_cutout",
+      "style_tag": "赛博深蓝紫全息赛道疾驰光带"
+    },
+    {
+      "id": "sc08_04",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_04.jpg",
+      "tone": "dark",
+      "slot_style": "framed_cutout",
+      "style_tag": "炽烈中国红液态丝绸流金光带"
+    },
+    {
+      "id": "sc08_05",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_05.jpg",
+      "tone": "light",
+      "slot_style": "framed_cutout",
+      "style_tag": "阳光森林绿玻璃棱镜自然光影"
+    }
+  ]
+}

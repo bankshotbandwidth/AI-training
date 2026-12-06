@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>比亚迪集团年度数智化创新峰会邀请函</title>
+  <style>
+/* ==========================================================================
+   BYD Enterprise Poster Craft Design System (100% Offline, Zero CDN)
+   Inspired by Swiss International Style, Apple Bento & Editorial Graphic Design
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
+  --font-kai: "SimKai", "KaiTi", serif;
+  --font-mono: "Consolas", "Bahnschrift", monospace;
+}
+
+html, body {
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-family: var(--font-sans);
+}
+
+/* Standard Poster Canvas Sizes */
+.poster-canvas {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-canvas.fixed-9-16 {
+  height: 1920px;
+}
+
+.poster-canvas.fixed-3-4 {
+  min-height: 1440px;
+  height: 1440px;
+}
+
+.poster-canvas.auto-long {
+  min-height: 1920px;
+  height: auto;
+}
+
+/* 1. Film / Paper Grain Texture Overlay (Eliminates flat digital look) */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* 2. Precision Swiss Architectural Grid Background */
+.bg-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 90px 90px;
+  background-image:
+    linear-gradient(to right, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+}
+
+.bg-dot-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dot-color, rgba(255, 255, 255, 0.12)) 1.2px, transparent 1.2px);
+}
+
+/* 3. Editorial Corner Registration Marks (+) */
+.reg-mark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+.reg-mark::before, .reg-mark::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  opacity: 0.45;
+}
+.reg-mark::before { top: 8px; left: 0; width: 18px; height: 1.5px; }
+.reg-mark::after  { top: 0; left: 8px; width: 1.5px; height: 18px; }
+.reg-tl { top: 36px; left: 36px; }
+.reg-tr { top: 36px; right: 36px; }
+.reg-bl { bottom: 36px; left: 36px; }
+.reg-br { bottom: 36px; right: 36px; }
+
+/* 4. Bleed Hollow Typographic Watermark */
+.bleed-watermark {
+  position: absolute;
+  font-family: "Bahnschrift", "Impact", sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--watermark-stroke, rgba(255, 255, 255, 0.07));
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* 5. Hairline Luminous Bento Card */
+.bento-glass {
+  position: relative;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+/* 6. Constructivist Hazard Stripe Bar */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFB800,
+    #FFB800 18px,
+    #0B1320 18px,
+    #0B1320 36px
+  );
+}
+
+/* 7. Monospace Editorial Eyebrow / Tag */
+.eyebrow-mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 8. QR Footer Box Helper */
+.qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
+.qr-frame svg, .qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+</style>
+  <style>
+    .luxury-invite {
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(212, 175, 106, 0.16) 0%, rgba(212, 175, 106, 0) 58%),
+        radial-gradient(ellipse at 50% 95%, rgba(184, 142, 74, 0.12) 0%, rgba(184, 142, 74, 0) 50%),
+        #0E0D0B;
+      color: #F5EFE6;
+      padding: 46px;
+    }
+
+    /* Double Hairline Ceremonial Gold Frame */
+    .gold-outer-frame {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      border: 1.5px solid rgba(229, 195, 132, 0.48);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .gold-inner-frame {
+      flex: 1;
+      border: 1px solid rgba(229, 195, 132, 0.22);
+      padding: 52px 62px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Corner Ornaments */
+    .corner-orn {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #E5C384;
+      border-style: solid;
+    }
+    .c-tl { top: 18px; left: 18px; border-width: 2px 0 0 2px; }
+    .c-tr { top: 18px; right: 18px; border-width: 2px 2px 0 0; }
+    .c-bl { bottom: 18px; left: 18px; border-width: 0 0 2px 2px; }
+    .c-br { bottom: 18px; right: 18px; border-width: 0 2px 2px 0; }
+
+    .inv-top-brand {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: #D8B77B;
+    }
+
+    .celestial-emblem {
+      margin: 8px 0 4px;
+    }
+
+    .inv-en {
+      font-family: "Noto Serif", "Georgia", serif;
+      font-size: 20px;
+      letter-spacing: 0.42em;
+      color: #C7A972;
+      margin-bottom: 14px;
+    }
+
+    .inv-main-title {
+      font-family: var(--font-serif);
+      font-size: 78px;
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #FFF6E0 0%, #E7C687 48%, #B98E48 100%);
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .inv-subtitle {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: #E6DAC8;
+    }
+
+    .gold-rule {
+      width: 180px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #E5C384, transparent);
+      margin: 22px auto;
+    }
+
+    /* Letter Body */
+    .letter-box {
+      width: 100%;
+      max-width: 780px;
+      text-align: left;
+      background: rgba(229, 195, 132, 0.045);
+      border-top: 1px solid rgba(229, 195, 132, 0.24);
+      border-bottom: 1px solid rgba(229, 195, 132, 0.24);
+      padding: 32px 40px;
+    }
+    .salutation {
+      font-size: 26px;
+      font-weight: 700;
+      color: #F2D7A1;
+      margin-bottom: 16px;
+      letter-spacing: 0.06em;
+    }
+    .letter-p {
+      font-size: 22px;
+      line-height: 1.82;
+      color: #DDD3C4;
+      text-indent: 2em;
+    }
+    .sign-off {
+      text-align: right;
+      margin-top: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #E5C384;
+      letter-spacing: 0.1em;
+    }
+
+    /* 3 Pillar Highlights */
+    .pillars {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .pillar-item {
+      border: 1px solid rgba(229, 195, 132, 0.25);
+      padding: 18px 16px;
+      background: rgba(14, 13, 11, 0.55);
+    }
+    .pillar-no {
+      font-family: "Georgia", serif;
+      font-style: italic;
+      font-size: 20px;
+      color: #E5C384;
+      margin-bottom: 6px;
+    }
+    .pillar-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #FAF5EC;
+      margin-bottom: 4px;
+    }
+    .pillar-desc {
+      font-size: 17px;
+      color: #A89E8E;
+    }
+
+    /* Info + RSVP QR Footer */
+    .rsvp-footer {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 32px;
+      text-align: left;
+      padding-top: 22px;
+      border-top: 1px solid rgba(229, 195, 132, 0.3);
+    }
+    .info-line {
+      font-size: 22px;
+      line-height: 1.75;
+      color: #EAE0D2;
+    }
+    .info-line span {
+      color: #E5C384;
+      font-weight: 700;
+      display: inline-block;
+      width: 112px;
+    }
+    .rsvp-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .rsvp-qr {
+      width: 132px;
+      height: 132px;
+      background: #FAF5EC;
+      padding: 9px;
+      border: 2px solid #E5C384;
+    }
+    .rsvp-caption {
+      font-size: 16px;
+      letter-spacing: 0.14em;
+      color: #E5C384;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-canvas fixed-9-16 luxury-invite">
+    <div class="grain-overlay"></div>
+
+    <div class="gold-outer-frame">
+      <div class="gold-inner-frame">
+        <div class="corner-orn c-tl"></div>
+        <div class="corner-orn c-tr"></div>
+        <div class="corner-orn c-bl"></div>
+        <div class="corner-orn c-br"></div>
+
+        <!-- 1. Brand -->
+        <div class="inv-top-brand">BYD GROUP · 比亚迪集团大数据管理部</div>
+
+        <!-- 2. Parametric Gold Starburst Emblem (Pure SVG) -->
+        <div class="celestial-emblem">
+          <svg width="210" height="210" viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF2D2"/>
+                <stop offset="50%" stop-color="#E5C384"/>
+                <stop offset="100%" stop-color="#9E7638"/>
+              </linearGradient>
+            </defs>
+            <circle cx="105" cy="105" r="92" fill="none" stroke="url(#goldLine)" stroke-width="1.2" opacity="0.7"/>
+            <circle cx="105" cy="105" r="68" fill="none" stroke="url(#goldLine)" stroke-width="1" stroke-dasharray="4 5" opacity="0.65"/>
+            <line x1="105" y1="4" x2="105" y2="206" stroke="url(#goldLine)" stroke-width="1.2" opacity="0.55"/>
+            <line x1="4" y1="105" x2="206" y2="105" stroke="url(#goldLine)" stroke-width="1.2" opacity="0.55"/>
+            <line x1="34" y1="34" x2="176" y2="176" stroke="url(#goldLine)" stroke-width="1" opacity="0.4"/>
+            <line x1="176" y1="34" x2="34" y2="176" stroke="url(#goldLine)" stroke-width="1" opacity="0.4"/>
+            <polygon points="105,36 121,89 174,105 121,121 105,174 89,121 36,105 89,89" fill="url(#goldLine)"/>
+            <circle cx="105" cy="105" r="10" fill="#0E0D0B"/>
+            <circle cx="105" cy="105" r="4.5" fill="#FFF2D2"/>
+          </svg>
+        </div>
+
+        <!-- 3. Ceremonial Title -->
+        <div>
+          <div class="inv-en">INVITATION · 2026 SUMMIT</div>
+          <h1 class="inv-main-title">数智领航 · 智创未来<br>年度AI创新峰会</h1>
+          <div class="inv-subtitle">暨集团优秀人工智能落地项目表彰盛典</div>
+          <div class="gold-rule"></div>
+        </div>
+
+        <!-- 4. Formal Invitation Copy -->
+        <div class="letter-box">
+          <div class="salutation">尊贵的各事业部领导与技术同仁：</div>
+          <p class="letter-p">岁聿云暮，智启新章。过去一年，数据与大模型技术深入比亚迪研、产、供、销、服全价值链，涌现出一批极具标杆价值的智能体创新实践。谨定于深圳全球总部隆重举行年度数智化创新峰会，诚邀您拨冗莅临，共鉴集团 AI 前沿成果，共绘智能办公与工业智造新蓝图。</p>
+          <div class="sign-off">比亚迪集团 · 大数据管理部 敬邀</div>
+        </div>
+
+        <!-- 5. 3 Summit Pillars -->
+        <div class="pillars">
+          <div class="pillar-item">
+            <div class="pillar-no">Chapter I</div>
+            <div class="pillar-name">年度战略发布</div>
+            <div class="pillar-desc">集团大模型底座2.0揭幕</div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-no">Chapter II</div>
+            <div class="pillar-name">十佳项目表彰</div>
+            <div class="pillar-desc">跨事业部标杆案例授牌</div>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-no">Chapter III</div>
+            <div class="pillar-name">巅峰圆桌论道</div>
+            <div class="pillar-desc">首席科学家共话Agent未来</div>
+          </div>
+        </div>
+
+        <!-- 6. Time / Location / RSVP -->
+        <footer class="rsvp-footer">
+          <div>
+            <p class="info-line"><span>盛典时间</span>2026年12月28日（周一）14:00 - 18:00</p>
+            <p class="info-line"><span>盛典地点</span>深圳坪山总部 · 礼宾楼一楼大宴会厅</p>
+            <p class="info-line"><span>着装建议</span>商务正装 / 集团工装（凭电子回执入场）</p>
+          </div>
+          <div class="rsvp-qr-wrap">
+            <div class="rsvp-qr">
+              <img src="./assets/qr.svg" alt="参会回执二维码" style="width:100%;height:100%;display:block;">
+            </div>
+            <span class="rsvp-caption">扫码确认出席席位</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
