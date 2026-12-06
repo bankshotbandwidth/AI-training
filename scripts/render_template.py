@@ -158,7 +158,7 @@ def build_qr_block(qrcode_cfg: dict, fg_color: str = "#111315") -> str:
     if not qrcode_cfg or not qrcode_cfg.get("enabled"):
         return ""
     src_type = qrcode_cfg.get("source_type", "url")
-    val = (qrcode_cfg.get("value") or "").strip()
+    val = (qrcode_cfg.get("value") or qrcode_cfg.get("url") or "").strip()
     caption = esc(qrcode_cfg.get("caption", "扫码查看详情"))
     if not val:
         return ""
@@ -230,7 +230,7 @@ def parametric_svg_for_scenario(scenario_id: str, accent: str, accent2: str) -> 
 
 
 def render_state_to_html(state: dict) -> str:
-    scenario_id = state.get("scenario_id", "01_external_recruitment")
+    scenario_id = state.get("scenario_id") or state.get("scenario") or "01_external_recruitment"
     prof = dict(SCENARIO_PROFILES.get(scenario_id, SCENARIO_PROFILES["01_external_recruitment"]))
 
     # Apply theme token overrides
@@ -245,13 +245,17 @@ def render_state_to_html(state: dict) -> str:
     badge = esc(brand.get("badge", ""))
 
     content = state.get("content") or {}
-    kicker = esc(content.get("kicker", ""))
+    kicker = esc(content.get("kicker") or content.get("eyebrow") or "")
     title = esc(content.get("title", ""))
     subtitle = esc(content.get("subtitle", ""))
-    tags = content.get("tags") or []
+    tags = content.get("tags") or content.get("meta_tags") or []
     meta_items = content.get("meta_items") or []
     list_items = content.get("list_items") or []
-    footer_info = content.get("footer") or {}
+    footer_info = content.get("footer") or (
+        {"title": content.get("footer_title", ""), "lines": content.get("footer_lines") or []}
+        if (content.get("footer_title") or content.get("footer_lines"))
+        else {}
+    )
 
     # Dynamic canvas height decision
     height_mode = (state.get("canvas") or {}).get("height_mode", "auto")
