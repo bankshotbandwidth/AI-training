@@ -1,7 +1,7 @@
 {
-  "version": "2.2.0-editorial",
-  "target_per_scenario": 5,
-  "currently_available": 40,
+  "version": "2.3.0-bright-80",
+  "target_per_scenario": 10,
+  "currently_available": 80,
   "heroes": [
     {
       "id": "sc01_01",
@@ -44,6 +44,46 @@
       "style_tag": "暖白艺术纸午后百叶窗光影"
     },
     {
+      "id": "sc01_06",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晨光暖白现代园区玻璃中庭摄影"
+    },
+    {
+      "id": "sc01_07",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "瑞士暖白艺术纸与朱红折面雕塑"
+    },
+    {
+      "id": "sc01_08",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "天蓝暖白纸飞机跃升扁平插画"
+    },
+    {
+      "id": "sc01_09",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "苹果风浅灰白冰蓝丝滑流体光面"
+    },
+    {
+      "id": "sc01_10",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "北欧阳光窗台咖啡笔记本静物摄影"
+    },
+    {
       "id": "sc02_01",
       "scenario": "02_internal_recruitment",
       "file": "02_internal_recruitment/hero_01.jpg",
@@ -82,6 +122,46 @@
       "tone": "light",
       "slot_style": "top_feather",
       "style_tag": "包豪斯暖灰纸张几何色块拼贴"
+    },
+    {
+      "id": "sc02_06",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅天蓝磨砂白3D玻璃跃升积木"
+    },
+    {
+      "id": "sc02_07",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖阳现代开放式原木协作空间摄影"
+    },
+    {
+      "id": "sc02_08",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "象牙白孔版印刷钴蓝珊瑚阶梯插画"
+    },
+    {
+      "id": "sc02_09",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "纯白陶瓷拱门走廊淡蓝光带摄影"
+    },
+    {
+      "id": "sc02_10",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "马卡龙蓝白淡杏柔光丝绸轻波纹"
     },
     {
       "id": "sc03_01",
@@ -124,6 +204,46 @@
       "style_tag": "深藏青哑光建筑斜光极简肌理"
     },
     {
+      "id": "sc03_06",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "现代艺术馆天窗阶梯报告厅摄影"
+    },
+    {
+      "id": "sc03_07",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅雾蓝纯白百叶窗秩序光影摄影"
+    },
+    {
+      "id": "sc03_08",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅米白商务峰会声波节点扁平插画"
+    },
+    {
+      "id": "sc03_09",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "苹果风银白淡紫蓝磨砂玻璃层叠"
+    },
+    {
+      "id": "sc03_10",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖白大理石与香槟金细线极简雕塑"
+    },
+    {
       "id": "sc04_01",
       "scenario": "04_invitation",
       "file": "04_invitation/hero_01.jpg",
@@ -162,6 +282,46 @@
       "tone": "light",
       "slot_style": "top_feather",
       "style_tag": "象牙白大理石浮雕与玫瑰金拱"
+    },
+    {
+      "id": "sc04_06",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "月白宣纸青绿浅墨云山金箔线"
+    },
+    {
+      "id": "sc04_07",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晨曦香槟金与奶白真丝绸缎浪潮"
+    },
+    {
+      "id": "sc04_08",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "象牙白浮雕拱门午后橄榄枝光影"
+    },
+    {
+      "id": "sc04_09",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "珍珠白与淡玫瑰金立体折扇微浮雕"
+    },
+    {
+      "id": "sc04_10",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "清雅浅青瓷釉面细金涟漪光影"
     },
     {
       "id": "sc05_01",
@@ -204,6 +364,46 @@
       "style_tag": "孔版印刷靛蓝暖橙几何阶梯"
     },
     {
+      "id": "sc05_06",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "明亮落地窗原木现代培训教室摄影"
+    },
+    {
+      "id": "sc05_07",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖米白陶瓷与蓝橙阶梯玻璃静物"
+    },
+    {
+      "id": "sc05_08",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "象牙白书页灵感灯泡学院扁平插画"
+    },
+    {
+      "id": "sc05_09",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "北欧橡木图书馆清晨斜阳阅览角"
+    },
+    {
+      "id": "sc05_10",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "淡天蓝奶白折纸云朵柔和渐变"
+    },
+    {
       "id": "sc06_01",
       "scenario": "06_product_launch",
       "file": "06_product_launch/hero_01.jpg",
@@ -242,6 +442,46 @@
       "tone": "dark",
       "slot_style": "top_feather",
       "style_tag": "暗黑极简丝绸柔光渐变底纹"
+    },
+    {
+      "id": "sc06_06",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "苹果风纯白珍珠银冰川蓝流体曲面"
+    },
+    {
+      "id": "sc06_07",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅灰白棚拍三层悬浮磨砂玻璃卡片"
+    },
+    {
+      "id": "sc06_08",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅银白拉丝铝合金与玻璃圆环雕塑"
+    },
+    {
+      "id": "sc06_09",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅云白科技蓝薄荷青数据波浪构成"
+    },
+    {
+      "id": "sc06_10",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晨曦浅蓝紫珍珠白丝滑全息光带"
     },
     {
       "id": "sc07_01",
@@ -284,6 +524,46 @@
       "style_tag": "沉稳深海军蓝哑光几何折光"
     },
     {
+      "id": "sc07_06",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "纯白陶瓷与深海蓝水晶盾牌静物"
+    },
+    {
+      "id": "sc07_07",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅灰白对称建筑廊柱秩序摄影"
+    },
+    {
+      "id": "sc07_08",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅米白蓝黄锁扣盾牌权威扁平插画"
+    },
+    {
+      "id": "sc07_09",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "瑞士冷白纸纹蓝红秩序准星构成"
+    },
+    {
+      "id": "sc07_10",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "冷白磨砂玻璃淡青蜂巢结构微距"
+    },
+    {
       "id": "sc08_01",
       "scenario": "08_event_recruitment",
       "file": "08_event_recruitment/hero_01.jpg",
@@ -322,6 +602,46 @@
       "tone": "light",
       "slot_style": "framed_cutout",
       "style_tag": "阳光森林绿玻璃棱镜自然光影"
+    },
+    {
+      "id": "sc08_06",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "framed_cutout",
+      "style_tag": "阳光蓝天现代园区草坪艺术装置"
+    },
+    {
+      "id": "sc08_07",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "framed_cutout",
+      "style_tag": "暖白多巴胺丝带礼花星星扁平插画"
+    },
+    {
+      "id": "sc08_08",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "framed_cutout",
+      "style_tag": "浅奶白3D黏土奖杯跑道几何小球"
+    },
+    {
+      "id": "sc08_09",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "framed_cutout",
+      "style_tag": "暖米白秋日银杏金晴空蓝水彩插画"
+    },
+    {
+      "id": "sc08_10",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "framed_cutout",
+      "style_tag": "纯白墙面日光玻璃棱镜彩虹光斑"
     }
   ]
 }

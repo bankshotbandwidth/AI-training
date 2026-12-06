@@ -1,14 +1,14 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
 > **新手同事与部署同学推荐先看**：
-> - **8 大场景成品海报作品集（24 张实测成品直览）**：[examples/README.md](examples/README.md)
+> - **8 大场景成品海报作品集（40 张实测成品直览）**：[examples/README.md](examples/README.md)
 > - **内部部署与集成清单（上线要改哪几处）**：[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
 > - **在线通俗图文讲解版（含 Mermaid 全流程图）**：[docs/SKILL_GUIDE.md](docs/SKILL_GUIDE.md)
 > - **离线交互式网页讲解版（浏览器双击即看，纯内网可用）**：[docs/SKILL_GUIDE.html](docs/SKILL_GUIDE.html)
 
 面向企业内部桌面智能体打造的**纯内网离线办公海报制作 Skill**，采用 **「一套共享底座 + 可插拔双视觉内核」** 架构：
 - **内核 A（纯前端平面构成引擎）**：融合业界顶尖前端/画布设计 Skill 思路，内置 4 款免费商用离线展示字体、5 大办公画幅与 10 大乐高信息积木，零外部生图依赖、秒级出图；
-- **内核 B（防御型生图视觉包）**：内置 **8 大场景 × 5 种设计师级风格 = 40 张**无字无水印离线精选底图（总计仅 `12.7 MB`），通过 `top_feather` / `side_feather` / `framed_cutout` 三种防御式视窗挂载，并支持可选实时生图与自动熔断降级。
+- **内核 B（防御型生图视觉包）**：内置 **8 大场景 × 10 种设计师级风格 = 80 张**无字无水印离线精选底图（以浅色明亮、建筑实景、扁平插画、丝绸陶瓷等现代高质感为主，总计仅 `21.4 MB`），通过 `top_feather` / `side_feather` / `framed_cutout` 三种防御式视窗挂载，并支持可选实时生图与自动熔断降级。
 
 ---
 
@@ -39,7 +39,7 @@
 │   └── font_loader.py               # 本地免费商用展示字体自动扫描挂载器
 ├── assets/
 │   ├── fonts/                       # 内置 4 款 SIL OFL 1.1 免费商用离线展示字体
-│   ├── curated_heroes/              # 40 张（8 场景 × 5 风格）离线精选无字底图 + manifest.json
+│   ├── curated_heroes/              # 80 张（8 场景 × 10 风格）离线精选无字底图 + manifest.json
 │   └── css/poster-craft.css         # 平面质感基础样式参考
 ├── template_library/                # 8 大场景 × 16 套自包含示范模板、预览图与选版 picker.png
 └── tests/                           # 单元测试、Phase 1.5/2 测试、端到端套件与 50 条黄金评测集

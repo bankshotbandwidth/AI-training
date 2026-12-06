@@ -40,7 +40,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
        ```markdown
        ![<场景名>选版速览](<SKILL_ROOT>/template_library/<scenario_id>/picker.png)
        ```
-       提示用户：“请回复编号 **`1~6`** 选用对应风格（`1` 为纯前端高定版，`2~6` 对应 `assets/curated_heroes/manifest.json` 中该场景的 5 款精选底图），或回复 **`0` / 自定义风格描述** 让我为您自由定制设计。”
+       提示用户：“请回复编号 **`1~6`** 选用速览卡风格（`1` 为纯前端高定版，`2~6` 对应精选底图），或直接指定 `assets/curated_heroes/manifest.json` 中该场景全部 **10 款离线精选底图**（含 `hero_06~hero_10` 浅色高质感扩展包），或回复 **`0` / 自定义风格描述** 让我为您自由定制设计。”
      - 若属于长尾 `custom` 场景或用户已明确说“不用模板，直接按 XXX 风格帮我设计”：直接进入分支 B。
 
 ---
@@ -49,7 +49,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 
 #### 分支 A：参数化模板引擎（用户选定模板）
 1. 组装标准 `poster_state.json` 写入 `workspace/<session_id>/poster_state.json`；
-2. 若用户选择了 Phase 2 生图视觉风（`visual_kernel = "hybrid_ai_visual"`），直接查阅 `assets/curated_heroes/manifest.json`（内置 **8 大场景 × 5 种风格 = 40 张**离线精选无字底图，按 `scenario` + `tone` 匹配）并按 `references/hybrid-ai-visual-spec.md` 以防御式视窗挂载（0 等待、100% 稳定）；
+2. 若用户选择了 Phase 2 生图视觉风（`visual_kernel = "hybrid_ai_visual"`），直接查阅 `assets/curated_heroes/manifest.json`（内置 **8 大场景 × 10 种风格 = 80 张**离线精选无字底图，含大量浅色阳光/建筑/扁平插画/丝绸陶瓷高质感底图，按 `scenario` + `tone` 匹配）并按 `references/hybrid-ai-visual-spec.md` 以防御式视窗挂载（0 等待、100% 稳定）；
 3. 执行参数化渲染与会话快照落盘：
    ```powershell
    python scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2
