@@ -1,12 +1,13 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
-> **新手同事推荐先看**：
+> **新手同事与部署同学推荐先看**：
+> - **内部部署与集成清单（上线要改哪几处）**：[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
 > - **在线通俗图文讲解版（含 Mermaid 全流程图）**：[docs/SKILL_GUIDE.md](docs/SKILL_GUIDE.md)
 > - **离线交互式网页讲解版（浏览器双击即看，纯内网可用）**：[docs/SKILL_GUIDE.html](docs/SKILL_GUIDE.html)
 
 面向企业内部桌面智能体打造的**纯内网离线办公海报制作 Skill**，采用 **「一套共享底座 + 可插拔双视觉内核」** 架构：
 - **内核 A（纯前端平面构成引擎）**：融合业界顶尖前端/画布设计 Skill 思路，内置 4 款免费商用离线展示字体、5 大办公画幅与 10 大乐高信息积木，零外部生图依赖、秒级出图；
-- **内核 B（防御型生图视觉包）**：内置 **8 大场景 × 5 种设计师级风格 = 40 张**无字无水印离线精选底图（总计仅 `14.5 MB`），通过 `top_feather` / `side_feather` / `framed_cutout` 三种防御式视窗挂载，并支持可选实时生图与自动熔断降级。
+- **内核 B（防御型生图视觉包）**：内置 **8 大场景 × 5 种设计师级风格 = 40 张**无字无水印离线精选底图（总计仅 `12.7 MB`），通过 `top_feather` / `side_feather` / `framed_cutout` 三种防御式视窗挂载，并支持可选实时生图与自动熔断降级。
 
 ---
 
