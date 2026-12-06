@@ -252,8 +252,8 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
         if badge_l or badge_r:
             overlay = (
                 f'<div style="position:absolute;bottom:18px;left:22px;right:22px;z-index:3;display:flex;justify-content:space-between;align-items:center;">'
-                f'{f"<span style=background:rgba(9,14,28,0.82);border:1px solid {accent};color:{accent};padding:8px 18px;border-radius:10px;font-size:18px;font-weight:800;>{badge_l}</span>" if badge_l else "<span></span>"}'
-                f'{f"<span style=background:rgba(9,14,28,0.82);border:1px solid {bd};color:#FFFFFF;padding:8px 18px;border-radius:10px;font-size:18px;font-weight:700;>{badge_r}</span>" if badge_r else ""}'
+                f'{f"""<span style="background:rgba(9,14,28,0.84);border:1px solid {accent};color:#FFFFFF;padding:8px 18px;border-radius:10px;font-size:18px;font-weight:800;">{badge_l}</span>""" if badge_l else "<span></span>"}'
+                f'{f"""<span style="background:rgba(9,14,28,0.84);border:1px solid rgba(255,255,255,0.35);color:#FFFFFF;padding:8px 18px;border-radius:10px;font-size:18px;font-weight:700;">{badge_r}</span>""" if badge_r else ""}'
                 f'</div>'
             )
         return (
