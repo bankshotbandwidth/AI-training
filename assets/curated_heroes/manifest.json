@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0-editorial",
   "target_per_scenario": 5,
   "currently_available": 40,
   "heroes": [
@@ -15,9 +15,9 @@
       "id": "sc01_02",
       "scenario": "01_external_recruitment",
       "file": "01_external_recruitment/hero_02.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "暗黑电光青AI芯片晶格"
+      "style_tag": "晴空现代大厂玻璃幕墙建筑摄影"
     },
     {
       "id": "sc01_03",
@@ -39,9 +39,9 @@
       "id": "sc01_05",
       "scenario": "01_external_recruitment",
       "file": "01_external_recruitment/hero_05.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "暗黑钛金同心环与红宝石核"
+      "style_tag": "暖白艺术纸午后百叶窗光影"
     },
     {
       "id": "sc02_01",
@@ -63,9 +63,9 @@
       "id": "sc02_03",
       "scenario": "02_internal_recruitment",
       "file": "02_internal_recruitment/hero_03.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深蓝青金双光轨交汇融合"
+      "style_tag": "现代扁平颗粒插画上升阶梯"
     },
     {
       "id": "sc02_04",
@@ -73,23 +73,23 @@
       "file": "02_internal_recruitment/hero_04.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅灰亚克力几何积木协同"
+      "style_tag": "阳光极简现代办公空间摄影"
     },
     {
       "id": "sc02_05",
       "scenario": "02_internal_recruitment",
       "file": "02_internal_recruitment/hero_05.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深靛蓝银白星轨工程节点"
+      "style_tag": "包豪斯暖灰纸张几何色块拼贴"
     },
     {
       "id": "sc03_01",
       "scenario": "03_event_agenda",
       "file": "03_event_agenda/hero_01.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深海蓝青光纤波与磨砂玻璃环"
+      "style_tag": "明亮极简报告厅空间建筑摄影"
     },
     {
       "id": "sc03_02",
@@ -103,17 +103,17 @@
       "id": "sc03_03",
       "scenario": "03_event_agenda",
       "file": "03_event_agenda/hero_03.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "曜石大会舞台光束与玻璃声波"
+      "style_tag": "浅雾蓝哑光艺术纸斜阳窗影"
     },
     {
       "id": "sc03_04",
       "scenario": "03_event_agenda",
       "file": "03_event_agenda/hero_04.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "极光青蓝流体玻璃球体阵列"
+      "style_tag": "清爽现代商务沙龙扁平插画"
     },
     {
       "id": "sc03_05",
@@ -121,7 +121,7 @@
       "file": "03_event_agenda/hero_05.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "暖金炭黑极简时间刻度圆环"
+      "style_tag": "深藏青哑光建筑斜光极简肌理"
     },
     {
       "id": "sc04_01",
@@ -143,9 +143,9 @@
       "id": "sc04_03",
       "scenario": "04_invitation",
       "file": "04_invitation/hero_03.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深蓝丝绒水晶棱镜与银白星芒"
+      "style_tag": "月白宣纸淡雅青绿晕染金箔"
     },
     {
       "id": "sc04_04",
@@ -167,9 +167,9 @@
       "id": "sc05_01",
       "scenario": "05_training_promo",
       "file": "05_training_promo/hero_01.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深靛蓝光棱玻璃蓝金折射"
+      "style_tag": "阳光极简原木书桌静物摄影"
     },
     {
       "id": "sc05_02",
@@ -177,15 +177,15 @@
       "file": "05_training_promo/hero_02.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "清新薄荷青纯白透明几何阶梯"
+      "style_tag": "明快浅色商务培训扁平插画"
     },
     {
       "id": "sc05_03",
       "scenario": "05_training_promo",
       "file": "05_training_promo/hero_03.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深海蓝发光神经网络水晶光球"
+      "style_tag": "浅天蓝纸张极简白色折纸光影"
     },
     {
       "id": "sc05_04",
@@ -201,7 +201,7 @@
       "file": "05_training_promo/hero_05.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "奶白影棚透明水晶罗盘金针"
+      "style_tag": "孔版印刷靛蓝暖橙几何阶梯"
     },
     {
       "id": "sc06_01",
@@ -223,9 +223,9 @@
       "id": "sc06_03",
       "scenario": "06_product_launch",
       "file": "06_product_launch/hero_03.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深空黑红蓝激光地平线折射"
+      "style_tag": "苹果风极简柔和蓝白流体光面"
     },
     {
       "id": "sc06_04",
@@ -241,15 +241,15 @@
       "file": "06_product_launch/hero_05.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "暗黑拉丝金属能量环蓝金光晕"
+      "style_tag": "暗黑极简丝绸柔光渐变底纹"
     },
     {
       "id": "sc07_01",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_01.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "拉丝钛金3D几何盾牌琥珀核"
+      "style_tag": "现代扁平权威蓝黄几何合规风"
     },
     {
       "id": "sc07_02",
@@ -263,17 +263,17 @@
       "id": "sc07_03",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_03.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "深海军蓝加密光学晶格激光线"
+      "style_tag": "现代极简建筑格栅秩序摄影"
     },
     {
       "id": "sc07_04",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_04.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "暗黑工业红黄警示几何光栅"
+      "style_tag": "瑞士红蓝高警示构成平面纸纹"
     },
     {
       "id": "sc07_05",
@@ -281,15 +281,15 @@
       "file": "07_security_compliance/hero_05.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "深墨绿钛银精密保险库圆环"
+      "style_tag": "沉稳深海军蓝哑光几何折光"
     },
     {
       "id": "sc08_01",
       "scenario": "08_event_recruitment",
       "file": "08_event_recruitment/hero_01.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "炽烈红橙电光青拉丝钛金赛道"
+      "style_tag": "明快暖白活力彩带平面插画"
     },
     {
       "id": "sc08_02",
@@ -303,9 +303,9 @@
       "id": "sc08_03",
       "scenario": "08_event_recruitment",
       "file": "08_event_recruitment/hero_03.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "赛博深蓝紫全息赛道疾驰光带"
+      "style_tag": "明媚阳光现代园区建筑与绿意摄影"
     },
     {
       "id": "sc08_04",
