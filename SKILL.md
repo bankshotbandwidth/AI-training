@@ -56,11 +56,20 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
    ```
    - 引擎自动完成：CSS 全内嵌、二维码 URL 离线转矢量 SVG 内联、多条目（如议程 > 5 条）自动切 `auto-long` 长图防截断。
 
-#### 分支 B：乐高积木拼装 / 受控自由写码（用户未选模板、非标画幅或复杂长尾需求）
-1. **多画幅与乐高积木优先**：当用户指定非 `9:16` 画幅（`3:4` 社群卡、`16:9` 大屏欢迎页、`1:1` 方图、`2.35:1` 公众号头图）或包含复杂组合块（嘉宾头像墙、SVG 数据柱状图、双栏对比表、横向流程条、金句引用）时，遵循 `references/lego-blocks-spec.md`，组装 JSON 调用 `scripts/compose_blocks.py <spec.json> workspace/<session_id>/poster.html` 秒级拼装；
-2. **参考图风格迁徙**：若用户上传参考海报要求“照着这个风格做”，先用 `{{TOOL_VLM_INSPECT}}` 提取主辅色 Hex 与构图节奏作为 `theme_tokens`，再替换为用户业务内容；
-3. **自由写码必读规范**：若需完全手写前端代码，先遵循 `references/pure-frontend-craft.md` 的两段式编码（先锁定 6 项 `Design Spec`，再输出 CSS 全内嵌、零外网 CDN、自动挂载 `assets/fonts/` 本地展示字体的 `poster.html`）；
-4. **（Phase 2 可选增强）实时 AI 主视觉生成**：仅当开启 `visual_mode="ai_illustration"` 时，调用宿主内置工具 **`{{TOOL_IMAGE_GENERATE}}`** 生成 16:9 横版无字抽象 3D/材质主图，保存至 `workspace/<session_id>/assets/hero.jpg` 并通过**顶部光学羽化视窗或几何画框裁切**嵌入 HTML；若超时、失败或出图畸变，**立即自动降级回纯前端内核 A**。
+#### 分支 B：高阶构图原型 / 乐高积木 / 3 方案择优（冲刺设计师级视觉上限）
+1. **7 大高阶构图原型（打破单一模板感）**：针对追求大片感或差异化构图的需求，调用 `scripts/layout_archetypes.py <brief.json> workspace/<session_id>/poster.html --archetype <原型名>`，支持 7 种独立版式原型（均内置 `scripts/color_extractor.py` 离线底图取色与安全区显著性检测）：
+   - `full_bleed_overlay`（整版出血大片压字，自动找画面留白区压大标题）
+   - `editorial_magazine`（杂志编辑风，大图居中 + 顶部巨型标题）
+   - `vertical_oriental`（新中式竖排诗意风 + 朱红印章）
+   - `mega_number`（280px 巨型数字视觉锚点）
+   - `split_asymmetric`（36%/64% 瑞士非对称竖栏分屏）
+   - `diagonal_kinetic`（斜切动感赛事风）
+   - `ceremonial_center`（细线双框居中仪式感画框）
+2. **3 方案自动生成与择优（推荐重要宣发启用）**：调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 一键并发出 3 套截然不同的构图方案并拼出 `variants_picker.png`；可调用 `{{TOOL_VLM_INSPECT}}` 两两比较自动择优交付，或直接用 Markdown 图片语法发给用户回复 `1 / 2 / 3` 拍板。
+3. **多画幅与乐高积木拼装**：当用户指定非 `9:16` 画幅（`3:4` 社群卡、`16:9` 大屏欢迎页、`1:1` 方图、`2.35:1` 公众号头图）或包含复杂组合块（嘉宾头像墙、SVG 数据柱状图、双栏对比表、横向流程条、金句引用）时，遵循 `references/lego-blocks-spec.md`，组装 JSON 调用 `scripts/compose_blocks.py <spec.json> workspace/<session_id>/poster.html` 秒级拼装（支持 `auto_palette` 底图自动取色与 `footer_style` 四种底栏风格）；
+4. **参考图风格迁徙**：若用户上传参考海报要求“照着这个风格做”，先用 `{{TOOL_VLM_INSPECT}}` 提取主辅色 Hex 与构图节奏作为 `theme_tokens`，再替换为用户业务内容；
+5. **自由写码必读规范**：若需完全手写前端代码，先遵循 `references/pure-frontend-craft.md` 的两段式编码（先锁定 6 项 `Design Spec`，再输出 CSS 全内嵌、零外网 CDN、自动挂载 `assets/fonts/` 本地展示字体的 `poster.html`）；
+6. **（Phase 2 可选增强）实时 AI 主视觉生成**：仅当开启 `visual_mode="ai_illustration"` 时，调用宿主内置工具 **`{{TOOL_IMAGE_GENERATE}}`** 生成 16:9 横版无字抽象 3D/材质主图，保存至 `workspace/<session_id>/assets/hero.jpg` 并通过**顶部光学羽化视窗或几何画框裁切**嵌入 HTML；若超时、失败或出图畸变，**立即自动降级回纯前端内核 A**。
 
 ---
 

@@ -2,6 +2,14 @@
 
 以下 **40 张成品海报**（每个场景 **5 份**：涵盖「纯前端高定版」+「4 款不同风格离线精选底图版」，并覆盖 `9:16`、`3:4`、`16:9` 多画幅、**6 岗位多职位内招**以及有无二维码双版式）均由本 Skill 纯内网离线引擎实际生成，且 **40/40 全部通过 5 维 DOM + 中文寡字硬检（0 Error / 0 Warning）**。
 
+### 高阶视觉上限升级：7 大全新构图原型 + 3 方案自动择优实拍
+
+> 彻底打破“顶图 + 卡片 + 黑底栏”单一骨架，全部离线自动从底图取色并检测文字安全留白区（`0 Error / 0 Warning`）：
+
+<img src="00_archetypes_7_showcase.png?raw=true" width="100%" alt="7 大全新构图原型总览" />
+
+<img src="00_multi_variant_3up_demo.png?raw=true" width="100%" alt="单需求自动生成 3 套构图方案三选一" />
+
 ### 新增 40 张浅色高质感离线底图总览（Seedream 5.5 MCP 生成，`hero_06 ~ hero_10`）
 
 <img src="../assets/curated_heroes/00_curated_heroes_new40_bright_wall.png?raw=true" width="100%" alt="新增 40 张浅色高质感底图总览" />
