@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-3-Variant Automatic Poster Generator & Side-by-Side Picker (Item 11).
-Given a single poster brief JSON, automatically renders 3 genuinely distinct
-composition archetypes (with offline auto-palette & quiet-zone detection),
-runs 5D DOM + Chinese orphan-wrap inspection on each, and stitches them into
-a numbered `variants_picker.png` for either user 1-click selection or VLM
-pairwise winner selection.
+Multi-Variant Automatic Poster Generator & Side-by-Side Picker (3-Up Default / 6-Up Full Mode).
+Given a single poster brief JSON:
+  - Automatically renders 3 (default) or 6 (`--count 6`) genuinely distinct composition archetypes
+    with offline auto-palette & quiet-zone saliency detection.
+  - When `diverse_heroes=True` (default) and `scenario_id` is present, automatically pairs each
+    variant with a DIFFERENT bright/high-craft hero from the scenario's 10-hero pool so users
+    see both layout AND visual style diversity in a single round, labeled with hero `#01~#10`.
+  - Runs 5D DOM + Chinese orphan-wrap inspection on each and stitches them into `variants_picker.png`.
 """
 import argparse
+import copy
 import json
+import re
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -18,15 +22,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layout_archetypes import render_archetype_to_html, ARCHETYPES
 from render_and_inspect import render_poster
 
+CURATED_DIR = Path(__file__).resolve().parents[1] / "assets" / "curated_heroes"
+
 SCENARIO_DEFAULT_TRIOS = {
     "01_external_recruitment": ["full_bleed_overlay", "editorial_magazine", "mega_number"],
     "02_internal_recruitment": ["editorial_magazine", "mega_number", "full_bleed_overlay"],
-    "03_event_agenda": ["editorial_magazine", "full_bleed_overlay", "ceremonial_center"],
+    "03_event_agenda": ["editorial_magazine", "full_bleed_overlay", "mega_number"],
     "04_invitation": ["vertical_oriental", "ceremonial_center", "full_bleed_overlay"],
     "05_training_promo": ["mega_number", "editorial_magazine", "diagonal_kinetic"],
-    "06_product_launch": ["full_bleed_overlay", "mega_number", "diagonal_kinetic"],
+    "06_product_launch": ["full_bleed_overlay", "mega_number", "editorial_magazine"],
     "07_security_compliance": ["mega_number", "editorial_magazine", "full_bleed_overlay"],
     "08_event_recruitment": ["diagonal_kinetic", "full_bleed_overlay", "mega_number"],
+}
+
+# Curated bright/diverse hero order per scenario (preferred bright heroes first)
+SCENARIO_DIVERSE_HEROES = {
+    "01_external_recruitment": [6, 5, 8, 2, 7, 10],
+    "02_internal_recruitment": [4, 6, 9, 3, 7, 10],
+    "03_event_agenda": [6, 1, 9, 7, 8, 10],
+    "04_invitation": [7, 2, 10, 6, 8, 4],
+    "05_training_promo": [6, 1, 8, 2, 7, 10],
+    "06_product_launch": [7, 3, 9, 6, 8, 10],
+    "07_security_compliance": [6, 3, 9, 1, 7, 10],
+    "08_event_recruitment": [8, 1, 3, 9, 6, 7],
 }
 
 ARCH_LABELS = {
@@ -39,28 +57,78 @@ ARCH_LABELS = {
 }
 
 
+def _hero_num_from_path(hero_path: str) -> str:
+    m = re.search(r"hero_(\d+)\.jpg", str(hero_path or ""))
+    return f"#{m.group(1)}" if m else ""
+
+
+def _pick_diverse_heroes(brief: dict, count: int) -> list[str]:
+    base_hp = str(brief.get("hero_path") or "")
+    sc_id = brief.get("scenario_id") or brief.get("scenario") or ""
+    if not sc_id:
+        m = re.search(r"(0[1-8]_[a-z_]+)[/\\]hero_\d+\.jpg", base_hp)
+        if m:
+            sc_id = m.group(1)
+    sc_dir = CURATED_DIR / sc_id if sc_id else None
+    if not sc_dir or not sc_dir.exists():
+        return [base_hp] * count
+
+    # Start with user's chosen hero if valid, then fill distinct curated heroes
+    picked = []
+    if base_hp and Path(base_hp).exists():
+        picked.append(str(Path(base_hp).resolve()))
+    order = SCENARIO_DIVERSE_HEROES.get(sc_id, [6, 7, 8, 1, 2, 3])
+    for num in order:
+        cand = (sc_dir / f"hero_{num:02d}.jpg").resolve()
+        if cand.exists() and str(cand) not in picked:
+            picked.append(str(cand))
+        if len(picked) >= count:
+            break
+    while len(picked) < count:
+        picked.append(picked[-1] if picked else base_hp)
+    return picked[:count]
+
+
 def generate_three_variants(
     brief: dict,
     out_dir: Path,
     archetypes: list[str] | None = None,
+    count: int = 3,
+    diverse_heroes: bool = True,
     scale: int = 2,
 ) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     sc_id = brief.get("scenario_id") or brief.get("scenario") or ""
-    chosen = archetypes or SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])
-    chosen = [a for a in chosen if a in ARCHETYPES][:3]
+    count = 6 if count >= 6 else max(1, min(6, count))
+
+    if archetypes:
+        chosen = [a for a in archetypes if a in ARCHETYPES][:count]
+    elif count == 6:
+        trio = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])
+        chosen = list(trio) + [a for a in ARCHETYPES if a not in trio]
+        chosen = chosen[:6]
+    else:
+        chosen = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])[:count]
+
+    hero_list = _pick_diverse_heroes(brief, len(chosen)) if diverse_heroes else [brief.get("hero_path") or ""] * len(chosen)
 
     variants = []
-    for idx, arch in enumerate(chosen, 1):
+    for idx, (arch, hp) in enumerate(zip(chosen, hero_list), 1):
+        v_brief = copy.deepcopy(brief)
+        if hp:
+            v_brief["hero_path"] = hp
         html_path = out_dir / f"variant_{idx}_{arch}.html"
         png_path = out_dir / f"variant_{idx}_{arch}.png"
-        html_str = render_archetype_to_html(brief, archetype=arch)
+        html_str = render_archetype_to_html(v_brief, archetype=arch)
         html_path.write_text(html_str, encoding="utf-8")
         rep = render_poster(html_path, png_path, scale=scale, auto_long=True)
+        h_tag = _hero_num_from_path(hp)
         variants.append({
             "index": idx,
             "archetype": arch,
             "label": ARCH_LABELS.get(arch, arch),
+            "hero_path": hp,
+            "hero_tag": h_tag,
             "html_path": str(html_path),
             "png_path": str(png_path),
             "pass": rep.get("pass", False),
@@ -69,26 +137,36 @@ def generate_three_variants(
             "issues": rep.get("issues", []),
         })
 
-    # Stitch 3-up numbered picker card
-    tw, th = 420, 746
-    pad, gap, hdr = 28, 22, 82
-    W = pad * 2 + tw * len(variants) + gap * max(0, len(variants) - 1)
-    H = hdr + th + pad + 42
+    # Stitch 1x3 or 2x3 numbered picker card
+    cols = 3
+    rows = (len(variants) + cols - 1) // cols
+    tw, th = (380, 675) if rows > 1 else (420, 746)
+    pad, gap, hdr, lbl_h = 28, 22, 86, 44
+    W = pad * 2 + tw * min(cols, len(variants)) + gap * max(0, min(cols, len(variants)) - 1)
+    H = hdr + rows * (th + lbl_h) + gap * max(0, rows - 1) + pad
     canvas = Image.new("RGB", (W, H), (244, 246, 249))
     draw = ImageDraw.Draw(canvas)
     try:
-        fh = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 28)
-        fl = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 20)
+        fh = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 26)
+        fs = ImageFont.truetype(r"C:\Windows\Fonts\msyh.ttc", 16)
+        fl = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 19)
     except Exception:
-        fh = fl = ImageFont.load_default()
+        fh = fs = fl = ImageFont.load_default()
 
-    draw.text((pad, 24), "3 套构图方案速览（回复 1 / 2 / 3 选用，或由视觉模型自动择优）", fill=(17, 19, 21), font=fh)
+    title_txt = f"{len(variants)} 套构图方案速览（回复 1~{len(variants)} 选用，或指定『方案 X + 底图 #Y』自由混搭）"
+    sub_txt = "想看更多背景？回复『看底图』查看本场景全部 10 款离线底图" + ("；回复『看全部6版式』展开全量构图" if len(variants) == 3 else "")
+    draw.text((pad, 18), title_txt, fill=(17, 19, 21), font=fh)
+    draw.text((pad, 54), sub_txt, fill=(82, 92, 108), font=fs)
+
     for i, v in enumerate(variants):
-        x = pad + i * (tw + gap)
+        r, c = divmod(i, cols)
+        x = pad + c * (tw + gap)
+        y = hdr + r * (th + lbl_h + gap)
         img = Image.open(v["png_path"]).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
-        canvas.paste(img, (x, hdr))
-        badge_txt = f"方案 {v['index']} · {v['label']}"
-        draw.text((x + 4, hdr + th + 10), badge_txt, fill=(214, 31, 44) if i == 0 else (30, 41, 59), font=fl)
+        canvas.paste(img, (x, y))
+        ht = f"（底图 {v['hero_tag']}）" if v["hero_tag"] else ""
+        badge_txt = f"方案 {v['index']} · {v['label']}{ht}"
+        draw.text((x + 4, y + th + 10), badge_txt, fill=(214, 31, 44) if i == 0 else (30, 41, 59), font=fl)
 
     picker_path = out_dir / "variants_picker.png"
     canvas.save(picker_path, optimize=True)
@@ -103,16 +181,25 @@ def generate_three_variants(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate 3 distinct poster layout variants + picker card")
+    parser = argparse.ArgumentParser(description="Generate 3 or 6 distinct poster layout variants + picker card")
     parser.add_argument("brief_json", type=Path)
     parser.add_argument("output_dir", type=Path)
-    parser.add_argument("--archetypes", type=str, default="", help="Comma-separated 3 archetypes")
+    parser.add_argument("--archetypes", type=str, default="", help="Comma-separated archetype names")
+    parser.add_argument("--count", type=int, default=3, help="Number of variants (3 default, or 6 for full grid)")
+    parser.add_argument("--same-hero", action="store_true", help="Use the same hero image for all variants instead of diverse pairing")
     parser.add_argument("--scale", type=int, default=2)
     args = parser.parse_args()
 
     brief = json.loads(args.brief_json.read_text(encoding="utf-8"))
     archs = [a.strip() for a in args.archetypes.split(",") if a.strip()] or None
-    summary = generate_three_variants(brief, args.output_dir, archetypes=archs, scale=args.scale)
+    summary = generate_three_variants(
+        brief,
+        args.output_dir,
+        archetypes=archs,
+        count=args.count,
+        diverse_heroes=not args.same_hero,
+        scale=args.scale,
+    )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
