@@ -268,8 +268,8 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
                 f'</div>'
             )
         return (
-            f'<section style="position:relative;z-index:5;height:{h_px}px;border-radius:20px;overflow:hidden;border:1.5px solid {bd};">'
-            f'<img src="{Path(hpath).resolve().as_uri()}" alt="Hero Frame" style="width:100%;height:100%;object-fit:cover;display:block;">'
+            f'<section style="position:relative;z-index:5;flex:1;min-height:{h_px}px;border-radius:20px;overflow:hidden;border:1.5px solid {bd};">'
+            f'<img src="{Path(hpath).resolve().as_uri()}" alt="Hero Frame" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;">'
             f'<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.68) 0%,transparent 55%);"></div>'
             f'{overlay}</section>'
         )

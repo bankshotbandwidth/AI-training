@@ -6,9 +6,9 @@
 
 > 彻底打破“顶图 + 卡片 + 黑底栏”单一骨架，全部离线自动从底图取色并检测文字安全留白区（`0 Error / 0 Warning`）：
 
-<img src="00_archetypes_7_showcase.png?raw=true&v=2" width="100%" alt="6 大精选构图原型总览" />
+<img src="00_archetypes_7_showcase.png?raw=true&v=3" width="100%" alt="6 大精选构图原型总览" />
 
-<img src="00_multi_variant_3up_demo.png?raw=true&v=2" width="100%" alt="单需求自动生成 3 套构图方案三选一" />
+<img src="00_multi_variant_3up_demo.png?raw=true&v=3" width="100%" alt="单需求自动生成 3 套构图方案三选一" />
 
 ### 新增 40 张浅色高质感离线底图总览（Seedream 5.5 MCP 生成，`hero_06 ~ hero_10`）
 

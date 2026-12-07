@@ -224,8 +224,8 @@ def _render_editorial_magazine(brief: dict) -> str:
     )
     qr = _qr_html(brief, size=104, caption_color=pal["ink"], border_css=f"border:1px solid {pal['border']};")
     photo_plate = (
-        f'<div style="width:100%;height:640px;border-radius:6px;overflow:hidden;position:relative;flex-shrink:0;">'
-        f'<img src="{h_uri}" alt="Editorial Plate" style="width:100%;height:100%;object-fit:cover;display:block;"></div>'
+        f'<div style="width:100%;flex:1;min-height:520px;border-radius:8px;overflow:hidden;position:relative;z-index:10;">'
+        f'<img src="{h_uri}" alt="Editorial Plate" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></div>'
         if h_uri else ""
     )
 
@@ -234,14 +234,14 @@ def _render_editorial_magazine(brief: dict) -> str:
 <body><div class="poster-canvas" style="background:{pal['bg']};color:{pal['ink']};padding:52px 60px;display:flex;flex-direction:column;gap:28px;">
   <div class="grain-overlay"></div>
   {_masthead_inline(brief, pal['ink'], pal['accent'], pal['border'])}
-  <div style="border-top:3px solid {pal['ink']};border-bottom:1px solid {pal['border']};padding:24px 0 22px;position:relative;z-index:10;">
+  <div style="border-top:3px solid {pal['ink']};border-bottom:1px solid {pal['border']};padding:22px 0 20px;position:relative;z-index:10;flex-shrink:0;">
     {f'<div style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.28em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
-    <h1 style="font-family:{h1_font};font-size:{h1_sz}px;font-weight:900;line-height:1.05;letter-spacing:-0.025em;text-wrap:balance;color:{pal['ink']};margin-bottom:16px;">{esc(brief.get("title",""))}</h1>
+    <h1 style="font-family:{h1_font};font-size:{h1_sz}px;font-weight:900;line-height:1.05;letter-spacing:-0.025em;text-wrap:balance;color:{pal['ink']};margin-bottom:14px;">{esc(brief.get("title",""))}</h1>
     {f'<p style="font-size:22px;line-height:1.55;color:{pal["muted"]};">{esc(brief.get("subtitle",""))}</p>' if brief.get("subtitle") else ''}
   </div>
   {photo_plate}
-  {f'<section style="display:grid;grid-template-columns:1fr 1fr;gap:24px 32px;position:relative;z-index:10;">{cols_html}</section>' if cols_html else ''}
-  <footer style="margin-top:auto;border-top:2px solid {pal['accent']};padding-top:20px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;position:relative;z-index:10;">
+  {f'<section style="display:grid;grid-template-columns:1fr 1fr;gap:22px 32px;position:relative;z-index:10;flex-shrink:0;">{cols_html}</section>' if cols_html else ''}
+  <footer style="flex-shrink:0;border-top:2px solid {pal['accent']};padding-top:20px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;position:relative;z-index:10;">
     <div>
       <div style="font-size:22px;font-weight:900;color:{pal['ink']};margin-bottom:5px;">{esc(brief.get("footer_title",""))}</div>
       {"".join(f'<p style="font-size:17px;color:{pal["muted"]};line-height:1.5;">{esc(ln)}</p>' for ln in (brief.get("footer_lines") or []))}
@@ -282,21 +282,21 @@ def _render_vertical_oriental(brief: dict) -> str:
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>{esc(raw_t)}</title>
 <style>{get_local_font_css()}{BASE_RESET}</style></head>
 <body><div class="poster-canvas" style="background:{pal['bg']};color:{pal['ink']};padding:56px 64px;display:flex;flex-direction:column;gap:28px;">
-  {f'<div style="position:absolute;top:0;left:0;width:1080px;height:1080px;z-index:1;overflow:hidden;"><img src="{h_uri}" style="width:100%;height:100%;object-fit:cover;opacity:0.92;"><div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,0.12) 0%,rgba(255,255,255,0.35) 55%,{pal["bg"]} 92%);"></div></div>' if h_uri else ''}
+  {f'<div style="position:absolute;top:0;left:0;width:1080px;height:1320px;z-index:1;overflow:hidden;"><img src="{h_uri}" style="width:100%;height:100%;object-fit:cover;opacity:0.94;"><div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,0.10) 0%,rgba(255,255,255,0.22) 60%,{pal["bg"]} 94%);"></div></div>' if h_uri else ''}
   <div class="grain-overlay"></div>
   {_masthead_inline(brief, pal['ink'], pal['accent'], pal['border'])}
-  <section style="position:relative;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;padding:30px 12px 10px;min-height:760px;">
-    <div style="max-width:440px;padding-top:420px;">
+  <section style="position:relative;z-index:10;flex:1;display:flex;justify-content:space-between;padding:24px 12px 16px;">
+    <div style="max-width:460px;align-self:flex-end;padding-bottom:12px;">
       {f'<div style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.26em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
-      <p style="font-family:var(--font-serif);font-size:23px;line-height:1.78;color:{pal['ink']};">{esc(brief.get("subtitle",""))}</p>
+      <p style="font-family:var(--font-serif);font-size:23px;line-height:1.82;color:{pal['ink']};">{esc(brief.get("subtitle",""))}</p>
     </div>
-    <div style="display:flex;flex-direction:row-reverse;align-items:flex-start;gap:26px;padding-top:20px;">
+    <div style="display:flex;flex-direction:row-reverse;align-items:flex-start;gap:26px;padding-top:24px;">
       {v_cols}
       <div style="width:48px;padding:10px 6px;border:2.5px solid #B91C1C;border-radius:4px;color:#B91C1C;font-family:var(--font-serif);font-size:22px;font-weight:900;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:0.15em;text-align:center;margin-top:12px;">{seal_txt}</div>
     </div>
   </section>
-  {f'<section style="position:relative;z-index:10;background:rgba(255,255,255,0.78);border:1px solid {pal["border"]};border-radius:12px;padding:18px 28px;">{sched}</section>' if sched else ''}
-  <footer style="position:relative;z-index:10;margin-top:auto;border-top:1.5px solid {pal['border']};padding-top:20px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;">
+  {f'<section style="position:relative;z-index:10;flex-shrink:0;background:rgba(255,255,255,0.84);border:1px solid {pal["border"]};border-radius:12px;padding:20px 28px;">{sched}</section>' if sched else ''}
+  <footer style="position:relative;z-index:10;flex-shrink:0;border-top:1.5px solid {pal['border']};padding-top:20px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;">
     <div>
       <div style="font-family:var(--font-serif);font-size:22px;font-weight:800;color:{pal['ink']};margin-bottom:6px;">{esc(brief.get("footer_title",""))}</div>
       {"".join(f'<p style="font-size:17px;color:{pal["muted"]};line-height:1.55;">{esc(ln)}</p>' for ln in (brief.get("footer_lines") or []))}
@@ -331,19 +331,17 @@ def _render_mega_number(brief: dict) -> str:
 <body><div class="poster-canvas" style="background:{pal['bg']};color:{pal['ink']};padding:52px 60px;display:flex;flex-direction:column;gap:26px;">
   <div class="grain-overlay"></div>
   {_masthead_inline(brief, pal['ink'], pal['accent'], pal['border'])}
-  <section style="position:relative;z-index:10;display:grid;grid-template-columns:1.15fr 0.85fr;gap:24px;align-items:center;padding:10px 0;">
-    <div>
-      <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.24em;color:{pal['accent']};margin-bottom:4px;">{mega_lbl}</div>
-      <div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{num_sz}px;font-weight:900;line-height:0.86;letter-spacing:-0.04em;color:{pal['accent']};">{mega_num}</div>
-    </div>
-    {f'<div style="height:360px;border-radius:18px;overflow:hidden;border:1.5px solid {pal["border"]};"><img src="{h_uri}" style="width:100%;height:100%;object-fit:cover;"></div>' if h_uri else ''}
+  <section style="position:relative;z-index:10;flex-shrink:0;padding:8px 0 4px;">
+    <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.24em;color:{pal['accent']};margin-bottom:4px;">{mega_lbl}</div>
+    <div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{num_sz}px;font-weight:900;line-height:0.84;letter-spacing:-0.04em;color:{pal['accent']};">{mega_num}</div>
   </section>
-  <section style="position:relative;z-index:10;border-top:2px solid {pal['ink']};padding-top:24px;">
-    <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:14px;">{esc(brief.get("title",""))}</h1>
+  <section style="position:relative;z-index:10;flex-shrink:0;border-top:2.5px solid {pal['ink']};padding-top:20px;">
+    <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:12px;">{esc(brief.get("title",""))}</h1>
     <p style="font-size:22px;line-height:1.55;color:{pal['muted']};">{esc(brief.get("subtitle",""))}</p>
   </section>
-  {f'<section style="position:relative;z-index:10;display:flex;flex-direction:column;gap:14px;">{rows}</section>' if rows else ''}
-  <footer style="position:relative;z-index:10;margin-top:auto;background:{pal['accent']};color:#FFFFFF;border-radius:16px;padding:24px 30px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;">
+  {f'<div style="position:relative;z-index:10;flex:1;min-height:320px;border-radius:18px;overflow:hidden;border:1.5px solid {pal["border"]};"><img src="{h_uri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></div>' if h_uri else ''}
+  {f'<section style="position:relative;z-index:10;flex-shrink:0;display:flex;flex-direction:column;gap:14px;">{rows}</section>' if rows else ''}
+  <footer style="position:relative;z-index:10;flex-shrink:0;background:{pal['accent']};color:#FFFFFF;border-radius:16px;padding:24px 30px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;">
     <div>
       <div style="font-size:23px;font-weight:900;margin-bottom:6px;">{esc(brief.get("footer_title",""))}</div>
       {"".join(f'<p style="font-size:17px;opacity:0.9;line-height:1.5;">{esc(ln)}</p>' for ln in (brief.get("footer_lines") or []))}
@@ -374,9 +372,9 @@ def _render_diagonal_kinetic(brief: dict) -> str:
 <style>{get_local_font_css()}{BASE_RESET}</style></head>
 <body><div class="poster-canvas" style="background:{pal['bg']};color:{pal['ink']};display:flex;flex-direction:column;">
   <div class="grain-overlay"></div>
-  <div style="position:relative;width:1080px;height:860px;flex-shrink:0;">
-    <div style="position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 82%,0 100%);overflow:hidden;">
-      {f'<img src="{h_uri}" style="width:100%;height:100%;object-fit:cover;">' if h_uri else f'<div style="width:100%;height:100%;background:{pal["accent"]};"></div>'}
+  <div style="position:relative;width:1080px;flex:1;min-height:760px;">
+    <div style="position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 85%,0 100%);overflow:hidden;">
+      {f'<img src="{h_uri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">' if h_uri else f'<div style="width:100%;height:100%;background:{pal["accent"]};"></div>'}
       <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.28) 0%,rgba(0,0,0,0.05) 55%,rgba(0,0,0,0.22) 100%);"></div>
     </div>
     <div style="position:relative;z-index:10;padding:48px 58px;">
@@ -386,14 +384,14 @@ def _render_diagonal_kinetic(brief: dict) -> str:
       {esc(brief.get("badge") or brief.get("mega_stat") or "JOIN NOW")}
     </div>
   </div>
-  <div style="padding:20px 58px 50px;flex:1;display:flex;flex-direction:column;gap:28px;position:relative;z-index:10;">
+  <div style="padding:18px 58px 50px;flex-shrink:0;display:flex;flex-direction:column;gap:26px;position:relative;z-index:10;">
     <div>
       {f'<div style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.26em;color:{pal["accent"]};margin-bottom:10px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
       <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.05;letter-spacing:-0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:14px;">{esc(brief.get("title",""))}</h1>
       <p style="font-size:22px;line-height:1.55;color:{pal['muted']};">{esc(brief.get("subtitle",""))}</p>
     </div>
     {f'<div style="display:grid;grid-template-columns:repeat({len(items)},1fr);gap:16px;">{cards}</div>' if cards else ''}
-    <footer style="margin-top:auto;background:#111315;color:#FFFFFF;border-radius:16px;padding:22px 30px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;border-left:8px solid {pal['accent']};">
+    <footer style="background:#111315;color:#FFFFFF;border-radius:16px;padding:22px 30px;display:grid;grid-template-columns:{'1fr auto' if qr else '1fr'};gap:24px;align-items:center;border-left:8px solid {pal['accent']};">
       <div>
         <div style="font-size:22px;font-weight:900;margin-bottom:6px;">{esc(brief.get("footer_title",""))}</div>
         {"".join(f'<p style="font-size:17px;opacity:0.86;line-height:1.5;">{esc(ln)}</p>' for ln in (brief.get("footer_lines") or []))}
@@ -431,14 +429,14 @@ def _render_ceremonial_center(brief: dict) -> str:
     {f'<div style="font-family:var(--font-numeric);font-size:32px;font-weight:900;letter-spacing:0.22em;color:{pal["accent"]};">{esc(brief.get("brand_mark",""))}</div>' if brief.get("brand_mark") else ''}
     <div style="font-size:18px;font-weight:700;letter-spacing:0.18em;color:{pal['muted']};">{esc(brief.get("org_name",""))}</div>
   </div>
-  {f'<div style="width:100%;height:500px;border-radius:10px;overflow:hidden;border:1px solid {pal["border"]};position:relative;z-index:10;"><img src="{h_uri}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>' if h_uri else ''}
-  <section style="position:relative;z-index:10;max-width:860px;">
+  {f'<div style="width:100%;flex:1;min-height:460px;border-radius:10px;overflow:hidden;border:1px solid {pal["border"]};position:relative;z-index:10;"><img src="{h_uri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></div>' if h_uri else ''}
+  <section style="position:relative;z-index:10;flex-shrink:0;max-width:860px;">
     {f'<div style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.32em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
     <h1 style="font-family:var(--font-serif);font-size:{h1_sz}px;font-weight:900;line-height:1.1;letter-spacing:0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:16px;">{esc(brief.get("title",""))}</h1>
     <p style="font-size:21px;line-height:1.62;color:{pal['muted']};">{esc(brief.get("subtitle",""))}</p>
   </section>
-  {f'<section style="position:relative;z-index:10;width:100%;max-width:780px;border-top:1px solid {pal["border"]};">{rows}</section>' if rows else ''}
-  <footer style="position:relative;z-index:10;margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:12px;">
+  {f'<section style="position:relative;z-index:10;flex-shrink:0;width:100%;max-width:780px;border-top:1px solid {pal["border"]};">{rows}</section>' if rows else ''}
+  <footer style="position:relative;z-index:10;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:12px;">
     {qr}
     <div style="font-family:var(--font-serif);font-size:20px;font-weight:800;color:{pal['ink']};">{esc(brief.get("footer_title",""))}</div>
     {"".join(f'<p style="font-size:16px;color:{pal["muted"]};">{esc(ln)}</p>' for ln in (brief.get("footer_lines") or []))}
