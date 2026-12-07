@@ -157,9 +157,9 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
         cols = min(4, max(2, len(items)))
         cells = "".join(
             f'<div style="background:{surf};border:1.5px solid {bd};border-top:4px solid {accent};border-radius:14px;padding:22px 24px;">'
-            f'<div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{54 if compact else 72}px;font-weight:900;line-height:1;color:{accent};margin-bottom:10px;">{esc(it.get("num",""))}</div>'
+            f'<div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{54 if compact else 72}px;font-weight:900;line-height:1;color:{accent};margin-bottom:10px;">{esc(it.get("num", it.get("value","")))}</div>'
             f'<div style="font-size:21px;font-weight:800;color:{ink};margin-bottom:5px;">{esc(it.get("label",""))}</div>'
-            f'<div style="font-size:16.5px;color:{muted};">{esc(it.get("sub",""))}</div></div>'
+            f'<div style="font-size:16.5px;color:{muted};">{esc(it.get("sub", it.get("note","")))}</div></div>'
             for it in items
         )
         return f'<section style="position:relative;z-index:5;display:grid;grid-template-columns:repeat({cols},1fr);gap:18px;">{cells}</section>'
@@ -183,7 +183,8 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
                 f'<div style="font-size:17px;color:{accent};font-weight:700;">{esc(g.get("role",""))}</div>'
                 f'<div style="font-size:16px;color:{muted};margin-top:2px;">{esc(g.get("org",""))}</div></div></div>'
             )
-        hd = f'<h2 style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(blk.get("title","特邀嘉宾"))}</h2>' if blk.get("title") else ""
+        hd_text = blk.get("title") or blk.get("heading") or ""
+        hd = f'<h2 style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(hd_text)}</h2>' if hd_text else ""
         return f'<section style="position:relative;z-index:5;">{hd}<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:16px;">{"".join(cards)}</div></section>'
 
     if btype == "timeline":
@@ -192,10 +193,11 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
             f'<div style="display:grid;grid-template-columns:150px 20px 1fr;gap:12px;align-items:start;">'
             f'<div style="font-family:var(--font-numeric);font-size:21px;font-weight:700;color:{accent};">{esc(it.get("time",""))}</div>'
             f'<div style="display:flex;flex-direction:column;align-items:center;padding-top:7px;"><span style="width:10px;height:10px;border-radius:50%;background:{accent};"></span><span style="width:2px;height:36px;background:{bd};margin-top:5px;"></span></div>'
-            f'<div><div style="font-size:21px;font-weight:800;color:{ink};margin-bottom:3px;">{esc(it.get("title",""))}</div><div style="font-size:17px;color:{muted};">{esc(it.get("meta",""))}</div></div></div>'
+            f'<div><div style="font-size:21px;font-weight:800;color:{ink};margin-bottom:3px;">{esc(it.get("title",""))}</div><div style="font-size:17px;color:{muted};">{esc(it.get("meta", it.get("desc","")))}</div></div></div>'
             for it in items
         )
-        hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:14px;">{esc(blk.get("title","核心议程"))}</div>' if blk.get("title") else ""
+        hd_text = blk.get("title") or blk.get("heading") or ""
+        hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:14px;">{esc(hd_text)}</div>' if hd_text else ""
         return f'<section style="position:relative;z-index:5;background:{surf};border:1px solid {bd};border-radius:18px;padding:24px 28px;">{hd}<div style="display:flex;flex-direction:column;gap:12px;">{rows}</div></section>'
 
     if btype == "comparison":
@@ -222,7 +224,8 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
             f'<div style="font-size:16.5px;color:{muted};line-height:1.48;">{esc(s.get("desc",""))}</div></div>'
             for i, s in enumerate(steps)
         )
-        hd = f'<h2 style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(blk.get("title","参与流程"))}</h2>' if blk.get("title") else ""
+        hd_text = blk.get("title") or blk.get("heading") or ""
+        hd = f'<h2 style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(hd_text)}</h2>' if hd_text else ""
         return f'<section style="position:relative;z-index:5;">{hd}<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:14px;">{cells}</div></section>'
 
     if btype == "quote_callout":
@@ -247,9 +250,10 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
                 f'<text x="0" y="{y + 24}" fill="{ink}" font-size="19" font-weight="700">{esc(b.get("label",""))}</text>'
                 f'<rect x="210" y="{y + 6}" width="520" height="24" rx="6" fill="{bd}" opacity="0.35"/>'
                 f'<rect x="210" y="{y + 6}" width="{bar_w}" height="24" rx="6" fill="{fill}"/>'
-                f'<text x="{224 + bar_w}" y="{y + 25}" fill="{accent if b.get("highlight") else ink}" font-size="20" font-weight="800">{val:g}{unit}</text>'
+                f'<text x="{224 + bar_w}" y="{y + 25}" fill="{accent if b.get("highlight") else ink}" font-size="20" font-weight="800">{esc(b.get("display")) if b.get("display") else f"{val:g}{unit}"}</text>'
             )
-        hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(blk.get("title","核心数据表现"))}</div>' if blk.get("title") else ""
+        hd_text = blk.get("title") or blk.get("heading") or ""
+        hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:12px;">{esc(hd_text)}</div>' if hd_text else ""
         return f'<section style="position:relative;z-index:5;background:{surf};border:1px solid {bd};border-radius:18px;padding:24px 28px;">{hd}<svg width="100%" viewBox="0 0 860 {svg_h}" xmlns="http://www.w3.org/2000/svg">{"".join(svg_rows)}</svg></section>'
 
     if btype == "framed_cutout":
