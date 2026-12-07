@@ -161,6 +161,51 @@ def run_tests():
                 "qrcode": {"enabled": False},
             }),
         ),
+        (
+            "06_dynasty_archetype",
+            render_archetype_to_html({
+                "brand_id": "dynasty",
+                "brand_mark": "王朝",
+                "use_brand_logo": True,
+                "use_brand_palette": True,
+                "org_name": "品牌视觉与设计中心",
+                "badge": "雅集",
+                "kicker": "DYNASTY OFFICIAL VI // ORIENTAL",
+                "title": "山水入画 · 国潮雅集",
+                "subtitle": "启用王朝网汉唐朱砂红矢量标与东方美学标准色，邀您共赏龙颜设计新境。",
+                "hero_path": str(CUR / "04_invitation/hero_02.jpg"),
+                "items": [
+                    {"time": "14:30", "title": "焚香净手 · 签到入席", "meta": "宋韵茶歇与非遗漆艺"},
+                    {"time": "15:00", "title": "色彩材料与东方哲思", "meta": "首席设计师现场分享"},
+                    {"time": "16:15", "title": "实车光影鉴赏专访", "meta": "光影长廊自由品鉴"},
+                ],
+                "footer_title": "谨备薄茗 · 静候雅临",
+                "footer_lines": ["着装建议：新中式或商务休闲"],
+                "qrcode": {"enabled": True, "value": "https://rsvp.byd.com/dynasty", "caption": "扫码确认赴约"},
+            }, "vertical_oriental"),
+        ),
+        (
+            "07_ocean_compose",
+            compose_blocks_to_html({
+                "title": "海洋网 VI 示范",
+                "aspect_ratio": "9:16",
+                "brand_id": "ocean",
+                "use_brand_logo": True,
+                "use_brand_palette": True,
+                "footer_style": "accent_band",
+                "bg_pattern": "none",
+                "blocks": [
+                    {"type": "masthead", "brand_mark": "海洋网", "org_name": "终端零售培训部", "badge": "星火认证课"},
+                    {"type": "hero", "kicker": "OCEAN OFFICIAL VI // RETAIL", "title": "金牌产品顾问实战特训", "title_highlight": "金牌产品顾问", "subtitle": "启用海洋网科技蓝矢量标与品牌标准色，拆解新能源核心卖点", "svg_type": "none"},
+                    {"type": "framed_cutout", "hero_path": str(CUR / "05_training_promo/hero_02.jpg"), "height": 480, "left_badge": "OCEAN NETWORK", "right_badge": "今晚 19:30 直播"},
+                    {"type": "timeline", "title": "直播两大核心干货", "items": [
+                        {"time": "模块一", "title": "三电技术通俗话术 3 分钟讲透", "meta": "客户听得懂、记得住的场景化表达"},
+                        {"time": "模块二", "title": "高意向试驾黄金 15 分钟动线", "meta": "从上车体验到异议化解全流程示范"},
+                    ]},
+                    {"type": "footer", "title": "扫码进入今晚学习直播间", "lines": ["完成课后测验即可领取官方认证电子徽章"], "qrcode": {"enabled": True, "value": "https://learn.internal/ocean-star", "caption": "扫码进直播间"}},
+                ],
+            }),
+        ),
     ]
 
     pngs = []
@@ -187,9 +232,9 @@ def run_tests():
     wall = Image.new("RGB", (len(thumbs) * 420 + (len(thumbs) + 1) * pad, 746 + 2 * pad), (242, 244, 247))
     for idx, th in enumerate(thumbs):
         wall.paste(th, (pad + idx * (420 + pad), pad))
-    wall_path = OUT / "brand_vi_5up_showcase.jpg"
+    wall_path = OUT / "brand_vi_7up_showcase.jpg"
     wall.save(wall_path, quality=90)
-    print(f"\nALL BRAND VI OPT-IN TESTS PASSED! Showcase -> {wall_path}")
+    print(f"\nALL BRAND VI OPT-IN TESTS PASSED (7/7)! Showcase -> {wall_path}")
 
 
 if __name__ == "__main__":
