@@ -152,6 +152,9 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
             "display": "var(--font-display)",
             "kai": "var(--font-kai)",
             "brush": "var(--font-brush)",
+            "impact": "var(--font-impact)",
+            "playful": "var(--font-playful)",
+            "art_serif": "var(--font-art-serif)",
         }
         h1_font = tf_map.get(str(blk.get("title_font", "")).lower(), "var(--font-display)")
         h1_style = f"font-family:{h1_font};font-size:{h1_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;font-feature-settings:'palt' 1,'kern' 1;color:{ink};margin-bottom:18px;"

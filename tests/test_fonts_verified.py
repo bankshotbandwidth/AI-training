@@ -32,9 +32,12 @@ def run_tests():
         "BYDNumericDIN",
         "BYDWenKai",
         "BYDBrushCalligraphy",
+        "BYDImpactDisplay",
+        "BYDPlayfulRound",
+        "BYDArtMincho",
     }
     assert expected.issubset(set(installed.keys())), f"Missing fonts: {expected - set(installed.keys())}"
-    print(f"[PASS] F-1: All 6 local WOFF2/TTF fonts detected: {installed}")
+    print(f"[PASS] F-1: All 9 local WOFF2/TTF fonts detected: {installed}")
 
     # 1. Verify render_template.py actually uses BYDEnterpriseSans (no :root override bug)
     rt_html = render_state_to_html({
@@ -58,13 +61,16 @@ def run_tests():
     .card {{ background:#FFFFFF; border:1px solid #DDD8CE; border-radius:16px; padding:22px 28px; margin-bottom:18px; }}
     .meta {{ font-family:var(--font-mono); font-size:14px; color:#D61F2C; font-weight:700; letter-spacing:0.12em; margin-bottom:8px; }}
     </style></head><body>
-      <h2 style="margin:0 0 22px;font-size:28px;font-weight:900;">byd-poster-maker · 6 套免费商用离线字体实拍样张（SIL OFL 1.1）</h2>
-      <div class="card"><div class="meta">01 // BYDDisplayKinetic — SmileySans 得意黑</div><div style="font-family:var(--font-display);font-size:56px;font-weight:900;">冬日活力 · 奔赴下一代智能出行</div></div>
-      <div class="card"><div class="meta">02 // BYDEnterpriseSans — NotoSansSC 思源黑体（WOFF2 子集）</div><div style="font-family:var(--font-sans);font-size:44px;font-weight:900;">稳重现代企业级正文与标题排版 123456</div></div>
-      <div class="card"><div class="meta">03 // BYDEditorialSerif — NotoSerifSC 思源宋体（WOFF2 子集）</div><div style="font-family:var(--font-serif);font-size:48px;font-weight:900;">光影与形面 · 东方豪华工业美学论坛</div></div>
-      <div class="card"><div class="meta">04 // BYDWenKai — 霞鹜文楷 Medium（新增 · 温润人文楷体）</div><div style="font-family:var(--font-kai);font-size:48px;font-weight:700;">清茗叙旧 · 以从容之姿共赏质感生活</div></div>
-      <div class="card"><div class="meta">05 // BYDBrushCalligraphy — 马善政毛笔楷书（新增 · 国潮书法）</div><div style="font-family:var(--font-brush);font-size:60px;">山水入画 · 国潮雅集盛典</div></div>
-      <div class="card"><div class="meta">06 // BYDNumericDIN — Barlow Condensed Bold（巨型数字锚点）</div><div style="font-family:var(--font-numeric);font-size:68px;font-weight:900;letter-spacing:0.04em;">2026 // 48H // 100% // V5.0</div></div>
+      <h2 style="margin:0 0 22px;font-size:28px;font-weight:900;">byd-poster-maker · 9 套免费商用离线字体实拍样张（全量 WOFF2）</h2>
+      <div class="card"><div class="meta">01 // BYDDisplayKinetic — SmileySans 得意黑</div><div style="font-family:var(--font-display);font-size:52px;font-weight:900;">冬日活力 · 奔赴下一代智能出行</div></div>
+      <div class="card"><div class="meta">02 // BYDEnterpriseSans — NotoSansSC 思源黑体（WOFF2 子集）</div><div style="font-family:var(--font-sans);font-size:42px;font-weight:900;">稳重现代企业级正文与标题排版 123456</div></div>
+      <div class="card"><div class="meta">03 // BYDEditorialSerif — NotoSerifSC 思源宋体（WOFF2 子集）</div><div style="font-family:var(--font-serif);font-size:44px;font-weight:900;">光影与形面 · 东方豪华工业美学论坛</div></div>
+      <div class="card"><div class="meta">04 // BYDWenKai — 霞鹜文楷 Medium（温润人文楷体）</div><div style="font-family:var(--font-kai);font-size:44px;font-weight:700;">清茗叙旧 · 以从容之姿共赏质感生活</div></div>
+      <div class="card"><div class="meta">05 // BYDBrushCalligraphy — 马善政毛笔楷书（国潮书法）</div><div style="font-family:var(--font-brush);font-size:54px;">山水入画 · 国潮雅集盛典</div></div>
+      <div class="card"><div class="meta">06 // BYDImpactDisplay — 优设标题黑（新增 · 硬核赛事/发布冲击）</div><div style="font-family:var(--font-impact);font-size:54px;">代码燃梦 · 48 小时黑客松开赛</div></div>
+      <div class="card"><div class="meta">07 // BYDPlayfulRound — 站酷庆科黄油体（新增 · 趣味派对圆体）</div><div style="font-family:var(--font-playful);font-size:50px;">下班去哪儿嗨 · 坪山趣味文体派对</div></div>
+      <div class="card"><div class="meta">08 // BYDArtMincho — 汇文明朝体（新增 · 复古书刊文艺宋体）</div><div style="font-family:var(--font-art-serif);font-size:46px;">风清气正 · 工业设计美学双年展</div></div>
+      <div class="card"><div class="meta">09 // BYDNumericDIN — Barlow Condensed Bold（巨型数字锚点）</div><div style="font-family:var(--font-numeric);font-size:64px;font-weight:900;letter-spacing:0.04em;">2026 // 48H // 100% // V5.0</div></div>
     </body></html>"""
     spec_path = OUT / "fonts_6_specimen.html"
     spec_path.write_text(spec_html, encoding="utf-8")
@@ -91,10 +97,10 @@ def run_tests():
         loaded_all = set(page.evaluate("() => Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family.replace(/['\"]/g, ''))"))
         missing = expected - loaded_all
         assert not missing, f"Fonts failed to load: {missing} (loaded={loaded_all})"
-        png_out = OUT / "fonts_6_specimen.png"
+        png_out = OUT / "fonts_9_specimen.png"
         page.screenshot(path=str(png_out), full_page=True)
         browser.close()
-        print(f"[PASS] F-3: All 6/6 fonts confirmed loaded via document.fonts -> {png_out}")
+        print(f"[PASS] F-3: All 9/9 fonts confirmed loaded via document.fonts -> {png_out}")
 
     print("\nALL FONT VERIFICATION TESTS PASSED (3/3)!")
 
