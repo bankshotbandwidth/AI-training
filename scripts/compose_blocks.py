@@ -408,13 +408,23 @@ def compose_blocks_to_html(spec: dict) -> str:
     </div>"""
         elif slot_style == "full_bleed_top":
             stage_h = int(hero_cfg.get("stage_height", 620 if is_sparse_portrait else 500))
-            spacer_h = int(hero_cfg.get("spacer_height", stage_h - 32))
-            ai_stage_html = f"""
+            if not auto_long and not is_landscape:
+                # Flow-based flex:1 hero stage absorbs remaining vertical space -> zero bottom dead whitespace
+                min_h = min(stage_h, 460)
+                ai_stage_html = f"""
+    <div style="margin:-48px -58px 0 -58px;flex:1;min-height:{min_h}px;position:relative;z-index:1;overflow:hidden;border-radius:0 0 28px 28px;">
+      <img src="{h_uri}" alt="AI Hero" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.16) 0%,transparent 35%,rgba(0,0,0,0.12) 100%);"></div>
+    </div>"""
+                ai_spacer_html = ""
+            else:
+                spacer_h = int(hero_cfg.get("spacer_height", stage_h - 32))
+                ai_stage_html = f"""
     <div style="position:absolute;top:0;left:0;width:{w}px;height:{stage_h}px;z-index:1;overflow:hidden;border-radius:0 0 28px 28px;">
       <img src="{h_uri}" alt="AI Hero" style="width:100%;height:100%;object-fit:cover;object-position:center 45%;">
       <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.16) 0%,transparent 35%,rgba(0,0,0,0.12) 100%);"></div>
     </div>"""
-            ai_spacer_html = f'<div style="height:{spacer_h}px;flex-shrink:0;"></div>'
+                ai_spacer_html = f'<div style="height:{spacer_h}px;flex-shrink:0;"></div>'
         elif slot_style == "top_feather":
             stage_h = int(hero_cfg.get("stage_height", 580))
             spacer_h = int(hero_cfg.get("spacer_height", 300))

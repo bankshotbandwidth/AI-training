@@ -355,6 +355,7 @@ def render_state_to_html(state: dict) -> str:
 
     # Main Content List (Timeline vs 2x2 Grid vs Numbered Cards)
     list_html = ""
+    expand_list = (canvas_cls == "fixed-9-16" and not use_hero_img)
     if list_items:
         if scenario_id == "03_event_agenda":
             rows = []
@@ -372,8 +373,9 @@ def render_state_to_html(state: dict) -> str:
                   </div>
                 </div>
                 """)
+            tl_flex = "flex:1;justify-content:space-evenly;" if expand_list else ""
             list_html = f"""
-            <section style="position:relative;z-index:5;background:{prof['surface']};border:1px solid rgba(56,189,248,0.24);border-radius:20px;padding:28px 34px;margin:14px 0;display:flex;flex-direction:column;gap:16px;">
+            <section style="position:relative;z-index:5;background:{prof['surface']};border:1px solid rgba(56,189,248,0.24);border-radius:20px;padding:30px 34px;margin:14px 0;display:flex;flex-direction:column;gap:16px;{tl_flex}">
               {"".join(rows)}
             </section>
             """
@@ -381,33 +383,37 @@ def render_state_to_html(state: dict) -> str:
             cards = []
             for idx, item in enumerate(list_items, 1):
                 top_bar = prof["accent2"] if (scenario_id == "07_security_compliance" and idx <= 2) else prof["accent"]
+                span_full = "grid-column:1 / -1;" if (len(list_items) % 2 == 1 and idx == len(list_items)) else ""
                 cards.append(f"""
-                <div style="background:{prof['surface']};border:1.5px solid {'rgba(255,255,255,0.14)' if is_dark else '#D8E1EE'};border-top:5px solid {top_bar};border-radius:14px;padding:22px 24px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                    <span style="font-family:'Bahnschrift',sans-serif;font-size:38px;font-weight:900;color:{top_bar};line-height:1;">0{idx}</span>
+                <div style="background:{prof['surface']};border:1.5px solid {'rgba(255,255,255,0.14)' if is_dark else '#D8E1EE'};border-top:5px solid {top_bar};border-radius:14px;padding:28px 28px;display:flex;flex-direction:column;justify-content:center;{span_full}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <span style="font-family:'Bahnschrift',sans-serif;font-size:44px;font-weight:900;color:{top_bar};line-height:1;">0{idx}</span>
                     <span style="font-family:var(--font-mono);font-size:14px;font-weight:700;color:{top_bar};letter-spacing:0.1em;">{esc(item.get('badge',''))}</span>
                   </div>
-                  <h3 style="font-size:25px;font-weight:800;color:{prof['ink']};margin-bottom:8px;line-height:1.3;">{esc(item.get('title',''))}</h3>
-                  <p style="font-size:18.5px;line-height:1.58;color:{prof['muted']};">{esc(item.get('desc',''))}</p>
+                  <h3 style="font-size:26px;font-weight:800;color:{prof['ink']};margin-bottom:10px;line-height:1.3;">{esc(item.get('title',''))}</h3>
+                  <p style="font-size:19px;line-height:1.6;color:{prof['muted']};">{esc(item.get('desc',''))}</p>
                 </div>
                 """)
-            list_html = f'<section style="position:relative;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0;">{"".join(cards)}</section>'
+            grid_flex = "flex:1;align-content:stretch;" if expand_list else ""
+            list_html = f'<section style="position:relative;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:14px 0;{grid_flex}">{"".join(cards)}</section>'
         else:
             cards = []
+            card_flex = "flex:1;align-content:center;" if expand_list else ""
             for idx, item in enumerate(list_items, 1):
                 cards.append(f"""
-                <div style="background:{prof['surface']};border:1px solid {'rgba(255,255,255,0.14)' if is_dark else '#DDD8CE'};border-left:6px solid {prof['accent']};border-radius:12px;padding:22px 26px;display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:start;">
-                  <div style="font-family:'Bahnschrift',sans-serif;font-size:44px;font-weight:900;color:{prof['accent']};line-height:0.95;">0{idx}</div>
+                <div style="background:{prof['surface']};border:1px solid {'rgba(255,255,255,0.14)' if is_dark else '#DDD8CE'};border-left:6px solid {prof['accent']};border-radius:12px;padding:26px 28px;display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:center;{card_flex}">
+                  <div style="font-family:'Bahnschrift',sans-serif;font-size:48px;font-weight:900;color:{prof['accent']};line-height:0.95;">0{idx}</div>
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:12px;">
-                      <h3 style="font-size:27px;font-weight:800;color:{prof['ink']};">{esc(item.get('title',''))}</h3>
+                      <h3 style="font-size:28px;font-weight:800;color:{prof['ink']};">{esc(item.get('title',''))}</h3>
                       <span style="font-family:var(--font-mono);font-size:16px;font-weight:700;background:{'rgba(255,255,255,0.1)' if is_dark else '#EFECE6'};color:{prof['ink']};padding:5px 12px;border-radius:6px;white-space:nowrap;">{esc(item.get('meta',''))}</span>
                     </div>
-                    <p style="font-size:19.5px;line-height:1.56;color:{prof['muted']};">{esc(item.get('desc',''))}</p>
+                    <p style="font-size:20px;line-height:1.58;color:{prof['muted']};">{esc(item.get('desc',''))}</p>
                   </div>
                 </div>
                 """)
-            list_html = f'<section style="position:relative;z-index:5;display:flex;flex-direction:column;gap:15px;margin:14px 0;">{"".join(cards)}</section>'
+            col_flex = "flex:1;" if expand_list else ""
+            list_html = f'<section style="position:relative;z-index:5;display:flex;flex-direction:column;gap:18px;margin:14px 0;{col_flex}">{"".join(cards)}</section>'
 
     # Footer (Adaptive QR vs QR-Free Colophon; omit completely if both footer content and QR are empty)
     ft_title = esc(footer_info.get("title", ""))
