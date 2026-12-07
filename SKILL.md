@@ -35,8 +35,8 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
   3. **底图匹配**：优先从该场景 `hero_06 ~ hero_10`（浅色明亮现代扩展包）或 `hero_01 ~ hero_05` 中按主题匹配 1 张最契合的离线无字底图（避免暗黑赛博风，除非用户明确指定暗黑科技/黑金晚宴）；
   4. **二维码判定**：仅当用户提供了二维码图片或链接时启用 `qrcode.enabled = true`，否则默认 `false`。
   5. **一轮确认（零门槛所见即所得选版选图）**：
-     - 常规 `9:16` 竖版海报（条目 ≤ 4 条）：直接调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 生成 **3 套构图 × 3 张不同精选底图** 的编号对比卡 `variants_picker.png`（每个方案底部自动标注 `底图 #01~#10`），用 Markdown 图片语法直出给用户，并附极简引导：
-       > “请回复 **`1 / 2 / 3`** 选用方案（支持自由混搭，如『方案 1 + 底图 #01』）；想看更多背景回复 **`看底图`**（0 秒展示本场景 10 款编号底图墙 `assets/curated_heroes/<scenario_id>/heroes_sheet.jpg`）；想看全量版式回复 **`看全部6版式`**（调用 `--count 6` 展开 2×3 六方案全览）。”
+     - 常规 `9:16` 竖版海报（条目 ≤ 4 条）：默认调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants --hero-rows 2`（精选 **2~3 张最契合当前场景的底图 × 每张底图 3 套精选构图风格** 的矩阵速览卡 `variants_picker.png`，或加 `--count 3` 极速 3 方案模式），每个方案底部自动标注 `底图 #01~#10`，用 Markdown 图片语法直出给用户，并附极简引导：
+       > “请直接回复方案编号（如 **`1~6`**）选用成品；想看本场景全部 10 款背景回复 **`看底图`**（0 秒展示 `assets/curated_heroes/<scenario_id>/heroes_sheet.jpg`）；想看全部 6 种构图原型回复 **`看全部6版式`**。”
      - 若用户回复 **`看底图` / `换背景`**：立即用 Markdown 图片语法 0 秒直出 `assets/curated_heroes/<scenario_id>/heroes_sheet.jpg`，让用户看图报编号 `1~10` 秒换底图！
 
 ---

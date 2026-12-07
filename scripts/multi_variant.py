@@ -95,25 +95,32 @@ def generate_three_variants(
     archetypes: list[str] | None = None,
     count: int = 3,
     diverse_heroes: bool = True,
+    hero_rows: int = 0,
     scale: int = 2,
 ) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     sc_id = brief.get("scenario_id") or brief.get("scenario") or ""
-    count = 6 if count >= 6 else max(1, min(6, count))
 
-    if archetypes:
-        chosen = [a for a in archetypes if a in ARCHETYPES][:count]
-    elif count == 6:
-        trio = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])
-        chosen = list(trio) + [a for a in ARCHETYPES if a not in trio]
-        chosen = chosen[:6]
+    if hero_rows >= 2:
+        # Matrix mode: pick `hero_rows` (2 or 3) best-fit heroes, each rendered in 3 best-fit archetypes
+        trio = [a for a in (archetypes or SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])) if a in ARCHETYPES][:3]
+        row_heroes = _pick_diverse_heroes(brief, min(3, hero_rows))
+        pairs = [(arch, hp) for hp in row_heroes for arch in trio]
     else:
-        chosen = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])[:count]
-
-    hero_list = _pick_diverse_heroes(brief, len(chosen)) if diverse_heroes else [brief.get("hero_path") or ""] * len(chosen)
+        count = 6 if count >= 6 else max(1, min(6, count))
+        if archetypes:
+            chosen = [a for a in archetypes if a in ARCHETYPES][:count]
+        elif count == 6:
+            trio = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])
+            chosen = list(trio) + [a for a in ARCHETYPES if a not in trio]
+            chosen = chosen[:6]
+        else:
+            chosen = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])[:count]
+        hero_list = _pick_diverse_heroes(brief, len(chosen)) if diverse_heroes else [brief.get("hero_path") or ""] * len(chosen)
+        pairs = list(zip(chosen, hero_list))
 
     variants = []
-    for idx, (arch, hp) in enumerate(zip(chosen, hero_list), 1):
+    for idx, (arch, hp) in enumerate(pairs, 1):
         v_brief = copy.deepcopy(brief)
         if hp:
             v_brief["hero_path"] = hp
@@ -186,6 +193,7 @@ def main():
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--archetypes", type=str, default="", help="Comma-separated archetype names")
     parser.add_argument("--count", type=int, default=3, help="Number of variants (3 default, or 6 for full grid)")
+    parser.add_argument("--hero-rows", type=int, default=0, help="Matrix mode: 2 or 3 heroes x 3 archetypes each (e.g. --hero-rows 2 => 2x3 grid)")
     parser.add_argument("--same-hero", action="store_true", help="Use the same hero image for all variants instead of diverse pairing")
     parser.add_argument("--scale", type=int, default=2)
     args = parser.parse_args()
@@ -198,6 +206,7 @@ def main():
         archetypes=archs,
         count=args.count,
         diverse_heroes=not args.same_hero,
+        hero_rows=args.hero_rows,
         scale=args.scale,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
