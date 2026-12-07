@@ -290,14 +290,63 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
             f'{overlay}</section>'
         )
 
+    if btype == "media_gallery":
+        items = blk.get("items") or []
+        valid = [it for it in items if it.get("image_path") and Path(it["image_path"]).exists()]
+        if not valid:
+            return ""
+        hd_text = blk.get("title") or blk.get("heading") or ""
+        hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:14px;">{esc(hd_text)}</div>' if hd_text else ""
+        fit_default = "cover" if str(blk.get("fit", "contain")).lower() == "cover" else "contain"
+        if len(valid) == 1:
+            it = valid[0]
+            uri = Path(it["image_path"]).resolve().as_uri()
+            fit = "cover" if str(it.get("fit", fit_default)).lower() == "cover" else "contain"
+            img_pad = "0" if fit == "cover" else "14px"
+            img_bg = "#FFFFFF" if fit == "contain" else surf
+            inner = (
+                f'<div style="display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:center;background:{surf};border:1px solid {bd};border-radius:18px;padding:20px 24px;">'
+                f'<div style="width:280px;height:210px;background:{img_bg};border:1px solid {bd};border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:{img_pad};">'
+                f'<img src="{uri}" alt="{esc(it.get("caption","展示图"))}" style="width:100%;height:100%;object-fit:{fit};display:block;"></div>'
+                f'<div>'
+                f'{f"""<div style="font-size:24px;font-weight:900;color:{ink};margin-bottom:8px;">{esc(it.get("caption",""))}</div>""" if it.get("caption") else ""}'
+                f'{f"""<p style="font-size:18px;line-height:1.58;color:{muted};">{esc(it.get("desc",""))}</p>""" if it.get("desc") else ""}'
+                f'</div></div>'
+            )
+            return f'<section style="position:relative;z-index:5;">{hd}{inner}</section>'
+        cols = 2 if len(valid) in (2, 4) else 3
+        box_h = 220 if cols == 2 else 186
+        cards = []
+        for it in valid[:6]:
+            uri = Path(it["image_path"]).resolve().as_uri()
+            fit = "cover" if str(it.get("fit", fit_default)).lower() == "cover" else "contain"
+            img_pad = "0" if fit == "cover" else "12px"
+            img_bg = "#FFFFFF" if fit == "contain" else surf
+            cap = esc(it.get("caption", ""))
+            desc = esc(it.get("desc", ""))
+            cards.append(
+                f'<div style="background:{surf};border:1px solid {bd};border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;">'
+                f'<div style="width:100%;height:{box_h}px;background:{img_bg};border-radius:10px;overflow:hidden;border:1px solid {bd};display:flex;align-items:center;justify-content:center;padding:{img_pad};">'
+                f'<img src="{uri}" alt="{cap or "展示图"}" style="width:100%;height:100%;object-fit:{fit};display:block;"></div>'
+                f'{f"""<div style="padding:0 4px 2px;"><div style="font-size:18.5px;font-weight:800;color:{ink};text-align:center;">{cap}</div>{f"""<div style="font-size:15px;color:{muted};text-align:center;margin-top:2px;">{desc}</div>""" if desc else ""}</div>""" if (cap or desc) else ""}'
+                f'</div>'
+            )
+        return f'<section style="position:relative;z-index:5;">{hd}<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:16px;">{"".join(cards)}</div></section>'
+
     if btype == "footer":
         ft_t = esc(blk.get("title", ""))
         ft_lines = "".join(f'<p style="font-size:18.5px;line-height:1.55;opacity:0.86;">{esc(ln)}</p>' for ln in (blk.get("lines") or []))
         qr = blk.get("qrcode") or {}
         ft_style = str(blk.get("footer_style") or t.get("_default_footer_style") or ("solid_dark" if not t["dark"] else "tinted_card")).lower()
         right = ""
-        if qr.get("enabled") and qr.get("value"):
-            svg = generate_qr_svg(qr["value"], fg="#0B1320", bg="#FFFFFF", border=2)
+        qr_img_path = (qr.get("image_path") or (qr.get("value") if qr.get("source_type") == "image" else "") or "").strip()
+        qr_val = (qr.get("value") or qr.get("url") or "").strip()
+        if qr.get("enabled") and qr_img_path and Path(qr_img_path).exists():
+            qr_uri = Path(qr_img_path).resolve().as_uri()
+            qr_bd = f"border:1px solid {bd};" if ft_style in ("minimal_line", "tinted_card") and not t["dark"] else ""
+            right = f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:116px;height:116px;background:#FFFFFF;padding:6px;border-radius:10px;{qr_bd}display:flex;align-items:center;justify-content:center;"><img src="{qr_uri}" alt="QR Code" style="width:100%;height:100%;object-fit:contain;display:block;"></div><span style="font-size:14px;font-weight:700;">{esc(qr.get("caption","扫码查看"))}</span></div>'
+        elif qr.get("enabled") and qr_val:
+            svg = generate_qr_svg(qr_val, fg="#0B1320", bg="#FFFFFF", border=2)
             qr_bd = f"border:1px solid {bd};" if ft_style in ("minimal_line", "tinted_card") and not t["dark"] else ""
             right = f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:112px;height:112px;background:#FFFFFF;padding:7px;border-radius:10px;{qr_bd}">{svg}</div><span style="font-size:14px;font-weight:700;">{esc(qr.get("caption","扫码查看"))}</span></div>'
         elif blk.get("badge_text"):

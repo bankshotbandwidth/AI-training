@@ -113,14 +113,21 @@ def _hero_uri(brief: dict) -> str:
 
 def _qr_html(brief: dict, size: int = 108, caption_color: str = "#111315", border_css: str = "") -> str:
     qr = brief.get("qrcode") or {}
-    val = (qr.get("value") or qr.get("url") or "").strip()
-    if not qr.get("enabled") or not val:
+    if not qr.get("enabled"):
         return ""
-    svg = generate_qr_svg(val, fg="#0B1320", bg="#FFFFFF", border=2)
+    img_path = (qr.get("image_path") or (qr.get("value") if qr.get("source_type") == "image" else "") or "").strip()
+    val = (qr.get("value") or qr.get("url") or "").strip()
     cap = esc(qr.get("caption", "扫码查看"))
+    if img_path and Path(img_path).exists():
+        qr_uri = Path(img_path).resolve().as_uri()
+        inner = f'<img src="{qr_uri}" alt="QR Code" style="width:100%;height:100%;object-fit:contain;display:block;">'
+    elif val:
+        inner = generate_qr_svg(val, fg="#0B1320", bg="#FFFFFF", border=2)
+    else:
+        return ""
     return (
         f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;">'
-        f'<div style="width:{size}px;height:{size}px;background:#FFFFFF;padding:6px;border-radius:10px;{border_css}">{svg}</div>'
+        f'<div style="width:{size}px;height:{size}px;background:#FFFFFF;padding:6px;border-radius:10px;{border_css}display:flex;align-items:center;justify-content:center;">{inner}</div>'
         f'<span style="font-size:13.5px;font-weight:700;color:{caption_color};letter-spacing:0.06em;">{cap}</span>'
         f'</div>'
     )

@@ -62,7 +62,10 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 当满足以下**任意一条硬条件**时，自动路由至 `scripts/compose_blocks.py`（同样配 80 张离线底图、离线自动取色、`flex: 1` 零死白与 4 种页脚风格）：
 1. **条目数 > 4 条（防截断硬规则）**：例如 **6 岗位多职位招聘**、超过 4 段的完整峰会议程 → 必须走 `compose` + `"auto_long": true`，绝不让 6 原型静默截断信息；
 2. **非 `9:16` 画幅**：`3:4` 社群卡、`16:9` 会议室大屏欢迎页、`1:1` 方图、`2.35:1` 公众号头图；
-3. **复杂结构化积木**：包含 `svg_bar_chart`（矢量柱状图）、`comparison`（新旧对比表）、`guest_wall`（嘉宾头像墙）、`kpi_wall`、`process_steps`、`quote_callout` 等组合块（遵循 `references/lego-blocks-spec.md`）。
+3. **复杂结构化积木与用户附图（零破坏 6 套原型）**：
+   - 包含 `media_gallery`（**用户上传的 1~6 张奖品图/礼品图/活动花絮图**，支持 `fit="contain"` 商品防裁切柔白橱窗与 `fit="cover"` 实景相框，≥4 张自动配 `auto_long: true`；走本分支可确保 6 套高阶构图原型完全不被破坏）；
+   - 或包含 `svg_bar_chart`（矢量柱状图）、`comparison`（新旧对比表）、`guest_wall`（嘉宾头像墙，支持 `photo_path`）、`kpi_wall`、`process_steps`、`quote_callout` 等组合块（遵循 `references/lego-blocks-spec.md`）。
+- **用户上传现成二维码图片**：分支 A（6 套原型）与分支 B（乐高积木）均原生支持两种二维码模式——网址自动转离线矢量 SVG（`qrcode.value`）或直接挂载用户上传的二维码截图（`qrcode.image_path` / `source_type="image"`，自动白底圆角 `object-fit: contain` 防裁切）。
 - 同样将 spec JSON（含 `"engine": "compose"`）写入 `workspace/<session_id>/poster_state.json` 并通过 `python scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2` 渲染落盘。
 
 > **（可选实时生图）**：仅当 80 张离线底图无法覆盖用户特殊创意主题时，可调用 `{{TOOL_IMAGE_GENERATE}}` 生成无文字底图保存至 `workspace/<session_id>/assets/hero.jpg` 并传入 `hero_path`；若失败则立即回退使用 80 图离线池匹配底图。
@@ -101,7 +104,7 @@ DOM 硬检全绿后，调用宿主内置多模态工具 **`{{TOOL_VLM_INSPECT}}`
   `python scripts/patch_poster.py patch-style workspace/<session_id> --archetype editorial_magazine`
 - **改配色 / 套用比亚迪及 7 大子品牌官方 VI 与高清矢量 Logo（Opt-In）**：
   `python scripts/patch_poster.py patch-style workspace/<session_id> --brand <byd|denza|yangwang|fangchengbao|findreams|dynasty|ocean> --brand-logo`（`--no-brand-logo` 可随时切回纯文字）
-- **增加或移除二维码**：
-  `python scripts/patch_poster.py patch-qr workspace/<session_id> --enable --url "https://..." --caption "扫码报名"` 或 `--disable`
+- **增加、替换或移除二维码（支持网址转码 & 上传现成二维码图片）**：
+  `python scripts/patch_poster.py patch-qr workspace/<session_id> --enable --url "https://..." --caption "扫码报名"` 或 `--enable --image "<本地二维码图片路径>" --caption "扫码进群"` 或 `--disable`
 - **回滚历史版本**：
   `python scripts/patch_poster.py rollback workspace/<session_id> --rev 1`

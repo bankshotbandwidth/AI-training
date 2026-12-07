@@ -166,13 +166,23 @@ def patch_style(
     return render_session(session_dir, state, scale=scale)
 
 
-def patch_qr(session_dir: Path, enabled: bool, source_type: str = "url", value: str = "", caption: str = "扫码查看", scale: int = 2) -> dict:
+def patch_qr(
+    session_dir: Path,
+    enabled: bool,
+    source_type: str = "url",
+    value: str = "",
+    image_path: str = "",
+    caption: str = "扫码查看",
+    scale: int = 2,
+) -> dict:
     state = json.loads((session_dir / "poster_state.json").read_text(encoding="utf-8"))
     eng = _detect_engine(state)
+    eff_type = "image" if (enabled and image_path) else (source_type if enabled else "none")
     qr_obj = {
         "enabled": enabled,
-        "source_type": source_type if enabled else "none",
-        "value": value if enabled else "",
+        "source_type": eff_type,
+        "value": (image_path if eff_type == "image" else value) if enabled else "",
+        "image_path": image_path if (enabled and image_path) else "",
         "caption": caption if enabled else "",
     }
     if eng == "compose":
@@ -227,6 +237,7 @@ def main():
     p_qr.add_argument("--enable", action="store_true")
     p_qr.add_argument("--disable", action="store_true")
     p_qr.add_argument("--url", default="")
+    p_qr.add_argument("--image", default="", help="Local path to user-uploaded QR code image")
     p_qr.add_argument("--caption", default="扫码查看")
     p_qr.add_argument("--scale", type=int, default=2)
 
@@ -254,7 +265,14 @@ def main():
             scale=args.scale,
         )
     elif args.cmd == "patch-qr":
-        res = patch_qr(args.session_dir, enabled=bool(args.enable and not args.disable), value=args.url, caption=args.caption, scale=args.scale)
+        res = patch_qr(
+            args.session_dir,
+            enabled=bool(args.enable and not args.disable),
+            value=args.url,
+            image_path=args.image,
+            caption=args.caption,
+            scale=args.scale,
+        )
     elif args.cmd == "rollback":
         res = rollback_session(args.session_dir, target_rev=args.rev, scale=args.scale)
     print(json.dumps(res, ensure_ascii=False, indent=2))
