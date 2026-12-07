@@ -143,7 +143,7 @@ python tests/run_e2e_suite.py
 1. **【已完成】用新版引擎批量刷新 `examples/` 下 40 张单图成品**
    - 已新增可复现构建脚本 `scripts/rebuild_examples_40.py`，用最新的「优化 1–5 + 6 大构图原型 + `flex: 1` 零死白 + 离线自动取色」引擎全量重渲 40 张示例图（全部 `40/40 PASS`，`0 Error / 0 Warning`），补齐了 `compose_blocks.py` 字段别名兼容，并更新 `examples/README.md` 的 `?raw=true&v=4` 缓存参数推送至 GitHub。
 2. **【视觉上限进阶】此前规划的后续优化项（按需开启）**
-   - **企业品牌 VI & Logo 资产库**：沉淀 `assets/logos/`（各事业部官方 SVG Logo、标准色板 Token），让海报抬头从纯文字升级为品牌标准视觉。
+   - **【已完成】企业品牌 VI & 双色矢量 Logo 资产库（纯增量、默认不接管 Opt-In）**：已沉淀 `assets/brands/brands.json` + 7 大品牌（`byd`、`denza`、`yangwang`、`fangchengbao`、`findreams`、`dynasty`、`ocean`）共 14 份浅/深双底色官方矢量 SVG Logo 与 WCAG 校准品牌色板，通过 `scripts/brand_vi.py` 增量接入三套引擎与 `patch_poster.py`（仅显式启用 `use_brand_logo` / `use_brand_palette` 或 `--brand` / `--brand-logo` 时生效，对现有海报 0 破坏）。
    - **VLM 审美评审清单 + 20 用例盲测基准**：在 `tests/` 落地 20 个真实企业场景的自动化 A/B 视觉评测集，量化每次引擎改动的审美提升。
    - **高阶细节增强**：离线轻量 SVG 图标库（替代单调圆点列表）、AI 艺术字主标题（搭配 VLM OCR 零错字校验）。
 3. **【内网生产上线】宿主桌面端集成**

@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_template import render_state_to_html
 from render_and_inspect import render_poster
+from brand_vi import get_brand_palette, list_available_brands
 
 THEME_PRESETS = {
     "byd_swiss_red": {"bg": "#F3F1EC", "surface": "#FFFFFF", "ink": "#111315", "muted": "#4B5058", "accent": "#D61F2C"},
@@ -80,12 +81,31 @@ def patch_text(session_dir: Path, updates: dict[str, str], scale: int = 2) -> di
     return render_session(session_dir, state, scale=scale)
 
 
-def patch_style(session_dir: Path, preset: str | None = None, tokens: dict | None = None, scale: int = 2) -> dict:
+def patch_style(
+    session_dir: Path,
+    preset: str | None = None,
+    tokens: dict | None = None,
+    brand: str | None = None,
+    brand_logo: bool | None = None,
+    scale: int = 2,
+) -> dict:
     state = json.loads((session_dir / "poster_state.json").read_text(encoding="utf-8"))
     va = state.setdefault("visual_assets", {})
     tt = va.setdefault("theme_tokens", {})
     if preset and preset in THEME_PRESETS:
         tt.update(copy.deepcopy(THEME_PRESETS[preset]))
+    if brand:
+        br = state.setdefault("brand", {})
+        br["brand_id"] = brand
+        br["use_brand_palette"] = True
+        bp = get_brand_palette(brand, dark=False)
+        if bp:
+            for k in ("bg", "surface", "ink", "muted", "accent", "accent2"):
+                if bp.get(k):
+                    tt[k] = bp[k]
+    if brand_logo is not None:
+        br = state.setdefault("brand", {})
+        br["use_brand_logo"] = bool(brand_logo)
     if tokens:
         tt.update({k: v for k, v in tokens.items() if v})
     return render_session(session_dir, state, scale=scale)
@@ -131,6 +151,9 @@ def main():
     p_sty = sub.add_parser("patch-style")
     p_sty.add_argument("session_dir", type=Path)
     p_sty.add_argument("--preset", choices=list(THEME_PRESETS.keys()))
+    p_sty.add_argument("--brand", choices=list_available_brands(), help="Opt-in official brand VI palette")
+    p_sty.add_argument("--brand-logo", action="store_true", help="Enable opt-in official SVG brand logo")
+    p_sty.add_argument("--no-brand-logo", action="store_true", help="Disable SVG brand logo (fallback to text)")
     p_sty.add_argument("--accent")
     p_sty.add_argument("--bg")
     p_sty.add_argument("--scale", type=int, default=2)
@@ -156,7 +179,15 @@ def main():
         kv = dict(item.split("=", 1) for item in args.set)
         res = patch_text(args.session_dir, kv, scale=args.scale)
     elif args.cmd == "patch-style":
-        res = patch_style(args.session_dir, preset=args.preset, tokens={"accent": args.accent, "bg": args.bg}, scale=args.scale)
+        bl = True if args.brand_logo else (False if args.no_brand_logo else None)
+        res = patch_style(
+            args.session_dir,
+            preset=args.preset,
+            tokens={"accent": args.accent, "bg": args.bg},
+            brand=args.brand,
+            brand_logo=bl,
+            scale=args.scale,
+        )
     elif args.cmd == "patch-qr":
         res = patch_qr(args.session_dir, enabled=bool(args.enable and not args.disable), value=args.url, caption=args.caption, scale=args.scale)
     elif args.cmd == "rollback":

@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from font_loader import get_local_font_css
 from make_qrcode import generate_qr_svg
 from color_extractor import extract_palette_from_image, detect_safe_text_zone
+from brand_vi import get_brand_palette, render_brand_mark_html
 
 ARCHETYPES = [
     "full_bleed_overlay",
@@ -91,6 +92,12 @@ def _resolve_palette(brief: dict, force_mode: str | None = None) -> dict:
     if brief.get("auto_palette", True) and hero_path and Path(hero_path).exists():
         ext = extract_palette_from_image(hero_path, force_mode=force_mode)
         pal.update(ext)
+    if brief.get("use_brand_palette"):
+        b_hint = brief.get("brand_id") or brief.get("brand_mark")
+        b_dark = (force_mode == "dark") if force_mode else bool(brief.get("brand_palette_dark", pal.get("dark", False)))
+        bp = get_brand_palette(b_hint, dark=b_dark)
+        if bp:
+            pal.update(bp)
     for k, v in (brief.get("theme_tokens") or {}).items():
         if v is not None and v != "":
             pal[k] = v
@@ -119,14 +126,25 @@ def _qr_html(brief: dict, size: int = 108, caption_color: str = "#111315", borde
     )
 
 
-def _masthead_inline(brief: dict, ink: str, accent: str, border: str) -> str:
-    bm = esc(brief.get("brand_mark", ""))
+def _masthead_inline(brief: dict, ink: str, accent: str, border: str, dark_bg: bool | None = None) -> str:
+    bm_raw = str(brief.get("brand_mark", "") or "")
     org = esc(brief.get("org_name", ""))
     badge = esc(brief.get("badge", ""))
+    if dark_bg is None:
+        dark_bg = ink.upper() in ("#FFFFFF", "#F8FAFC", "#F5EFE6", "#F6F0E4", "#F4F5F3", "#F0F7FF")
     left = []
-    if bm:
-        left.append(f'<span style="font-family:var(--font-numeric);font-size:32px;font-weight:900;letter-spacing:0.14em;color:{accent};">{bm}</span>')
-    if bm and org:
+    bm_html = render_brand_mark_html(
+        bm_raw,
+        accent=accent,
+        dark_bg=dark_bg,
+        use_brand_logo=bool(brief.get("use_brand_logo", False)),
+        brand_id=brief.get("brand_id"),
+        text_font_css="var(--font-numeric)",
+        text_size_px=32,
+    )
+    if bm_html:
+        left.append(bm_html)
+    if bm_html and org:
         left.append(f'<span style="width:1.5px;height:20px;background:{border};"></span>')
     if org:
         left.append(f'<span style="font-size:19px;font-weight:700;color:{ink};letter-spacing:0.04em;">{org}</span>')
@@ -425,8 +443,8 @@ def _render_ceremonial_center(brief: dict) -> str:
   <div class="grain-overlay"></div>
   <div style="position:absolute;inset:32px;border:1.5px solid {pal['accent']};opacity:0.45;pointer-events:none;z-index:20;"></div>
   <div style="position:absolute;inset:42px;border:1px solid {pal['border']};pointer-events:none;z-index:20;"></div>
-  <div style="position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;">
-    {f'<div style="font-family:var(--font-numeric);font-size:32px;font-weight:900;letter-spacing:0.22em;color:{pal["accent"]};">{esc(brief.get("brand_mark",""))}</div>' if brief.get("brand_mark") else ''}
+  <div style="position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:8px;">
+    {f'<div>{render_brand_mark_html(brief.get("brand_mark",""), accent=pal["accent"], dark_bg=bool(pal.get("dark")), use_brand_logo=bool(brief.get("use_brand_logo", False)), brand_id=brief.get("brand_id"), text_font_css="var(--font-numeric)", text_size_px=32)}</div>' if (brief.get("brand_mark") or brief.get("use_brand_logo")) else ''}
     <div style="font-size:18px;font-weight:700;letter-spacing:0.18em;color:{pal['muted']};">{esc(brief.get("org_name",""))}</div>
   </div>
   {f'<div style="width:100%;flex:1;min-height:460px;border-radius:10px;overflow:hidden;border:1px solid {pal["border"]};position:relative;z-index:10;"><img src="{h_uri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></div>' if h_uri else ''}

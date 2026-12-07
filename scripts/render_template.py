@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_qrcode import generate_qr_svg
 from font_loader import get_local_font_css
+from brand_vi import get_brand_palette, render_brand_mark_html
 
 BASE_CSS = """
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -235,16 +236,26 @@ def render_state_to_html(state: dict) -> str:
     scenario_id = state.get("scenario_id") or state.get("scenario") or "01_external_recruitment"
     prof = dict(SCENARIO_PROFILES.get(scenario_id, SCENARIO_PROFILES["01_external_recruitment"]))
 
+    brand = state.get("brand") or {}
+    brand_mark_raw = str(brand.get("brand_mark", "") or "")
+    brand_mark = esc(brand_mark_raw)
+    org_name = esc(brand.get("org_name", ""))
+    badge = esc(brand.get("badge", ""))
+
+    # Optional Opt-In Enterprise Brand VI Palette (disabled by default)
+    is_dark_default = prof["mode"] in ("dark_timeline", "luxury_gold", "dark_keynote", "constructivist_hazard", "kinetic_crimson")
+    if brand.get("use_brand_palette"):
+        bp = get_brand_palette(brand.get("brand_id") or brand_mark_raw, dark=bool(brand.get("brand_palette_dark", is_dark_default)))
+        if bp:
+            for k in ("bg", "surface", "ink", "muted", "accent", "accent2"):
+                if bp.get(k):
+                    prof[k] = bp[k]
+
     # Apply theme token overrides
     overrides = (state.get("visual_assets") or {}).get("theme_tokens") or {}
     for k in ("bg", "surface", "ink", "muted", "accent", "accent2"):
         if overrides.get(k):
             prof[k] = overrides[k]
-
-    brand = state.get("brand") or {}
-    brand_mark = esc(brand.get("brand_mark", ""))
-    org_name = esc(brand.get("org_name", ""))
-    badge = esc(brand.get("badge", ""))
 
     content = state.get("content") or {}
     kicker = esc(content.get("kicker") or content.get("eyebrow") or "")
@@ -427,9 +438,18 @@ def render_state_to_html(state: dict) -> str:
 
     # Header (100% Dynamic Multi-BU Masthead: only render what user/BU actually specifies)
     header_left_parts = []
-    if brand_mark:
-        header_left_parts.append(f'<span style="font-family:\'Bahnschrift\',sans-serif;font-size:34px;font-weight:900;letter-spacing:0.14em;color:{"#D61F2C" if not is_dark else prof["accent"]};">{brand_mark}</span>')
-    if brand_mark and org_name:
+    bm_html = render_brand_mark_html(
+        brand_mark_raw,
+        accent="#D61F2C" if not is_dark else prof["accent"],
+        dark_bg=is_dark,
+        use_brand_logo=bool(brand.get("use_brand_logo", False)),
+        brand_id=brand.get("brand_id"),
+        text_font_css="'Bahnschrift',sans-serif",
+        text_size_px=34,
+    )
+    if bm_html:
+        header_left_parts.append(bm_html)
+    if bm_html and org_name:
         header_left_parts.append(f'<span style="width:2px;height:24px;background:{"rgba(255,255,255,0.3)" if is_dark else prof["ink"]};"></span>')
     if org_name:
         header_left_parts.append(f'<span style="font-size:20px;font-weight:800;letter-spacing:0.05em;">{org_name}</span>')

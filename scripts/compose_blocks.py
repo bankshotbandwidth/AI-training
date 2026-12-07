@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from font_loader import get_local_font_css
 from make_qrcode import generate_qr_svg
 from color_extractor import extract_palette_from_image
+from brand_vi import get_brand_palette, render_brand_mark_html
 
 ASPECT_DIMS = {
     "9:16": (1080, 1920, False),
@@ -99,13 +100,24 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
     accent, accent2, ink, muted, surf, bd = t["accent"], t["accent2"], t["ink"], t["muted"], t["surface"], t["border"]
 
     if btype == "masthead":
-        bm = esc(blk.get("brand_mark", ""))
+        bm_raw = str(blk.get("brand_mark", "") or "")
         org = esc(blk.get("org_name", ""))
         badge = esc(blk.get("badge", ""))
+        use_logo = bool(blk.get("use_brand_logo") if "use_brand_logo" in blk else t.get("_use_brand_logo", False))
+        brand_id = blk.get("brand_id") or t.get("_brand_id")
         left = []
-        if bm:
-            left.append(f'<span style="font-family:var(--font-numeric);font-size:32px;font-weight:900;letter-spacing:0.14em;color:{accent};">{bm}</span>')
-        if bm and org:
+        bm_html = render_brand_mark_html(
+            bm_raw,
+            accent=accent,
+            dark_bg=bool(t.get("dark")),
+            use_brand_logo=use_logo,
+            brand_id=brand_id,
+            text_font_css="var(--font-numeric)",
+            text_size_px=32,
+        )
+        if bm_html:
+            left.append(bm_html)
+        if bm_html and org:
             left.append(f'<span style="width:2px;height:22px;background:{bd};"></span>')
         if org:
             left.append(f'<span style="font-size:20px;font-weight:800;color:{ink};">{org}</span>')
@@ -326,6 +338,18 @@ def compose_blocks_to_html(spec: dict) -> str:
             force_m = "dark" if spec.get("auto_palette") == "dark" else ("light" if spec.get("auto_palette") == "light" else None)
             extracted = extract_palette_from_image(cand_hero, force_mode=force_m)
             t.update(extracted)
+
+    # Optional Opt-In Enterprise Brand VI Palette (disabled by default; defaults to bright light VI unless brand_palette_dark=True)
+    if spec.get("use_brand_palette") and spec.get("brand_id"):
+        bp_dark = bool(spec.get("brand_palette_dark", False))
+        bp = get_brand_palette(spec.get("brand_id"), dark=bp_dark)
+        if bp:
+            t.update(bp)
+
+    if spec.get("use_brand_logo"):
+        t["_use_brand_logo"] = True
+    if spec.get("brand_id"):
+        t["_brand_id"] = spec.get("brand_id")
 
     for k, v in (spec.get("theme_tokens") or {}).items():
         if v is not None and v != "":

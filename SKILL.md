@@ -104,8 +104,8 @@ DOM 硬检全绿后，调用宿主内置多模态工具 **`{{TOOL_VLM_INSPECT}}`
 用户对已交付海报提出修改时，严禁重写整个项目，按意图调用 `scripts/patch_poster.py` 秒级重出：
 - **改文案/改时间/改议程**：
   `python scripts/patch_poster.py patch-text workspace/<session_id> --set content.title="新标题" --set content.list_items[0].time="14:30-15:00"`
-- **改配色/套用比亚迪主题**：
-  `python scripts/patch_poster.py patch-style workspace/<session_id> --preset byd_swiss_red` 或 `--accent "#D61F2C"`
+- **改配色/套用比亚迪及各子品牌官方 VI（纯增量、默认不接管）**：
+  `python scripts/patch_poster.py patch-style workspace/<session_id> --preset byd_swiss_red` 或 `--accent "#D61F2C"`；若用户明确要求套用集团/子品牌官方标准色或高清矢量 Logo，可追加 `--brand <byd|denza|yangwang|fangchengbao|findreams|dynasty|ocean>` 与 `--brand-logo`（`--no-brand-logo` 可随时切回纯文字）
 - **增加或移除二维码**：
   `python scripts/patch_poster.py patch-qr workspace/<session_id> --enable --url "https://..." --caption "扫码报名"` 或 `--disable`
 - **回滚历史版本**：
