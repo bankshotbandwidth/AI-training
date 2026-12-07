@@ -2,9 +2,14 @@
 # -*- coding: utf-8 -*-
 """
 Local Offline Commercial-Free Display Font Registry & @font-face CSS Injector.
-Scans assets/fonts/ for dropped-in .woff2/.ttf/.otf display fonts (SmileySans, SourceHanSerif,
-AlibabaPuHuiTi, DINCondensed, etc.) and injects inline @font-face declarations automatically,
-with zero external network requests and safe local OS fallbacks.
+Scans assets/fonts/ for installed .woff2/.ttf/.otf SIL OFL 1.1 display fonts:
+  1. BYDDisplayKinetic   -> SmileySans-Oblique.woff2      (得意黑 · 动感现代展示标题)
+  2. BYDEditorialSerif   -> NotoSerifSC-Variable.woff2    (思源宋体 · 杂志/礼仪衬线)
+  3. BYDEnterpriseSans   -> NotoSansSC-Variable.woff2     (思源黑体 · 企业现代正文/稳重标题)
+  4. BYDNumericDIN       -> BarlowCondensed-Bold.ttf      (Barlow Condensed · 巨型数字/英文标)
+  5. BYDWenKai           -> LXGWWenKai-Medium.woff2       (霞鹜文楷 · 温润人文书卷楷体)
+  6. BYDBrushCalligraphy -> MaShanZheng-Regular.woff2     (马善政毛笔楷书 · 国潮书法标题)
+Zero external network requests with safe local OS fallbacks.
 """
 from pathlib import Path
 
@@ -12,9 +17,11 @@ FONTS_DIR = Path(__file__).resolve().parents[1] / "assets" / "fonts"
 
 FONT_SLOTS = [
     ("BYDDisplayKinetic", ["SmileySans*.woff2", "SmileySans*.ttf", "YouSheBiaoTiHei*.woff2", "YouSheBiaoTiHei*.ttf"]),
-    ("BYDEditorialSerif", ["NotoSerifSC*.ttf", "SourceHanSerif*.woff2", "SourceHanSerif*.otf", "Huiwen*.woff2", "Huiwen*.ttf"]),
-    ("BYDEnterpriseSans", ["NotoSansSC*.ttf", "AlibabaPuHuiTi*.woff2", "HarmonyOS_Sans*.woff2", "SourceHanSans*.woff2", "AlibabaPuHuiTi*.ttf"]),
-    ("BYDNumericDIN", ["BarlowCondensed*.ttf", "BarlowCondensed*.woff2", "DIN*.woff2", "DIN*.ttf"]),
+    ("BYDEditorialSerif", ["NotoSerifSC*.woff2", "NotoSerifSC*.ttf", "SourceHanSerif*.woff2", "SourceHanSerif*.otf"]),
+    ("BYDEnterpriseSans", ["NotoSansSC*.woff2", "NotoSansSC*.ttf", "AlibabaPuHuiTi*.woff2", "HarmonyOS_Sans*.woff2", "SourceHanSans*.woff2"]),
+    ("BYDNumericDIN", ["BarlowCondensed*.woff2", "BarlowCondensed*.ttf", "DIN*.woff2", "DIN*.ttf"]),
+    ("BYDWenKai", ["LXGWWenKai*.woff2", "LXGWWenKai*.ttf"]),
+    ("BYDBrushCalligraphy", ["MaShanZheng*.woff2", "MaShanZheng*.ttf"]),
 ]
 
 
@@ -25,7 +32,6 @@ def _fmt_for_ext(ext: str) -> str:
 def get_local_font_css() -> str:
     """Returns @font-face rules for any installed local fonts + unified CSS font-family variables."""
     rules = []
-    loaded_families = {}
 
     if FONTS_DIR.exists():
         for family, patterns in FONT_SLOTS:
@@ -42,7 +48,6 @@ def get_local_font_css() -> str:
                         f"  font-display: block;\n"
                         f"}}"
                     )
-                    loaded_families[family] = str(fp.name)
                     break
 
     vars_css = (
@@ -51,6 +56,8 @@ def get_local_font_css() -> str:
         "  --font-sans: 'BYDEnterpriseSans', 'Bahnschrift', 'Noto Sans', 'Microsoft YaHei UI', 'Microsoft YaHei', 'DengXian', sans-serif;\n"
         "  --font-serif: 'BYDEditorialSerif', 'Noto Serif', 'Georgia', 'SimSun', serif;\n"
         "  --font-numeric: 'BYDNumericDIN', 'Bahnschrift', 'Impact', sans-serif;\n"
+        "  --font-kai: 'BYDWenKai', 'BYDEditorialSerif', 'KaiTi', 'STKaiti', serif;\n"
+        "  --font-brush: 'BYDBrushCalligraphy', 'BYDWenKai', 'KaiTi', serif;\n"
         "  --font-mono: 'Consolas', 'Bahnschrift', monospace;\n"
         "}"
     )

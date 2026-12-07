@@ -22,11 +22,6 @@ from brand_vi import get_brand_palette, render_brand_mark_html
 
 BASE_CSS = """
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --font-sans: "Bahnschrift", "Noto Sans", "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
-  --font-serif: "Noto Serif", "Georgia", "SimSun", "Songti SC", serif;
-  --font-mono: "Consolas", "Bahnschrift", monospace;
-}
 html, body {
   width: 1080px; margin: 0; padding: 0; overflow-x: hidden;
   -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;

@@ -146,7 +146,13 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
             else:
                 h1_sz = 124 if units <= 7 else (106 if units <= 10.5 else (90 if units <= 14.5 else 78))
         art = _svg_art(svg_kind, accent, accent2, size=190 if compact else 220)
-        tf_map = {"serif": "var(--font-serif)", "sans": "var(--font-sans)", "display": "var(--font-display)"}
+        tf_map = {
+            "serif": "var(--font-serif)",
+            "sans": "var(--font-sans)",
+            "display": "var(--font-display)",
+            "kai": "var(--font-kai)",
+            "brush": "var(--font-brush)",
+        }
         h1_font = tf_map.get(str(blk.get("title_font", "")).lower(), "var(--font-display)")
         h1_style = f"font-family:{h1_font};font-size:{h1_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;font-feature-settings:'palt' 1,'kern' 1;color:{ink};margin-bottom:18px;"
         if art:
