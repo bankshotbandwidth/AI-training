@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from font_loader import get_local_font_css
 from make_qrcode import generate_qr_svg
+from color_extractor import extract_palette_from_image
 
 ASPECT_DIMS = {
     "9:16": (1080, 1920, False),
@@ -115,43 +116,53 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
 
     if btype == "hero":
         kicker = esc(blk.get("kicker", ""))
-        title = esc(blk.get("title", ""))
+        raw_title = str(blk.get("title", ""))
+        title = esc(raw_title)
+        hl = str(blk.get("title_highlight", "") or "").strip()
+        if hl and esc(hl) in title:
+            title = title.replace(esc(hl), f'<span style="color:{accent};">{esc(hl)}</span>', 1)
         sub = esc(blk.get("subtitle", ""))
         svg_kind = blk.get("svg_type", "orbital")
-        h1_sz = 64 if compact else (78 if is_landscape else 72)
-        units = sum(1.0 if ord(c) > 127 else 0.55 for c in str(blk.get("title", "")))
-        if not is_landscape:
-            if units > 11:
-                h1_sz = 52
-            elif units > 8.5:
-                h1_sz = 60
+        units = sum(1.0 if ord(c) > 127 else 0.55 for c in raw_title)
+        if compact:
+            h1_sz = 92 if units <= 8 else (78 if units <= 12 else 66)
+        elif is_landscape:
+            h1_sz = 104 if units <= 10 else (88 if units <= 15 else 76)
+        else:
+            if svg_kind != "none":
+                h1_sz = 94 if units <= 7 else (80 if units <= 10.5 else (68 if units <= 14 else 60))
+            else:
+                h1_sz = 124 if units <= 7 else (106 if units <= 10.5 else (90 if units <= 14.5 else 78))
         art = _svg_art(svg_kind, accent, accent2, size=190 if compact else 220)
+        tf_map = {"serif": "var(--font-serif)", "sans": "var(--font-sans)", "display": "var(--font-display)"}
+        h1_font = tf_map.get(str(blk.get("title_font", "")).lower(), "var(--font-display)")
+        h1_style = f"font-family:{h1_font};font-size:{h1_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;font-feature-settings:'palt' 1,'kern' 1;color:{ink};margin-bottom:18px;"
         if art:
-            return f"""<section style="position:relative;z-index:5;display:grid;grid-template-columns:1.45fr 0.55fr;gap:24px;align-items:center;padding:{'10px 0' if compact else '18px 0'};">
+            return f"""<section style="position:relative;z-index:5;display:grid;grid-template-columns:1.45fr 0.55fr;gap:24px;align-items:center;padding:{'10px 0' if compact else '14px 0'};">
               <div>
-                {f'<div style="font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:0.22em;color:{accent};margin-bottom:10px;">{kicker}</div>' if kicker else ''}
-                <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.12;color:{ink};margin-bottom:14px;">{title}</h1>
-                {f'<p style="font-size:{20 if compact else 23}px;line-height:1.55;color:{muted};">{sub}</p>' if sub else ''}
+                {f'<div style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.26em;color:{accent};opacity:0.86;margin-bottom:12px;">{kicker}</div>' if kicker else ''}
+                <h1 style="{h1_style}">{title}</h1>
+                {f'<p style="font-size:{20 if compact else 23}px;line-height:1.58;color:{muted};">{sub}</p>' if sub else ''}
               </div>
               <div style="display:flex;justify-content:flex-end;">{art}</div>
             </section>"""
-        return f"""<section style="position:relative;z-index:5;padding:{'8px 0' if compact else '16px 0'};">
-          {f'<div style="font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:0.22em;color:{accent};margin-bottom:10px;">{kicker}</div>' if kicker else ''}
-          <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.12;color:{ink};margin-bottom:14px;">{title}</h1>
-          {f'<p style="font-size:{20 if compact else 23}px;line-height:1.55;color:{muted};">{sub}</p>' if sub else ''}
+        return f"""<section style="position:relative;z-index:5;padding:{'8px 0' if compact else '12px 0'};">
+          {f'<div style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.26em;color:{accent};opacity:0.86;margin-bottom:12px;">{kicker}</div>' if kicker else ''}
+          <h1 style="{h1_style}">{title}</h1>
+          {f'<p style="font-size:{20 if compact else 23}px;line-height:1.58;color:{muted};">{sub}</p>' if sub else ''}
         </section>"""
 
     if btype == "kpi_wall":
         items = blk.get("items") or []
         cols = min(4, max(2, len(items)))
         cells = "".join(
-            f'<div style="background:{surf};border:1.5px solid {bd};border-top:4px solid {accent};border-radius:14px;padding:20px 22px;">'
-            f'<div style="font-family:var(--font-numeric);font-size:{48 if compact else 58}px;font-weight:900;line-height:1;color:{accent};margin-bottom:8px;">{esc(it.get("num",""))}</div>'
-            f'<div style="font-size:20px;font-weight:800;color:{ink};margin-bottom:4px;">{esc(it.get("label",""))}</div>'
-            f'<div style="font-size:16px;color:{muted};">{esc(it.get("sub",""))}</div></div>'
+            f'<div style="background:{surf};border:1.5px solid {bd};border-top:4px solid {accent};border-radius:14px;padding:22px 24px;">'
+            f'<div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{54 if compact else 72}px;font-weight:900;line-height:1;color:{accent};margin-bottom:10px;">{esc(it.get("num",""))}</div>'
+            f'<div style="font-size:21px;font-weight:800;color:{ink};margin-bottom:5px;">{esc(it.get("label",""))}</div>'
+            f'<div style="font-size:16.5px;color:{muted};">{esc(it.get("sub",""))}</div></div>'
             for it in items
         )
-        return f'<section style="position:relative;z-index:5;display:grid;grid-template-columns:repeat({cols},1fr);gap:16px;">{cells}</section>'
+        return f'<section style="position:relative;z-index:5;display:grid;grid-template-columns:repeat({cols},1fr);gap:18px;">{cells}</section>'
 
     if btype == "guest_wall":
         guests = blk.get("guests") or []
@@ -265,18 +276,28 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
 
     if btype == "footer":
         ft_t = esc(blk.get("title", ""))
-        ft_lines = "".join(f'<p style="font-size:18.5px;line-height:1.55;opacity:0.88;">{esc(ln)}</p>' for ln in (blk.get("lines") or []))
+        ft_lines = "".join(f'<p style="font-size:18.5px;line-height:1.55;opacity:0.86;">{esc(ln)}</p>' for ln in (blk.get("lines") or []))
         qr = blk.get("qrcode") or {}
+        ft_style = str(blk.get("footer_style") or t.get("_default_footer_style") or ("solid_dark" if not t["dark"] else "tinted_card")).lower()
         right = ""
         if qr.get("enabled") and qr.get("value"):
             svg = generate_qr_svg(qr["value"], fg="#0B1320", bg="#FFFFFF", border=2)
-            right = f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:112px;height:112px;background:#FFFFFF;padding:7px;border-radius:10px;">{svg}</div><span style="font-size:14px;font-weight:700;">{esc(qr.get("caption","扫码查看"))}</span></div>'
+            qr_bd = f"border:1px solid {bd};" if ft_style in ("minimal_line", "tinted_card") and not t["dark"] else ""
+            right = f'<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div style="width:112px;height:112px;background:#FFFFFF;padding:7px;border-radius:10px;{qr_bd}">{svg}</div><span style="font-size:14px;font-weight:700;">{esc(qr.get("caption","扫码查看"))}</span></div>'
         elif blk.get("badge_text"):
-            right = f'<div style="border-left:2px solid {bd};padding-left:24px;font-size:21px;font-weight:900;color:{accent};white-space:nowrap;">{esc(blk.get("badge_text",""))}</div>'
+            badge_col = "#FFFFFF" if ft_style == "accent_band" else accent
+            right = f'<div style="border-left:2px solid {bd};padding-left:24px;font-size:21px;font-weight:900;color:{badge_col};white-space:nowrap;">{esc(blk.get("badge_text",""))}</div>'
         cols = "1fr auto" if right else "1fr"
+        if ft_style == "minimal_line":
+            return f'<footer style="position:relative;z-index:5;margin-top:auto;color:{ink};border-top:2px solid {accent};padding:22px 4px 4px;display:grid;grid-template-columns:{cols};gap:24px;align-items:center;"><div>{f"""<h3 style="font-size:23px;font-weight:900;margin-bottom:6px;color:{ink};">{ft_t}</h3>""" if ft_t else ""}{ft_lines}</div>{right}</footer>'
+        if ft_style == "tinted_card":
+            return f'<footer style="position:relative;z-index:5;margin-top:auto;background:{surf};color:{ink};border:1.5px solid {bd};border-left:6px solid {accent};border-radius:16px;padding:22px 30px;display:grid;grid-template-columns:{cols};gap:24px;align-items:center;"><div>{f"""<h3 style="font-size:23px;font-weight:900;margin-bottom:6px;color:{ink};">{ft_t}</h3>""" if ft_t else ""}{ft_lines}</div>{right}</footer>'
+        if ft_style == "accent_band":
+            b_ink = _btn_ink(accent)
+            return f'<footer style="position:relative;z-index:5;margin-top:auto;background:{accent};color:{b_ink};border-radius:16px;padding:22px 30px;display:grid;grid-template-columns:{cols};gap:24px;align-items:center;"><div>{f"""<h3 style="font-size:23px;font-weight:900;margin-bottom:6px;">{ft_t}</h3>""" if ft_t else ""}{ft_lines}</div>{right}</footer>'
         ft_bg = "#111315" if not t["dark"] else surf
         ft_ink = "#FFFFFF" if not t["dark"] else ink
-        return f'<footer style="position:relative;z-index:5;background:{ft_bg};color:{ft_ink};border:1px solid {bd};border-left:8px solid {accent};border-radius:14px;padding:22px 30px;display:grid;grid-template-columns:{cols};gap:24px;align-items:center;"><div>{f"<h3 style=font-size:23px;font-weight:900;margin-bottom:6px;>{ft_t}</h3>" if ft_t else ""}{ft_lines}</div>{right}</footer>'
+        return f'<footer style="position:relative;z-index:5;margin-top:auto;background:{ft_bg};color:{ft_ink};border:1px solid {bd};border-left:8px solid {accent};border-radius:14px;padding:22px 30px;display:grid;grid-template-columns:{cols};gap:24px;align-items:center;"><div>{f"""<h3 style="font-size:23px;font-weight:900;margin-bottom:6px;">{ft_t}</h3>""" if ft_t else ""}{ft_lines}</div>{right}</footer>'
 
     return ""
 
@@ -288,15 +309,56 @@ def compose_blocks_to_html(spec: dict) -> str:
     compact = aspect in ("1:1", "2.35:1")
 
     t = dict(THEMES.get(spec.get("theme", "byd_tech_dark"), THEMES["byd_tech_dark"]))
+
+    # Optional Phase-1.5+ Auto Color Extraction from Hero Image (WCAG AA guaranteed)
+    if spec.get("auto_palette"):
+        cand_hero = (spec.get("ai_hero") or {}).get("hero_path")
+        if not cand_hero:
+            for b in (spec.get("blocks") or []):
+                if b.get("type") == "framed_cutout" and b.get("hero_path"):
+                    cand_hero = b.get("hero_path")
+                    break
+        if cand_hero and Path(cand_hero).exists():
+            force_m = "dark" if spec.get("auto_palette") == "dark" else ("light" if spec.get("auto_palette") == "light" else None)
+            extracted = extract_palette_from_image(cand_hero, force_mode=force_m)
+            t.update(extracted)
+
     for k, v in (spec.get("theme_tokens") or {}).items():
-        if v:
+        if v is not None and v != "":
             t[k] = v
 
     blocks = spec.get("blocks") or []
-    rendered = [render_block(b, t, is_landscape=is_landscape, compact=compact) for b in blocks]
+    body_blocks = [b for b in blocks if b.get("type") not in ("masthead", "footer")]
+    has_visual_media = bool((spec.get("ai_hero") or {}).get("enabled")) or any(b.get("type") == "framed_cutout" for b in blocks)
+    is_sparse_portrait = (aspect == "9:16" and not auto_long and len(body_blocks) <= 3)
+
+    # Smart anti-template defaults: avoid monotonous black brick footer & grid on visual photography posters
+    if spec.get("footer_style"):
+        t["_default_footer_style"] = spec["footer_style"]
+    elif not t["dark"] and has_visual_media:
+        t["_default_footer_style"] = "tinted_card"
+
+    bg_pattern = spec.get("bg_pattern")
+    if bg_pattern is None:
+        bg_pattern = "none" if has_visual_media else "grid"
+    bg_layer_html = ""
+    if bg_pattern == "grid":
+        bg_layer_html = '<div class="bg-grid"></div>'
+    elif bg_pattern == "dots":
+        bg_layer_html = '<div class="bg-dots"></div>'
+
+    # Smartly expand framed_cutout height on sparse 9:16 posters so breathing room goes to visuals, not dead gaps
+    adj_blocks = []
+    for b in blocks:
+        if is_sparse_portrait and b.get("type") == "framed_cutout" and int(b.get("height", 380)) <= 440:
+            b = dict(b)
+            b["height"] = 560
+        adj_blocks.append(b)
+
+    rendered = [render_block(b, t, is_landscape=is_landscape, compact=compact) for b in adj_blocks]
     rendered = [r for r in rendered if r]
 
-    pad = "38px 56px" if aspect == "2.35:1" else ("48px 64px" if is_landscape else "46px 58px")
+    pad = "38px 56px" if aspect == "2.35:1" else ("48px 64px" if is_landscape else "48px 58px")
     height_css = f"min-height:{h}px;height:auto;" if auto_long else f"height:{h}px;"
     canvas_cls = "auto-long" if auto_long else "fixed-canvas"
     wm = esc(spec.get("watermark", ""))
@@ -316,15 +378,29 @@ def compose_blocks_to_html(spec: dict) -> str:
       <img src="{h_uri}" alt="AI Hero" style="width:100%;height:100%;object-fit:cover;">
       <div style="position:absolute;inset:0;background:linear-gradient(to right,{t['bg']} 0%,rgba(0,0,0,0.08) 38%,transparent 100%);"></div>
     </div>"""
+        elif slot_style == "full_bleed_top":
+            stage_h = int(hero_cfg.get("stage_height", 620 if is_sparse_portrait else 500))
+            spacer_h = int(hero_cfg.get("spacer_height", stage_h - 32))
+            ai_stage_html = f"""
+    <div style="position:absolute;top:0;left:0;width:{w}px;height:{stage_h}px;z-index:1;overflow:hidden;border-radius:0 0 28px 28px;">
+      <img src="{h_uri}" alt="AI Hero" style="width:100%;height:100%;object-fit:cover;object-position:center 45%;">
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.16) 0%,transparent 35%,rgba(0,0,0,0.12) 100%);"></div>
+    </div>"""
+            ai_spacer_html = f'<div style="height:{spacer_h}px;flex-shrink:0;"></div>'
         elif slot_style == "top_feather":
             stage_h = int(hero_cfg.get("stage_height", 580))
             spacer_h = int(hero_cfg.get("spacer_height", 300))
+            if is_sparse_portrait and stage_h <= 600:
+                stage_h = 740
+                spacer_h = max(spacer_h, 450)
             ai_stage_html = f"""
     <div style="position:absolute;top:0;left:0;width:{w}px;height:{stage_h}px;z-index:1;overflow:hidden;">
       <img src="{h_uri}" alt="AI Hero" style="width:100%;height:100%;object-fit:cover;object-position:center 45%;">
-      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.32) 0%,transparent 28%,{t['bg']} 94%);"></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.28) 0%,transparent 28%,{t['bg']} 94%);"></div>
     </div>"""
             ai_spacer_html = f'<div style="height:{spacer_h}px;flex-shrink:0;"></div>'
+
+    canvas_gap = "18px" if compact else ("26px" if is_landscape else "32px")
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -334,15 +410,19 @@ def compose_blocks_to_html(spec: dict) -> str:
   <style>
 {get_local_font_css()}
 *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
-html, body {{ width: {w}px; margin: 0; padding: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; font-family: var(--font-sans); }}
+html, body {{ width: {w}px; margin: 0; padding: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; font-family: var(--font-sans); font-kerning: normal; font-feature-settings: "palt" 1, "kern" 1; }}
 .poster-canvas {{
   position: relative; width: {w}px; {height_css} overflow: hidden;
-  display: flex; flex-direction: column; justify-content: space-between; gap: {'18px' if compact else '22px'};
+  display: flex; flex-direction: column; justify-content: flex-start; gap: {canvas_gap};
   background: {t['bg']}; color: {t['ink']}; padding: {pad};
 }}
 .bg-grid {{
   position: absolute; inset: 0; pointer-events: none; background-size: 80px 80px;
   background-image: linear-gradient(to right, {t['grid']} 1px, transparent 1px), linear-gradient(to bottom, {t['grid']} 1px, transparent 1px);
+}}
+.bg-dots {{
+  position: absolute; inset: 0; pointer-events: none; background-size: 28px 28px;
+  background-image: radial-gradient({t['grid']} 1.5px, transparent 1.5px);
 }}
 .grain-overlay {{
   position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.038; mix-blend-mode: overlay;
@@ -356,7 +436,7 @@ html, body {{ width: {w}px; margin: 0; padding: 0; overflow-x: hidden; -webkit-f
 </head>
 <body>
   <div class="poster-canvas {canvas_cls}">
-    <div class="bg-grid"></div>
+    {bg_layer_html}
     <div class="grain-overlay"></div>
     {wm_html}
     {ai_stage_html}

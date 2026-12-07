@@ -29,7 +29,7 @@ BASE_CSS = """
 html, body {
   width: 1080px; margin: 0; padding: 0; overflow-x: hidden;
   -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
-  font-family: var(--font-sans);
+  font-family: var(--font-sans); font-kerning: normal; font-feature-settings: "palt" 1, "kern" 1;
 }
 .poster-canvas {
   position: relative; width: 1080px; min-height: 1920px; overflow: hidden;
@@ -136,22 +136,24 @@ def esc(val) -> str:
 
 
 def adaptive_h1_size(title: str, two_col: bool = True) -> int:
-    """Computes visual CJK-equivalent width to prevent single-character Chinese orphan wraps."""
+    """Computes poster-grade H1 size with CJK visual width and balanced wrapping."""
     units = sum(1.0 if ord(ch) > 127 else 0.56 for ch in str(title or ""))
     if two_col:
-        if units <= 8.5:
-            return 72
-        if units <= 10.5:
-            return 60
-        if units <= 12.5:
-            return 52
-        return 46
+        if units <= 7.0:
+            return 92
+        if units <= 10.0:
+            return 78
+        if units <= 13.0:
+            return 68
+        return 60
     else:
-        if units <= 11:
-            return 74
-        if units <= 14:
-            return 62
-        return 52
+        if units <= 7.5:
+            return 120
+        if units <= 10.5:
+            return 102
+        if units <= 14.5:
+            return 88
+        return 76
 
 
 def build_qr_block(qrcode_cfg: dict, fg_color: str = "#111315") -> str:
@@ -286,7 +288,7 @@ def render_state_to_html(state: dict) -> str:
         <div style="height:330px;"></div>
         <section style="position:relative;z-index:5;text-align:{'center' if scenario_id in ('04_invitation','06_product_launch','07_security_compliance') else 'left'};padding-bottom:20px;">
           <div style="font-family:var(--font-mono);font-size:17px;font-weight:700;letter-spacing:0.24em;color:{prof['accent']};margin-bottom:12px;">{kicker}</div>
-          <h1 style="font-size:{adaptive_h1_size(content.get('title',''), two_col=False)}px;font-weight:900;line-height:1.12;color:{prof['ink']};margin-bottom:16px;font-family:{'var(--font-serif)' if scenario_id=='04_invitation' else 'var(--font-sans)'};">{title}</h1>
+          <h1 style="font-size:{adaptive_h1_size(content.get('title',''), two_col=False)}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;color:{prof['ink']};margin-bottom:18px;font-family:{'var(--font-serif)' if scenario_id=='04_invitation' else 'var(--font-display)'};">{title}</h1>
           <p style="font-size:22px;line-height:1.55;color:{prof['muted']};">{subtitle}</p>
         </section>
         """
@@ -298,7 +300,7 @@ def render_state_to_html(state: dict) -> str:
             <section style="position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:18px 0;">
               {svg_art}
               <div style="font-family:var(--font-mono);font-size:17px;font-weight:700;letter-spacing:0.28em;color:{prof['accent']};">{kicker}</div>
-              <h1 style="font-size:{adaptive_h1_size(content.get('title',''), two_col=False)}px;font-weight:900;line-height:1.14;color:{prof['ink']};font-family:{'var(--font-serif)' if scenario_id=='04_invitation' else 'var(--font-sans)'};">{title}</h1>
+              <h1 style="font-size:{adaptive_h1_size(content.get('title',''), two_col=False)}px;font-weight:900;line-height:1.08;letter-spacing:-0.02em;text-wrap:balance;color:{prof['ink']};font-family:{'var(--font-serif)' if scenario_id=='04_invitation' else 'var(--font-display)'};">{title}</h1>
               <p style="font-size:22px;line-height:1.55;color:{prof['muted']};max-width:860px;">{subtitle}</p>
             </section>
             """
@@ -307,7 +309,7 @@ def render_state_to_html(state: dict) -> str:
             <section style="position:relative;z-index:5;display:grid;grid-template-columns:1.42fr 0.58fr;gap:20px;align-items:center;padding:24px 0 20px;border-bottom:1.5px solid {'rgba(255,255,255,0.14)' if is_dark else '#D1CEC7'};">
               <div>
                 <div style="font-family:var(--font-mono);font-size:17px;font-weight:700;letter-spacing:0.24em;color:{prof['accent']};margin-bottom:12px;">{kicker}</div>
-                <h1 style="font-size:{adaptive_h1_size(content.get('title',''), two_col=True)}px;font-weight:900;line-height:1.14;color:{prof['ink']};margin-bottom:16px;">{title}</h1>
+                <h1 style="font-size:{adaptive_h1_size(content.get('title',''), two_col=True)}px;font-weight:900;line-height:1.08;letter-spacing:-0.02em;text-wrap:balance;color:{prof['ink']};margin-bottom:16px;font-family:var(--font-display);">{title}</h1>
                 <p style="font-size:22px;line-height:1.55;color:{prof['muted']};">{subtitle}</p>
               </div>
               <div style="display:flex;justify-content:flex-end;">{svg_art}</div>
@@ -412,7 +414,7 @@ def render_state_to_html(state: dict) -> str:
     if ft_title or ft_lines_html or ft_right:
         ft_cols = "1fr auto" if ft_right else "1fr"
         footer_html = f"""
-    <footer style="position:relative;z-index:5;background:{prof['footer_bg']};color:{prof['footer_ink']};border-radius:16px;padding:26px 34px;display:grid;grid-template-columns:{ft_cols};gap:28px;align-items:center;border:1px solid {'rgba(255,255,255,0.18)' if is_dark else 'rgba(0,0,0,0.08)'};margin-top:16px;">
+    <footer style="position:relative;z-index:5;background:{prof['footer_bg']};color:{prof['footer_ink']};border-radius:16px;padding:26px 34px;display:grid;grid-template-columns:{ft_cols};gap:28px;align-items:center;border:1px solid {'rgba(255,255,255,0.18)' if is_dark else 'rgba(0,0,0,0.08)'};margin-top:auto;">
       <div>
         {f'<h3 style="font-size:25px;font-weight:900;margin-bottom:8px;">{ft_title}</h3>' if ft_title else ''}
         {ft_lines_html}
@@ -447,7 +449,13 @@ def render_state_to_html(state: dict) -> str:
 
     hazard_top = '<div class="hazard-stripe"></div>' if scenario_id == "07_security_compliance" else ""
     hazard_bot = '<div class="hazard-stripe"></div>' if scenario_id == "07_security_compliance" else ""
-    bg_pattern = '<div class="bg-dot-matrix"></div>' if scenario_id == "07_security_compliance" else '<div class="bg-grid-lines"></div>'
+    bg_pattern_opt = (state.get("visual_assets") or {}).get("bg_pattern")
+    if bg_pattern_opt == "none" or (bg_pattern_opt is None and use_hero_img):
+        bg_pattern = ""
+    elif bg_pattern_opt == "dots" or scenario_id == "07_security_compliance":
+        bg_pattern = '<div class="bg-dot-matrix"></div>'
+    else:
+        bg_pattern = '<div class="bg-grid-lines"></div>'
     wm_html = f'<div class="bleed-watermark" style="font-size:260px;top:110px;right:-40px;">{prof["wm"]}</div>' if prof["wm"] else ""
 
     return f"""<!DOCTYPE html>
@@ -467,7 +475,7 @@ def render_state_to_html(state: dict) -> str:
 .inner-shell {{
   position: relative; z-index: 5; flex: 1;
   padding: 48px 60px 46px;
-  display: flex; flex-direction: column; justify-content: space-between;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 26px;
 }}
   </style>
 </head>
