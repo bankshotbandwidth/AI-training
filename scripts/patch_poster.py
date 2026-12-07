@@ -2,8 +2,13 @@
 # -*- coding: utf-8 -*-
 """
 Stateful Multi-Turn Poster Patch Engine (poster_state.json).
-Ensures that when users ask for small edits ("改个时间", "换比亚迪红", "去掉二维码"),
-the layout, theme, and locked hero image NEVER drift or regenerate unnecessarily.
+Supports ALL 3 rendering engines seamlessly without layout drift:
+  - engine="archetype" : 6 gallery-grade composition archetypes (layout_archetypes.py) [DEFAULT PRIMARY]
+  - engine="compose"   : Multi-aspect / auto-long / 10-block Lego engine (compose_blocks.py)
+  - engine="template"  : Legacy/fallback parameterized template engine (render_template.py)
+
+Ensures that when users ask for small edits ("改个时间", "换比亚迪红", "加腾势Logo", "去掉二维码"),
+the active engine, archetype, theme, and locked hero image NEVER drift or revert.
 """
 import argparse
 import copy
@@ -14,6 +19,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_template import render_state_to_html
+from compose_blocks import compose_blocks_to_html
+from layout_archetypes import render_archetype_to_html
 from render_and_inspect import render_poster
 from brand_vi import get_brand_palette, list_available_brands
 
@@ -26,7 +33,7 @@ THEME_PRESETS = {
 
 
 def _set_by_path(obj: dict, path: str, value):
-    """Supports dot + bracket index paths like 'content.title' or 'content.list_items[0].time'."""
+    """Supports dot + bracket index paths like 'title', 'items[0].time', 'content.title'."""
     tokens = re.findall(r"[^.\[\]]+|\[\d+\]", path)
     cur = obj
     for idx, tok in enumerate(tokens[:-1]):
@@ -44,7 +51,32 @@ def _set_by_path(obj: dict, path: str, value):
         cur[last] = value
 
 
-def render_session(session_dir: Path, state: dict, scale: int = 2, auto_long: bool = True) -> dict:
+def _detect_engine(state: dict) -> str:
+    eng = str(state.get("engine") or "").strip().lower()
+    if eng in ("archetype", "compose", "template"):
+        return eng
+    if state.get("archetype"):
+        return "archetype"
+    if isinstance(state.get("blocks"), list) and state["blocks"]:
+        return "compose"
+    return "template"
+
+
+def _render_html_by_engine(state: dict) -> tuple[str, bool]:
+    """Dispatch HTML generation to the active engine and return (html_str, auto_long)."""
+    eng = _detect_engine(state)
+    if eng == "archetype":
+        # Safety guard: if an archetype brief has >4 items, warn via stdout so callers know
+        items = state.get("items") or []
+        if len(items) > 4:
+            print(f"[WARN] archetype '{state.get('archetype')}' received {len(items)} items (>4); consider engine='compose' with auto_long=True to avoid truncation.", file=sys.stderr)
+        return render_archetype_to_html(state, archetype=state.get("archetype")), False
+    if eng == "compose":
+        return compose_blocks_to_html(state), bool(state.get("auto_long", False))
+    return render_state_to_html(state), True
+
+
+def render_session(session_dir: Path, state: dict, scale: int = 2, auto_long: bool | None = None) -> dict:
     session_dir.mkdir(parents=True, exist_ok=True)
     history = state.setdefault("render_history", [])
     rev = len(history) + 1
@@ -57,25 +89,28 @@ def render_session(session_dir: Path, state: dict, scale: int = 2, auto_long: bo
     html_path = session_dir / "poster.html"
     png_path = session_dir / f"poster_v{rev}.png"
 
-    html_content = render_state_to_html(state)
+    html_content, eng_auto_long = _render_html_by_engine(state)
     html_path.write_text(html_content, encoding="utf-8")
 
-    report = render_poster(html_path, png_path, scale=scale, auto_long=auto_long)
+    eff_auto_long = eng_auto_long if auto_long is None else auto_long
+    report = render_poster(html_path, png_path, scale=scale, auto_long=eff_auto_long)
     history.append({
         "rev": rev,
+        "engine": _detect_engine(state),
         "png": png_path.name,
         "pass": report["pass"],
         "errorCount": report["errorCount"],
         "warnCount": report["warnCount"],
     })
     (session_dir / "poster_state.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"rev": rev, "html": str(html_path), "png": str(png_path), "report": report}
+    return {"rev": rev, "engine": _detect_engine(state), "html": str(html_path), "png": str(png_path), "report": report}
 
 
 def patch_text(session_dir: Path, updates: dict[str, str], scale: int = 2) -> dict:
     state = json.loads((session_dir / "poster_state.json").read_text(encoding="utf-8"))
-    # Lock visual assets explicitly during text patch
-    state.setdefault("visual_assets", {})["hero_locked"] = True
+    eng = _detect_engine(state)
+    if eng == "template":
+        state.setdefault("visual_assets", {})["hero_locked"] = True
     for k, v in updates.items():
         _set_by_path(state, k, v)
     return render_session(session_dir, state, scale=scale)
@@ -87,25 +122,45 @@ def patch_style(
     tokens: dict | None = None,
     brand: str | None = None,
     brand_logo: bool | None = None,
+    archetype: str | None = None,
     scale: int = 2,
 ) -> dict:
     state = json.loads((session_dir / "poster_state.json").read_text(encoding="utf-8"))
-    va = state.setdefault("visual_assets", {})
-    tt = va.setdefault("theme_tokens", {})
+    eng = _detect_engine(state)
+
+    if archetype and eng == "archetype":
+        state["archetype"] = archetype
+
+    if eng == "template":
+        va = state.setdefault("visual_assets", {})
+        tt = va.setdefault("theme_tokens", {})
+    else:
+        tt = state.setdefault("theme_tokens", {})
+
     if preset and preset in THEME_PRESETS:
         tt.update(copy.deepcopy(THEME_PRESETS[preset]))
     if brand:
-        br = state.setdefault("brand", {})
-        br["brand_id"] = brand
-        br["use_brand_palette"] = True
-        bp = get_brand_palette(brand, dark=False)
-        if bp:
-            for k in ("bg", "surface", "ink", "muted", "accent", "accent2"):
-                if bp.get(k):
-                    tt[k] = bp[k]
+        if eng == "template":
+            br = state.setdefault("brand", {})
+            br["brand_id"] = brand
+            br["use_brand_palette"] = True
+            bp = get_brand_palette(brand, dark=False)
+            if bp:
+                for k in ("bg", "surface", "ink", "muted", "accent", "accent2"):
+                    if bp.get(k):
+                        tt[k] = bp[k]
+        else:
+            state["brand_id"] = brand
+            state["use_brand_palette"] = True
+            state["auto_palette"] = False
+            bp = get_brand_palette(brand, dark=bool(state.get("brand_palette_dark", False)))
+            if bp:
+                tt.update({k: v for k, v in bp.items() if k in ("bg", "surface", "ink", "muted", "accent", "accent2", "border")})
     if brand_logo is not None:
-        br = state.setdefault("brand", {})
-        br["use_brand_logo"] = bool(brand_logo)
+        if eng == "template":
+            state.setdefault("brand", {})["use_brand_logo"] = bool(brand_logo)
+        else:
+            state["use_brand_logo"] = bool(brand_logo)
     if tokens:
         tt.update({k: v for k, v in tokens.items() if v})
     return render_session(session_dir, state, scale=scale)
@@ -113,12 +168,20 @@ def patch_style(
 
 def patch_qr(session_dir: Path, enabled: bool, source_type: str = "url", value: str = "", caption: str = "扫码查看", scale: int = 2) -> dict:
     state = json.loads((session_dir / "poster_state.json").read_text(encoding="utf-8"))
-    state["qrcode"] = {
+    eng = _detect_engine(state)
+    qr_obj = {
         "enabled": enabled,
         "source_type": source_type if enabled else "none",
         "value": value if enabled else "",
         "caption": caption if enabled else "",
     }
+    if eng == "compose":
+        for blk in (state.get("blocks") or []):
+            if blk.get("type") == "footer":
+                blk["qrcode"] = qr_obj
+                break
+    else:
+        state["qrcode"] = qr_obj
     return render_session(session_dir, state, scale=scale)
 
 
@@ -135,7 +198,7 @@ def rollback_session(session_dir: Path, target_rev: int | None = None, scale: in
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Stateful Multi-Turn Poster Patch Engine")
+    parser = argparse.ArgumentParser(description="Stateful Multi-Turn Poster Patch Engine (3-Engine Unified)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init")
@@ -145,7 +208,7 @@ def main():
 
     p_txt = sub.add_parser("patch-text")
     p_txt.add_argument("session_dir", type=Path)
-    p_txt.add_argument("--set", action="append", required=True, help="key=value pairs, e.g. content.title=新标题")
+    p_txt.add_argument("--set", action="append", required=True, help="key=value pairs, e.g. title=新标题 or items[0].time=15:00")
     p_txt.add_argument("--scale", type=int, default=2)
 
     p_sty = sub.add_parser("patch-style")
@@ -154,6 +217,7 @@ def main():
     p_sty.add_argument("--brand", choices=list_available_brands(), help="Opt-in official brand VI palette")
     p_sty.add_argument("--brand-logo", action="store_true", help="Enable opt-in official SVG brand logo")
     p_sty.add_argument("--no-brand-logo", action="store_true", help="Disable SVG brand logo (fallback to text)")
+    p_sty.add_argument("--archetype", default=None, help="Switch layout archetype (when engine=archetype)")
     p_sty.add_argument("--accent")
     p_sty.add_argument("--bg")
     p_sty.add_argument("--scale", type=int, default=2)
@@ -186,6 +250,7 @@ def main():
             tokens={"accent": args.accent, "bg": args.bg},
             brand=args.brand,
             brand_logo=bl,
+            archetype=args.archetype,
             scale=args.scale,
         )
     elif args.cmd == "patch-qr":

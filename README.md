@@ -1,7 +1,7 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
 > **新手同事与部署同学推荐先看**：
-> - **8 大场景成品海报作品集（40 张实测成品直览）**：[examples/README.md](examples/README.md)
+> - **8 大场景成品海报作品集（32 张全高定视觉成品直览）**：[examples/README.md](examples/README.md)
 > - **内部部署与集成清单（上线要改哪几处）**：[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
 > - **在线通俗图文讲解版（含 Mermaid 全流程图）**：[docs/SKILL_GUIDE.md](docs/SKILL_GUIDE.md)
 > - **离线交互式网页讲解版（浏览器双击即看，纯内网可用）**：[docs/SKILL_GUIDE.html](docs/SKILL_GUIDE.html)

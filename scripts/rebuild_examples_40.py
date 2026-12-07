@@ -1336,7 +1336,7 @@ POSTERS = [
 def build_all(only: str = ""):
     t0 = time.time()
     results = []
-    targets = [p for p in POSTERS if (not only or only in p["scenario"] or only in p["name"])]
+    targets = [p for p in POSTERS if p["engine"] != "template" and (not only or only in p["scenario"] or only in p["name"])]
     print(f"Rebuilding {len(targets)} example posters...")
 
     for idx, item in enumerate(targets, 1):
