@@ -104,28 +104,6 @@ ARCH_CASES = [
         },
     ),
     (
-        "split_asymmetric",
-        {
-            "brand_mark": "",
-            "org_name": "新能源工程院 · 联合活水",
-            "badge": "绿色通道",
-            "mega_stat": "MOVE",
-            "kicker": "INTERNAL MOBILITY // 内部活水",
-            "title": "跨越边界 · 解锁新赛段",
-            "subtitle": "面向全集团正式员工开放，保留司龄与职级，免笔试直通业务面谈",
-            "hero_path": str(CUR / "02_internal_recruitment/hero_06.jpg"),
-            "items": [
-                {"title": "电池系统热管理主任工程师", "desc": "深圳坪山 · 液冷与直冷仿真架构"},
-                {"title": "车规级 SiC 功率器件测试专家", "desc": "深圳坪山 · 可靠性验证标准搭建"},
-                {"title": "底盘域控软件高级工程师", "desc": "西安高新 · 融合控制算法量产开发"},
-                {"title": "智能工厂数字孪生架构师", "desc": "长沙基地 · 车间实时虚实联动监控"},
-            ],
-            "footer_title": "内网扫码一键自荐",
-            "footer_lines": ["严格保密沟通 · 7 天内反馈"],
-            "qrcode": {"enabled": True, "value": "https://oa.internal/huoshui", "caption": "扫码自荐"},
-        },
-    ),
-    (
         "diagonal_kinetic",
         {
             "brand_mark": "",
@@ -174,7 +152,7 @@ def run_tests():
         hp.write_text(render_archetype_to_html(brief, archetype=arch), encoding="utf-8")
         rep = render_poster(hp, pp, scale=2, auto_long=True)
         assert rep["pass"] and rep["warnCount"] == 0, f"{arch} failed: {rep['issues']}"
-        print(f"[PASS] Archetype {idx}/7: {arch} ({ARCH_LABELS[arch]}) -> {rep['canvasWidth']}x{rep['canvasHeight']} | err=0 warn=0")
+        print(f"[PASS] Archetype {idx}/6: {arch} ({ARCH_LABELS[arch]}) -> {rep['canvasWidth']}x{rep['canvasHeight']} | err=0 warn=0")
         rendered_paths.append((arch, pp))
 
     # Test 3-variant automatic generator on a single recruitment brief
@@ -188,20 +166,20 @@ def run_tests():
 
     # Build 7-archetype visual showcase sheet in OUT
     if OUT.exists():
-        tw, th = 310, 551
-        pad, gap, hdr = 24, 18, 72
-        cols = 4
+        tw, th = 340, 604
+        pad, gap, hdr = 24, 20, 72
+        cols = 3
         rows = 2
         W = pad * 2 + cols * tw + (cols - 1) * gap
-        H = hdr + pad * 2 + rows * (th + 40)
+        H = hdr + pad * 2 + rows * (th + 46)
         canvas = Image.new("RGB", (W, H), (242, 244, 247))
         draw = ImageDraw.Draw(canvas)
         try:
             fh = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 28)
-            fl = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 17)
+            fl = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 18)
         except Exception:
             fh = fl = ImageFont.load_default()
-        draw.text((pad, 20), "高阶视觉上限升级：7 大全新构图原型实拍总览（全部 0 报错 0 寡字）", fill=(17, 19, 21), font=fh)
+        draw.text((pad, 20), "高阶视觉上限升级：6 大精选构图原型实拍总览（全部 0 报错 0 寡字）", fill=(17, 19, 21), font=fh)
         for i, (arch, pp) in enumerate(rendered_paths):
             r, c = divmod(i, cols)
             x = pad + c * (tw + gap)

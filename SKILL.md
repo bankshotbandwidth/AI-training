@@ -57,12 +57,11 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
    - 引擎自动完成：CSS 全内嵌、二维码 URL 离线转矢量 SVG 内联、多条目（如议程 > 5 条）自动切 `auto-long` 长图防截断。
 
 #### 分支 B：高阶构图原型 / 乐高积木 / 3 方案择优（冲刺设计师级视觉上限）
-1. **7 大高阶构图原型（打破单一模板感）**：针对追求大片感或差异化构图的需求，调用 `scripts/layout_archetypes.py <brief.json> workspace/<session_id>/poster.html --archetype <原型名>`，支持 7 种独立版式原型（均内置 `scripts/color_extractor.py` 离线底图取色与安全区显著性检测）：
+1. **6 大高阶构图原型（打破单一模板感）**：针对追求大片感或差异化构图的需求，调用 `scripts/layout_archetypes.py <brief.json> workspace/<session_id>/poster.html --archetype <原型名>`，支持 6 种独立版式原型（均内置 `scripts/color_extractor.py` 离线底图取色与安全区显著性检测）：
    - `full_bleed_overlay`（整版出血大片压字，自动找画面留白区压大标题）
    - `editorial_magazine`（杂志编辑风，大图居中 + 顶部巨型标题）
    - `vertical_oriental`（新中式竖排诗意风 + 朱红印章）
    - `mega_number`（280px 巨型数字视觉锚点）
-   - `split_asymmetric`（36%/64% 瑞士非对称竖栏分屏）
    - `diagonal_kinetic`（斜切动感赛事风）
    - `ceremonial_center`（细线双框居中仪式感画框）
 2. **3 方案自动生成与择优（推荐重要宣发启用）**：调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 一键并发出 3 套截然不同的构图方案并拼出 `variants_picker.png`；可调用 `{{TOOL_VLM_INSPECT}}` 两两比较自动择优交付，或直接用 Markdown 图片语法发给用户回复 `1 / 2 / 3` 拍板。

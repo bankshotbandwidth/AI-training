@@ -3,7 +3,7 @@
 """
 Gallery-Grade Poster Layout Archetype Engine (100% Offline, Multi-BU Neutral).
 Breaks out of the single "top-image + cards + black footer" template mold by
-providing 7 distinct graphic-design composition archetypes:
+providing 6 distinct graphic-design composition archetypes:
 
   1. full_bleed_overlay  : 100% edge-to-edge full-bleed hero with giant typography
                            placed directly in the auto-detected quiet zone + frosted glass strip
@@ -13,11 +13,9 @@ providing 7 distinct graphic-design composition archetypes:
                            (writing-mode: vertical-rl) + vermilion seal stamp + airy colophon
   4. mega_number         : Colossal 260-320px Barlow Condensed typographic sculpture
                            (e.g. "2026", "48H", "V4.0", "100%") anchoring asymmetric layout
-  5. split_asymmetric    : Bold 38% / 62% vertical asymmetric split — colored typographic rail
-                           on left + crisp photo & structured highlights on right
-  6. diagonal_kinetic    : Dynamic clip-path diagonal hero slash + tilted kinetic banner
+  5. diagonal_kinetic    : Dynamic clip-path diagonal hero slash + tilted kinetic banner
                            for sports, hackathons, campus recruiting & energetic events
-  7. ceremonial_center   : Fine-art double hairline border + symmetrical centered serif
+  6. ceremonial_center   : Fine-art double hairline border + symmetrical centered serif
                            typography + crest emblem for VIP dinners, invitations & galas
 """
 import argparse
@@ -37,7 +35,6 @@ ARCHETYPES = [
     "editorial_magazine",
     "vertical_oriental",
     "mega_number",
-    "split_asymmetric",
     "diagonal_kinetic",
     "ceremonial_center",
 ]
@@ -357,54 +354,7 @@ def _render_mega_number(brief: dict) -> str:
 
 
 # ==============================================================================
-# 5. SPLIT ASYMMETRIC (36% Colored Vertical Rail + 64% Crisp Visual & Copy)
-# ==============================================================================
-def _render_split_asymmetric(brief: dict) -> str:
-    pal = _resolve_palette(brief, force_mode="light")
-    h_uri = _hero_uri(brief)
-    h1_sz = _poster_h1(brief.get("title", ""), max_px=96, min_px=68)
-    items = (brief.get("items") or [])[:4]
-    item_list = "".join(
-        f'<div style="padding:16px 0;border-bottom:1px solid {pal["border"]};">'
-        f'<div style="font-size:20px;font-weight:800;color:{pal["ink"]};margin-bottom:4px;">{esc(it.get("title",""))}</div>'
-        f'<div style="font-size:16px;color:{pal["muted"]};line-height:1.48;">{esc(it.get("desc") or it.get("meta") or "")}</div></div>'
-        for it in items
-    )
-    qr = _qr_html(brief, size=118, caption_color="#FFFFFF")
-
-    return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>{esc(brief.get("title",""))}</title>
-<style>{get_local_font_css()}{BASE_RESET}</style></head>
-<body><div class="poster-canvas" style="display:grid;grid-template-columns:360px 720px;background:{pal['bg']};color:{pal['ink']};">
-  <div class="grain-overlay"></div>
-  <aside style="background:{pal['accent']};color:#FFFFFF;padding:52px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:10;">
-    <div>
-      {f'<div style="font-family:var(--font-numeric);font-size:38px;font-weight:900;letter-spacing:0.14em;margin-bottom:10px;">{esc(brief.get("brand_mark",""))}</div>' if brief.get("brand_mark") else ''}
-      <div style="font-size:19px;font-weight:700;opacity:0.9;line-height:1.45;">{esc(brief.get("org_name",""))}</div>
-      {f'<div style="display:inline-block;margin-top:18px;border:1.5px solid rgba(255,255,255,0.65);padding:6px 14px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:0.1em;">{esc(brief.get("badge",""))}</div>' if brief.get("badge") else ''}
-    </div>
-    <div style="writing-mode:vertical-rl;font-family:var(--font-numeric);font-size:92px;font-weight:900;letter-spacing:0.12em;opacity:0.18;align-self:center;user-select:none;">{esc(brief.get("mega_stat") or "2026")}</div>
-    <div style="display:flex;flex-direction:column;gap:16px;">
-      {qr}
-      <div style="border-top:1px solid rgba(255,255,255,0.3);padding-top:16px;">
-        <div style="font-size:19px;font-weight:900;margin-bottom:6px;">{esc(brief.get("footer_title",""))}</div>
-        {"".join(f'<p style="font-size:15px;opacity:0.86;line-height:1.5;">{esc(ln)}</p>' for ln in (brief.get("footer_lines") or []))}
-      </div>
-    </div>
-  </aside>
-  <main style="padding:52px 54px;display:flex;flex-direction:column;gap:26px;position:relative;z-index:10;">
-    {f'<div style="width:100%;height:600px;border-radius:16px;overflow:hidden;"><img src="{h_uri}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>' if h_uri else ''}
-    <div>
-      {f'<div style="font-family:var(--font-mono);font-size:14px;font-weight:800;letter-spacing:0.24em;color:{pal["accent"]};margin-bottom:10px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
-      <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:14px;">{esc(brief.get("title",""))}</h1>
-      <p style="font-size:20px;line-height:1.58;color:{pal['muted']};">{esc(brief.get("subtitle",""))}</p>
-    </div>
-    <div style="margin-top:auto;">{item_list}</div>
-  </main>
-</div></body></html>"""
-
-
-# ==============================================================================
-# 6. DIAGONAL KINETIC (Clip-Path Slanted Hero + High-Energy Ribbon)
+# 5. DIAGONAL KINETIC (Clip-Path Slanted Hero + High-Energy Ribbon)
 # ==============================================================================
 def _render_diagonal_kinetic(brief: dict) -> str:
     pal = _resolve_palette(brief, force_mode="light")
@@ -501,7 +451,6 @@ RENDERERS = {
     "editorial_magazine": _render_editorial_magazine,
     "vertical_oriental": _render_vertical_oriental,
     "mega_number": _render_mega_number,
-    "split_asymmetric": _render_split_asymmetric,
     "diagonal_kinetic": _render_diagonal_kinetic,
     "ceremonial_center": _render_ceremonial_center,
 }

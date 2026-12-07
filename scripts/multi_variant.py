@@ -19,13 +19,13 @@ from layout_archetypes import render_archetype_to_html, ARCHETYPES
 from render_and_inspect import render_poster
 
 SCENARIO_DEFAULT_TRIOS = {
-    "01_external_recruitment": ["full_bleed_overlay", "editorial_magazine", "split_asymmetric"],
-    "02_internal_recruitment": ["editorial_magazine", "mega_number", "split_asymmetric"],
-    "03_event_agenda": ["editorial_magazine", "full_bleed_overlay", "split_asymmetric"],
+    "01_external_recruitment": ["full_bleed_overlay", "editorial_magazine", "mega_number"],
+    "02_internal_recruitment": ["editorial_magazine", "mega_number", "full_bleed_overlay"],
+    "03_event_agenda": ["editorial_magazine", "full_bleed_overlay", "ceremonial_center"],
     "04_invitation": ["vertical_oriental", "ceremonial_center", "full_bleed_overlay"],
-    "05_training_promo": ["mega_number", "editorial_magazine", "split_asymmetric"],
+    "05_training_promo": ["mega_number", "editorial_magazine", "diagonal_kinetic"],
     "06_product_launch": ["full_bleed_overlay", "mega_number", "diagonal_kinetic"],
-    "07_security_compliance": ["mega_number", "split_asymmetric", "editorial_magazine"],
+    "07_security_compliance": ["mega_number", "editorial_magazine", "full_bleed_overlay"],
     "08_event_recruitment": ["diagonal_kinetic", "full_bleed_overlay", "mega_number"],
 }
 
@@ -34,7 +34,6 @@ ARCH_LABELS = {
     "editorial_magazine": "杂志编辑风",
     "vertical_oriental": "新中式竖排诗意",
     "mega_number": "巨型数字冲击",
-    "split_asymmetric": "瑞士非对称分屏",
     "diagonal_kinetic": "斜切动感赛事",
     "ceremonial_center": "居中仪式感画框",
 }
