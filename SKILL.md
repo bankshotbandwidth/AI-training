@@ -1,15 +1,13 @@
 ---
 name: byd-poster-maker
-description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外部招聘、内部招聘（活水）、活动议程、商务邀请函、培训宣传、产品上线、安全合规、活动招募 8 大高频场景及长尾自定义海报。默认采用「120 张高质感离线无字底图 + 6 大画廊级构图原型 + 多画幅乐高积木引擎」双引擎架构，支持纯内网离线渲染、离线底图自动取色、5 维 DOM/中文寡字硬检、多模态视觉终检、Opt-In 7 大品牌 VI/矢量 Logo 与三引擎统一多轮锁版微调。
+description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外部招聘、内部招聘、活动议程、商务邀请函、培训宣传、产品上线、安全合规、活动招募 8 大高频场景及长尾自定义海报。默认采用「120 张高质感离线无字底图 + 6 大画廊级构图原型 + 多画幅乐高积木引擎」双引擎架构，支持纯内网离线渲染、离线底图自动取色、5 维 DOM/中文寡字硬检、多模态视觉终检、Opt-In 7 大品牌 VI/矢量 Logo 与三引擎统一多轮锁版微调。
 ---
 
 # 比亚迪集团办公海报制作 Skill（byd-poster-maker）
 
-## 宿主内置工具占位符（集成上线前一键替换为真实工具名）
-| 占位符 | 用途说明 | 对应内部模型 |
-| :--- | :--- | :--- |
-| **`{{TOOL_VLM_INSPECT}}`** | 多模态视觉质检工具（读取本地生成的海报 PNG 并按质检清单打分） | 内部 `Qwen-VL` |
-| **`{{TOOL_IMAGE_GENERATE}}`** | 文生图工具（可选增强：仅当 80 图离线池无法满足特定主题时生成无文字主视觉底图） | 内部 `Qwen-Image 2.1` |
+## 配套视觉能力
+- **多模态视觉质检工具**（基于内部 `Qwen-VL`）：读取本地生成的海报 PNG，按对比度、排版均衡、文案完整与底图质量 4 项标准进行视觉终检与方案择优；
+- **文生图工具**（基于内部 `Qwen-Image 2.1`，可选增强）：仅当 120 张离线底图池无法满足特殊创意主题时，用于生成无文字主视觉底图。
 
 ## 中台通用去部门化与视觉红线（务必遵守）
 1. **严禁默认署名开发部门**：本 Skill 面向全集团各事业部、子品牌（王朝、海洋、腾势、方程豹、仰望、弗迪、研究院、职能部门等）通用，**严禁默认写死「大数据管理部」「AI 研发中心」或硬编码「BYD」**。`brand_mark` 与 `org_name` 必须严格提取自用户输入；未提及则留空自动隐藏。
@@ -18,7 +16,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 4. **品牌 VI / 矢量 Logo 纯增量（Opt-In）**：默认不接管配色（优先使用 `color_extractor.py` 离线底图自动取色）；仅当用户明确要求使用集团或子品牌官方 Logo / 标准色时，才开启 `use_brand_logo: true` / `use_brand_palette: true`（支持 `byd`、`denza`、`yangwang`、`fangchengbao`、`findreams`、`dynasty`、`ocean` 7 大品牌双底色矢量 SVG）。
 
 ## 适用触发场景
-- **8 大标准场景**：外部招聘、内部招聘（内部活水）、活动议程、商务邀请函、培训宣传、产品上线、安全合规、活动招募；
+- **8 大标准场景**：外部招聘、内部招聘、活动议程、商务邀请函、培训宣传、产品上线、安全合规、活动招募；
 - **长尾自定义场景**：任何其他办公宣发、战报喜报、行政通知、社团活动海报；
 - **多轮修改请求**：对当前会话已生成海报提出改字、换构图原型、换色/套用品牌 VI、增删二维码、回滚上一版等微调需求。
 
@@ -59,10 +57,10 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
    ```powershell
    python scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2
    ```
-3. **3 方案自动择优（推荐重要宣发启用）**：调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 一键产出 3 套不同构图原型并拼出 `variants_picker.png`，可由用户回复 `1 / 2 / 3` 拍板或由 `{{TOOL_VLM_INSPECT}}` 自动择优，再将选中的原型 brief 通过 `patch_poster.py init` 固化为会话状态。
+3. **3 方案自动择优（推荐重要宣发启用）**：调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 一键产出 3 套不同构图原型并拼出 `variants_picker.png`，可由用户回复 `1 / 2 / 3` 拍板或由多模态视觉质检工具自动择优，再将选中的原型 brief 通过 `patch_poster.py init` 固化为会话状态。
 
 #### 分支 B（专业扩展引擎）：多画幅 / 长列表 / 复杂图表乐高积木引擎（`engine = "compose"`）
-当满足以下**任意一条硬条件**时，自动路由至 `scripts/compose_blocks.py`（同样配 80 张离线底图、离线自动取色、`flex: 1` 零死白与 4 种页脚风格）：
+当满足以下**任意一条硬条件**时，自动路由至 `scripts/compose_blocks.py`（同样配 120 张离线底图、离线自动取色、`flex: 1` 零死白与 4 种页脚风格）：
 1. **条目数 > 4 条（防截断硬规则）**：例如 **6 岗位多职位招聘**、超过 4 段的完整峰会议程 → 必须走 `compose` + `"auto_long": true`，绝不让 6 原型静默截断信息；
 2. **非 `9:16` 画幅**：`3:4` 社群卡、`16:9` 会议室大屏欢迎页、`1:1` 方图、`2.35:1` 公众号头图；
 3. **复杂结构化积木与用户附图（零破坏 6 套原型）**：
@@ -71,7 +69,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 - **用户上传现成二维码图片**：分支 A（6 套原型）与分支 B（乐高积木）均原生支持两种二维码模式——网址自动转离线矢量 SVG（`qrcode.value`）或直接挂载用户上传的二维码截图（`qrcode.image_path` / `source_type="image"`，自动白底圆角 `object-fit: contain` 防裁切）。
 - 同样将 spec JSON（含 `"engine": "compose"`）写入 `workspace/<session_id>/poster_state.json` 并通过 `python scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2` 渲染落盘。
 
-> **（可选实时生图）**：仅当 80 张离线底图无法覆盖用户特殊创意主题时，可调用 `{{TOOL_IMAGE_GENERATE}}` 生成无文字底图保存至 `workspace/<session_id>/assets/hero.jpg` 并传入 `hero_path`；若失败则立即回退使用 80 图离线池匹配底图。
+> **（可选实时生图）**：仅当 120 张离线底图无法覆盖用户特殊创意主题时，可调用文生图工具生成无文字底图保存至 `workspace/<session_id>/assets/hero.jpg` 并传入 `hero_path`；若生成失败则立即回退使用 120 图离线池匹配底图。
 
 ---
 
@@ -84,12 +82,12 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 
 ---
 
-### 第四步：多模态视觉终检（调用 `{{TOOL_VLM_INSPECT}}`，`Max Retry <= 2`）
-DOM 硬检全绿后，调用宿主内置多模态工具 **`{{TOOL_VLM_INSPECT}}`** 审视 `workspace/<session_id>/poster_vN.png`，核查 4 项红线（纯改 2 个字的 `patch-text` 且 DOM 硬检全绿时可跳过以实现秒出）：
+### 第四步：多模态视觉终检（`Max Retry <= 2`）
+DOM 硬检全绿后，调用多模态视觉质检工具审视 `workspace/<session_id>/poster_vN.png`，核查 4 项红线（纯改 2 个字的 `patch-text` 且 DOM 硬检全绿时可跳过以实现秒出；若当前未启用多模态视觉质检工具，则以第三步 5 维 DOM 硬检结果为准直接交付）：
 1. **对比度可读性**：是否存在浅底浅字、深底暗字或底图花哨遮挡正文；
 2. **排版均衡与零死白**：是否有单字掉行、文字挤压碰撞或底部异常大片留白；
 3. **文案完整性**：是否有未替换占位符、截断丢条目或畸形假 Logo；
-4. **底图质量熔断**：若底图存在明显畸变伪影，立即更换 80 图离线池中另一张底图重出。
+4. **底图质量熔断**：若底图存在明显畸变伪影，立即更换 120 图离线池中另一张底图重出。
 
 终检通过后，在聊天框**直接使用 Markdown 图片语法**展示最终高清成品图：
 ```markdown
