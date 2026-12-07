@@ -10,7 +10,11 @@
 
 <img src="00_multi_variant_3up_demo.png?raw=true&v=3" width="100%" alt="单需求自动生成 3 套构图方案三选一" />
 
-### 浅色高质感离线底图扩展包总览（80 图底图池之 `hero_06 ~ hero_10`）
+### 新增 40 张高定底图总览（Seedream 5.5 Batch 3，`hero_11 ~ hero_15`，累计 120 张离线底图）
+
+<img src="../assets/curated_heroes/00_curated_heroes_batch3_40_wall.jpg?raw=true" width="100%" alt="新增 40 张高定底图总览" />
+
+### 浅色高质感离线底图扩展包总览（`hero_06 ~ hero_10`）
 
 <img src="../assets/curated_heroes/00_curated_heroes_new40_bright_wall.png?raw=true" width="100%" alt="新增 40 张浅色高质感底图总览" />
 

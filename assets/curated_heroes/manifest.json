@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0-bright-80",
-  "target_per_scenario": 10,
-  "currently_available": 80,
+  "version": "v2.4.0-bright-120",
+  "target_per_scenario": 15,
+  "currently_available": 120,
   "heroes": [
     {
       "id": "sc01_01",
@@ -642,6 +642,366 @@
       "tone": "light",
       "slot_style": "framed_cutout",
       "style_tag": "纯白墙面日光玻璃棱镜彩虹光斑"
+    },
+    {
+      "id": "sc01_11",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_11.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "阳光白拱门庭院摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc01_12",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_12.jpg",
+      "tone": "light",
+      "style": "editorial_still_life",
+      "label": "晨光罗盘洞石静物摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc01_13",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_13.jpg",
+      "tone": "light",
+      "style": "flat_illustration",
+      "label": "北欧纸鹤腾飞扁平插画",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc01_14",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_14.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "阳光橡木阶梯图书馆摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc01_15",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_15.jpg",
+      "tone": "light",
+      "style": "bright_3d_glass",
+      "label": "磨砂玻璃阶梯晨光3D",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc02_11",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_11.jpg",
+      "tone": "light",
+      "style": "bright_editorial",
+      "label": "北欧原木尤加利办公摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc02_12",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_12.jpg",
+      "tone": "light",
+      "style": "bright_3d_ceramic",
+      "label": "陶瓷玻璃跃升石阶3D",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc02_13",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_13.jpg",
+      "tone": "light",
+      "style": "flat_geometric",
+      "label": "瑞士几何协同彩带插画",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc02_14",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_14.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "纯白旋转楼梯天窗摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc02_15",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_15.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "阳光玻璃长廊植物光影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc03_11",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_11.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "石灰岩木格栅报告厅摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc03_12",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_12.jpg",
+      "tone": "light",
+      "style": "sculptural_minimal",
+      "label": "象牙石膏香槟金波浪3D",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc03_13",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_13.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "滨水玻璃会展中心晨光",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc03_14",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_14.jpg",
+      "tone": "light",
+      "style": "editorial_still_life",
+      "label": "亚克力建筑模型静物摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc03_15",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_15.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "日系极简美术馆柱廊光影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc04_11",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_11.jpg",
+      "tone": "light",
+      "style": "new_chinese_ink",
+      "label": "青绿水墨金松宣纸山水",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc04_12",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_12.jpg",
+      "tone": "light",
+      "style": "luxury_silk",
+      "label": "晨曦珠白香槟真丝微距",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc04_13",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_13.jpg",
+      "tone": "light",
+      "style": "oriental_still_life",
+      "label": "青瓷玉兰枝光影静物",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc04_14",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_14.jpg",
+      "tone": "light",
+      "style": "luxury_lacquer",
+      "label": "大漆酒红丝绒细金丝带",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc04_15",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_15.jpg",
+      "tone": "light",
+      "style": "new_chinese_minimal",
+      "label": "极简白墙月洞门竹影晨光",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc05_11",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_11.jpg",
+      "tone": "light",
+      "style": "editorial_still_life",
+      "label": "亚麻笔记本钢笔晨光静物",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc05_12",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_12.jpg",
+      "tone": "light",
+      "style": "flat_illustration",
+      "label": "暖米书本阶梯几何插画",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc05_13",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_13.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "落地窗原木阶梯教室摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc05_14",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_14.jpg",
+      "tone": "light",
+      "style": "bright_3d_clay",
+      "label": "柔彩黏土玻璃积木3D",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc05_15",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_15.jpg",
+      "tone": "light",
+      "style": "editorial_still_life",
+      "label": "洞石咖啡速写本龟背竹影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc06_11",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_11.jpg",
+      "tone": "light",
+      "style": "apple_glass_3d",
+      "label": "苹果风虹彩磨砂玻璃丝带",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc06_12",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_12.jpg",
+      "tone": "light",
+      "style": "industrial_minimal",
+      "label": "阳极氧化铝弧面微距摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc06_13",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_13.jpg",
+      "tone": "light",
+      "style": "swiss_fluid",
+      "label": "瑞士蓝白流体丝绸波浪",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc06_14",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_14.jpg",
+      "tone": "light",
+      "style": "editorial_3d",
+      "label": "光学水晶棱镜折射静物",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc06_15",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_15.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "黎明冰川蓝玻璃展馆摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc07_11",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_11.jpg",
+      "tone": "light",
+      "style": "ceramic_3d",
+      "label": "纯白陶瓷深蓝水晶锁徽3D",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc07_12",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_12.jpg",
+      "tone": "light",
+      "style": "swiss_geometric",
+      "label": "瑞士红蓝建筑秩序网格",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc07_13",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_13.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "对称白柱廊秩序光影摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc07_14",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_14.jpg",
+      "tone": "light",
+      "style": "flat_geometric",
+      "label": "蓝金几何切面盾牌插画",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc07_15",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_15.jpg",
+      "tone": "light",
+      "style": "editorial_still_life",
+      "label": "大理石平衡石球秩序静物",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc08_11",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_11.jpg",
+      "tone": "light",
+      "style": "bright_sports",
+      "label": "阳光蓝天红白篮球场摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc08_12",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_12.jpg",
+      "tone": "light",
+      "style": "flat_illustration",
+      "label": "北欧欢快彩纸太阳插画",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc08_13",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_13.jpg",
+      "tone": "light",
+      "style": "bright_3d_clay",
+      "label": "柔彩3D黏土运动积木球类",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc08_14",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_14.jpg",
+      "tone": "light",
+      "style": "bright_lifestyle",
+      "label": "秋日草坪条纹帐篷野餐摄影",
+      "source": "seedream-5-5-batch3"
+    },
+    {
+      "id": "sc08_15",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_15.jpg",
+      "tone": "light",
+      "style": "watercolor_illustration",
+      "label": "湖畔骑行跑步水彩插画",
+      "source": "seedream-5-5-batch3"
     }
   ]
 }

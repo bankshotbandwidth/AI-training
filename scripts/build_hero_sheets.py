@@ -38,9 +38,9 @@ def build_all_sheets():
     f_sub = _load_font(18)
     f_badge = _load_font(22)
 
-    cols, rows = 5, 2
-    cw, ch = 260, 260
-    pad, gap, hdr = 24, 16, 86
+    cols, rows = 5, 3
+    cw, ch = 260, 220
+    pad, gap, hdr = 24, 14, 86
     W = pad * 2 + cols * cw + (cols - 1) * gap
     H = hdr + rows * ch + (rows - 1) * gap + pad
 
@@ -51,10 +51,10 @@ def build_all_sheets():
             continue
         canvas = Image.new("RGB", (W, H), (245, 246, 249))
         draw = ImageDraw.Draw(canvas)
-        draw.text((pad, 18), f"{sc_title} · 10 款离线精选底图速览", fill=(17, 19, 21), font=f_title)
-        draw.text((pad, 56), "直接回复编号 1~10 即可秒换底图（例：『换成 8 号底图』或『用 1 号底图配方案 2』）", fill=(82, 92, 108), font=f_sub)
+        draw.text((pad, 18), f"{sc_title} · 15 款离线精选底图速览", fill=(17, 19, 21), font=f_title)
+        draw.text((pad, 56), "直接回复编号 1~15 即可秒换底图（例：『换成 11 号底图』或『用 13 号底图配方案 2』）", fill=(82, 92, 108), font=f_sub)
 
-        for idx in range(1, 11):
+        for idx in range(1, 16):
             img_path = sc_dir / f"hero_{idx:02d}.jpg"
             r, c = divmod(idx - 1, cols)
             x = pad + c * (cw + gap)

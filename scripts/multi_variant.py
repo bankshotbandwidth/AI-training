@@ -37,14 +37,14 @@ SCENARIO_DEFAULT_TRIOS = {
 
 # Curated bright/diverse hero order per scenario (preferred bright heroes first)
 SCENARIO_DIVERSE_HEROES = {
-    "01_external_recruitment": [6, 5, 8, 2, 7, 10],
-    "02_internal_recruitment": [4, 6, 9, 3, 7, 10],
-    "03_event_agenda": [6, 1, 9, 7, 8, 10],
-    "04_invitation": [7, 2, 10, 6, 8, 4],
-    "05_training_promo": [6, 1, 8, 2, 7, 10],
-    "06_product_launch": [7, 3, 9, 6, 8, 10],
-    "07_security_compliance": [6, 3, 9, 1, 7, 10],
-    "08_event_recruitment": [8, 1, 3, 9, 6, 7],
+    "01_external_recruitment": [11, 6, 13, 5, 8, 15],
+    "02_internal_recruitment": [11, 4, 12, 6, 14, 9],
+    "03_event_agenda": [11, 6, 12, 1, 13, 9],
+    "04_invitation": [11, 7, 12, 2, 13, 15],
+    "05_training_promo": [11, 6, 12, 1, 13, 8],
+    "06_product_launch": [11, 7, 13, 3, 14, 9],
+    "07_security_compliance": [11, 6, 13, 3, 12, 9],
+    "08_event_recruitment": [11, 8, 12, 1, 13, 3],
 }
 
 ARCH_LABELS = {
