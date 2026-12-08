@@ -1,20 +1,20 @@
 # 项目交接文档（Handoff Guide）— `byd-poster-maker` 企业级海报制作 Skill
 
-> **文档目的**：供新开会话的 AI Agent 或研发同学在 2 分钟内完整接手本项目，无需回翻历史长对话即可直接开展后续迭代、验收或内网部署。
-> **最后更新**：2026-12-07 | **当前 Git 基线**：`main` @ `9fb0598`（已同步至远端）
+> **文档目的**：供新开会话的 AI Agent 或研发同学在 2 分钟内完整接手本项目，无需回翻历史长对话即可直接开展后续迭代、端到端验收或内网生产部署。
+> **最后更新**：2026-12-09 | **当前 Git 基线**：`main` @ `ea5c8f6`（已同步至远端）
 
 ---
 
-## 1. 项目定位与环境背景
+## 1. 项目定位与双环境部署说明
 
 | 项目 | 说明 |
 |---|---|
-| **项目名称** | `byd-poster-maker`（企业级离线海报制作 Skill） |
-| **业务归属** | 比亚迪（BYD）大数据管理部 — AI 团队（中台能力），面向全集团所有事业部（王朝、海洋、腾势、方程豹、仰望、弗迪、研究院、供应链、审计监察、工会等） |
-| **目标运行环境** | 公司内部桌面端 Agent，运行于 **纯企业内网 / 离线本地 PC 环境**（无公网访问权限） |
+| **项目名称** | `byd-poster-maker`（企业级纯内网离线海报制作 Skill） |
+| **业务归属** | 比亚迪（BYD）中台通用能力，面向全集团各事业部及子品牌（王朝、海洋、腾势、方程豹、仰望、弗迪、研究院、职能部门等） |
 | **本地工作区** | `d:\04_个人\海报制作skill` |
-| **GitHub 仓库** | `https://github.com/bankshotbandwidth/AI-training`（分支 `main`） |
-| **内部多模态视觉能力** | 已直接绑定内部视觉质检工具 `multimodal_understanding` 与文生图工具 `text2img-drawer`，无需编写外部 HTTP API 脚本 |
+| **GitHub 仓库（内网发行版）** | `https://github.com/bankshotbandwidth/AI-training`（分支 `main`） |
+| **内网发行版视觉工具绑定** | 已直接绑定内部视觉质检工具 **`multimodal_understanding`** 与文生图工具 **`text2img-drawer`**（全仓无任何占位符与“宿主内置”残留表述） |
+| **本机 Antigravity 全局生产版** | 已独立安装至 `C:\Users\Administrator\.agents\skills\byd-poster-maker`（**未提交 GitHub**），视觉质检绑定原生 **`read_file`** 多模态看图，文生图绑定本机 **`seedream-5-5`** MCP（`doubao-seedream-5-5-261028`） |
 
 ### 覆盖的 8 大核心企业场景 + 长尾自定义
 1. `01_external_recruitment`（外部招聘）
@@ -25,134 +25,136 @@
 6. `06_product_launch`（产品上线）
 7. `07_security_compliance`（安全合规）
 8. `08_event_recruitment`（活动招募）
-- 另支持 `custom` 长尾场景：通过乐高积木引擎、6 套精选构图原型或自由前端代码生成满足。
+- 另支持 `custom` 长尾场景（战报喜报、行政通知、社团活动、节日祝福等），直接复用分支 A（6 套构图原型）或分支 B（乐高积木）+ 120 张无字底图跨场景匹配。
 
 ---
 
-## 2. 铁律、约束与用户审美偏好（务必遵守）
+## 2. 核心架构与运行路由（最新版定型）
 
-### 2.1 架构与安全红线
-1. **全集团多事业部中立原则**：任何模板、脚本或生成海报中，**严禁**硬编码 `"大数据管理部"`、`"AI研发中心"`、`"BYD"` 默认抬头，或虚构假二维码/假联系方式；必须以用户实际输入为准。
-2. **100% 纯离线 / 零外网请求**：生成的海报 HTML 与离线文档禁止包含任何外部 HTTP/HTTPS CDN 链接；渲染脚本 `render_and_inspect.py` 会严格拦截外部请求；字体全部走本地 `assets/fonts/`，二维码走纯 Python 离线 `make_qrcode.py`。
-3. **直接复用内部视觉工具**：`SKILL.md` 中已绑定 `multimodal_understanding` 和 `text2img-drawer`，不要在 `scripts/` 中编写写死外部 HTTP API 的调用脚本。
-4. **密钥隔离**：任何 API Key（如本地测试用的 `ARK_API_KEY`）严禁提交到 Git 仓库。
-5. **Windows Git 代理坑**：本机全局 git 配置了失效代理 `http://127.0.0.1:7890`，执行任何远端 Git 操作（`push`/`pull`/`fetch`）时，**必须**带上 `-c http.proxy= -c https.proxy=`：
+采用 **“大模型只产结构化 JSON → Python 确定性引擎编译自包含 HTML → 本机 Edge/Chrome `@2x` 离屏出图 → 5 维 DOM 硬检 + 多模态视觉终检”** 流水线：
+
+1. **前置门禁（极模糊输入一次性追问）**：首次制图时，若缺少主题、时间、地点、岗位或核心内容等硬事实，**严禁脑补虚构**，对照 `references/copywriting-rules.md` 一次性简洁追问 3~4 项核心信息后再出图；核心事实齐全仅缺次要项时，不阻塞出图，随选版图顺带确认。
+2. **分支 A（默认主路 · 6 大画廊级构图原型）**：常规 `9:16` 竖版且核心条目 `≤ 4` 条 → 默认调用 `multi_variant.py --hero-rows 2` 输出 `2×3` 选版矩阵图 `variants_picker.png`（回复「看底图」0 秒直出本场景 15 图编号总览 `heroes_sheet.jpg`）→ 用户选定后通过 `patch_poster.py init` + `layout_archetypes.py` 编译落盘。
+3. **分支 B（专业扩展 · 多画幅乐高积木引擎）**：满足以下任一硬条件时自动路由至 `compose_blocks.py`：
+   - 条目 **`> 4` 条**（自动开启 `auto_long: true` 防截断）；
+   - **非 `9:16` 画幅**（`3:4`、`16:9`、`1:1`、`2.35:1`）；
+   - 包含**用户上传的 1~6 张奖品/礼品/活动实拍图**（`media_gallery` 柔白橱窗防裁切，零破坏 6 套原型）；
+   - 包含**复杂结构化积木**（`kpi_wall`、`comparison`、`svg_bar_chart`、`guest_wall`、`process_steps`、`quote_callout`）。
+4. **分支 C（三引擎统一多轮锁版微调）**：会话目录存在 `poster_state.json` 且用户提局部修改时，直接走 `patch_poster.py`（自动按 `state["engine"]` 路由回 `archetype` / `compose` / `template`），锁底图锁版式 `<2s` 重出，支持 `patch-text`、`patch-style`（含 `--archetype` 换构图与 `--brand` / `--brand-logo` 套用 7 大品牌 VI）、`patch-qr`（网址转码 / 上传二维码图 / 关闭）与 `rollback`。
+5. **双重质检与优雅降级**：必跑 `render_and_inspect.py` 5 维 DOM/寡字硬检；通过后调用 `multimodal_understanding` 核查 4 项视觉红线（`Max Retry <= 2`；纯改少量文字或未启用多模态工具时以 5 维硬检为准直接交付）。
+
+---
+
+## 3. 铁律、约束与用户审美偏好（务必遵守）
+
+### 3.1 架构与安全红线
+1. **全集团多事业部中立原则**：**严禁**默认硬编码 `"大数据管理部"`、`"AI研发中心"`、`"BYD"` 抬头；**严禁**虚构假二维码或联系方式（`qrcode.enabled` 默认 `false`，仅在用户提供链接或二维码图片时开启）。
+2. **Opt-In 品牌 VI 原则**：7 大品牌官方色板（`use_brand_palette`）与矢量 SVG Logo（`use_brand_logo`）为纯增量开关，默认不接管配色，仅在用户明确要求时开启。
+3. **100% 纯离线 / 零外网请求**：生成的 HTML 与离线文档禁止任何 `http/https` 外链；`render_and_inspect.py` 强制拦截外网请求。
+4. **淘汰无配图纯前端模板**：默认必须配离线无字底图，已从 `examples/` 移除 8 张纯前端无图示例。
+5. **字体自动选择逻辑冻结**：用户明确指示「字体这块先保持现状不再改动」，除非用户再次显式提出，否则不要修改字体自动路由规则或给 `patch_poster.py` 加 `--font`。
+6. **密钥隔离**：任何 API Key（如本机 `seedream-5-5` MCP 的 `ARK_API_KEY`）严禁提交到 Git 仓库。
+7. **Windows Git 代理坑**：本机全局 git 配置了失效代理 `http://127.0.0.1:7890`，执行任何远端 Git 操作时**必须**带 `-c http.proxy= -c https.proxy=`：
    ```powershell
    git -c http.proxy= -c https.proxy= push origin main
    ```
-6. **GitHub CDN 图片缓存坑**：覆盖同名 PNG 推送到 GitHub 后，Markdown 预览会被 CDN 缓存旧图，需递增链接中的 `?raw=true&v=N` 破缓存（当前已用到 `v=3`）。
+8. **GitHub CDN 图片缓存坑**：覆盖 `examples/` 下同名 PNG 后需递增 `examples/README.md` 中的 `?raw=true&v=N` 破缓存（单图当前 `v=5`，合集图 `v=3`）。
 
-### 2.2 用户明确表达的审美与业务偏好
-- **画面风格**：强烈偏好 **明亮、通透、现代、杂志编辑感、阳光建筑、陶瓷/玻璃静物、扁平插画、温润丝绸、新中式水墨**；**排斥暗黑赛博/重度深色科幻风**。
-- **版式红线**：用户明确不喜欢宽色块侧边栏分屏，已彻底移除 `split_asymmetric` 原型，保留其余 6 套构图原型。
-- **底部留白红线**：用户明确指出海报底部不应出现大面积空白；现已通过主视觉容器 `flex: 1` 自适应撑满彻底消除。
-- **真实业务诉求**：
-  - 招聘类海报经常包含 **多岗位列表（如 6 个及以上岗位）**，需依赖 `--auto-long` 自动拉长画布并保持紧凑节奏；
-  - 多种场景需要 **二维码**（同时支持「网址转离线矢量 SVG」与「用户上传现成二维码图片」两种模式）。
+### 3.2 用户审美偏好
+- 强烈偏好 **明亮、通透、现代、杂志编辑感、阳光建筑、陶瓷/玻璃静物、扁平插画、温润丝绸、新中式水墨**；
+- 排斥暗黑赛博风、宽色块侧边栏分屏（`split_asymmetric` 已永久移除）以及底部大面积空白（已全部通过 `flex: 1` 消除）。
 
 ---
 
-## 3. 仓库结构与核心模块全景
+## 4. 仓库结构与最新资产规模
 
-### 3.1 顶层与文档目录
+### 4.1 核心文档
 | 路径 | 职责说明 |
 |---|---|
-| `SKILL.md` | 核心 Skill 指令（5 步 SOP、多事业部中立规范、Way A Markdown 图片直出、80 图素材池、6 套构图原型、3 方案选版流程） |
-| `README.md` | 仓库总入口，链接示例画廊、部署指南与使用说明书 |
-| `docs/DEPLOYMENT_GUIDE.md` | 白话版内网部署指南（明确上线前必改的 3 处配置、60MB 打包清单、离线 Playwright Wheel 说明、5 步验收清单） |
-| `docs/SKILL_GUIDE.md` / `docs/SKILL_GUIDE.html` | 面向业务与研发的白话版 Skill 流程说明书（离线 HTML，0 外链、0 JS 报错） |
-| `docs/ARCHITECTURE_DESIGN.md` | 架构设计总纲 |
-| `docs/HANDOFF.md` | 本文档（跨会话交接文档） |
-| `references/` | 4 份设计规范：`pure-frontend-craft.md`、`copywriting-rules.md`、`lego-blocks-spec.md`、`hybrid-ai-visual-spec.md` |
+| `SKILL.md` | 核心 Skill 指令（已绑定 `multimodal_understanding` 与 `text2img-drawer`，含极模糊追问门禁、2×3 选版矩阵、分支 A/B/C 完整闭环） |
+| `README.md` | 仓库总入口与快速集成说明 |
+| `docs/SKILL_GUIDE.html` | **全新重构的暖白杂志风纯离线交互式图文指南**（四泳道矢量流程图 + 交互式场景路由模拟器 + 6 原型 SVG 线框图鉴 + 0 外链） |
+| `docs/TEST_CASES.md` | **12 条企业办公端到端测试集**（覆盖追问门禁、8 大场景、长图、多画幅、用户奖品附图、上传二维码、品牌 VI、实时生图与多轮微调 + 5 维验收打分表） |
+| `docs/DEPLOYMENT_GUIDE.md` | 内网部署与验收清单 |
+| `docs/SKILL_GUIDE.md` / `docs/ARCHITECTURE_DESIGN.md` | Markdown 版原理讲解与架构设计总纲 |
+| `references/` | `copywriting-rules.md`、`lego-blocks-spec.md`、`hybrid-ai-visual-spec.md`、`pure-frontend-craft.md` |
 
-### 3.2 核心运行脚本（`scripts/`）
+### 4.2 核心脚本（`scripts/`）
 | 脚本 | 核心能力 |
 |---|---|
-| `scripts/render_template.py` | 8 大场景参数化 HTML 模板引擎；支持字段别名兼容（`scenario_id`/`scenario`、`kicker`/`eyebrow`、`tags`/`meta_tags`、`qrcode.value`/`url`）、海报级自适应主标题字号（`88~120px`）、`flex-start` + `margin-top: auto` 底部吸附、`palt` 中文标点挤压、可选底纹 `bg_pattern` |
-| `scripts/compose_blocks.py` | 5 种画幅（`9:16`, `3:4`, `16:9`, `1:1`, `2.35:1`）× 10 种乐高积木引擎；已落地视觉优化 1–5（节奏、90~124px 标题、72px 等宽 KPI 数字、`title_highlight`、`title_font`、`bg_pattern`、4 种页脚模式 `minimal_line`/`tinted_card`/`accent_band`/`solid_dark`、`full_bleed_top`、`auto_palette`、`framed_cutout` `flex: 1` 撑满） |
-| `scripts/layout_archetypes.py` | **6 套大厂画廊级构图原型**：`full_bleed_overlay`（整版出血压字）、`editorial_magazine`（杂志编辑风）、`vertical_oriental`（新中式竖排诗意）、`mega_number`（巨型数字冲击）、`diagonal_kinetic`（斜切动感赛事）、`ceremonial_center`（居中仪式感画框）；全部采用 `flex: 1` 视觉容器实现零底部死白 |
-| `scripts/multi_variant.py` | **3 方案自动并行出图**：输入 1 份 brief JSON，自动渲染 3 套不同构图原型并过 5D DOM 质检，拼接带编号的 `variants_picker.png` 供用户一键挑选或 VLM 对比择优 |
-| `scripts/color_extractor.py` | **100% 离线视觉分析模块**（基于 Pillow）：① `extract_palette_from_image`（`<30ms`，提取主色/点缀色并自动满足 WCAG AA `≥4.6:1` 对比度）；② `detect_safe_text_zone`（`<20ms`，基于边缘方差检测图像最干净的上下负空间，输出文字安全区与蒙版建议） |
-| `scripts/render_and_inspect.py` | 本地 Edge/Chrome 自动探测 + 严格外网拦截 + `@2x` 高清截图 + `--auto-long` 长图自适应 + **5D DOM 与中文单字孤儿换行硬校验（`0 Error / 0 Warning`）** |
-| `scripts/patch_poster.py` | 有状态微调引擎（维护 `poster_state.json`）：支持 `init`、`patch-text`、`patch-style`、`patch-qr`、`rollback` |
-| `scripts/make_qrcode.py` | 零外部依赖纯 Python ISO 二维码 SVG 生成器 |
-| `scripts/font_loader.py` | 离线 `@font-face` 字体注入器，自动读取 `assets/fonts/` |
-| `scripts/rebuild_6grid_pickers.py` | 批量重生成 8 大场景的 6 宫格真实海报编号选版卡（`template_library/*/picker.png`） |
-| `scripts/render_library.py` / `finalize_library.py` / `inline_templates.py` | 模板库批量构建与内联工具 |
+| `layout_archetypes.py` | 6 大画廊级构图原型（`full_bleed_overlay`、`editorial_magazine`、`vertical_oriental`、`mega_number`、`diagonal_kinetic`、`ceremonial_center`），支持 Opt-In 品牌 SVG 与上传二维码图片 |
+| `multi_variant.py` | 支持 `--hero-rows 2`（2 底图 × 3 构图 = 2×3 矩阵）、`--count 6` / `--count 3` 选版拼图 |
+| `compose_blocks.py` | 5 大画幅 × 11 大乐高积木（含新增 `media_gallery` 1~6 张奖品/实拍图橱窗、双模式二维码、双向字段别名兼容、`full_bleed_top` 零死白） |
+| `patch_poster.py` | 三引擎统一增量微调与历史版本回滚（`archetype` / `compose` / `template`） |
+| `build_hero_sheets.py` | 生成 8 大场景 3×5（15 图）编号速览表 `heroes_sheet.jpg` |
+| `brand_vi.py` | 7 大集团子品牌 Opt-In 标准色板与深浅双底色矢量 SVG Logo 渲染器 |
+| `color_extractor.py` | `<30ms` 离线底图自动取色（WCAG AA）+ `<20ms` 文字安全留白区检测 |
+| `font_loader.py` | 9 套本地 WOFF2 商用免费字体 `@font-face` 与 CSS 变量注入器 |
+| `render_and_inspect.py` | 本机 Edge/Chrome 离屏 `@2x` 渲染 + 外网拦截 + 5 维 DOM/中文单字寡行硬检 |
+| `make_qrcode.py` | 纯 Python 零三方依赖离线矢量 SVG 二维码生成器 |
+| `render_template.py` | 传统参数化模板引擎（已修复重复 `:root` 覆盖本地字体的 bug，保留供 `patch_poster.py` 向后兼容） |
 
-### 3.3 离线视觉与成品资产
-| 目录 | 规模与内容 |
+### 4.3 离线资产与示例库
+| 目录 | 当前规模 |
 |---|---|
-| `assets/fonts/` | 4 套 SIL OFL 1.1 商用免费离线字体：`SmileySans-Oblique.woff2`、`NotoSansSC-Variable.ttf`、`NotoSerifSC-Variable.ttf`、`BarlowCondensed-Bold.ttf` |
-| `assets/curated_heroes/` | **80 张高质量离线配图**（8 场景 × 10 风格，`21.36 MB`，版本 `v2.3.0-bright-80`，明亮通透去科幻化）+ `manifest.json` + 预览墙 `00_curated_heroes_40_wall.png` / `00_curated_heroes_new40_bright_wall.png` |
-| `template_library/` | 8 大场景的模板配置与 6 宫格实景选版图 `picker.png` |
-| `examples/` | **40 张成品海报画廊**（每场景 5 张，涵盖纯前端、9:16 竖屏、3:4 卡片、16:9 大屏、6 岗位长图、含/不含二维码，全部 `0 Error / 0 Warning`）+ 新版 6 原型总览图 `00_archetypes_7_showcase.png` + 3 方案选版演示图 `00_multi_variant_3up_demo.png` + `examples/README.md` |
-
-### 3.4 本地已安装的辅助 MCP（未入库，仅供当前开发机生图）
-- **服务名**：`seedream-5-5`（后端模型 `doubao-seedream-5-5-261028`，暴露 `generate_image` 与 `batch_generate_images`）
-- **脚本路径**：`C:\Users\Administrator\.gemini\mcp-servers\seedream-mcp\server.py`
-- **全局配置**：`C:\Users\Administrator\.gemini\config\mcp_config.json`（含 `ARK_API_KEY`，严格处于 Git 仓库之外）
+| `assets/curated_heroes/` | **120 张**离线无字底图（8 场景 × 15 风格，版本 `v2.4.0-bright-120`）+ 8 张 3×5 编号速览表 `heroes_sheet.jpg` + 质检全景墙 |
+| `assets/fonts/` | **9 套**离线免费商用字体（约 `37.8 MB`，`NotoSansSC` 与 `NotoSerifSC` 已做 7,599 常用汉字 WOFF2 子集瘦身，体积极速压降 79%；含思源黑/宋、得意黑、Barlow Condensed、霞鹜文楷、马善政毛笔楷书、优设标题黑、站酷庆科黄油体、汇文明朝体） |
+| `assets/brands/` | **7 大品牌**（`byd`、`denza`、`yangwang`、`fangchengbao`、`findreams`、`dynasty`、`ocean`）共 14 份浅/深双底色矢量 SVG Logo + WCAG 校准色板 |
+| `examples/` | **32 张**全高定成品海报（8 场景 × 4，已移除 8 张无图纯前端示例）+ `examples/README.md` |
 
 ---
 
-## 4. 关键技术演进与已踩坑记录（避免重复踩坑）
+## 5. 本阶段已解决的关键问题与踩坑记录
 
-1. **视觉上限优化 1–5（Commit `e1c42b2`）**：
-   - 打破均分松散感（`flex-start` 垂直节奏 + `margin-top: auto` 页脚）；
-   - 标题拉升至海报级比例（`88~124px`），引入 `title_highlight` 与字重对比；
-   - 去模板化（4 种页脚样式 + 可选网格/圆点底纹 + 衬线/艺术字切换）；
-   - 启用 `font-feature-settings: "palt"` 优化中文全角标点挤压；
-   - 引入 `color_extractor.py` 实现「图色联动」离线智能取色。
-2. **6 套精选构图原型 + 3 方案选版（Commit `b0f9647` → `a4503e0`）**：
-   - 新增 `layout_archetypes.py`、`detect_safe_text_zone` 与 `multi_variant.py`；
-   - 按用户反馈移除 `split_asymmetric`，保留 6 套精选构图。
-3. **彻底根治底部大面积空白（Commit `9fb0598`）**：
-   - **根因**：`1920px` 高度画布从 `space-between` 改为 `flex-start` 后，当文本内容较少时，多余垂直空间会全部堆积在页脚上方形成死白。
-   - **解法**：将 `layout_archetypes.py` 所有非满屏原型的主视觉框以及 `compose_blocks.py` 的 `framed_cutout` 改为 `flex: 1; min-height: ...; position: relative;` 配合内部 `<img>` `position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;`，让视觉图自然延展吸收剩余高度，底部死白彻底归零。
-4. **中文孤儿字换行硬校验（`CHINESE_ORPHAN_WRAP`）**：
-   - `render_and_inspect.py` 会检测标题或重点行末尾是否只剩 1 个孤立汉字，触发 Warning 时需微调文案长度或断行。
-5. **未跟踪临时文件**：
-   - `tests/run_v2_visual_showcase.py` 是本地临时对比脚本（含本机 artifact 路径），故意未提交 Git，后续可按需清理。
+1. **修复 `render_template.py` 字体静默失效 Bug（Commit `94aadc9`）**：原 `BASE_CSS` 中重复定义了 `:root` 覆盖了 `font_loader.py` 注入的 `--font-sans`/`--font-serif`，导致字体回退系统雅黑；已删除重复 `:root`，并通过 Playwright `document.fonts` 实测验证 `BYDEnterpriseSans` 及全部 `9/9` 本地字体均为 `loaded`。
+2. **中文字体 WOFF2 无损子集瘦身（Commit `94aadc9` / `b656435`）**：`NotoSansSC`（16.95→3.53 MB）与 `NotoSerifSC`（23.96→4.93 MB）保留 7,599 常用汉字转静态 WOFF2，并新增 5 套高颜值免费商用 WOFF2 字体。
+3. **彻底消除剩余底部死白（Commit `ebaf69c`）**：修复 `compose_blocks.py` 中 `full_bleed_top` 及 `render_template.py` 稀疏列表的底部留白，全量改为 `flex: 1` 流式撑满。
+4. **BYD / 王朝 / 海洋 SVG Logo `viewBox` 与反色修复（Commit `36a2a77` / `1c6d283`）**：补齐 `byd` SVG `viewBox="0 0 1920 480"` 并修正深浅双底色填充，7 大品牌全量通过 `test_brand_vi_optin.py`。
+5. **支持用户奖品实拍图与上传现成二维码（Commit `2e8c245`）**：在 `compose_blocks.py` 新增 `media_gallery` 积木（零破坏 6 套原型），并在三套引擎与 `patch_poster.py` 中全面打通 `qrcode.image_path`（白底圆角 `object-fit: contain` 防裁切）。
+6. **未跟踪本地文件说明**：工作区内 `tests/run_v2_visual_showcase.py`、`byd-ppt-maker/`、`PPT制作skill/` 为本地临时或并行项目文件，提交海报 Skill 改动时请勿误 `git add`。
 
 ---
 
-## 5. 回归验证命令清单
+## 6. 全量回归验证命令清单
 
-在 `d:\04_个人\海报制作skill` 目录下运行以下测试套件（截至 `9fb0598` 全部 PASS，`0 Error / 0 Warning`）：
+在 `d:\04_个人\海报制作skill` 目录下运行以下测试套件（均已实测全绿 PASS）：
 
 ```powershell
 # 1. 视觉优化 1-5 回归测试（6/6 PASS）
 python tests/test_phase1_5_upgrades.py
 
-# 2. 80 图视觉素材包与混排回归测试（5/5 PASS）
+# 2. 离线视觉素材包与混排回归测试（5/5 PASS）
 python tests/test_phase2_visual_pack.py
 
-# 3. 6 套构图原型 + 3 方案选版回归测试（6/6 + 3-up PASS）
+# 3. 6 套构图原型 + 选版矩阵回归测试（6/6 + 3-up PASS）
 python tests/test_step2_archetypes_and_variants.py
 
-# 4. 端到端全链路测试（4/4 Suites PASS）
+# 4. 7 大品牌 Opt-In VI 与双底色 SVG Logo 测试（7/7 PASS）
+python tests/test_brand_vi_optin.py
+
+# 5. 三引擎统一 Patch 微调测试（6/6 PASS）
+python tests/test_patch_multi_engine.py
+
+# 6. 用户奖品实拍图 + 上传二维码截图测试（2/2 PASS）
+python tests/test_user_media_and_qr.py
+
+# 7. 9 套本地 WOFF2 字体真实加载校验（3/3 PASS，9/9 loaded）
+python tests/test_fonts_verified.py
+
+# 8. 全链路端到端测试（4/4 Suites PASS，含内部工具名校验）
 python tests/run_e2e_suite.py
 ```
 
 ---
 
-## 6. 下一步待办路线图（Next Steps）
+## 7. 下一步建议（Next Steps）
 
-当前所有已确认需求均已完成并推送至 `main`。后续推荐按优先级推进：
-
-1. **【已完成】用新版引擎批量刷新 `examples/` 下 40 张单图成品**
-   - 已新增可复现构建脚本 `scripts/rebuild_examples_40.py`，用最新的「优化 1–5 + 6 大构图原型 + `flex: 1` 零死白 + 离线自动取色」引擎全量重渲 40 张示例图（全部 `40/40 PASS`，`0 Error / 0 Warning`），补齐了 `compose_blocks.py` 字段别名兼容，并更新 `examples/README.md` 的 `?raw=true&v=4` 缓存参数推送至 GitHub。
-2. **【视觉上限进阶】此前规划的后续优化项（按需开启）**
-   - **【已完成】企业品牌 VI & 双色矢量 Logo 资产库（纯增量、默认不接管 Opt-In）**：已沉淀 `assets/brands/brands.json` + 7 大品牌（`byd`、`denza`、`yangwang`、`fangchengbao`、`findreams`、`dynasty`、`ocean`）共 14 份浅/深双底色官方矢量 SVG Logo 与 WCAG 校准品牌色板，通过 `scripts/brand_vi.py` 增量接入三套引擎与 `patch_poster.py`（仅显式启用 `use_brand_logo` / `use_brand_palette` 或 `--brand` / `--brand-logo` 时生效，对现有海报 0 破坏）。
-   - **VLM 审美评审清单 + 20 用例盲测基准**：在 `tests/` 落地 20 个真实企业场景的自动化 A/B 视觉评测集，量化每次引擎改动的审美提升。
-   - **高阶细节增强**：离线轻量 SVG 图标库（替代单调圆点列表）、AI 艺术字主标题（搭配 VLM OCR 零错字校验）。
-3. **【内网生产上线】桌面端集成**
-   - 按 `docs/DEPLOYMENT_GUIDE.md` 核对 `multimodal_understanding` / `text2img-drawer` 工具名、确认内网 Markdown 图片路径格式、打包离线 Playwright Wheel 并过 5 步验收清单。
+1. **真实办公端到端验收**：新开会话对照 [docs/TEST_CASES.md](TEST_CASES.md) 逐条实测 12 条办公场景用例（追问门禁、看底图、多轮微调、长图、多画幅、附图+二维码、品牌 VI、实时生图等）。
+2. **公司内网桌面端正式发包**：从 GitHub 拉取最新 `main`（已直接绑定 `multimodal_understanding` 与 `text2img-drawer`），按 [docs/DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) 核对内网聊天框 Markdown 图片路径格式并打包离线 Playwright Wheel 即可上线。
+3. **可选后续增强**：20 用例 VLM 审美盲测基准、轻量离线 SVG 图标库等（按业务反馈排期）。
 
 ---
 
-## 7. 新会话快速启动指令
+## 8. 新会话快速启动指令
 
-在新开的会话中，直接向 Agent 发送如下提示即可无缝接续：
-
-> 请先阅读 `docs/HANDOFF.md` 了解 `byd-poster-maker` 项目的当前状态、架构约束与最新基线，然后我们继续推进【填写你的下一项任务，例如：批量刷新 examples/ 下的 40 张示例海报 / 搭建企业 VI Logo 库 / 进行内网部署打包】。
+> 请先阅读 `docs/HANDOFF.md` 了解 `byd-poster-maker` 的最新架构、双环境配置、资产规模与红线约束，然后我们继续推进【填写具体任务，例如：按 `docs/TEST_CASES.md` 执行 12 条办公用例验收 / 打包内网部署包 / 新增某场景定制功能】。
