@@ -3,514 +3,1090 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>企业级海报制作 Skill · 全链路图文详解指南</title>
+  <title>byd-poster-maker · 办公海报制作 Skill 全景图文指南（最新版）</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #080C15;
-      --surface: #0F1626;
-      --surface2: #151F35;
-      --border: rgba(148, 163, 184, 0.18);
-      --ink: #F1F5F9;
-      --muted: #94A3B8;
-      --cyan: #38BDF8;
-      --blue: #2563EB;
-      --red: #EF4444;
-      --gold: #FBBF24;
-      --green: #10B981;
-      --font: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
-      --mono: "Consolas", "SFMono-Regular", monospace;
+      --bg: #F6F5F1;
+      --paper: #FFFFFF;
+      --paper-soft: #FAF9F6;
+      --ink: #14171A;
+      --ink-2: #334155;
+      --muted: #64748B;
+      --border: #E4E2DA;
+      --border-strong: #CBD5E1;
+      --red: #D70C19;
+      --red-soft: #FEF2F2;
+      --blue: #0E5A9E;
+      --blue-soft: #EFF6FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --violet: #6D28D9;
+      --violet-soft: #F5F3FF;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.07);
+      --radius: 16px;
+      --font: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      --mono: "Consolas", "SFMono-Regular", ui-monospace, monospace;
     }
+
     html { scroll-behavior: smooth; }
     body {
       font-family: var(--font);
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.7;
+      line-height: 1.68;
       display: flex;
       min-height: 100vh;
     }
 
-    /* Sidebar Navigation */
+    /* Sidebar */
     .sidebar {
-      width: 268px;
+      width: 264px;
       flex-shrink: 0;
-      background: #0B101D;
+      background: var(--paper);
       border-right: 1px solid var(--border);
-      padding: 28px 20px;
+      padding: 26px 18px;
       position: sticky;
       top: 0;
       height: 100vh;
       overflow-y: auto;
     }
-    .logo-box {
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-    .logo-tag {
-      display: inline-block;
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
+      letter-spacing: 0.08em;
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid rgba(215, 12, 25, 0.16);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .logo-title { font-size: 18px; font-weight: 800; color: #FFFFFF; }
-    .logo-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .brand-title { font-size: 18px; font-weight: 900; color: var(--ink); line-height: 1.3; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 5px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 
-    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-    .nav-list a {
-      display: block;
-      text-decoration: none;
-      color: #CBD5E1;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 8px;
-      transition: all 0.18s ease;
-    }
-    .nav-list a:hover { background: rgba(56, 189, 248, 0.12); color: #FFFFFF; }
     .nav-group {
-      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-      color: #64748B; text-transform: uppercase; margin: 16px 0 6px 10px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: #94A3B8;
+      text-transform: uppercase; margin: 18px 0 6px 10px;
     }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .nav-list a {
+      display: flex; align-items: center; gap: 8px;
+      text-decoration: none; color: var(--ink-2); font-size: 13.5px; font-weight: 600;
+      padding: 8px 11px; border-radius: 10px; transition: all 0.15s ease;
+    }
+    .nav-list a:hover { background: var(--bg); color: var(--ink); }
+    .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0; }
+    .nav-list a:hover .nav-dot { background: var(--red); }
 
-    /* Main Content */
+    .sidebar-note {
+      margin-top: 22px; padding: 12px 14px; border-radius: 12px;
+      background: var(--paper-soft); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); line-height: 1.55;
+    }
+    .sidebar-note strong { color: var(--ink); }
+
+    /* Main Container */
     .main {
       flex: 1;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 44px 52px 80px;
+      padding: 40px 48px 90px;
+      min-width: 0;
     }
-    .hero-card {
+
+    /* Hero Banner */
+    .hero {
       background:
-        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 48%),
-        radial-gradient(circle at 12% 88%, rgba(239, 68, 68, 0.16) 0%, transparent 45%),
-        var(--surface);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 20px;
+        radial-gradient(circle at 92% 12%, rgba(215, 12, 25, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 8% 92%, rgba(14, 90, 158, 0.08) 0%, transparent 45%),
+        var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 22px;
       padding: 38px 42px;
+      box-shadow: var(--shadow-md);
       margin-bottom: 42px;
     }
     .hero-kicker {
-      font-family: var(--mono); font-size: 13px; font-weight: 700;
-      letter-spacing: 0.18em; color: var(--cyan); margin-bottom: 10px;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      color: var(--blue); background: var(--blue-soft);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
     }
-    .hero-card h1 { font-size: 36px; font-weight: 900; line-height: 1.25; margin-bottom: 14px; color: #FFFFFF; }
-    .hero-card p { font-size: 16px; color: #CBD5E1; max-width: 780px; }
-    .stats-row {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px;
+    .hero h1 {
+      font-size: 34px; font-weight: 900; line-height: 1.24; color: var(--ink);
+      letter-spacing: -0.02em; margin-bottom: 14px;
     }
-    .stat-pill {
-      background: rgba(8, 12, 21, 0.65); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px;
+    .hero h1 span { color: var(--red); }
+    .hero-lead {
+      font-size: 16px; color: var(--ink-2); max-width: 820px; line-height: 1.75;
     }
-    .stat-pill .num { font-size: 24px; font-weight: 900; color: var(--cyan); font-family: var(--mono); }
-    .stat-pill .lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .hero-lead strong { color: var(--ink); background: linear-gradient(transparent 62%, rgba(215,12,25,0.14) 62%); padding: 0 2px; }
 
-    section { margin-bottom: 48px; }
-    .sec-title {
-      font-size: 24px; font-weight: 800; color: #FFFFFF;
-      margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 26px;
     }
-    .sec-title .idx {
-      font-family: var(--mono); font-size: 13px; background: var(--blue);
-      color: #FFFFFF; padding: 3px 9px; border-radius: 6px;
+    .kpi-card {
+      background: var(--paper-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 14px; text-align: left;
     }
-    .sec-desc { font-size: 15px; color: var(--muted); margin-bottom: 20px; }
+    .kpi-num { font-family: var(--mono); font-size: 24px; font-weight: 900; color: var(--ink); line-height: 1.15; }
+    .kpi-num.accent-red { color: var(--red); }
+    .kpi-num.accent-blue { color: var(--blue); }
+    .kpi-num.accent-green { color: var(--emerald); }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
 
-    /* Comparison Table */
-    .cmp-table {
-      width: 100%; border-collapse: collapse; background: var(--surface);
-      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+    /* Section Header */
+    section { margin-bottom: 52px; scroll-margin-top: 24px; }
+    .sec-head { margin-bottom: 18px; }
+    .sec-eyebrow {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+      color: var(--red); letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 4px;
     }
-    .cmp-table th, .cmp-table td {
-      padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px;
-    }
-    .cmp-table th { background: #121B2E; color: var(--cyan); font-weight: 800; }
-    .cmp-table tr:last-child td { border-bottom: none; }
-    .good { color: #34D399; font-weight: 700; }
-    .bad { color: #F87171; }
+    .sec-title { font-size: 24px; font-weight: 900; color: var(--ink); line-height: 1.3; }
+    .sec-desc { font-size: 14.5px; color: var(--muted); margin-top: 5px; max-width: 820px; }
 
-    /* SVG Flow Container */
-    .diagram-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 24px; overflow-x: auto;
+    /* Cards & Grids */
+    .card {
+      background: var(--paper); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px 26px; box-shadow: var(--shadow-sm);
     }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 
-    /* Module Grid */
-    .mod-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    /* Compare Box (Old vs New) */
+    .compare-card { border-radius: var(--radius); padding: 22px 24px; border: 1px solid var(--border); background: var(--paper); }
+    .compare-card.bad { border-top: 4px solid #94A3B8; background: #F8FAFC; }
+    .compare-card.good { border-top: 4px solid var(--emerald); background: #FFFFFF; box-shadow: var(--shadow-md); }
+    .compare-tag {
+      display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px;
+      border-radius: 999px; margin-bottom: 10px;
     }
-    .mod-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-top: 3px solid var(--cyan); border-radius: 14px; padding: 20px 22px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+    .compare-card.bad .compare-tag { background: #E2E8F0; color: #475569; }
+    .compare-card.good .compare-tag { background: var(--emerald-soft); color: var(--emerald); }
+    .compare-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 12px; }
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--ink-2); }
+    .bullet-list li { display: flex; gap: 9px; align-items: flex-start; }
+    .icon-x, .icon-ok {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; margin-top: 2px;
     }
-    .mod-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.55); }
-    .mod-card.gold { border-top-color: var(--gold); }
-    .mod-card.green { border-top-color: var(--green); }
-    .mod-card.red { border-top-color: var(--red); }
-    .mod-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .mod-file { font-family: var(--mono); font-size: 14px; font-weight: 700; color: #FFFFFF; }
-    .mod-role {
-      font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); color: var(--cyan);
-    }
-    .mod-card.gold .mod-role { background: rgba(251, 191, 36, 0.14); color: var(--gold); }
-    .mod-card.green .mod-role { background: rgba(16, 185, 129, 0.14); color: #34D399; }
-    .mod-card.red .mod-role { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; }
-    .mod-body { font-size: 14px; color: #CBD5E1; }
+    .icon-x { background: #E2E8F0; color: #64748B; }
+    .icon-ok { background: var(--emerald-soft); color: var(--emerald); }
 
-    /* Interactive Tabs */
-    .tabs-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn {
-      background: var(--surface); border: 1px solid var(--border); color: #CBD5E1;
-      padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 700;
-      cursor: pointer; transition: all 0.15s ease;
+    /* Callout strip */
+    .metaphor-strip {
+      margin-top: 16px; padding: 16px 20px; border-radius: 14px;
+      background: linear-gradient(90deg, #FFFBEB 0%, #FFFFFF 100%);
+      border: 1px solid #FDE68A; font-size: 14.5px; color: #78350F;
+      display: flex; align-items: center; gap: 14px;
     }
-    .tab-btn.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
-    .tab-panel {
-      display: none; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px 28px;
-    }
-    .tab-panel.active { display: block; }
-    .chat-step {
-      display: grid; grid-template-columns: 92px 1fr; gap: 14px;
-      padding: 12px 0; border-bottom: 1px dashed var(--border); font-size: 14px;
-    }
-    .chat-step:last-child { border-bottom: none; }
-    .who {
-      font-weight: 800; font-size: 12px; text-align: center; padding: 4px 8px;
-      border-radius: 6px; height: fit-content;
-    }
-    .who.user { background: rgba(251, 191, 36, 0.18); color: var(--gold); }
-    .who.agent { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
-    .who.engine { background: rgba(16, 185, 129, 0.18); color: #34D399; }
-
-    /* Aspect Grid */
-    .aspect-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-    .aspect-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px; text-align: center;
-    }
-    .aspect-ratio { font-family: var(--mono); font-size: 22px; font-weight: 900; color: var(--cyan); }
-    .aspect-px { font-family: var(--mono); font-size: 12px; color: #64748B; margin: 4px 0 8px; }
-    .aspect-use { font-size: 13px; color: #CBD5E1; }
-
-    /* Wall Image */
-    .wall-img {
-      width: 100%; border-radius: 14px; border: 1px solid var(--border); display: block;
+    .metaphor-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: #FEF3C7;
+      color: #B45309; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; flex-shrink: 0;
     }
 
-    /* Callout */
-    .callout {
-      background: rgba(37, 99, 235, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
-      border-left: 5px solid var(--cyan); border-radius: 12px; padding: 18px 22px; font-size: 14px;
+    /* Flowchart Container */
+    .flow-wrap {
+      background: var(--paper); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm);
+      overflow-x: auto;
     }
-    code {
-      font-family: var(--mono); background: rgba(255, 255, 255, 0.08);
-      padding: 2px 6px; border-radius: 4px; font-size: 13px; color: #7DD3FC;
+    .flow-svg { width: 100%; min-width: 860px; height: auto; display: block; }
+
+    /* Interactive Router Simulator */
+    .sim-box {
+      margin-top: 18px; background: var(--paper); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow-sm);
+    }
+    .sim-title { font-size: 15.5px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .sim-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .sim-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .sim-btn {
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--paper-soft); color: var(--ink-2); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sim-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+    .sim-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .sim-result {
+      background: var(--paper-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+      display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start;
+    }
+    .sim-route-badge {
+      padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14px;
+      text-align: center; line-height: 1.4;
+    }
+    .sim-route-badge.branch-gate { background: var(--amber-soft); color: #B45309; border: 1px solid #FCD34D; }
+    .sim-route-badge.branch-a { background: var(--blue-soft); color: var(--blue); border: 1px solid #BFDBFE; }
+    .sim-route-badge.branch-b { background: var(--violet-soft); color: var(--violet); border: 1px solid #DDD6FE; }
+    .sim-route-badge.branch-c { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7F3D0; }
+    .sim-steps { font-size: 13.5px; color: var(--ink-2); }
+    .sim-steps strong { color: var(--ink); }
+    .sim-chain {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px;
+    }
+    .chip {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      padding: 4px 10px; border-radius: 8px; background: #FFFFFF;
+      border: 1px solid var(--border-strong); color: var(--ink);
+    }
+    .chip-arrow { color: var(--muted); font-weight: 900; }
+
+    /* Archetype Cards */
+    .arch-card {
+      background: var(--paper); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .arch-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .arch-thumb {
+      width: 100%; height: 152px; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--paper-soft);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .arch-name { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+    .arch-code { font-family: var(--mono); font-size: 11.5px; color: var(--blue); background: var(--blue-soft); padding: 2px 7px; border-radius: 6px; width: fit-content; }
+    .arch-desc { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+    .arch-fit { font-size: 12px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; margin-top: auto; }
+    .arch-fit strong { color: var(--ink); }
+
+    /* Aspect Ratios Visual */
+    .ratio-strip {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; padding: 22px 24px; background: var(--paper);
+      border: 1px solid var(--border); border-radius: 16px; margin-bottom: 18px;
+    }
+    .ratio-item { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; min-width: 120px; }
+    .ratio-box {
+      border: 2px solid var(--blue); background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--blue);
+    }
+    .ratio-label { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .ratio-sub { font-size: 11.5px; color: var(--muted); text-align: center; }
+
+    /* Lego Blocks Pill Grid */
+    .lego-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .lego-item {
+      background: var(--paper); border: 1px solid var(--border); border-radius: 13px;
+      padding: 14px 16px;
+    }
+    .lego-item.highlight {
+      border-color: rgba(109, 40, 217, 0.35);
+      background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 100%);
+    }
+    .lego-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .lego-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .lego-tag { font-family: var(--mono); font-size: 11px; color: var(--violet); background: var(--violet-soft); padding: 2px 7px; border-radius: 6px; }
+    .lego-desc { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+
+    /* Brand Pills & Font Table */
+    .brand-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 12px; background: var(--paper-soft);
+      border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0; }
+
+    .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .font-pill {
+      background: var(--paper-soft); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px;
+    }
+    .font-pill .fn { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .font-pill .fd { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* QA Shield Cards */
+    .qa-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    .qa-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .qa-row {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 11px 13px; border-radius: 11px; background: var(--paper-soft); border: 1px solid var(--border);
+    }
+    .qa-num {
+      width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 12px; font-weight: 900;
+      background: var(--blue); color: #FFFFFF;
+    }
+    .qa-row.vlm .qa-num { background: var(--red); }
+    .qa-row h4 { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .qa-row p { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+
+    /* Patch Timeline */
+    .timeline-row {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    }
+    .tl-step {
+      background: var(--paper); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px 14px; position: relative;
+    }
+    .tl-ver {
+      display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+      color: var(--emerald); background: var(--emerald-soft); padding: 2px 8px; border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-say {
+      font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 6px;
+      background: var(--paper-soft); padding: 7px 9px; border-radius: 8px; border-left: 3px solid var(--blue);
+    }
+    .tl-cmd { font-family: var(--mono); font-size: 11px; color: var(--blue); word-break: break-all; margin-bottom: 6px; }
+    .tl-out { font-size: 12px; color: var(--muted); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; font-weight: 800; color: var(--muted); background: var(--paper-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+    td code {
+      font-family: var(--mono); font-size: 12px; background: var(--paper-soft);
+      padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border); color: var(--blue);
     }
 
-    @media (max-width: 960px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; height: auto; position: static; }
-      .main { padding: 24px 20px; }
-      .stats-row, .mod-grid, .aspect-grid { grid-template-columns: 1fr; }
+    /* Footer */
+    .footer-note {
+      margin-top: 40px; padding: 20px 24px; border-radius: 16px;
+      background: var(--paper); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      font-size: 13px; color: var(--muted);
+    }
+    .footer-note strong { color: var(--ink); }
+
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .main { padding: 24px 20px 60px; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .grid-2, .grid-3, .lego-grid, .qa-grid, .timeline-row, .font-grid { grid-template-columns: 1fr; }
+      .sim-result { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+
+  <!-- 左侧目录导航 -->
   <aside class="sidebar">
-    <div class="logo-box">
-      <span class="logo-tag">ENTERPRISE AGENT SKILL</span>
-      <div class="logo-title">海报制作 Skill 详解</div>
-      <div class="logo-sub">纯内网离线 · 一套底座 · 双视觉内核</div>
+    <div class="brand-badge">OFFLINE POSTER ENGINE</div>
+    <div class="brand-title">办公海报制作 Skill</div>
+    <div class="brand-sub">byd-poster-maker · 全链路图文白话指南</div>
+
+    <div class="nav-group">先看懂原理</div>
+    <ul class="nav-list">
+      <li><a href="#overview"><span class="nav-dot"></span>核心定位与能力全景</a></li>
+      <li><a href="#why-stable"><span class="nav-dot"></span>为什么比直接写 HTML 稳？</a></li>
+      <li><a href="#flowchart"><span class="nav-dot"></span>完整运行流程图 + 路由器</a></li>
+    </ul>
+
+    <div class="nav-group">两大出图引擎</div>
+    <ul class="nav-list">
+      <li><a href="#archetypes"><span class="nav-dot"></span>分支 A：6 大画廊级原型</a></li>
+      <li><a href="#lego"><span class="nav-dot"></span>分支 B：多画幅乐高积木</a></li>
+      <li><a href="#assets"><span class="nav-dot"></span>四大纯内网视觉资产库</a></li>
+    </ul>
+
+    <div class="nav-group">品控与改稿</div>
+    <ul class="nav-list">
+      <li><a href="#qa"><span class="nav-dot"></span>双重质检防火墙</a></li>
+      <li><a href="#patch"><span class="nav-dot"></span>分支 C：多轮锁版微调</a></li>
+      <li><a href="#scripts"><span class="nav-dot"></span>核心脚本与 12 条测试集</a></li>
+    </ul>
+
+    <div class="sidebar-note">
+      <strong>100% 纯内网离线可用</strong><br>
+      本指南无任何外网字体或 CDN 依赖，直接双击即可在企业内网浏览器打开阅读。
     </div>
-    <div class="nav-group">快速入门</div>
-    <ul class="nav-list">
-      <li><a href="#why">01 为什么这样做？</a></li>
-      <li><a href="#workflow">02 全工作流程全景图</a></li>
-      <li><a href="#walkthrough">03 四大真实场景演练</a></li>
-    </ul>
-    <div class="nav-group">核心模块拆解</div>
-    <ul class="nav-list">
-      <li><a href="#brain">04 大脑：Skill 与设计规范</a></li>
-      <li><a href="#scripts">05 车间：6大核心离线脚本</a></li>
-      <li><a href="#aspects">06 5大画幅与10大乐高积木</a></li>
-      <li><a href="#assets">07 40张精选底图与离线字体</a></li>
-    </ul>
-    <div class="nav-group">研发接入</div>
-    <ul class="nav-list">
-      <li><a href="#integrate">08 接入上线与日常扩展</a></li>
-    </ul>
   </aside>
 
+  <!-- 右侧主体 -->
   <main class="main">
-    <!-- Hero Banner -->
-    <div class="hero-card">
-      <div class="hero-kicker">BYD DESKTOP AGENT // POSTER MAKER SKILL GUIDE</div>
-      <h1>一页看懂：企业级办公「海报制作 Skill」</h1>
-      <p>面向全集团各事业部同事日常办公打造。用 <b>HTML/CSS 精准排印</b> 解决 AI 画字乱码问题，用 <b>纯前端高定 + 40 张离线精选底图</b> 双内核保证出图下限与视觉上限，100% 离线运行于员工电脑本地。</p>
-      <div class="stats-row">
-        <div class="stat-pill"><div class="num">8 × 5</div><div class="lbl">40 张设计师级离线底图 (14.5MB)</div></div>
-        <div class="stat-pill"><div class="num">5 画幅</div><div class="lbl">9:16 / 3:4 / 16:9 / 1:1 / 2.35:1</div></div>
-        <div class="stat-pill"><div class="num">0.4s</div><div class="lbl">本机 @2x 超清渲染均耗时</div></div>
-        <div class="stat-pill"><div class="num">50/50</div><div class="lbl">黄金评测集全量回归通过</div></div>
-      </div>
-    </div>
 
-    <!-- 01 Why -->
-    <section id="why">
-      <h2 class="sec-title"><span class="idx">01</span> 为什么不用纯 AI 文生图直接画整张海报？</h2>
-      <p class="sec-desc">一句话总结：纯文生图擅长画氛围画面，但做企业办公海报有 4 个致命痛点；本 Skill 把“排版”交给代码，把“画面”交给精选视觉内核，各取所长。</p>
-      <table class="cmp-table">
-        <thead>
-          <tr><th>办公真实痛点</th><th>纯 AI 文生图画整张海报</th><th>本 Skill（HTML 精准排版 + 双视觉内核）</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>中文长文案 / 议程表</td><td class="bad">汉字乱码、缺笔画、小字糊成一团</td><td class="good">100% 矢量锐利字体，像素级对齐，绝不乱码</td></tr>
-          <tr><td>二维码与多事业部署名</td><td class="bad">画成假二维码扫不出；Logo 畸形</td><td class="good">离线生成真实可扫矢量二维码；中台去部门化，按需署名</td></tr>
-          <tr><td>“把时间从 14:00 改成 14:30”</td><td class="bad">整张图重新抽卡，原本满意的版式全变样</td><td class="good">poster_state.json 锁死版式与底图，1.5 秒精准改字重出</td></tr>
-          <tr><td>纯内网安全与高峰并发</td><td class="bad">依赖外网或高配生图 GPU 排队慢</td><td class="good">100% 离线自包含，复用本机 Edge/Chrome，零外链零排队</td></tr>
-        </tbody>
-      </table>
+    <!-- HERO -->
+    <header class="hero" id="overview">
+      <div class="hero-kicker">BYD-POSTER-MAKER · LATEST ARCHITECTURE</div>
+      <h1>把一段办公文字，变成<span>画廊级海报</span>的纯内网流水线</h1>
+      <p class="hero-lead">
+        说人话：本 Skill <strong>绝不让大模型临场手写容易翻车的 HTML/CSS</strong>。大模型只当「文案编辑 + 选版导演」，把需求整理成一份结构化 JSON；后面的<strong>选底图、自动取色、排版编译、浏览器出图、5 维硬检、多轮改字回滚</strong>，全部交给经过工程验证的 Python 确定性引擎在纯内网离线完成。
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-num accent-red">120 张</div>
+          <div class="kpi-lbl">离线无字高定底图<br>8 场景 × 15 风格</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num accent-blue">6 + 1</div>
+          <div class="kpi-lbl">画廊级构图原型<br>+ 乐高积木引擎</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">9 套</div>
+          <div class="kpi-lbl">内置 WOFF2 商用<br>免费离线字体</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">7 大品牌</div>
+          <div class="kpi-lbl">Opt-In 官方 VI<br>与双底色矢量 Logo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num accent-green">5 维 + VLM</div>
+          <div class="kpi-lbl">DOM 代码硬检<br>+ 多模态看图终检</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">0 外链</div>
+          <div class="kpi-lbl">纯内网离线渲染<br>自动拦截外网请求</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: WHY STABLE -->
+    <section id="why-stable">
+      <div class="sec-head">
+        <div class="sec-eyebrow">01 · CORE PHILOSOPHY</div>
+        <h2 class="sec-title">一句话看懂分工：为什么比“让 AI 直接写网页做海报”稳 10 倍？</h2>
+        <p class="sec-desc">很多人以为做海报就是让大模型每次现写一段 HTML，但那样下限极不稳定。我们把“创意理解”和“精密排版”彻底拆开：</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="compare-card bad">
+          <span class="compare-tag">传统做法：AI 每次临场手写 HTML</span>
+          <h3>像开盲盒，改一个字就可能全盘重画</h3>
+          <ul class="bullet-list">
+            <li><span class="icon-x">×</span><span><strong>排版看运气</strong>：容易出现文字重叠、底部大块死白、标题末行掉出 1 个“寡字”。</span></li>
+            <li><span class="icon-x">×</span><span><strong>内网容易裂图</strong>：AI 习惯随手写外网字体 CDN 或图床链接，进了内网直接变丑或裂图。</span></li>
+            <li><span class="icon-x">×</span><span><strong>改稿代价极高</strong>：用户只说“把时间改成 15:00”，AI 重写一遍代码，底图、配色全变了。</span></li>
+            <li><span class="icon-x">×</span><span><strong>纯前端无图显单薄</strong>：全靠 CSS 画框框和渐变色块，看着像后台报表而不是海报。</span></li>
+          </ul>
+        </div>
+
+        <div class="compare-card good">
+          <span class="compare-tag">本 Skill 做法：JSON 导演 + 确定性排版引擎</span>
+          <h3>像现代印刷厂，所见即所得、秒级锁版微调</h3>
+          <ul class="bullet-list">
+            <li><span class="icon-ok">✓</span><span><strong>大模型只产 JSON</strong>：只负责提炼短文案、选定底图与构图配置，不碰一行 CSS。</span></li>
+            <li><span class="icon-ok">✓</span><span><strong>Python 确定性编译 HTML</strong>：自动从 120 张离线底图取色、挂载 9 套本地字体、零底部死白。</span></li>
+            <li><span class="icon-ok">✓</span><span><strong>选图选版零门槛</strong>：默认先给 2×3 选版矩阵，回复「看底图」0 秒看本场景 15 张编号底图。</span></li>
+            <li><span class="icon-ok">✓</span><span><strong>秒级改稿 & 一键回退</strong>：状态存在 <code>poster_state.json</code>，改字/换风/换 Logo 锁底图 2 秒重出。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="metaphor-strip">
+        <div class="metaphor-icon">💡</div>
+        <div>
+          <strong>打个比方：</strong>大模型是「<strong>总导演 + 文案策划</strong>」，负责听懂人话、精简公文、挑好画面和构图；Python 引擎是「<strong>资深平面设计师 + 印刷厂</strong>」，负责把文字、底图、字体、二维码分毫不差地印出来；最后再由「<strong>5 维质检仪 + 多模态终审</strong>」验收把关，合格才交到用户手里。
+        </div>
+      </div>
     </section>
 
-    <!-- 02 Workflow SVG -->
-    <section id="workflow">
-      <h2 class="sec-title"><span class="idx">02</span> 全工作流程全景图（从一句话到高清出图）</h2>
-      <p class="sec-desc">无论同事是首次做海报，还是对已出海报提修改意见，都会沿着下面这条清晰的 5 步闭环流水线自动运转：</p>
-      <div class="diagram-box">
-        <svg width="100%" viewBox="0 0 980 520" xmlns="http://www.w3.org/2000/svg">
+    <!-- SECTION 2: END-TO-END FLOWCHART + SIMULATOR -->
+    <section id="flowchart">
+      <div class="sec-head">
+        <div class="sec-eyebrow">02 · END-TO-END PIPELINE</div>
+        <h2 class="sec-title">从用户说一句话，到最终交付高清海报：完整运行流程图</h2>
+        <p class="sec-desc">系统内部一共只有 <strong>2 条出图主路（分支 A / 分支 B）+ 1 条改稿快车道（分支 C）</strong>，外加一道防瞎编的「极模糊追问门禁」。</p>
+      </div>
+
+      <div class="flow-wrap">
+        <svg class="flow-svg" viewBox="0 0 1080 556" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
             </marker>
-            <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E5A9E"/>
+            </marker>
+            <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6D28D9"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
             </marker>
           </defs>
 
-          <!-- Step 1: User Input -->
-          <rect x="20" y="24" width="220" height="76" rx="12" fill="#151F35" stroke="#38BDF8" stroke-width="2"/>
-          <text x="130" y="54" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="800">STEP 1 · 用户输入</text>
-          <text x="130" y="78" text-anchor="middle" fill="#F1F5F9" font-size="13">一句话 / 千字文档 / 修改指令</text>
+          <!-- Background lanes -->
+          <rect x="12" y="14" width="1056" height="92" rx="14" fill="#ECFDF5" fill-opacity="0.55" stroke="#A7F3D0" stroke-dasharray="5 4"/>
+          <text x="28" y="36" font-size="11" font-weight="800" fill="#059669">快速通道 · 分支 C（多轮锁版微调）</text>
 
-          <!-- Arrow 1 -> Router -->
-          <line x1="240" y1="62" x2="292" y2="62" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+          <rect x="12" y="122" width="1056" height="176" rx="14" fill="#EFF6FF" fill-opacity="0.55" stroke="#BFDBFE" stroke-dasharray="5 4"/>
+          <text x="28" y="144" font-size="11" font-weight="800" fill="#0E5A9E">默认主路 · 分支 A（常规 9:16 竖版 &amp; 条目 ≤ 4 条）</text>
 
-          <!-- Router -->
-          <rect x="300" y="24" width="260" height="76" rx="12" fill="#151F35" stroke="#FBBF24" stroke-width="2"/>
-          <text x="430" y="52" text-anchor="middle" fill="#FBBF24" font-size="13" font-weight="800">意图路由 &amp; 文案精炼 (SKILL.md)</text>
-          <text x="430" y="76" text-anchor="middle" fill="#CBD5E1" font-size="12">识别场景 · 浓缩短文案 · 发 picker 选版</text>
+          <rect x="12" y="314" width="1056" height="110" rx="14" fill="#F5F3FF" fill-opacity="0.55" stroke="#DDD6FE" stroke-dasharray="5 4"/>
+          <text x="28" y="336" font-size="11" font-weight="800" fill="#6D28D9">扩展主路 · 分支 B（&gt;4 条长图 / 非 9:16 画幅 / 用户奖品附图 / 柱状图对比表）</text>
 
-          <!-- Patch Fast Lane -->
-          <line x1="560" y1="62" x2="652" y2="62" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowGold)"/>
-          <rect x="660" y="24" width="295" height="76" rx="12" fill="#1F1A12" stroke="#FBBF24" stroke-width="1.8"/>
-          <text x="807" y="52" text-anchor="middle" fill="#FBBF24" font-size="13" font-weight="800">多轮微调快车道 (patch_poster.py)</text>
-          <text x="807" y="76" text-anchor="middle" fill="#FDE68A" font-size="12">改字 / 换色 / 开关二维码 / 回滚 (锁底图 1.5s)</text>
+          <rect x="12" y="440" width="1056" height="102" rx="14" fill="#FFFBEB" fill-opacity="0.65" stroke="#FCD34D" stroke-dasharray="5 4"/>
+          <text x="28" y="462" font-size="11" font-weight="800" fill="#B45309">前置防线 · 极模糊输入一次性追问门禁（缺主题/时间/地点等核心事实时拦截，严禁瞎编）</text>
 
-          <!-- Router -> 3 Branches -->
-          <line x1="430" y1="100" x2="430" y2="148" stroke="#38BDF8" stroke-width="2"/>
-          <line x1="150" y1="148" x2="730" y2="148" stroke="#38BDF8" stroke-width="2"/>
-          <line x1="150" y1="148" x2="150" y2="172" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
-          <line x1="430" y1="148" x2="430" y2="172" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
-          <line x1="730" y1="148" x2="730" y2="172" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+          <!-- Node: User Input -->
+          <rect x="28" y="185" width="132" height="68" rx="12" fill="#14171A"/>
+          <text x="94" y="214" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">用户输入需求</text>
+          <text x="94" y="234" text-anchor="middle" font-size="11" fill="#CBD5E1">文案 / 图片 / 修改指令</text>
 
-          <!-- Branch A -->
-          <rect x="20" y="180" width="260" height="84" rx="12" fill="#12213A" stroke="#38BDF8" stroke-width="1.8"/>
-          <text x="150" y="208" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="800">分支 A · 标准模板引擎</text>
-          <text x="150" y="230" text-anchor="middle" fill="#E2E8F0" font-size="12">render_template.py (8大场景)</text>
-          <text x="150" y="250" text-anchor="middle" fill="#94A3B8" font-size="11">自适应字号 · 长列表自动切长图</text>
+          <!-- Node: Decision 1 (Existing session?) -->
+          <rect x="190" y="180" width="144" height="78" rx="12" fill="#FFFFFF" stroke="#14171A" stroke-width="1.8"/>
+          <text x="262" y="206" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14171A">第一步：意图路由</text>
+          <text x="262" y="225" text-anchor="middle" font-size="11" fill="#475569">检查 poster_state.json</text>
+          <text x="262" y="242" text-anchor="middle" font-size="11" fill="#475569">判断首次制作 or 改稿</text>
 
-          <!-- Branch B1 -->
-          <rect x="300" y="180" width="260" height="84" rx="12" fill="#12213A" stroke="#38BDF8" stroke-width="1.8"/>
-          <text x="430" y="208" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="800">分支 B1 · 10大乐高积木引擎</text>
-          <text x="430" y="230" text-anchor="middle" fill="#E2E8F0" font-size="12">compose_blocks.py (5大画幅)</text>
-          <text x="430" y="250" text-anchor="middle" fill="#94A3B8" font-size="11">柱状图 / 嘉宾墙 / 对比表 / 16:9大屏</text>
+          <!-- Arrow: Input -> Decision 1 -->
+          <line x1="160" y1="219" x2="188" y2="219" stroke="#64748B" stroke-width="2" marker-end="url(#arr)"/>
 
-          <!-- Branch B2 -->
-          <rect x="580" y="180" width="300" height="84" rx="12" fill="#12213A" stroke="#38BDF8" stroke-width="1.8"/>
-          <text x="730" y="208" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="800">分支 B2 · 受控自由前端写码</text>
-          <text x="730" y="230" text-anchor="middle" fill="#E2E8F0" font-size="12">遵循 pure-frontend-craft.md</text>
-          <text x="730" y="250" text-anchor="middle" fill="#94A3B8" font-size="11">先定 Design Spec · Anti-Slop 黑名单</text>
+          <!-- Branch C (Top) -->
+          <path d="M 262 180 L 262 66 L 414 66" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)"/>
+          <text x="272" y="114" font-size="11" font-weight="700" fill="#059669">已有海报 + 提修改</text>
 
-          <!-- Dual Visual Kernel Box -->
-          <rect x="20" y="294" width="935" height="72" rx="12" fill="#0D192B" stroke="#10B981" stroke-width="1.8" stroke-dasharray="6 4"/>
-          <text x="488" y="320" text-anchor="middle" fill="#34D399" font-size="13" font-weight="800">可插拔双视觉内核 ＋ 离线资产层（自动注入 @font-face 4款免费商用字体 ＋ 可选离线矢量二维码）</text>
-          <text x="488" y="346" text-anchor="middle" fill="#CBD5E1" font-size="12">内核 A：纯前端纸张噪点 / 弥散光 / 几何SVG　　｜　　内核 B：40张精选底图防御式羽化视窗（实时生图失败自动降级内核A）</text>
+          <rect x="418" y="42" width="246" height="50" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"/>
+          <text x="541" y="63" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">patch_poster.py 增量微调</text>
+          <text x="541" y="81" text-anchor="middle" font-size="11" fill="#475569">改字 / 换构图 / 套品牌 VI / 换码 / 回滚</text>
 
-          <!-- Branches -> Kernel -->
-          <line x1="150" y1="264" x2="150" y2="288" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
-          <line x1="430" y1="264" x2="430" y2="288" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
-          <line x1="730" y1="264" x2="730" y2="288" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
-          <!-- Patch -> Kernel -->
-          <path d="M 920 100 L 920 288" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowGold)"/>
+          <path d="M 664 66 L 798 66 L 798 188" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)"/>
 
-          <!-- Kernel -> Quality Gate -->
-          <line x1="200" y1="366" x2="200" y2="412" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+          <!-- Gate: Ambiguous Input (Bottom) -->
+          <path d="M 262 258 L 262 503 L 414 503" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="272" y="420" font-size="11" font-weight="700" fill="#B45309">缺核心事实</text>
 
-          <!-- Step 3: Render & DOM Check -->
-          <rect x="20" y="420" width="320" height="80" rx="12" fill="#151F35" stroke="#10B981" stroke-width="2"/>
-          <text x="180" y="448" text-anchor="middle" fill="#34D399" font-size="13" font-weight="800">STEP 3 · 离线渲染 &amp; 5维硬检 (&lt;0.5s)</text>
-          <text x="180" y="470" text-anchor="middle" fill="#E2E8F0" font-size="12">本机 Edge/Chrome @2x 截图 + 断网拦截</text>
-          <text x="180" y="489" text-anchor="middle" fill="#94A3B8" font-size="11">查破图 / 溢出 / 碰撞 / 外链 / 中文单字寡行</text>
+          <rect x="418" y="476" width="330" height="52" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6"/>
+          <text x="583" y="498" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">一次性追问 3~4 项核心信息（主题/时间/地点等）</text>
+          <text x="583" y="516" text-anchor="middle" font-size="11" fill="#78350F">绝不脑补虚构事实 → 拿到回复后重新进入路由</text>
 
-          <line x1="340" y1="460" x2="392" y2="460" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+          <!-- Branch A (Middle) -->
+          <line x1="334" y1="219" x2="414" y2="219" stroke="#0E5A9E" stroke-width="2" marker-end="url(#arr-blue)"/>
+          <text x="374" y="209" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0E5A9E">9:16 ≤4条</text>
 
-          <!-- Step 4: VLM Check -->
-          <rect x="400" y="420" width="280" height="80" rx="12" fill="#151F35" stroke="#FBBF24" stroke-width="2"/>
-          <text x="540" y="448" text-anchor="middle" fill="#FBBF24" font-size="13" font-weight="800">STEP 4 · 多模态终检 (≤2次)</text>
-          <text x="540" y="470" text-anchor="middle" fill="#E2E8F0" font-size="12">调用宿主 {{TOOL_VLM_INSPECT}}</text>
-          <text x="540" y="489" text-anchor="middle" fill="#94A3B8" font-size="11">查文字对比度、视觉重心、漏填占位符</text>
+          <rect x="418" y="160" width="154" height="118" rx="11" fill="#FFFFFF" stroke="#0E5A9E" stroke-width="1.6"/>
+          <text x="495" y="182" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0E5A9E">① 2×3 选版选图</text>
+          <text x="495" y="201" text-anchor="middle" font-size="11" fill="#334155">multi_variant.py</text>
+          <text x="495" y="219" text-anchor="middle" font-size="10.5" fill="#64748B">2张底图 × 3套构图</text>
+          <text x="495" y="236" text-anchor="middle" font-size="10.5" fill="#64748B">回复「看底图」0秒出</text>
+          <text x="495" y="253" text-anchor="middle" font-size="10.5" fill="#0E5A9E" font-weight="700">15图编号总览表</text>
 
-          <line x1="680" y1="460" x2="732" y2="460" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+          <line x1="572" y1="219" x2="598" y2="219" stroke="#0E5A9E" stroke-width="2" marker-end="url(#arr-blue)"/>
 
-          <!-- Step 5: Deliver -->
-          <rect x="740" y="420" width="215" height="80" rx="12" fill="#10B981" stroke="#34D399" stroke-width="2"/>
-          <text x="847" y="454" text-anchor="middle" fill="#06281E" font-size="15" font-weight="900">STEP 5 · 成品交付</text>
-          <text x="847" y="478" text-anchor="middle" fill="#06281E" font-size="12" font-weight="700">聊天框发送高清 PNG</text>
+          <rect x="602" y="168" width="146" height="102" rx="11" fill="#FFFFFF" stroke="#0E5A9E" stroke-width="1.6"/>
+          <text x="675" y="191" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0E5A9E">② 6 大原型编译</text>
+          <text x="675" y="210" text-anchor="middle" font-size="11" fill="#334155">layout_archetypes.py</text>
+          <text x="675" y="229" text-anchor="middle" font-size="10.5" fill="#64748B">离线底图自动取色</text>
+          <text x="675" y="246" text-anchor="middle" font-size="10.5" fill="#64748B">+ 9套字体 + 落盘JSON</text>
+
+          <!-- Branch B (Lower) -->
+          <path d="M 304 258 L 304 378 L 414 378" fill="none" stroke="#6D28D9" stroke-width="2" marker-end="url(#arr-violet)"/>
+          <text x="358" y="368" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">&gt;4条 / 多画幅 / 附图</text>
+
+          <rect x="418" y="348" width="330" height="60" rx="11" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.6"/>
+          <text x="583" y="371" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6D28D9">compose_blocks.py 乐高积木编译</text>
+          <text x="583" y="391" text-anchor="middle" font-size="11" fill="#475569">自动长图防截断 · 5大画幅 · media_gallery 奖品图 · 图表/对比表</text>
+
+          <!-- Merge A & B into Render + QA -->
+          <line x1="748" y1="219" x2="770" y2="219" stroke="#64748B" stroke-width="2" marker-end="url(#arr)"/>
+          <path d="M 748 378 L 798 378 L 798 292" fill="none" stroke="#6D28D9" stroke-width="2" marker-end="url(#arr-violet)"/>
+
+          <!-- Node: Render & 5-Dim Inspect -->
+          <rect x="774" y="192" width="134" height="96" rx="12" fill="#FFFFFF" stroke="#D70C19" stroke-width="1.8"/>
+          <text x="841" y="214" text-anchor="middle" font-size="12.5" font-weight="800" fill="#D70C19">③ 离线渲染+硬检</text>
+          <text x="841" y="233" text-anchor="middle" font-size="10.5" fill="#334155">Edge/Chrome @2x</text>
+          <text x="841" y="250" text-anchor="middle" font-size="10.5" fill="#64748B">5维 DOM/寡字检测</text>
+          <text x="841" y="268" text-anchor="middle" font-size="10.5" fill="#D70C19" font-weight="700">拦截一切外网请求</text>
+
+          <line x1="908" y1="240" x2="932" y2="240" stroke="#64748B" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Node: VLM + Deliver -->
+          <rect x="936" y="192" width="118" height="96" rx="12" fill="#D70C19"/>
+          <text x="995" y="218" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">④ 视觉终检</text>
+          <text x="995" y="237" text-anchor="middle" font-size="10.5" fill="#FEE2E2">VLM 看图查4红线</text>
+          <text x="995" y="255" text-anchor="middle" font-size="10.5" fill="#FEE2E2">（无VLM可降级）</text>
+          <text x="995" y="274" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">→ 交付 PNG</text>
         </svg>
       </div>
-    </section>
 
-    <!-- 03 Interactive Walkthrough -->
-    <section id="walkthrough">
-      <h2 class="sec-title"><span class="idx">03</span> 四大真实办公场景演练（点击切换查看）</h2>
-      <p class="sec-desc">看看不同部门同事提出各种奇奇怪怪的需求时，Skill 内部是怎么一步步处理的：</p>
-      <div class="tabs-bar">
-        <button class="tab-btn active" onclick="openTab('t1', this)">场景 A：HR 扔进千字招聘 JD</button>
-        <button class="tab-btn" onclick="openTab('t2', this)">场景 B：16:9 会议大屏 / 乐高长图</button>
-        <button class="tab-btn" onclick="openTab('t3', this)">场景 C：长尾自定义喜报自由写码</button>
-        <button class="tab-btn" onclick="openTab('t4', this)">场景 D：出完图改 2 个字秒出</button>
-      </div>
-
-      <div id="t1" class="tab-panel active">
-        <div class="chat-step"><span class="who user">同事提问</span><div>贴入 1000 字部门社招文档（含 4 个岗位），说：“帮我做成海报发朋友圈，不要二维码。”</div></div>
-        <div class="chat-step"><span class="who agent">智能体</span><div>识别场景 <code>01_external_recruitment</code>，按文案规范提炼出短标题 + 4 个岗位卡片草稿，发出招聘选版图 <code>picker.png</code> 供同事选 1/2 号风格。</div></div>
-        <div class="chat-step"><span class="who engine">本地引擎</span><div>同事选 1 号后，<code>render_template.py</code> 发现 4 个岗位超过单屏容量，自动切换 <code>auto-long</code> 长图防截断、关闭二维码槽位，<code>0.4s</code> 渲染出高清图并通过 5 维硬检 + 多模态复检。</div></div>
-      </div>
-
-      <div id="t2" class="tab-panel">
-        <div class="chat-step"><span class="who user">同事提问</span><div>“我是腾势数字化运营部，帮我做一张 Q4 复盘长图，要放 3 个 KPI 大数字、柱状图、新旧模式对比表、3 位导师墙和明年三步走。”</div></div>
-        <div class="chat-step"><span class="who agent">智能体</span><div>识别为复杂混搭结构，自动路由至 <code>compose_blocks.py</code> 乐高积木模式，严格按同事所属的「腾势汽车」署名（绝不带入开发部门名称）。</div></div>
-        <div class="chat-step"><span class="who engine">本地引擎</span><div>将 8 块乐高积木按同一套暗黑极光配色拼装，挂载本地<strong>得意黑</strong>标题与 <strong>Barlow</strong> KPI 数字体，自动生成纯矢量 SVG 柱状图并渲染交付。</div></div>
-      </div>
-
-      <div id="t3" class="tab-panel">
-        <div class="chat-step"><span class="who user">同事提问</span><div>“我们部门羽毛球赛 3:1 夺冠了！不用模板，帮我自由设计一张热血战报海报！”</div></div>
-        <div class="chat-step"><span class="who agent">智能体</span><div>识别为长尾 <code>custom</code> 场景，读取 <code>pure-frontend-craft.md</code>，先锁定视觉小样单（红黑构成主义流派 + 纸张噪点 + 巨型描边水印），严禁使用廉价紫蓝渐变与外网 CDN。</div></div>
-        <div class="chat-step"><span class="who engine">本地引擎</span><div><code>render_and_inspect.py</code> 离线渲染并拦截外链，若检测到中文标题末行单字掉行自动回调修字号，再经 <code>{{TOOL_VLM_INSPECT}}</code> 复核通过后发图。</div></div>
-      </div>
-
-      <div id="t4" class="tab-panel">
-        <div class="chat-step"><span class="who user">同事提问</span><div>（看完刚生成的海报后）“把 14:00 改成 14:30，主色换成红色，再把报名链接加上二维码。”</div></div>
-        <div class="chat-step"><span class="who agent">智能体</span><div>检测到当前会话已存在 <code>poster_state.json</code>，不重新生成整套代码，也不重新生图，直接下发增量 Patch 指令。</div></div>
-        <div class="chat-step"><span class="who engine">本地引擎</span><div><code>patch_poster.py</code> 锁死原版式与底图，仅更新时间和强调色，并调用 <code>make_qrcode.py</code> 离线生成矢量二维码内联进去，1.5 秒出新图；同事若反悔随时可 <code>rollback</code> 回退第一版。</div></div>
+      <!-- 交互式路由模拟器 -->
+      <div class="sim-box">
+        <div class="sim-title">点一点体验：不同办公需求，Skill 会自动走哪条路？</div>
+        <div class="sim-sub">点击下方任意真实场景，立刻查看系统判定逻辑与执行链路：</div>
+        <div class="sim-tabs" id="simTabs">
+          <button class="sim-btn active" data-case="fuzzy">① 只说“帮我做张培训海报”</button>
+          <button class="sim-btn" data-case="normal">② 3 岗位社招 + 投递链接</button>
+          <button class="sim-btn" data-case="long">③ 6 场全天峰会议程</button>
+          <button class="sim-btn" data-case="photos">④ 发 3 张奖品图 + 群二维码</button>
+          <button class="sim-btn" data-case="screen">⑤ 16:9 会议室大屏欢迎页</button>
+          <button class="sim-btn" data-case="patch">⑥ “把时间改成 15:00，加腾势 Logo”</button>
+        </div>
+        <div class="sim-result" id="simResult"></div>
       </div>
     </section>
 
-    <!-- 04 Brain -->
-    <section id="brain">
-      <h2 class="sec-title"><span class="idx">04</span> 大脑层：Skill 指令与 4 份核心规范</h2>
-      <p class="sec-desc">这些 Markdown 文件是大模型的“工作纪律与审美教科书”，决定它能不能像专业设计师一样思考：</p>
-      <div class="mod-grid">
-        <div class="mod-card">
-          <div class="mod-head"><span class="mod-file">SKILL.md</span><span class="mod-role">总控 SOP</span></div>
-          <div class="mod-body">智能体入口文件。定义了 5 步执行流、中台去部门化红线（严禁写死开发部门和假二维码）、以及宿主内置工具占位符 <code>{{TOOL_VLM_INSPECT}}</code> 与 <code>{{TOOL_IMAGE_GENERATE}}</code>。</div>
+    <!-- SECTION 3: 6 ARCHETYPES -->
+    <section id="archetypes">
+      <div class="sec-head">
+        <div class="sec-eyebrow">03 · BRANCH A · LAYOUT ARCHETYPES</div>
+        <h2 class="sec-title">分支 A（默认主路）：6 大画廊级构图原型图鉴</h2>
+        <p class="sec-desc">常规 <code>9:16</code> 手机竖版（条目 ≤ 4 条）默认走本分支。彻底告别千篇一律的“顶图+白卡片+黑底栏”，由 <code>scripts/layout_archetypes.py</code> 根据场景自动匹配最佳构图，并用 <code>multi_variant.py</code> 一次给出 <strong>2 张底图 × 3 套风格 = 6 方案</strong> 供用户挑。</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- 1. full_bleed_overlay -->
+        <div class="arch-card">
+          <div class="arch-thumb">
+            <svg width="110" height="136" viewBox="0 0 110 136">
+              <rect x="4" y="4" width="102" height="128" rx="8" fill="#DBEAFE" stroke="#93C5FD"/>
+              <circle cx="76" cy="48" r="24" fill="#93C5FD" opacity="0.5"/>
+              <rect x="12" y="14" width="38" height="6" rx="3" fill="#0E5A9E"/>
+              <rect x="12" y="24" width="68" height="12" rx="3" fill="#1E3A8A"/>
+              <rect x="12" y="40" width="52" height="8" rx="3" fill="#1E3A8A" opacity="0.7"/>
+              <rect x="10" y="76" width="90" height="48" rx="6" fill="#FFFFFF" fill-opacity="0.92"/>
+              <rect x="18" y="85" width="74" height="6" rx="2" fill="#334155"/>
+              <rect x="18" y="96" width="62" height="5" rx="2" fill="#94A3B8"/>
+              <rect x="18" y="108" width="44" height="8" rx="3" fill="#D70C19"/>
+            </svg>
+          </div>
+          <div class="arch-name">1. 整版出血大片压字</div>
+          <div class="arch-code">full_bleed_overlay</div>
+          <div class="arch-desc">底图铺满整张海报，算法自动检测画面最干净的留白区来放主标题，视觉冲击力最强。</div>
+          <div class="arch-fit"><strong>适合：</strong>社会招聘、校园招聘、户外徒步、大型活动大片</div>
         </div>
-        <div class="mod-card gold">
-          <div class="mod-head"><span class="mod-file">references/pure-frontend-craft.md</span><span class="mod-role">艺术总监手册</span></div>
-          <div class="mod-body">融合业界顶尖前端设计 Skill 精髓：强制两段式编码、4 大平面流派、SVG 噪点/出血水印/弥散光/几何 SVG 五大质感武器，以及 Anti-Slop 反廉价 AI 感黑名单。</div>
+
+        <!-- 2. editorial_magazine -->
+        <div class="arch-card">
+          <div class="arch-thumb">
+            <svg width="110" height="136" viewBox="0 0 110 136">
+              <rect x="4" y="4" width="102" height="128" rx="8" fill="#FAF9F6" stroke="#D6D3CD"/>
+              <rect x="12" y="12" width="86" height="14" rx="3" fill="#14171A"/>
+              <rect x="12" y="30" width="56" height="5" rx="2" fill="#64748B"/>
+              <rect x="12" y="41" width="86" height="44" rx="5" fill="#CBD5E1"/>
+              <rect x="12" y="93" width="40" height="28" rx="4" fill="#FFFFFF" stroke="#E2E8F0"/>
+              <rect x="58" y="93" width="40" height="28" rx="4" fill="#FFFFFF" stroke="#E2E8F0"/>
+              <rect x="17" y="100" width="28" height="4" rx="2" fill="#14171A"/>
+              <rect x="63" y="100" width="28" height="4" rx="2" fill="#14171A"/>
+            </svg>
+          </div>
+          <div class="arch-name">2. 现代杂志编辑风</div>
+          <div class="arch-code">editorial_magazine</div>
+          <div class="arch-desc">顶部巨型刊头标题 + 居中精裁摄影画幅 + 底部双栏呼吸感细排，高级且信息密度均衡。</div>
+          <div class="arch-fit"><strong>适合：</strong>峰会议程、技术沙龙、培训宣讲、行政通知</div>
         </div>
-        <div class="mod-card green">
-          <div class="mod-head"><span class="mod-file">references/copywriting-rules.md</span><span class="mod-role">文案编辑规范</span></div>
-          <div class="mod-body">规定 8 大办公场景的字数硬预算（主标题单行 ≤ 11 字等），教模型把冗长公文提炼成极具视觉张力的海报短文案，并控制追问不超过 1 轮。</div>
+
+        <!-- 3. vertical_oriental -->
+        <div class="arch-card">
+          <div class="arch-thumb">
+            <svg width="110" height="136" viewBox="0 0 110 136">
+              <rect x="4" y="4" width="102" height="128" rx="8" fill="#FBF8F1" stroke="#E7DFCE"/>
+              <rect x="12" y="14" width="50" height="68" rx="5" fill="#E2E8F0"/>
+              <rect x="74" y="16" width="11" height="56" rx="3" fill="#1E293B"/>
+              <rect x="89" y="24" width="6" height="42" rx="2" fill="#64748B"/>
+              <rect x="73" y="76" width="13" height="13" rx="2" fill="#D70C19"/>
+              <line x1="12" y1="95" x2="98" y2="95" stroke="#D6CBB8" stroke-width="1"/>
+              <rect x="12" y="104" width="86" height="6" rx="2" fill="#475569"/>
+              <rect x="12" y="115" width="60" height="5" rx="2" fill="#94A3B8"/>
+            </svg>
+          </div>
+          <div class="arch-name">3. 新中式竖排诗意风</div>
+          <div class="arch-code">vertical_oriental</div>
+          <div class="arch-desc">宣纸感暖底 + 竖排衬线大字 + 朱红方形印章点缀，留白克制典雅，自带东方高级审美。</div>
+          <div class="arch-fit"><strong>适合：</strong>中秋/端午雅集、文化茶叙、国潮品鉴、节气海报</div>
         </div>
-        <div class="mod-card red">
-          <div class="mod-head"><span class="mod-file">references/lego-blocks-spec.md &amp; hybrid-ai-visual-spec.md</span><span class="mod-role">积木与生图护栏</span></div>
-          <div class="mod-body">分别规定 5 大画幅 + 10 大积木拼装规则、参考图风格迁移方法，以及 Phase 2 防御式 AI 视窗（羽化/画框）与生图故障自动降级纯前端的三级熔断规则。</div>
+
+        <!-- 4. mega_number -->
+        <div class="arch-card">
+          <div class="arch-thumb">
+            <svg width="110" height="136" viewBox="0 0 110 136">
+              <rect x="4" y="4" width="102" height="128" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+              <rect x="12" y="12" width="86" height="42" rx="6" fill="#E0F2FE"/>
+              <text x="16" y="88" font-size="34" font-weight="900" fill="#D70C19" font-family="Consolas, monospace">100%</text>
+              <rect x="14" y="96" width="82" height="7" rx="2" fill="#0F172A"/>
+              <rect x="14" y="108" width="66" height="5" rx="2" fill="#64748B"/>
+              <rect x="14" y="118" width="50" height="5" rx="2" fill="#94A3B8"/>
+            </svg>
+          </div>
+          <div class="arch-name">4. 巨型数字视觉锚点</div>
+          <div class="arch-code">mega_number</div>
+          <div class="arch-desc">用 280px 超大工业数字（如 <code>3.0</code> / <code>48H</code> / <code>100%</code> / <code>500+</code>）瞬间抓住眼球，极度利落。</div>
+          <div class="arch-fit"><strong>适合：</strong>产品版本发布、安全合规零泄密、黑客松、业绩战报</div>
+        </div>
+
+        <!-- 5. diagonal_kinetic -->
+        <div class="arch-card">
+          <div class="arch-thumb">
+            <svg width="110" height="136" viewBox="0 0 110 136">
+              <rect x="4" y="4" width="102" height="128" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+              <polygon points="4,4 106,4 106,66 4,84" fill="#FEF2F2"/>
+              <polygon points="4,72 106,54 106,64 4,82" fill="#D70C19"/>
+              <rect x="14" y="18" width="66" height="12" rx="3" fill="#14171A"/>
+              <rect x="14" y="36" width="46" height="7" rx="2" fill="#D70C19"/>
+              <rect x="14" y="92" width="82" height="7" rx="2" fill="#334155"/>
+              <rect x="14" y="105" width="70" height="6" rx="2" fill="#94A3B8"/>
+              <rect x="14" y="117" width="48" height="6" rx="2" fill="#94A3B8"/>
+            </svg>
+          </div>
+          <div class="arch-name">5. 斜切动感赛事风</div>
+          <div class="arch-code">diagonal_kinetic</div>
+          <div class="arch-desc">锐利斜切色带 + 速度感倾斜标题，打破水平沉闷感，充满运动张力与青春活力。</div>
+          <div class="arch-fit"><strong>适合：</strong>羽毛球赛、健康跑、园区运动会、校园活力招募</div>
+        </div>
+
+        <!-- 6. ceremonial_center -->
+        <div class="arch-card">
+          <div class="arch-thumb">
+            <svg width="110" height="136" viewBox="0 0 110 136">
+              <rect x="4" y="4" width="102" height="128" rx="8" fill="#FAF7F0" stroke="#D6C7A9"/>
+              <rect x="11" y="11" width="88" height="114" rx="4" fill="none" stroke="#C5A875" stroke-width="1.2"/>
+              <rect x="33" y="20" width="44" height="5" rx="2" fill="#B48A4E"/>
+              <rect x="22" y="31" width="66" height="10" rx="2" fill="#1F2937"/>
+              <rect x="24" y="48" width="62" height="36" rx="4" fill="#E5DEC9"/>
+              <rect x="28" y="93" width="54" height="5" rx="2" fill="#4B5563"/>
+              <rect x="34" y="103" width="42" height="5" rx="2" fill="#9CA3AF"/>
+            </svg>
+          </div>
+          <div class="arch-name">6. 居中仪式感画框</div>
+          <div class="arch-code">ceremonial_center</div>
+          <div class="arch-desc">细线双层边框 + 严格中轴对称排版 + 优雅衬线字，自带高端请柬与礼仪质感。</div>
+          <div class="arch-fit"><strong>适合：</strong>VIP 品鉴晚宴、供应链答谢宴、高层峰会邀请函</div>
         </div>
       </div>
     </section>
 
-    <!-- 05 Scripts -->
-    <section id="scripts">
-      <h2 class="sec-title"><span class="idx">05</span> 车间层：6 个纯离线 Python 核心脚本</h2>
-      <p class="sec-desc">全部只依赖 Python 标准库与本机浏览器（零外网 CDN、零在线下载 Chromium），内网电脑直接可跑：</p>
-      <div class="mod-grid">
-        <div class="mod-card">
-          <div class="mod-head"><span class="mod-file">scripts/render_template.py</span><span class="mod-role">8场景参数化引擎</span></div>
-          <div class="mod-body">把 <code>poster_state.json</code> 渲染为 CSS 全内嵌的 HTML。内置中英字符视觉宽度自适应字号算法，从根源防止标题单字掉行；条目超限时自动切换长图。</div>
+    <!-- SECTION 4: BRANCH B (LEGO BLOCKS) -->
+    <section id="lego">
+      <div class="sec-head">
+        <div class="sec-eyebrow">04 · BRANCH B · MULTI-ASPECT LEGO ENGINE</div>
+        <h2 class="sec-title">分支 B（专业扩展引擎）：5 大画幅 × 11 大乐高积木</h2>
+        <p class="sec-desc">一旦遇到<strong>条目 &gt; 4 条（防止截断）</strong>、<strong>非 9:16 画幅</strong>、<strong>用户上传奖品/活动照片</strong>或<strong>柱状图/对比表</strong>，系统自动切到 <code>scripts/compose_blocks.py</code>，像搭乐高一样按需拼装，同时零破坏分支 A 的 6 套构图原型。</p>
+      </div>
+
+      <!-- 5 Aspect Ratios Visual -->
+      <div class="ratio-strip">
+        <div class="ratio-item">
+          <div class="ratio-box" style="width:52px;height:92px;">9:16</div>
+          <div class="ratio-label">手机竖版 / 长图</div>
+          <div class="ratio-sub">1080×1920（支持 auto_long 撑高）</div>
         </div>
-        <div class="mod-card">
-          <div class="mod-head"><span class="mod-file">scripts/compose_blocks.py</span><span class="mod-role">乐高与多画幅引擎</span></div>
-          <div class="mod-body">支持 5 大画幅自由切换与 10 大信息积木任意组合，并支持 <code>top_feather</code>、<code>side_feather</code>、<code>framed_cutout</code> 三种防御式 AI 底图视窗，缺图自动回退纯前端。</div>
+        <div class="ratio-item">
+          <div class="ratio-box" style="width:66px;height:88px;">3:4</div>
+          <div class="ratio-label">社群分享卡</div>
+          <div class="ratio-sub">1080×1440 · 小红书/企微群</div>
         </div>
-        <div class="mod-card gold">
-          <div class="mod-head"><span class="mod-file">scripts/patch_poster.py</span><span class="mod-role">多轮微调状态机</span></div>
-          <div class="mod-body">管理 <code>poster_state.json</code> 与版本快照，提供 <code>patch-text</code>、<code>patch-style</code>、<code>patch-qr</code> 和 <code>rollback</code> 命令，保证局部微调不破坏版式与底图。</div>
+        <div class="ratio-item">
+          <div class="ratio-box" style="width:82px;height:82px;">1:1</div>
+          <div class="ratio-label">方图通知</div>
+          <div class="ratio-sub">1080×1080 · 朋友圈/弹窗</div>
         </div>
-        <div class="mod-card green">
-          <div class="mod-head"><span class="mod-file">scripts/render_and_inspect.py</span><span class="mod-role">离线渲染 + 5维硬检</span></div>
-          <div class="mod-body">自动发现员工本机 Edge/Chrome 导出 <code>@2x</code> 超清 PNG，强制中断一切 <code>http/https</code> 外网请求，并在毫秒内检出破图、溢出、碰撞、外链与中文末行单字寡行。</div>
+        <div class="ratio-item">
+          <div class="ratio-box" style="width:128px;height:72px;">16:9</div>
+          <div class="ratio-label">会议室大屏欢迎页</div>
+          <div class="ratio-sub">1920×1080 · 4K 投屏</div>
         </div>
-        <div class="mod-card green">
-          <div class="mod-head"><span class="mod-file">scripts/make_qrcode.py</span><span class="mod-role">零依赖矢量二维码</span></div>
-          <div class="mod-body">纯 Python 手写 Reed-Solomon 纠错编码，将任意报名/投递链接离线转为超清矢量 SVG 二维码，真实可扫且无需安装第三方包。</div>
+        <div class="ratio-item">
+          <div class="ratio-box" style="width:144px;height:61px;">2.35:1</div>
+          <div class="ratio-label">公众号头图</div>
+          <div class="ratio-sub">1410×600 · 推送封面</div>
         </div>
-        <div class="mod-card gold">
-          <div class="mod-head"><span class="mod-file">scripts/font_loader.py</span><span class="mod-role">本地字体挂载器</span></div>
-          <div class="mod-body">自动扫描 <code>assets/fonts/</code> 里的免费商用展示字体并注入本地 <code>@font-face</code>，未放字体时优雅回退系统安全字体栈。</div>
+      </div>
+
+      <!-- Lego Blocks Grid -->
+      <div class="lego-grid">
+        <div class="lego-item highlight">
+          <div class="lego-top"><span class="lego-title">用户附图画廊（新）</span><span class="lego-tag">media_gallery</span></div>
+          <div class="lego-desc">挂载用户上传的 <strong>1~6 张奖品图/礼品图/活动实拍图</strong>，支持 <code>contain</code> 柔白防裁切橱窗与 <code>cover</code> 实景相框，≥4 张自动切长图。</div>
+        </div>
+        <div class="lego-item highlight">
+          <div class="lego-top"><span class="lego-title">双模式二维码底栏（新）</span><span class="lego-tag">footer + qrcode</span></div>
+          <div class="lego-desc">默认关闭绝不画假码；开启后同时支持<strong>网址自动转离线矢量 SVG</strong> 与<strong>直接挂载用户上传的现成二维码截图</strong>（白底圆角防裁切）。</div>
+        </div>
+        <div class="lego-item">
+          <div class="lego-top"><span class="lego-title">自动防截断长图</span><span class="lego-tag">auto_long</span></div>
+          <div class="lego-desc">当招聘岗位或峰会议程 <strong>&gt; 4 条</strong>时自动解锁画布高度，所有条目完整排布，绝不静默丢信息。</div>
+        </div>
+        <div class="lego-item">
+          <div class="lego-top"><span class="lego-title">关键指标墙</span><span class="lego-tag">kpi_wall</span></div>
+          <div class="lego-desc">醒目展示 2~4 组核心成果数字（如 <code>3.5×</code> 提速、<code>18,000+</code> 工程师、<code>98.5%</code> 覆盖率）。</div>
+        </div>
+        <div class="lego-item">
+          <div class="lego-top"><span class="lego-title">新旧版本对比表</span><span class="lego-tag">comparison</span></div>
+          <div class="lego-desc">左右双栏对比升级前后差异、方案优劣或新旧规范，一眼看清核心价值。</div>
+        </div>
+        <div class="lego-item">
+          <div class="lego-top"><span class="lego-title">纯代码矢量柱状图</span><span class="lego-tag">svg_bar_chart</span></div>
+          <div class="lego-desc">离线生成精准 SVG 数据柱状图，不依赖任何第三方 JS 图表库。</div>
+        </div>
+        <div class="lego-item">
+          <div class="lego-top"><span class="lego-title">议程时间轴</span><span class="lego-tag">timeline</span></div>
+          <div class="lego-desc">清晰的时间节点 + 主题 + 讲师/地点排布，适合半天或全天会议议程。</div>
+        </div>
+        <div class="lego-item">
+          <div class="lego-top"><span class="lego-title">嘉宾头像墙</span><span class="lego-tag">guest_wall</span></div>
+          <div class="lego-desc">支持真实头像照片（<code>photo_path</code>）或首字徽章，展示演讲嘉宾与头衔。</div>
+        </div>
+        <div class="lego-item">
+          <div class="lego-top"><span class="lego-title">步骤条 / 金句卡片</span><span class="lego-tag">process / quote</span></div>
+          <div class="lego-desc">展示报名流程（1→2→3→4）或领导寄语/文化口号高亮框，增强阅读节奏。</div>
         </div>
       </div>
     </section>
 
-    <!-- 06 Aspects -->
-    <section id="aspects">
-      <h2 class="sec-title"><span class="idx">06</span> 全办公 5 大画幅矩阵与 10 大乐高积木</h2>
-      <p class="sec-desc">不只做手机竖版海报，一句话即可自动切换 5 种集团高频办公尺寸：</p>
-      <div class="aspect-grid">
-        <div class="aspect-card"><div class="aspect-ratio">9:16</div><div class="aspect-px">1080 × 1920</div><div class="aspect-use">手机竖版海报 / 长图</div></div>
-        <div class="aspect-card"><div class="aspect-ratio">3:4</div><div class="aspect-px">1080 × 1440</div><div class="aspect-use">社群图文 / 小红书风</div></div>
-        <div class="aspect-card"><div class="aspect-ratio">16:9</div><div class="aspect-px">1920 × 1080</div><div class="aspect-use">会议室 4K 大屏欢迎页</div></div>
-        <div class="aspect-card"><div class="aspect-ratio">1:1</div><div class="aspect-px">1080 × 1080</div><div class="aspect-use">方图通知 / 九宫格</div></div>
-        <div class="aspect-card"><div class="aspect-ratio">2.35:1</div><div class="aspect-px">1800 × 766</div><div class="aspect-use">公众号头图 / 内网横幅</div></div>
-      </div>
-    </section>
-
-    <!-- 07 Assets -->
+    <!-- SECTION 5: 4 VISUAL ASSETS -->
     <section id="assets">
-      <h2 class="sec-title"><span class="idx">07</span> 40 张离线精选底图库 &amp; 4 款免费商用展示字体</h2>
-      <p class="sec-desc">所有底图均经无损感体积优化（40 张总计仅 <b>14.5 MB</b>），搭配已内置的 4 款 SIL OFL 1.1 免费商用字体（<b>得意黑、思源黑体、思源宋体、Barlow 数字体</b>），纯内网 0 秒直出商业级质感：</p>
-      <img class="wall-img" src="../assets/curated_heroes/00_curated_heroes_40_wall.png" alt="40张离线精选底图全景墙">
-    </section>
+      <div class="sec-head">
+        <div class="sec-eyebrow">05 · OFFLINE ASSET ENGINE</div>
+        <h2 class="sec-title">四大纯内网视觉底座：零外网依赖也能出设计感</h2>
+        <p class="sec-desc">所有底图、字体、品牌 Logo 与配色算法全部内置在 Skill 本地目录，断网环境下依然 100% 满血运行。</p>
+      </div>
 
-    <!-- 08 Integration -->
-    <section id="integrate">
-      <h2 class="sec-title"><span class="idx">08</span> 研发接入上线（只需 3 步）与日常运营</h2>
-      <div class="callout">
-        <p style="margin-bottom:10px;"><b>第一步：替换宿主内置工具名</b> —— 打开 <code>SKILL.md</code>，将 <code>{{TOOL_VLM_INSPECT}}</code> 和 <code>{{TOOL_IMAGE_GENERATE}}</code> 替换为桌面智能体宿主的真实工具名。</p>
-        <p style="margin-bottom:10px;"><b>第二步：打包随客户端发布</b> —— 将根目录（含 <code>assets/fonts/</code>、<code>assets/curated_heroes/</code>、<code>scripts/</code>、<code>references/</code>、<code>template_library/</code>）打包进智能体 Skill 目录，员工端无需联网下载任何依赖。</p>
-        <p><b>第三步：低成本运营扩展</b> —— 逢节日或新业务主题，只需把新做好的无字底图放进 <code>assets/curated_heroes/</code> 并在 <code>manifest.json</code> 增加一行标签，Skill 无需改代码即可立即调用；每次迭代后可跑 <code>tests/run_benchmark.py</code>（50 条黄金评测集）回归把关。</p>
+      <div class="grid-2">
+        <!-- 120 Heroes -->
+        <div class="card">
+          <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">1. 120 张离线无字底图 + 15 图编号速览表</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);">
+            覆盖<strong>外部招聘、内部招聘、活动议程、商务邀请函、培训宣传、产品上线、安全合规、活动招募</strong> 8 大场景，每场景预置 <strong>15 种</strong>现代明亮、建筑光影、扁平插画、丝绸陶瓷、新中式水墨等无字底图（剔除暗黑廉价风）。
+          </p>
+          <div style="margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--blue-soft);font-size:13px;color:var(--blue);">
+            <strong>所见即所得挑图：</strong>每个场景都预拼好了 3×5 编号速览图 <code>heroes_sheet.jpg</code>。用户只要回复「看底图」，0 秒直接看全 15 张报号换背景！实在覆盖不了的特殊创意，再可选调用文生图工具兜底。
+          </div>
+        </div>
+
+        <!-- Auto Palette -->
+        <div class="card">
+          <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">2. 离线底图自动取色 + 文字安全区检测</h3>
+          <p style="font-size:13.5px;color:var(--ink-2);">
+            内置 <code>scripts/color_extractor.py</code>（耗时 &lt; 30ms），在生成 HTML 前先扫描底图像素：
+          </p>
+          <ul class="bullet-list" style="margin-top:10px;">
+            <li><span class="icon-ok">✓</span><span><strong>自动配色不割裂</strong>：提取底图主色调，自动推导出符合 <strong>WCAG AA 对比度</strong> 的背景、正文与强调色。</span></li>
+            <li><span class="icon-ok">✓</span><span><strong>文字安全区定位</strong>：自动判断底图上方还是下方更干净，把标题压在留白区，避免文字和复杂图案打架。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 7 Brands Opt-In -->
+      <div class="card" style="margin-top:18px;">
+        <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">3. 7 大品牌官方 VI &amp; 双底色矢量 SVG Logo（严格 Opt-In 纯增量）</h3>
+        <p style="font-size:13.5px;color:var(--ink-2);">
+          <strong>红线原则：默认不接管配色、不强行加任何品牌或部门署名。</strong>仅当用户明确提出“加上腾势官方 Logo / 用仰望品牌色”时，才按需启用对应品牌的深浅双底色高清 SVG 与标准色板：
+        </p>
+        <div class="brand-row">
+          <div class="brand-pill"><span class="swatch" style="background:#D70C19;"></span>比亚迪集团 (byd)</div>
+          <div class="brand-pill"><span class="swatch" style="background:#0E5A9E;"></span>腾势汽车 (denza)</div>
+          <div class="brand-pill"><span class="swatch" style="background:#B48A4E;"></span>仰望汽车 (yangwang)</div>
+          <div class="brand-pill"><span class="swatch" style="background:#C2591A;"></span>方程豹 (fangchengbao)</div>
+          <div class="brand-pill"><span class="swatch" style="background:#0066CC;"></span>弗迪系 (findreams)</div>
+          <div class="brand-pill"><span class="swatch" style="background:#B81D24;"></span>王朝网 (dynasty)</div>
+          <div class="brand-pill"><span class="swatch" style="background:#006EC4;"></span>海洋网 (ocean)</div>
+        </div>
+      </div>
+
+      <!-- 9 WOFF2 Fonts -->
+      <div class="card" style="margin-top:18px;">
+        <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">4. 9 套内置免费商用离线字体（已做 WOFF2 无损子集瘦身）</h3>
+        <p style="font-size:13.5px;color:var(--ink-2);">
+          由 <code>scripts/font_loader.py</code> 统一注入本地 <code>@font-face</code>，彻底消除系统默认黑体的“PPT 廉价感”；中文字库已完成 7,599 常用汉字 WOFF2 子集压缩，体积直降 79%、沙箱秒级加载。
+        </p>
+        <div class="font-grid">
+          <div class="font-pill"><div class="fn">思源黑体 (BYDEnterpriseSans)</div><div class="fd">企业现代正文与稳重标题主力</div></div>
+          <div class="font-pill"><div class="fn">思源宋体 (BYDEditorialSerif)</div><div class="fd">杂志编辑风 / 礼仪邀请函衬线</div></div>
+          <div class="font-pill"><div class="fn">得意黑 (BYDDisplayKinetic)</div><div class="fd">动感现代展示大标题</div></div>
+          <div class="font-pill"><div class="fn">Barlow Condensed (NumericDIN)</div><div class="fd">280px 巨型数字与英文元数据</div></div>
+          <div class="font-pill"><div class="fn">优设标题黑 (BYDImpactDisplay)</div><div class="fd">硬核赛事 / 发布会冲击标题</div></div>
+          <div class="font-pill"><div class="fn">霞鹜文楷 (BYDWenKai)</div><div class="fd">温润人文书卷气质楷体</div></div>
+          <div class="font-pill"><div class="fn">马善政毛笔楷书 (BrushCalligraphy)</div><div class="fd">新中式国潮书法点题</div></div>
+          <div class="font-pill"><div class="fn">站酷庆科黄油体 (PlayfulRound)</div><div class="fd">轻松趣味派对 / 社团圆体</div></div>
+          <div class="font-pill"><div class="fn">汇文明朝体 (BYDArtMincho)</div><div class="fd">复古书刊 / 美术馆文艺宋体</div></div>
+        </div>
       </div>
     </section>
+
+    <!-- SECTION 6: DUAL QA FIREWALL -->
+    <section id="qa">
+      <div class="sec-head">
+        <div class="sec-eyebrow">06 · QUALITY FIREWALL</div>
+        <h2 class="sec-title">双重质检防火墙：为什么基本不会把版排乱？</h2>
+        <p class="sec-desc">每一张海报在发给用户前，都必须闯过「代码精密测绘」+「多模态人眼审视」两道关。</p>
+      </div>
+
+      <div class="qa-grid">
+        <div class="card">
+          <h3 style="font-size:17px;font-weight:800;">第一道关：5 维 DOM 代码硬检（必跑）</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:3px;">由 <code>scripts/render_and_inspect.py</code> 在本机 Edge/Chrome 渲染瞬间自动测量真实坐标：</p>
+          <div class="qa-list">
+            <div class="qa-row"><div class="qa-num">1</div><div><h4>外网请求拦截</h4><p>拦截并报错任何 <code>http/https</code> 外部资源，确保 100% 纯内网安全。</p></div></div>
+            <div class="qa-row"><div class="qa-num">2</div><div><h4>裂图与空图检测</h4><p>核查所有 <code>&lt;img&gt;</code> 真实加载宽高，杜绝破图、空白框。</p></div></div>
+            <div class="qa-row"><div class="qa-num">3</div><div><h4>文字重叠碰撞</h4><p>计算文字元素边界框，发现文字互相压盖立即报错返修。</p></div></div>
+            <div class="qa-row"><div class="qa-num">4</div><div><h4>越界与纵向溢出</h4><p>检测左右裁切与底部撑爆，超长内容触发精简或切 <code>--auto-long</code>。</p></div></div>
+            <div class="qa-row"><div class="qa-num">5</div><div><h4>中文标题单字寡行</h4><p>专治「安全用好大模 / 型」这种尴尬掉字，自动提醒微调字数。</p></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:17px;font-weight:800;">第二道关：多模态视觉终检（VLM）</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:3px;">代码测不出“好不好看”，由多模态大模型看最终 PNG 把关 4 条红线（最多重试 2 次）：</p>
+          <div class="qa-list">
+            <div class="qa-row vlm"><div class="qa-num">A</div><div><h4>对比度可读性</h4><p>排查浅底浅字、深底暗字或底图纹理花哨遮挡正文。</p></div></div>
+            <div class="qa-row vlm"><div class="qa-num">B</div><div><h4>构图均衡与零死白</h4><p>确认画面上下呼吸感均衡，没有异常大块空白或挤压。</p></div></div>
+            <div class="qa-row vlm"><div class="qa-num">C</div><div><h4>文案完整无穿帮</h4><p>检查有无残留占位符、条目截断或畸形假 Logo。</p></div></div>
+            <div class="qa-row vlm"><div class="qa-num">D</div><div><h4>底图质量熔断</h4><p>若底图出现畸变伪影，自动换 120 图池另一张底图重出。</p></div></div>
+          </div>
+          <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--paper-soft);border:1px solid var(--border);font-size:12px;color:var(--muted);">
+            <strong>优雅降级机制：</strong>纯改 2 个字的微调或环境暂未接入通用 VLM 时，以第一道 5 维 DOM 硬检为准直接交付，不卡流程。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: BRANCH C MULTI-TURN PATCHING -->
+    <section id="patch">
+      <div class="sec-head">
+        <div class="sec-eyebrow">07 · BRANCH C · UNIFIED PATCH ENGINE</div>
+        <h2 class="sec-title">分支 C（多轮锁版微调）：像改 PPT 一样改海报，2 秒重出</h2>
+        <p class="sec-desc">无论初稿来自 6 原型（分支 A）还是乐高积木（分支 B），<code>scripts/patch_poster.py</code> 统一读取 <code>poster_state.json</code>，锁死原底图和原版式，每次修改自动留档历史版本。</p>
+      </div>
+
+      <div class="timeline-row">
+        <div class="tl-step">
+          <span class="tl-ver">v1 · 初稿落盘</span>
+          <div class="tl-say">“选方案 2 出图”</div>
+          <div class="tl-cmd">patch_poster.py init</div>
+          <div class="tl-out">固化 JSON 状态 + 渲染 <code>poster_v1.png</code></div>
+        </div>
+        <div class="tl-step">
+          <span class="tl-ver">v2 · 精准改字</span>
+          <div class="tl-say">“时间改成 15:00”</div>
+          <div class="tl-cmd">patch-text --set ...</div>
+          <div class="tl-out">锁底图锁构图，只改对应字段，2 秒出 v2</div>
+        </div>
+        <div class="tl-step">
+          <span class="tl-ver">v3 · 换风格/品牌</span>
+          <div class="tl-say">“换杂志风+腾势 Logo”</div>
+          <div class="tl-cmd">patch-style --archetype ... --brand denza</div>
+          <div class="tl-out">文案底图全保留，一键切版式套品牌 VI</div>
+        </div>
+        <div class="tl-step">
+          <span class="tl-ver">v4 · 挂二维码</span>
+          <div class="tl-say">“加上这张报名二维码”</div>
+          <div class="tl-cmd">patch-qr --enable --image ...</div>
+          <div class="tl-out">支持网址转码或直接挂载用户二维码截图</div>
+        </div>
+        <div class="tl-step">
+          <span class="tl-ver">v5 · 一键回退</span>
+          <div class="tl-say">“还是第 2 版好看”</div>
+          <div class="tl-cmd">rollback --rev 2</div>
+          <div class="tl-out">从历史快照瞬间还原 v2 状态，绝不丢稿</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: SCRIPTS & TEST SUITE -->
+    <section id="scripts">
+      <div class="sec-head">
+        <div class="sec-eyebrow">08 · ENGINEERING MAP &amp; ACCEPTANCE</div>
+        <h2 class="sec-title">核心脚本分工速查 &amp; 12 条办公端到端测试集</h2>
+        <p class="sec-desc">每个 Python 脚本职责单一清晰，方便内网运维与二次扩展；完整验收用例已沉淀在 <code>docs/TEST_CASES.md</code>。</p>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:240px;">核心文件 / 脚本</th>
+              <th style="width:140px;">所属环节</th>
+              <th>一句话说人话（它干什么）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>SKILL.md</code></td><td>总控大脑</td><td>告诉智能体什么时候追问、什么时候走分支 A/B/C、何时质检与微调</td></tr>
+            <tr><td><code>scripts/multi_variant.py</code></td><td>分支 A 选版</td><td>一键把 2 张最佳底图 × 3 套最佳构图拼成 <code>variants_picker.png</code> 让用户挑</td></tr>
+            <tr><td><code>scripts/layout_archetypes.py</code></td><td>分支 A 编译</td><td>把 JSON 编译成 6 大画廊级构图原型的自包含 HTML</td></tr>
+            <tr><td><code>scripts/compose_blocks.py</code></td><td>分支 B 编译</td><td>处理 &gt;4 条长图、5 大画幅、用户奖品图（<code>media_gallery</code>）与图表对比表</td></tr>
+            <tr><td><code>scripts/patch_poster.py</code></td><td>分支 C 微调</td><td>统一管理三引擎会话状态，实现改字、换构图、套品牌 VI、换码与版本回滚</td></tr>
+            <tr><td><code>scripts/color_extractor.py</code></td><td>视觉底座</td><td>&lt;30ms 离线分析底图，自动算出一套高对比度主题配色 + 文字安全区</td></tr>
+            <tr><td><code>scripts/font_loader.py</code></td><td>视觉底座</td><td>扫描并挂载本地 9 套免费商用 WOFF2 字体，零外链兜底</td></tr>
+            <tr><td><code>scripts/brand_vi.py</code></td><td>视觉底座</td><td>按需（Opt-In）注入 7 大品牌官方标准色与深浅双底色高清矢量 SVG Logo</td></tr>
+            <tr><td><code>scripts/make_qrcode.py</code></td><td>二维码引擎</td><td>纯 Python 零外部依赖，把网址转成矢量 SVG 二维码（也支持挂载上传截图）</td></tr>
+            <tr><td><code>scripts/render_and_inspect.py</code></td><td>渲染与硬检</td><td>调本机 Edge/Chrome 离屏 @2x 出图，拦截外链并完成 5 维 DOM/寡字硬检</td></tr>
+            <tr><td><code>docs/TEST_CASES.md</code></td><td>回归验收</td><td>内置 12 条覆盖追问、8 大场景、长图、多画幅、附图、微调与生图的办公测试集</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-note">
+        <div><strong>byd-poster-maker</strong> · 企业级纯内网办公海报制作 Skill 全景图文指南</div>
+        <div>配套文档：<code>SKILL.md</code> · <code>docs/TEST_CASES.md</code> · <code>docs/DEPLOYMENT_GUIDE.md</code> · <code>examples/README.md</code></div>
+      </div>
+    </section>
+
   </main>
 
   <script>
-    function openTab(id, btn) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
+    const SIM_CASES = {
+      fuzzy: {
+        badgeClass: "branch-gate",
+        badgeText: "前置拦截<br>一次性追问门禁",
+        why: "用户输入缺少核心刚需事实（课程主题、时间、地点、内容模块），触发第一步信息完整性门禁——<strong>严禁脑补虚构事实</strong>。",
+        chain: ["读取 copywriting-rules.md", "一次性追问 3~4 项核心信息", "拿到回复后再进入分支 A / B"]
+      },
+      normal: {
+        badgeClass: "branch-a",
+        badgeText: "分支 A（默认主路）<br>6 大画廊级构图原型",
+        why: "标准 <code>9:16</code> 手机竖版且核心条目 ≤ 4 条，同时提供了投递链接（开启离线矢量二维码）。默认先出 2×3 选版矩阵，省去反复返工。",
+        chain: ["提炼短文案", "multi_variant.py (2×3矩阵)", "layout_archetypes.py + 自动取色", "render_and_inspect.py 5维硬检", "视觉终检 → 交付 PNG"]
+      },
+      long: {
+        badgeClass: "branch-b",
+        badgeText: "分支 B（防截断长图）<br>乐高积木引擎",
+        why: "议程共 6 场，<strong>超过 4 条硬阈值</strong>。系统自动路由至乐高积木引擎并开启 <code>auto_long: true</code>，确保 6 场议程 100% 完整展示不截断。",
+        chain: ["识别 >4 条硬条件", "compose_blocks.py (timeline + auto_long)", "render_and_inspect.py --auto-long", "视觉终检 → 交付长图 PNG"]
+      },
+      photos: {
+        badgeClass: "branch-b",
+        badgeText: "分支 B（用户附图）<br>media_gallery + 上传二维码",
+        why: "包含用户上传的 3 张奖品实拍图和 1 张现成二维码截图。自动走 <code>compose_blocks.py</code> 的柔白商品橱窗积木，既防裁切又完全不破坏 6 套原型。",
+        chain: ["挂载 media_gallery (contain 防裁切)", "挂载 qrcode.image_path (原图白底圆角)", "render_and_inspect.py 5维硬检", "视觉终检 → 交付 PNG"]
+      },
+      screen: {
+        badgeClass: "branch-b",
+        badgeText: "分支 B（多画幅）<br>16:9 会议室大屏",
+        why: "属于非 <code>9:16</code> 画幅需求，自动切到多画幅乐高引擎输出 <code>1920×1080</code> 横版画布，构图居中大气、无拉伸变形。",
+        chain: ["匹配 16:9 横版画幅", "compose_blocks.py + 离线底图", "render_and_inspect.py @2x", "视觉终检 → 交付 4K 欢迎屏"]
+      },
+      patch: {
+        badgeClass: "branch-c",
+        badgeText: "分支 C（改稿快车道）<br>三引擎统一增量微调",
+        why: "检测到会话目录已存在 <code>poster_state.json</code> 且用户提局部修改，直接走 <code>patch_poster.py</code>，<strong>严禁推翻重做或重抽底图</strong>。",
+        chain: ["patch-text 改时间", "patch-style --brand denza --brand-logo", "按原引擎 2 秒重渲 v(N+1)", "5维硬检 → 秒级交付新版"]
+      }
+    };
+
+    const tabs = document.getElementById("simTabs");
+    const resultEl = document.getElementById("simResult");
+
+    function renderSim(key) {
+      const item = SIM_CASES[key];
+      const chainHtml = item.chain.map((step, idx) =>
+        `<span class="chip">${step}</span>${idx < item.chain.length - 1 ? '<span class="chip-arrow">→</span>' : ''}`
+      ).join("");
+      resultEl.innerHTML = `
+        <div class="sim-route-badge ${item.badgeClass}">${item.badgeText}</div>
+        <div class="sim-steps">
+          <div><strong>为什么走这条路：</strong>${item.why}</div>
+          <div class="sim-chain">${chainHtml}</div>
+        </div>
+      `;
     }
+
+    tabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".sim-btn");
+      if (!btn) return;
+      tabs.querySelectorAll(".sim-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSim(btn.dataset.case);
+    });
+
+    renderSim("fuzzy");
   </script>
 </body>
 </html>
