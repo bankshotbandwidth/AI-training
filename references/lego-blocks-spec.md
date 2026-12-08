@@ -26,5 +26,5 @@
 
 ## 三、 参考图风格迁徙工作流（Reference-Driven Style Transfer）
 当用户上传一张参考海报并说“照着这个风格/配色做”时：
-1. 调用宿主内置多模态工具 `{{TOOL_VLM_INSPECT}}` 从参考图提取 JSON 风格描述（`bg`, `surface`, `ink`, `accent`, `aspect_ratio`, 构图重心）；
+1. 调用多模态工具 `multimodal_understanding` 从参考图提取 JSON 风格描述（`bg`, `surface`, `ink`, `accent`, `aspect_ratio`, 构图重心）；
 2. 将提取的 `theme_tokens` 注入 `compose_blocks.py` 或分支 B 的 `Design Spec`，只复用色彩与构图节奏，100% 替换为用户的业务文案与合规元素。

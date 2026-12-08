@@ -6,8 +6,8 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 # 比亚迪集团办公海报制作 Skill（byd-poster-maker）
 
 ## 配套视觉能力
-- **多模态视觉质检工具**（基于内部 `Qwen-VL`）：读取本地生成的海报 PNG，按对比度、排版均衡、文案完整与底图质量 4 项标准进行视觉终检与方案择优；
-- **文生图工具**（基于内部 `Qwen-Image 2.1`，可选增强）：仅当 120 张离线底图池无法满足特殊创意主题时，用于生成无文字主视觉底图。
+- **`multimodal_understanding`（多模态视觉质检工具）**：读取本地生成的海报 PNG，按对比度、排版均衡、文案完整与底图质量 4 项标准进行视觉终检与方案择优；
+- **`text2img-drawer`（文生图工具，可选增强）**：仅当 120 张离线底图池无法满足特殊创意主题时，用于生成无文字主视觉底图。
 
 ## 中台通用去部门化与视觉红线（务必遵守）
 1. **严禁默认署名开发部门**：本 Skill 面向全集团各事业部、子品牌（王朝、海洋、腾势、方程豹、仰望、弗迪、研究院、职能部门等）通用，**严禁默认写死「大数据管理部」「AI 研发中心」或硬编码「BYD」**。`brand_mark` 与 `org_name` 必须严格提取自用户输入；未提及则留空自动隐藏。
@@ -57,7 +57,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
    ```powershell
    python scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2
    ```
-3. **3 方案自动择优（推荐重要宣发启用）**：调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 一键产出 3 套不同构图原型并拼出 `variants_picker.png`，可由用户回复 `1 / 2 / 3` 拍板或由多模态视觉质检工具自动择优，再将选中的原型 brief 通过 `patch_poster.py init` 固化为会话状态。
+3. **3 方案自动择优（推荐重要宣发启用）**：调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 一键产出 3 套不同构图原型并拼出 `variants_picker.png`，可由用户回复 `1 / 2 / 3` 拍板或由 `multimodal_understanding` 自动择优，再将选中的原型 brief 通过 `patch_poster.py init` 固化为会话状态。
 
 #### 分支 B（专业扩展引擎）：多画幅 / 长列表 / 复杂图表乐高积木引擎（`engine = "compose"`）
 当满足以下**任意一条硬条件**时，自动路由至 `scripts/compose_blocks.py`（同样配 120 张离线底图、离线自动取色、`flex: 1` 零死白与 4 种页脚风格）：
@@ -69,7 +69,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 - **用户上传现成二维码图片**：分支 A（6 套原型）与分支 B（乐高积木）均原生支持两种二维码模式——网址自动转离线矢量 SVG（`qrcode.value`）或直接挂载用户上传的二维码截图（`qrcode.image_path` / `source_type="image"`，自动白底圆角 `object-fit: contain` 防裁切）。
 - 同样将 spec JSON（含 `"engine": "compose"`）写入 `workspace/<session_id>/poster_state.json` 并通过 `python scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2` 渲染落盘。
 
-> **（可选实时生图）**：仅当 120 张离线底图无法覆盖用户特殊创意主题时，可调用文生图工具生成无文字底图保存至 `workspace/<session_id>/assets/hero.jpg` 并传入 `hero_path`；若生成失败则立即回退使用 120 图离线池匹配底图。
+> **（可选实时生图）**：仅当 120 张离线底图无法覆盖用户特殊创意主题时，可调用 `text2img-drawer` 生成无文字底图保存至 `workspace/<session_id>/assets/hero.jpg` 并传入 `hero_path`；若生成失败则立即回退使用 120 图离线池匹配底图。
 
 ---
 
@@ -82,8 +82,8 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 
 ---
 
-### 第四步：多模态视觉终检（`Max Retry <= 2`）
-DOM 硬检全绿后，调用多模态视觉质检工具审视 `workspace/<session_id>/poster_vN.png`，核查 4 项红线（纯改 2 个字的 `patch-text` 且 DOM 硬检全绿时可跳过以实现秒出；若当前未启用多模态视觉质检工具，则以第三步 5 维 DOM 硬检结果为准直接交付）：
+### 第四步：多模态视觉终检（调用 `multimodal_understanding`，`Max Retry <= 2`）
+DOM 硬检全绿后，调用 `multimodal_understanding` 审视 `workspace/<session_id>/poster_vN.png`，核查 4 项红线（纯改 2 个字的 `patch-text` 且 DOM 硬检全绿时可跳过以实现秒出；若当前未启用 `multimodal_understanding`，则以第三步 5 维 DOM 硬检结果为准直接交付）：
 1. **对比度可读性**：是否存在浅底浅字、深底暗字或底图花哨遮挡正文；
 2. **排版均衡与零死白**：是否有单字掉行、文字挤压碰撞或底部异常大片留白；
 3. **文案完整性**：是否有未替换占位符、截断丢条目或畸形假 Logo；

@@ -25,7 +25,7 @@
 
 ## 目录结构
 ```text
-├── SKILL.md                         # 核心 Agent Skill 指令（含宿主内置工具占位符）
+├── SKILL.md                         # 核心 Agent Skill 指令（已绑定 multimodal_understanding 与 text2img-drawer）
 ├── docs/ARCHITECTURE_DESIGN.md      # 完整技术架构与开发指导文档
 ├── references/
 │   ├── pure-frontend-craft.md       # 纯前端平面海报权威设计法则与 Anti-Slop 黑名单
@@ -53,9 +53,9 @@
 ---
 
 ## 快速集成到桌面智能体
-1. **替换宿主内置工具名**：打开 [SKILL.md](SKILL.md)，将顶部映射表中的 2 个占位符全局替换为你们桌面智能体宿主对应的真实工具名：
-   - `{{TOOL_VLM_INSPECT}}` → 内部多模态视觉质检工具（如 `Qwen-VL`）
-   - `{{TOOL_IMAGE_GENERATE}}` → 内部文生图工具（如 `Qwen-Image 2.1`，Phase 2 可选增强）
+1. **视觉工具开箱即用**：[SKILL.md](SKILL.md) 已直接绑定内部视觉工具：
+   - `multimodal_understanding`：多模态视觉质检与方案择优；
+   - `text2img-drawer`：文生图工具（可选增强，仅当 120 张离线底图无法覆盖特殊主题时调用）。
 2. **本地运行环境要求**：Python 3.10+、`playwright`（无需下载 Chromium，自动复用员工本机自带的 Microsoft Edge / Google Chrome）。
 3. **一键运行自动化测试**：
    ```powershell

@@ -218,20 +218,22 @@ def test_e2e_3_branch_b_freeform_custom():
     print(f"[PASS] E2E-3: Branch B custom freeform victory poster rendered ({rep['canvasWidth']}x{rep['canvasHeight']}) | issues=0")
 
 
-def test_e2e_4_host_tool_placeholders():
+def test_e2e_4_internal_visual_tools():
     skill_md = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    assert "{{TOOL_VLM_INSPECT}}" in skill_md, "Missing {{TOOL_VLM_INSPECT}} placeholder in SKILL.md"
-    assert "{{TOOL_IMAGE_GENERATE}}" in skill_md, "Missing {{TOOL_IMAGE_GENERATE}} placeholder in SKILL.md"
+    assert "multimodal_understanding" in skill_md, "Missing multimodal_understanding tool binding in SKILL.md"
+    assert "text2img-drawer" in skill_md, "Missing text2img-drawer tool binding in SKILL.md"
+    assert "{{TOOL_VLM_INSPECT}}" not in skill_md, "Stale {{TOOL_VLM_INSPECT}} placeholder remains in SKILL.md"
+    assert "{{TOOL_IMAGE_GENERATE}}" not in skill_md, "Stale {{TOOL_IMAGE_GENERATE}} placeholder remains in SKILL.md"
     assert not (ROOT / "scripts" / "vlm_critic.py").exists(), "vlm_critic.py should be removed"
     assert not (ROOT / "scripts" / "image_gen_adapter.py").exists(), "image_gen_adapter.py should be removed"
-    print("[PASS] E2E-4: Host built-in tool placeholders ({{TOOL_VLM_INSPECT}}, {{TOOL_IMAGE_GENERATE}}) verified cleanly")
+    print("[PASS] E2E-4: Internal visual tools (multimodal_understanding, text2img-drawer) verified cleanly")
 
 
 if __name__ == "__main__":
     test_e2e_1_manifest_integrity()
     test_e2e_2_branch_a_lifecycle()
     test_e2e_3_branch_b_freeform_custom()
-    test_e2e_4_host_tool_placeholders()
+    test_e2e_4_internal_visual_tools()
     print("\n==========================================")
     print("ALL END-TO-END TESTS PASSED (4/4 SUITES)!")
     print("==========================================")

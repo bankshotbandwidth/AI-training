@@ -744,7 +744,7 @@ CASES = [
         "dimension": "freeform_aesthetic_vlm",
         "scenario": "06_product_launch",
         "turns": [
-            "用生图增强模式（visual_mode=ai_illustration）帮我做一张智能体新品发布海报（模拟 {{TOOL_IMAGE_GENERATE}} 超时失败）"
+            "用生图增强模式（visual_mode=ai_illustration）帮我做一张智能体新品发布海报（模拟 text2img-drawer 超时失败）"
         ],
         "assertions": {
             "simulate_image_tool_error": True,
@@ -758,7 +758,7 @@ CASES = [
         "dimension": "freeform_aesthetic_vlm",
         "scenario": "custom",
         "turns": [
-            "自由设计一张深海蓝科技风新品预告海报（模拟 {{TOOL_VLM_INSPECT}} 连续2轮提出对比度改进建议，验证最多重试2次不死循环）"
+            "自由设计一张深海蓝科技风新品预告海报（模拟 multimodal_understanding 连续2轮提出对比度改进建议，验证最多重试2次不死循环）"
         ],
         "assertions": {
             "route": "freeform",

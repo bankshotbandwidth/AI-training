@@ -602,7 +602,7 @@
           <!-- Node: VLM + Deliver -->
           <rect x="936" y="192" width="118" height="96" rx="12" fill="#D70C19"/>
           <text x="995" y="218" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">④ 视觉终检</text>
-          <text x="995" y="237" text-anchor="middle" font-size="10.5" fill="#FEE2E2">VLM 看图查4红线</text>
+          <text x="995" y="237" text-anchor="middle" font-size="10" fill="#FEE2E2">multimodal_understanding</text>
           <text x="995" y="255" text-anchor="middle" font-size="10.5" fill="#FEE2E2">（无VLM可降级）</text>
           <text x="995" y="274" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">→ 交付 PNG</text>
         </svg>
@@ -847,7 +847,7 @@
             覆盖<strong>外部招聘、内部招聘、活动议程、商务邀请函、培训宣传、产品上线、安全合规、活动招募</strong> 8 大场景，每场景预置 <strong>15 种</strong>现代明亮、建筑光影、扁平插画、丝绸陶瓷、新中式水墨等无字底图（剔除暗黑廉价风）。
           </p>
           <div style="margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--blue-soft);font-size:13px;color:var(--blue);">
-            <strong>所见即所得挑图：</strong>每个场景都预拼好了 3×5 编号速览图 <code>heroes_sheet.jpg</code>。用户只要回复「看底图」，0 秒直接看全 15 张报号换背景！实在覆盖不了的特殊创意，再可选调用文生图工具兜底。
+            <strong>所见即所得挑图：</strong>每个场景都预拼好了 3×5 编号速览图 <code>heroes_sheet.jpg</code>。用户只要回复「看底图」，0 秒直接看全 15 张报号换背景！实在覆盖不了的特殊创意，再可选调用 <code>text2img-drawer</code> 实时生图兜底。
           </div>
         </div>
 
@@ -923,8 +923,8 @@
         </div>
 
         <div class="card">
-          <h3 style="font-size:17px;font-weight:800;">第二道关：多模态视觉终检（VLM）</h3>
-          <p style="font-size:13px;color:var(--muted);margin-top:3px;">代码测不出“好不好看”，由多模态大模型看最终 PNG 把关 4 条红线（最多重试 2 次）：</p>
+          <h3 style="font-size:17px;font-weight:800;">第二道关：多模态视觉终检（<code>multimodal_understanding</code>）</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:3px;">代码测不出“好不好看”，由 <code>multimodal_understanding</code> 看最终 PNG 把关 4 条红线（最多重试 2 次）：</p>
           <div class="qa-list">
             <div class="qa-row vlm"><div class="qa-num">A</div><div><h4>对比度可读性</h4><p>排查浅底浅字、深底暗字或底图纹理花哨遮挡正文。</p></div></div>
             <div class="qa-row vlm"><div class="qa-num">B</div><div><h4>构图均衡与零死白</h4><p>确认画面上下呼吸感均衡，没有异常大块空白或挤压。</p></div></div>

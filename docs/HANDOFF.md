@@ -14,11 +14,11 @@
 | **目标运行环境** | 公司内部桌面端 Agent，运行于 **纯企业内网 / 离线本地 PC 环境**（无公网访问权限） |
 | **本地工作区** | `d:\04_个人\海报制作skill` |
 | **GitHub 仓库** | `https://github.com/bankshotbandwidth/AI-training`（分支 `main`） |
-| **宿主内网多模态能力** | 内网桌面端宿主自带视觉质检（`Qwen-VL`）与生图（`Qwen-Image 2.1`），在 `SKILL.md` 中通过占位符 `{{TOOL_VLM_INSPECT}}` 与 `{{TOOL_IMAGE_GENERATE}}` 解耦 |
+| **内部多模态视觉能力** | 已直接绑定内部视觉质检工具 `multimodal_understanding` 与文生图工具 `text2img-drawer`，无需编写外部 HTTP API 脚本 |
 
 ### 覆盖的 8 大核心企业场景 + 长尾自定义
 1. `01_external_recruitment`（外部招聘）
-2. `02_internal_recruitment`（内部招聘 / 内部活水）
+2. `02_internal_recruitment`（内部招聘）
 3. `03_event_agenda`（活动议程）
 4. `04_invitation`（商务邀请函）
 5. `05_training_promo`（培训宣传）
@@ -34,7 +34,7 @@
 ### 2.1 架构与安全红线
 1. **全集团多事业部中立原则**：任何模板、脚本或生成海报中，**严禁**硬编码 `"大数据管理部"`、`"AI研发中心"`、`"BYD"` 默认抬头，或虚构假二维码/假联系方式；必须以用户实际输入为准。
 2. **100% 纯离线 / 零外网请求**：生成的海报 HTML 与离线文档禁止包含任何外部 HTTP/HTTPS CDN 链接；渲染脚本 `render_and_inspect.py` 会严格拦截外部请求；字体全部走本地 `assets/fonts/`，二维码走纯 Python 离线 `make_qrcode.py`。
-3. **保留宿主工具占位符**：`SKILL.md` 中必须保留 `{{TOOL_VLM_INSPECT}}` 和 `{{TOOL_IMAGE_GENERATE}}` 占位符，不要在 `scripts/` 中编写写死外部 HTTP API 的调用脚本。
+3. **直接复用内部视觉工具**：`SKILL.md` 中已绑定 `multimodal_understanding` 和 `text2img-drawer`，不要在 `scripts/` 中编写写死外部 HTTP API 的调用脚本。
 4. **密钥隔离**：任何 API Key（如本地测试用的 `ARK_API_KEY`）严禁提交到 Git 仓库。
 5. **Windows Git 代理坑**：本机全局 git 配置了失效代理 `http://127.0.0.1:7890`，执行任何远端 Git 操作（`push`/`pull`/`fetch`）时，**必须**带上 `-c http.proxy= -c https.proxy=`：
    ```powershell
@@ -146,8 +146,8 @@ python tests/run_e2e_suite.py
    - **【已完成】企业品牌 VI & 双色矢量 Logo 资产库（纯增量、默认不接管 Opt-In）**：已沉淀 `assets/brands/brands.json` + 7 大品牌（`byd`、`denza`、`yangwang`、`fangchengbao`、`findreams`、`dynasty`、`ocean`）共 14 份浅/深双底色官方矢量 SVG Logo 与 WCAG 校准品牌色板，通过 `scripts/brand_vi.py` 增量接入三套引擎与 `patch_poster.py`（仅显式启用 `use_brand_logo` / `use_brand_palette` 或 `--brand` / `--brand-logo` 时生效，对现有海报 0 破坏）。
    - **VLM 审美评审清单 + 20 用例盲测基准**：在 `tests/` 落地 20 个真实企业场景的自动化 A/B 视觉评测集，量化每次引擎改动的审美提升。
    - **高阶细节增强**：离线轻量 SVG 图标库（替代单调圆点列表）、AI 艺术字主标题（搭配 VLM OCR 零错字校验）。
-3. **【内网生产上线】宿主桌面端集成**
-   - 按 `docs/DEPLOYMENT_GUIDE.md` 完成 3 项必改配置（替换 `{{TOOL_VLM_INSPECT}}` / `{{TOOL_IMAGE_GENERATE}}`、确认内网 Markdown 图片路径格式、打包离线 Playwright Wheel）并过 5 步验收清单。
+3. **【内网生产上线】桌面端集成**
+   - 按 `docs/DEPLOYMENT_GUIDE.md` 核对 `multimodal_understanding` / `text2img-drawer` 工具名、确认内网 Markdown 图片路径格式、打包离线 Playwright Wheel 并过 5 步验收清单。
 
 ---
 
