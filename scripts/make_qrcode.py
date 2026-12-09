@@ -62,13 +62,17 @@ VERSION_SPECS_M = {
 }
 
 
+# ISO/IEC 18004 standard 15-bit format information mask pattern (101010000010010)
+FORMAT_INFO_MASK = 0x5412
+
+
 def bch_format_bits(ec_level_bits: int, mask: int) -> int:
     data = (ec_level_bits << 3) | mask
     rem = data << 10
     for i in range(4, -1, -1):
         if rem & (1 << (i + 10)):
             rem ^= 0x537 << i
-    return ((data << 10) | rem) ^ 0x5412
+    return ((data << 10) | rem) ^ FORMAT_INFO_MASK
 
 
 def encode_qr_matrix(text: str) -> list[list[int]]:

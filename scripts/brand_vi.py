@@ -9,12 +9,12 @@ Design Principles:
   3. Graceful Fallback: If a brand ID or SVG file is missing, silently falls back to
      the original crisp text brand_mark without ever breaking rendering.
 """
-import base64
 import html as html_lib
 import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 BRANDS_DIR = Path(__file__).resolve().parents[1] / "assets" / "brands"
 REGISTRY_PATH = BRANDS_DIR / "brands.json"
@@ -55,7 +55,7 @@ def get_brand_palette(brand_hint: str | None, dark: bool = False) -> dict[str, A
 
 
 def get_brand_logo_data_uri(brand_hint: str | None, dark_bg: bool = False) -> tuple[str, dict[str, Any]] | tuple[None, None]:
-    """Return (data:image/svg+xml;base64,..., brand_entry) for self-contained offline HTML embedding."""
+    """Return (data:image/svg+xml;utf8,..., brand_entry) for self-contained offline HTML embedding."""
     entry = resolve_brand(brand_hint)
     if not entry:
         return None, None
@@ -65,9 +65,9 @@ def get_brand_logo_data_uri(brand_hint: str | None, dark_bg: bool = False) -> tu
     svg_path = BRANDS_DIR / rel
     if not svg_path.exists():
         return None, None
-    raw = svg_path.read_bytes()
-    b64 = base64.b64encode(raw).decode("ascii")
-    return f"data:image/svg+xml;base64,{b64}", entry
+    svg_text = svg_path.read_text(encoding="utf-8")
+    encoded = quote(svg_text, safe="")
+    return f"data:image/svg+xml;utf8,{encoded}", entry
 
 
 def render_brand_mark_html(

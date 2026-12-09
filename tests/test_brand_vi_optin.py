@@ -38,8 +38,8 @@ def run_tests():
         d_uri, _ = get_brand_logo_data_uri(b, dark_bg=True)
         lp = get_brand_palette(b, dark=False)
         dp = get_brand_palette(b, dark=True)
-        assert l_uri and l_uri.startswith("data:image/svg+xml;base64,"), f"{b} light_bg.svg missing"
-        assert d_uri and d_uri.startswith("data:image/svg+xml;base64,"), f"{b} dark_bg.svg missing"
+        assert l_uri and l_uri.startswith("data:image/svg+xml;utf8,"), f"{b} light_bg.svg missing"
+        assert d_uri and d_uri.startswith("data:image/svg+xml;utf8,"), f"{b} dark_bg.svg missing"
         assert lp and dp and lp["accent"] and dp["accent"], f"{b} palettes incomplete"
     print(f"[PASS] VI-1: All {len(expected)} brands verified (14 dual-theme SVGs + 14 light/dark VI palettes)")
 
@@ -56,7 +56,7 @@ def run_tests():
         "qrcode": {"enabled": False},
     }
     html_default = render_state_to_html(default_state)
-    assert "data:image/svg+xml;base64," not in html_default, "Default render unexpectedly injected SVG logo!"
+    assert "data:image/svg+xml;utf8," not in html_default, "Default render unexpectedly injected SVG logo!"
     print("[PASS] VI-2: Pure Opt-In verified (default render injects zero SVG logos)")
 
     # 3. Real Opt-In Renders across all 3 engines
@@ -218,7 +218,7 @@ def run_tests():
         warns = [i for i in rep.get("issues", []) if i.get("severity") == "WARNING"]
         blocked = rep.get("externalUrlsBlocked", [])
         assert not errs and not warns and not blocked, f"{name} failed: E={errs} W={warns} B={blocked}"
-        assert "data:image/svg+xml;base64," in html_str, f"{name} did not embed SVG logo!"
+        assert "data:image/svg+xml;utf8," in html_str, f"{name} did not embed SVG logo!"
         print(f"[PASS] VI-3 ({name}): 0 Error / 0 Warning / 0 External URLs")
         pngs.append(out_png)
 

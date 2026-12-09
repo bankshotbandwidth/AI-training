@@ -55,7 +55,7 @@ def test_archetype_lifecycle():
     r3 = patch_style(sdir, archetype="ceremonial_center", brand="denza", brand_logo=True)
     assert r3["engine"] == "archetype" and r3["report"]["pass"]
     html3 = (sdir / "poster.html").read_text(encoding="utf-8")
-    assert "data:image/svg+xml;base64," in html3
+    assert "data:image/svg+xml;utf8," in html3
     print("[PASS] MP-3: Archetype switch -> ceremonial_center + Opt-In Denza SVG logo")
 
     r4 = patch_qr(sdir, enabled=True, value="https://design.internal/forum", caption="扫码预约")
@@ -66,7 +66,7 @@ def test_archetype_lifecycle():
     r5 = rollback_session(sdir, target_rev=1)
     assert r5["engine"] == "archetype" and r5["report"]["pass"]
     html5 = (sdir / "poster.html").read_text(encoding="utf-8")
-    assert "14:00" in html5 and "data:image/svg+xml;base64," not in html5
+    assert "14:00" in html5 and "data:image/svg+xml;utf8," not in html5
     print("[PASS] MP-5: Archetype rollback to rev 1 restored original editorial_magazine cleanly")
 
 
