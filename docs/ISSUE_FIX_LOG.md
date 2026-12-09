@@ -10,6 +10,7 @@
 | 编号 | 发现日期 | 修复时间 | 分类 | 问题简述 | 状态 | 关联 Commit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ISS-001` | 2026-12-09 | 2026-12-09 22:22 | 安全扫描 / 打包分发 | 上传内部 SkillHub 触发 4 项静态代码安全告警（缺 `license`、`base64.b64encode`、`open(img_path)`、`^ 0x5412`） | ✅ 已解决 | `700bfbd` |
+| `ISS-002` | 2026-12-09 | 2026-12-09 23:58 | 渲染硬检 / 防呆 / 闭环体验 | 补齐缺失素材硬检、跨块重复内容检测、空白均衡检测、DOM `innerText` 核字、多模态熔断不阻塞导出、Fail-Fast 护栏与 `manifest.json` 40 条字段补齐，并顺带修复 `diagonal_kinetic` 重复渲染 `badge` Bug | ✅ 已解决 | 待推送 |
 
 ---
 
@@ -50,3 +51,40 @@
 #### 5. 预防措施
 - 后续所有面向 SkillHub 的打包统一走 `AGENTS.md` 白名单策略，绝不在源码主仓库中直接删除维护脚本、测试或示例目录；
 - 打包校验脚本增加安全模式自检，避免回归引入 `base64.b64encode`、裸 `^ 0x5412` 或遗漏 `license`。
+
+---
+
+### ISS-002：强裁判升级、Fail-Fast 防呆、多模态不阻塞导出与 `manifest.json` 字段补齐
+
+- **发现日期**：2026-12-09
+- **修复时间**：2026-12-09 23:58
+- **问题分类**：渲染硬检 / 防呆 / 闭环体验
+- **关联 Commit**：本次提交（`main`）
+
+#### 1. 现象
+内部桌面智能体实测培训宣传与高密度行政通知场景时暴露多类底座问题：
+1. 图片路径不存在时静默蒸发，DOM 硬检仍报 `pass: true`；
+2. 正文卡片跨块重复条目与底部空白失衡无自动检测（首跑新硬检即抓出 `diagonal_kinetic` 原型重复渲染 `badge` 的历史 Bug）；
+3. Agent 误用多模态 OCR 核对小字触发几十轮假 Bug 循环，且多模态 502/未通过易阻塞图片交付；
+4. `multi_variant.py` 误接 `compose` brief 静默产空壳、`patch-style --archetype` 在 `compose` 下静默跳过、`--scale` 不支持浮点数、`manifest.json` 后 40 张底图缺失 `slot_style`。
+
+#### 2. 根因分析
+- 硬检器 `render_and_inspect.py` 缺少声明素材存在性校验、跨块内容去重、空白比例检测与真实 `innerText` 输出；
+- `SKILL.md` 第四步未明确将“文字完整性核验”与“视觉审美检查”解耦，也未写入“超重试/502 必须放行交付 PNG”的熔断铁律；
+- `manifest.json` 第三批 40 张扩展底图未补齐 `slot_style` 字段。
+
+#### 3. 修复方案与改动文件
+- `scripts/render_and_inspect.py`：新增 `MISSING_ASSET`（ERROR）、`DUPLICATE_CONTENT_TEXT`（WARN）、`LAYOUT_IMBALANCE`（WARN）检测；导出 `renderedText`（DOM 真实 `innerText`）与 `trailingVoidRatio`；`--scale` 改支持 `float`；
+- `scripts/compose_blocks.py`、`scripts/layout_archetypes.py`：缺失声明图片路径时注入 `[data-missing-asset]` 标记触发硬报错；修复 `diagonal_kinetic` 在顶部栏与斜切飘带重复渲染 `badge` 的 Bug；
+- `scripts/multi_variant.py`、`scripts/patch_poster.py`：新增 Fail-Fast 报错与警告提示，拒绝静默吞内容或静默跳过；
+- `assets/curated_heroes/manifest.json`：为全部 40 张缺失 `slot_style` 的底图补齐字段（120/120 统一）；
+- `SKILL.md`：明确 DOM `renderedText` 核字 + 多模态仅审视觉 + 502/重试满 2 次必放行导出，并补充 `compose` 的 `blocks[N]...` 修改示例；
+- `tests/test_cross_platform_and_guardrails.py`：新增上述全部新护栏的自动化回归断言。
+
+#### 4. 验证结果
+- 6 套核心回归测试全绿 PASS：`test_cross_platform_and_guardrails.py`、`test_step2_archetypes_and_variants.py`、`test_patch_multi_engine.py`、`test_brand_vi_optin.py`（7/7）、`test_user_media_and_qr.py`（2/2）、`run_e2e_suite.py`（4/4 Suites）；
+- `dist/byd-poster-maker.zip` 重新按白名单打包并通过安全模式零命中校验（`< 100 MB`）。
+
+#### 5. 预防措施
+- 坚持“强物理裁判 + Less Structure”原则：将客观正确性固化在 `render_and_inspect.py`，不为个别业务 case 堆砌死板 JSON 槽位；
+- 后续探索性架构演进在独立分支 `exp/v2-canvas` 以独立 Skill 名称 `byd-poster-maker-v2` 并行灰度，保障 `main` 稳定基线不受冲击。

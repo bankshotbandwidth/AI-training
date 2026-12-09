@@ -187,6 +187,77 @@ DOM_INSPECTOR_JS = """
     }
   }
 
+  // 7. Missing declared asset check (prevents silent image evaporation)
+  document.querySelectorAll('[data-missing-asset]').forEach((el) => {
+    const missingPath = el.getAttribute('data-missing-asset') || '';
+    const slot = el.getAttribute('data-slot') || 'asset';
+    issues.push({
+      type: 'MISSING_ASSET',
+      severity: 'ERROR',
+      target: slot,
+      text: missingPath.slice(-48),
+      detail: `Declared asset path does not exist on disk: "${missingPath}"`
+    });
+  });
+
+  // 8. Cross-block duplicate content check (catches repeated info items across cards/sections)
+  const seenBlocks = new Map();
+  const contentCandidates = Array.from(canvas.querySelectorAll('h1, h2, h3, h4, p, li, div, span')).filter((el) => {
+    if (el.hasAttribute('data-slot')) return false;
+    if (el.querySelector('h1, h2, h3, h4, p, li, div, section, article')) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 10 && r.height > 10;
+  });
+  contentCandidates.forEach((el) => {
+    const raw = (el.innerText || '').trim();
+    const norm = raw.replace(/[\\s·•/\\\\|×xX\\-—_:：,，。！!？?]+/g, '').toLowerCase();
+    if (norm.length < 10) return;
+    if (seenBlocks.has(norm)) {
+      const prev = seenBlocks.get(norm);
+      if (prev.count === 1) {
+        issues.push({
+          type: 'DUPLICATE_CONTENT_TEXT',
+          severity: 'WARN',
+          target: el.tagName + (el.className ? '.' + String(el.className).trim().split(/\\s+/)[0] : ''),
+          text: raw.slice(0, 32),
+          detail: `Duplicate content text detected across blocks: "${raw.slice(0, 40)}"`
+        });
+      }
+      prev.count += 1;
+    } else {
+      seenBlocks.set(norm, { raw, count: 1 });
+    }
+  });
+
+  // 9. Layout balance check (trailing dead bottom void on portrait canvases)
+  let trailingVoidRatio = 0;
+  if (canvasRect.height > canvasRect.width && canvasRect.height >= 1200) {
+    let maxVisibleBottom = canvasRect.top;
+    canvas.querySelectorAll('section, header, footer, main, article, h1, h2, p, img, svg').forEach((el) => {
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return;
+      if (style.position === 'absolute' && el.tagName === 'IMG' && el.getBoundingClientRect().height >= canvasRect.height * 0.85) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 12 && r.height > 12 && r.bottom <= canvasRect.bottom + 4) {
+        if (r.bottom > maxVisibleBottom) maxVisibleBottom = r.bottom;
+      }
+    });
+    const trailingVoidPx = Math.max(0, canvasRect.bottom - maxVisibleBottom);
+    trailingVoidRatio = +(trailingVoidPx / canvasRect.height).toFixed(3);
+    if (trailingVoidRatio > 0.28) {
+      issues.push({
+        type: 'LAYOUT_IMBALANCE',
+        severity: 'WARN',
+        target: '.poster-canvas',
+        text: `trailingVoid=${Math.round(trailingVoidPx)}px (${Math.round(trailingVoidRatio * 100)}%)`,
+        detail: `Bottom trailing whitespace is ${Math.round(trailingVoidRatio * 100)}% of canvas height (>28%); adjust vertical balance`
+      });
+    }
+  }
+
+  const renderedText = (canvas.innerText || '').replace(/[ \\t]+\\n/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
   const errorCount = issues.filter(i => i.severity === 'ERROR').length;
   const warnCount = issues.filter(i => i.severity === 'WARN').length;
 
@@ -194,6 +265,8 @@ DOM_INSPECTOR_JS = """
     canvasWidth: Math.round(canvasRect.width),
     canvasHeight: Math.round(canvasRect.height),
     scrollHeight: canvas.scrollHeight,
+    trailingVoidRatio,
+    renderedText,
     issueCount: issues.length,
     errorCount,
     warnCount,
@@ -233,7 +306,7 @@ ASPECT_PRESETS = {
 def render_poster(
     html_path: Path,
     out_png: Path,
-    scale: int = 2,
+    scale: float = 2,
     auto_long: bool = False,
     aspect: str | None = None,
 ) -> dict:
@@ -312,7 +385,7 @@ def main():
     parser = argparse.ArgumentParser(description="Offline Poster Renderer & 5D DOM Inspector")
     parser.add_argument("html", type=Path, help="Input self-contained HTML file")
     parser.add_argument("output", type=Path, help="Output PNG file path")
-    parser.add_argument("--scale", type=int, default=2, help="Device scale factor (default: 2)")
+    parser.add_argument("--scale", type=float, default=2, help="Device scale factor (default: 2)")
     parser.add_argument("--auto-long", action="store_true", help="Auto-expand canvas height on vertical overflow")
     parser.add_argument("--aspect", choices=list(ASPECT_PRESETS.keys()), default=None, help="Optional aspect ratio preset")
     args = parser.parse_args()

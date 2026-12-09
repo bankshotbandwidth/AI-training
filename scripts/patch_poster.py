@@ -128,8 +128,14 @@ def patch_style(
     state = json.loads((session_dir / "poster_state.json").read_text(encoding="utf-8"))
     eng = _detect_engine(state)
 
-    if archetype and eng == "archetype":
-        state["archetype"] = archetype
+    warnings: list[str] = []
+    if archetype:
+        if eng == "archetype":
+            state["archetype"] = archetype
+        else:
+            msg = f"--archetype is only supported when engine='archetype' (current engine is '{eng}'); ignored."
+            warnings.append(msg)
+            print(f"[WARN] {msg}", file=sys.stderr)
 
     if eng == "template":
         va = state.setdefault("visual_assets", {})
@@ -163,7 +169,10 @@ def patch_style(
             state["use_brand_logo"] = bool(brand_logo)
     if tokens:
         tt.update({k: v for k, v in tokens.items() if v})
-    return render_session(session_dir, state, scale=scale)
+    res = render_session(session_dir, state, scale=scale)
+    if warnings:
+        res["warnings"] = warnings
+    return res
 
 
 def patch_qr(

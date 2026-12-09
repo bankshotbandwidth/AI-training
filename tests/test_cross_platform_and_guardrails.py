@@ -122,9 +122,65 @@ def test_cross_platform_picker_and_html_fallback():
         multi_variant._load_cjk_pil_font = orig_loader
 
 
+def test_verifier_upgrades_and_failfast():
+    # 1. manifest.json: all 120 heroes have slot_style
+    mf = json.loads((ROOT / "assets" / "curated_heroes" / "manifest.json").read_text(encoding="utf-8"))
+    missing = [h.get("id") for h in mf["heroes"] if "slot_style" not in h]
+    assert not missing, f"Heroes missing slot_style: {missing}"
+    print(f"[PASS] manifest.json schema complete: {len(mf['heroes'])}/120 heroes have slot_style")
+
+    # 2. MISSING_ASSET caught on non-existent hero_path (archetype & compose) + float scale + renderedText
+    bad_arch = {
+        "archetype": "editorial_magazine",
+        "title": "缺失图片硬检测试",
+        "hero_path": str(OUT / "does_not_exist_12345.jpg"),
+        "items": [{"title": "测试条目一", "desc": "验证缺失图片必须报错"}],
+    }
+    h_bad = OUT / "missing_asset_arch.html"
+    h_bad.write_text(render_archetype_to_html(bad_arch), encoding="utf-8")
+    r_bad = render_poster(h_bad, OUT / "missing_asset_arch.png", scale=1.5)
+    types_bad = [i["type"] for i in r_bad["issues"]]
+    assert not r_bad["pass"] and "MISSING_ASSET" in types_bad, f"Expected MISSING_ASSET, got {r_bad}"
+    assert "缺失图片硬检测试" in r_bad.get("renderedText", ""), "renderedText missing title!"
+    print("[PASS] MISSING_ASSET + float scale=1.5 + renderedText verified")
+
+    # 3. DUPLICATE_CONTENT_TEXT caught on repeated content across blocks
+    dup_spec = {
+        "engine": "compose",
+        "aspect_ratio": "9:16",
+        "title": "跨块重复内容硬检测试",
+        "blocks": [
+            {"type": "hero", "title": "跨块重复内容硬检测试", "subtitle": "验证正文重复条目告警"},
+            {
+                "type": "timeline",
+                "title": "活动议程",
+                "items": [
+                    {"time": "09:00", "title": "主题分享：企业级智能体落地最佳实践与复盘", "desc": "详细介绍架构演进"},
+                    {"time": "10:00", "title": "主题分享：企业级智能体落地最佳实践与复盘", "desc": "另一段说明"},
+                ],
+            },
+            {"type": "footer", "title": "活动说明", "lines": ["地点：六角大楼 A 栋报告厅"]},
+        ],
+    }
+    h_dup = OUT / "dup_content.html"
+    h_dup.write_text(compose_blocks_to_html(dup_spec), encoding="utf-8")
+    r_dup = render_poster(h_dup, OUT / "dup_content.png", scale=1)
+    assert any(i["type"] == "DUPLICATE_CONTENT_TEXT" for i in r_dup["issues"]), f"Expected DUPLICATE_CONTENT_TEXT, got {r_dup['issues']}"
+    print("[PASS] DUPLICATE_CONTENT_TEXT caught repeated info item")
+
+    # 4. multi_variant rejects compose-style brief
+    try:
+        multi_variant.generate_three_variants(dup_spec, OUT / "should_fail_mv", hero_rows=2, scale=1)
+        raise AssertionError("Expected ValueError for compose brief in multi_variant")
+    except ValueError as exc:
+        assert "compose" in str(exc).lower()
+    print("[PASS] multi_variant fail-fast rejected compose-style brief")
+
+
 if __name__ == "__main__":
     test_brief_examples()
     test_legacy_field_compat()
     test_duplicate_header_detection()
     test_cross_platform_picker_and_html_fallback()
+    test_verifier_upgrades_and_failfast()
     print("\nALL GUARDRAIL & CROSS-PLATFORM TESTS PASSED!")

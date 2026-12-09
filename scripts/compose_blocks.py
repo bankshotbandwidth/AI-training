@@ -278,9 +278,11 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
         return f'<section style="position:relative;z-index:5;background:{surf};border:1px solid {bd};border-radius:18px;padding:24px 28px;">{hd}<svg width="100%" viewBox="0 0 860 {svg_h}" xmlns="http://www.w3.org/2000/svg">{"".join(svg_rows)}</svg></section>'
 
     if btype == "framed_cutout":
-        hpath = blk.get("hero_path") or ""
-        if not hpath or not Path(hpath).exists():
+        hpath = str(blk.get("hero_path") or "").strip()
+        if not hpath:
             return ""
+        if not Path(hpath).exists():
+            return f'<div data-missing-asset="{esc(hpath)}" data-slot="framed_cutout" style="display:none;"></div>'
         h_px = int(blk.get("height", 380))
         badge_l = esc(blk.get("left_badge", ""))
         badge_r = esc(blk.get("right_badge", ""))
@@ -301,9 +303,14 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
 
     if btype == "media_gallery":
         items = blk.get("items") or []
+        missing_markers = "".join(
+            f'<div data-missing-asset="{esc(str(it.get("image_path")))}" data-slot="media_gallery" style="display:none;"></div>'
+            for it in items
+            if it.get("image_path") and not Path(it["image_path"]).exists()
+        )
         valid = [it for it in items if it.get("image_path") and Path(it["image_path"]).exists()]
         if not valid:
-            return ""
+            return missing_markers
         hd_text = blk.get("title") or blk.get("heading") or ""
         hd = f'<div style="font-size:22px;font-weight:900;color:{ink};margin-bottom:14px;">{esc(hd_text)}</div>' if hd_text else ""
         fit_default = "cover" if str(blk.get("fit", "contain")).lower() == "cover" else "contain"
@@ -322,7 +329,7 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
                 f'{f"""<p style="font-size:18px;line-height:1.58;color:{muted};">{esc(it.get("desc",""))}</p>""" if it.get("desc") else ""}'
                 f'</div></div>'
             )
-            return f'<section style="position:relative;z-index:5;">{hd}{inner}</section>'
+            return f'<section style="position:relative;z-index:5;">{hd}{inner}{missing_markers}</section>'
         cols = 2 if len(valid) in (2, 4) else 3
         box_h = 220 if cols == 2 else 186
         cards = []
@@ -340,7 +347,7 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
                 f'{f"""<div style="padding:0 4px 2px;"><div style="font-size:18.5px;font-weight:800;color:{ink};text-align:center;">{cap}</div>{f"""<div style="font-size:15px;color:{muted};text-align:center;margin-top:2px;">{desc}</div>""" if desc else ""}</div>""" if (cap or desc) else ""}'
                 f'</div>'
             )
-        return f'<section style="position:relative;z-index:5;">{hd}<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:16px;">{"".join(cards)}</div></section>'
+        return f'<section style="position:relative;z-index:5;">{hd}<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:16px;">{"".join(cards)}</div>{missing_markers}</section>'
 
     if btype == "footer":
         ft_t = esc(blk.get("title", ""))

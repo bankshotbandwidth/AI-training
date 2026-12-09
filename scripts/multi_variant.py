@@ -190,6 +190,11 @@ def generate_three_variants(
     hero_rows: int = 0,
     scale: int = 2,
 ) -> dict:
+    if brief.get("blocks") and not brief.get("items") and not brief.get("list_items"):
+        raise ValueError(
+            "multi_variant.py only supports archetype briefs (top-level 'items' <= 4). "
+            "Detected compose-style 'blocks'; use patch_poster.py init directly with engine='compose'."
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     sc_id = brief.get("scenario_id") or brief.get("scenario") or ""
 

@@ -403,7 +403,7 @@ def _render_diagonal_kinetic(brief: dict) -> str:
       <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.28) 0%,rgba(0,0,0,0.05) 55%,rgba(0,0,0,0.22) 100%);"></div>
     </div>
     <div style="position:relative;z-index:10;padding:48px 58px;">
-      {_masthead_inline(brief, "#FFFFFF", "#FFFFFF", "rgba(255,255,255,0.45)")}
+      {_masthead_inline({**brief, "badge": ""}, "#FFFFFF", "#FFFFFF", "rgba(255,255,255,0.45)")}
     </div>
     <div style="position:absolute;right:54px;bottom:34px;z-index:12;background:{pal['accent']};color:#FFFFFF;padding:12px 28px;border-radius:8px;transform:rotate(-3.5deg);font-family:var(--font-numeric);font-size:28px;font-weight:900;letter-spacing:0.14em;box-shadow:0 12px 28px rgba(0,0,0,0.18);">
       {esc(brief.get("badge") or brief.get("mega_stat") or "JOIN NOW")}
@@ -497,7 +497,12 @@ def render_archetype_to_html(brief: dict, archetype: str | None = None) -> str:
     norm = _normalize_brief(brief)
     arch = archetype or norm.get("archetype") or "full_bleed_overlay"
     fn = RENDERERS.get(arch, _render_full_bleed_overlay)
-    return fn(norm)
+    html_out = fn(norm)
+    hp = str(norm.get("hero_path") or "").strip()
+    if hp and not Path(hp).exists():
+        marker = f'<div data-missing-asset="{esc(hp)}" data-slot="hero_path" style="display:none;"></div>'
+        html_out = html_out.replace("</body>", f"{marker}</body>", 1)
+    return html_out
 
 
 def main():

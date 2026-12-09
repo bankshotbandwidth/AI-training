@@ -73,24 +73,26 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 
 ---
 
-### 第三步：纯内网离屏渲染与 6 维 DOM/寡字/防重硬检（必跑）
-`patch_poster.py init` 会自动调用 `scripts/render_and_inspect.py` 完成本机 Edge/Chrome/Chromium 离屏 `@2x` 渲染与 6 维硬检（如需单独重跑：`python3 scripts/render_and_inspect.py workspace/<session_id>/poster.html workspace/<session_id>/poster_v1.png --scale 2 --auto-long`）。
+### 第三步：纯内网离屏渲染与 DOM 强硬检（必跑）
+`patch_poster.py init` 会自动调用 `scripts/render_and_inspect.py` 完成本机 Edge/Chrome/Chromium 离屏 `@2x` 渲染与 DOM 硬检（如需单独重跑：`python3 scripts/render_and_inspect.py workspace/<session_id>/poster.html workspace/<session_id>/poster_v1.png --scale 2 --auto-long`）。
 解析返回的 JSON 报告：
+- **文案完整性核验（零 OCR 误差）**：直接核对报告中的 `renderedText`（页面真实 `innerText`）是否包含全部关键事实与无未替换占位符，**严禁用多模态工具充当 OCR 反复读小字**；
 - 若 `externalUrlsBlocked` 非空 → 立即删除外网链接；
-- 若出现 `BROKEN_IMAGE`、`TEXT_COLLISION`、`OUT_OF_BOUNDS_HORIZONTAL`、`CANVAS_VERTICAL_OVERFLOW` → 立即精准修复对应配置/DOM 并重跑；
-- 若出现 `DUPLICATE_HEADER_TEXT`（`brand_mark` / `org_name` / `kicker` 之间出现重复机构名或文字重叠）→ 立即去重（保留 `org_name` 中文署名，将 `kicker` 改为全大写英文短标或留空）后重跑；
-- 若出现 `CHINESE_ORPHAN_WRAP`（中文标题末行单字寡行折行）→ 精简 1~2 字或微调断行消除寡字后重跑。
+- 若出现 `MISSING_ASSET`（声明的图片路径不存在）、`BROKEN_IMAGE`、`TEXT_COLLISION`、`OUT_OF_BOUNDS_HORIZONTAL`、`CANVAS_VERTICAL_OVERFLOW` → 立即精准修复对应路径/配置并重跑；
+- 若出现 `DUPLICATE_HEADER_TEXT` 或 `DUPLICATE_CONTENT_TEXT`（抬头或正文跨块出现重复信息条目）→ 立即去重后重跑；
+- 若出现 `CHINESE_ORPHAN_WRAP`（中文标题末行单字寡行）或 `LAYOUT_IMBALANCE`（底部大块空白失衡）→ 精简 1~2 字或调整区块留白后重跑。
 
 ---
 
-### 第四步：多模态视觉终检（调用 `multimodal_understanding`，`Max Retry <= 2`）
-DOM 硬检全绿后，调用 `multimodal_understanding` 审视 `workspace/<session_id>/poster_vN.png`，核查 4 项红线（纯改 2 个字的 `patch-text` 且 DOM 硬检全绿时可跳过以实现秒出；若当前未启用 `multimodal_understanding`，则以第三步 5 维 DOM 硬检结果为准直接交付）：
+### 第四步：多模态视觉终检（调用 `multimodal_understanding`，`Max Retry <= 2`，严禁阻塞导出）
+DOM 硬检全绿后，调用 `multimodal_understanding` 审视 `workspace/<session_id>/poster_vN.png`，**只核查视觉层面 3 项**（纯改少量文字且 DOM 硬检全绿时可跳过以实现秒出）：
 1. **对比度可读性**：是否存在浅底浅字、深底暗字或底图花哨遮挡正文；
-2. **排版均衡与零死白**：是否有单字掉行、文字挤压碰撞或底部异常大片留白；
-3. **文案完整性**：是否有未替换占位符、截断丢条目或畸形假 Logo；
-4. **底图质量熔断**：若底图存在明显畸变伪影，立即更换 120 图离线池中另一张底图重出。
+2. **排版均衡与裁切**：视觉重心是否均衡、主体/人像是否被异常裁切；
+3. **底图质量熔断**：若底图存在明显畸变伪影，更换 120 图离线池中另一张底图重出。
 
-终检通过后，在聊天框**直接使用 Markdown 图片语法**展示最终高清成品图：
+> **⚠️ 严禁阻塞图片导出（熔断放行铁律）**：若 `multimodal_understanding` 未启用、报错（如 502/超时）、或视觉优化重试已达 `2` 次上限仍未完全通过，**必须立即放行交付当前最佳 PNG**（附一句简要风险说明即可），**严禁陷入死循环或拒绝向用户输出成品图**。
+
+终检通过（或触发熔断放行）后，在聊天框**直接使用 Markdown 图片语法**展示最终高清成品图：
 ```markdown
 ![成品海报](<绝对路径>/workspace/<session_id>/poster_vN.png)
 ```
@@ -101,7 +103,7 @@ DOM 硬检全绿后，调用 `multimodal_understanding` 审视 `workspace/<sessi
 ### 第五步：三引擎统一无损增量微调（Patch Engine）
 用户对已交付海报提出修改时，严禁重写整个项目，直接调用 `scripts/patch_poster.py`（自动识别当前会话的 `archetype` / `compose` / `template` 引擎，原版式锁底图秒级重出）：
 - **改文案/改时间/改议程**：
-  `python scripts/patch_poster.py patch-text workspace/<session_id> --set title="新标题" --set items[0].time="15:00"`
+  `python3 scripts/patch_poster.py patch-text workspace/<session_id> --set title="新标题" --set items[0].time="15:00"`（`compose` 引擎改积木内字段时使用 `blocks[N].items[0].time="15:00"`）
 - **一键切换 6 大构图原型（锁文案锁底图）**：
   `python scripts/patch_poster.py patch-style workspace/<session_id> --archetype editorial_magazine`
 - **改配色 / 套用比亚迪及 7 大子品牌官方 VI 与高清矢量 Logo（Opt-In）**：
