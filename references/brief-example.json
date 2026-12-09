@@ -1,0 +1,95 @@
+{
+  "_comment": "比亚迪办公海报 Skill 标准输入样例。使用时二选一：常规 9:16 且条目<=4 条用 archetype_example（复制到 poster_state.json 或 brief.json，去掉外层包装键即可）；多画幅/条目>4/含附图图表用 compose_example。",
+  "archetype_example": {
+    "engine": "archetype",
+    "scenario_id": "08_event_recruitment",
+    "archetype": "full_bleed_overlay",
+    "hero_path": "assets/curated_heroes/08_event_recruitment/hero_11.jpg",
+    "brand_mark": "BYD",
+    "org_name": "深圳比亚迪工会",
+    "badge": "2026 招募",
+    "kicker": "SPRING RUNNING CLUB // SHENZHEN",
+    "title": "春日环湖健康跑",
+    "subtitle": "5 月 16 日坪山燕子湖开跑，完赛即领定制纪念奖牌与运动大礼包",
+    "mega_stat": "5KM",
+    "mega_label": "SPRING RUN // 2026",
+    "items": [
+      {
+        "time": "08:30",
+        "title": "活力集结热身",
+        "desc": "专业教练带领拉伸，领取号码布与补给包"
+      },
+      {
+        "time": "09:00",
+        "title": "环湖 5KM 乐跑",
+        "desc": "沿湖绿道不计时畅跑，打卡 3 处春日补给站"
+      },
+      {
+        "time": "10:30",
+        "title": "完赛颁牌抽奖",
+        "desc": "全员领取纪念奖牌，现场抽取运动耳机等好礼"
+      }
+    ],
+    "footer_title": "5 月 10 日 18:00 截止报名",
+    "footer_lines": [
+      "报名入口：企微工作台 → 工会活动 → 春日健康跑",
+      "咨询联系：工会文体组（内线 88012）"
+    ],
+    "qrcode": {
+      "enabled": false,
+      "value": "",
+      "image_path": "",
+      "caption": "扫码报名"
+    },
+    "use_brand_logo": false,
+    "use_brand_palette": false,
+    "brand_id": ""
+  },
+  "compose_example": {
+    "engine": "compose",
+    "aspect_ratio": "9:16",
+    "auto_long": true,
+    "theme": "byd_swiss_red",
+    "hero_path": "assets/curated_heroes/01_external_recruitment/hero_11.jpg",
+    "auto_palette": true,
+    "blocks": [
+      {
+        "type": "masthead",
+        "brand_mark": "BYD",
+        "org_name": "工程研究院",
+        "badge": "社招热招"
+      },
+      {
+        "type": "hero",
+        "kicker": "TALENT RECRUITMENT // 2026",
+        "title": "智驾与底盘专家热招",
+        "subtitle": "深圳 / 西安 / 上海多地开放，6 大核心研发方向虚位以待",
+        "svg_type": "none"
+      },
+      {
+        "type": "timeline",
+        "section_title": "开放岗位清单",
+        "items": [
+          { "time": "深圳", "title": "规控算法专家", "meta": "负责端到端决策规划架构落地" },
+          { "time": "深圳", "title": "感知融合高级工程师", "meta": "BEV / Occupancy 多传感器感知优化" },
+          { "time": "上海", "title": "线控底盘系统架构师", "meta": "整车动力学控制与冗余安全设计" },
+          { "time": "西安", "title": "嵌入式底层开发工程师", "meta": "车规级 MCU/SoC 驱动与实时系统调优" },
+          { "time": "深圳", "title": "仿真平台研发工程师", "meta": "高保真闭环仿真与场景库建设" }
+        ]
+      },
+      {
+        "type": "footer",
+        "title": "欢迎内推或官网直投",
+        "lines": [
+          "投递邮箱：recruit@example.com（注明应聘岗位+城市）"
+        ],
+        "qrcode": {
+          "enabled": false,
+          "value": "",
+          "image_path": "",
+          "caption": "扫码投递"
+        }
+      }
+    ]
+  }
+}

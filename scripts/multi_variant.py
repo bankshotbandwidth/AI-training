@@ -12,6 +12,7 @@ Given a single poster brief JSON:
 """
 import argparse
 import copy
+import html as html_lib
 import json
 import re
 import sys
@@ -19,10 +20,101 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from font_loader import get_local_font_css
 from layout_archetypes import render_archetype_to_html, ARCHETYPES
 from render_and_inspect import render_poster
 
 CURATED_DIR = Path(__file__).resolve().parents[1] / "assets" / "curated_heroes"
+FONTS_DIR = Path(__file__).resolve().parents[1] / "assets" / "fonts"
+
+CJK_FONT_CANDIDATES_BOLD = [
+    r"C:\Windows\Fonts\msyhbd.ttc",
+    r"C:\Windows\Fonts\simhei.ttf",
+    "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/STHeiti Medium.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+]
+
+CJK_FONT_CANDIDATES_REGULAR = [
+    r"C:\Windows\Fonts\msyh.ttc",
+    r"C:\Windows\Fonts\msyhbd.ttc",
+    r"C:\Windows\Fonts\simhei.ttf",
+    "/System/Library/Fonts/PingFang.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+]
+
+
+def _load_cjk_pil_font(size: int, bold: bool = False):
+    candidates = list(CJK_FONT_CANDIDATES_BOLD if bold else CJK_FONT_CANDIDATES_REGULAR)
+    if FONTS_DIR.exists():
+        for ext in ("*.ttf", "*.otf", "*.ttc"):
+            for fp in sorted(FONTS_DIR.glob(ext)):
+                if "barlow" not in fp.name.lower():
+                    candidates.append(str(fp))
+    for fp in candidates:
+        if Path(fp).exists():
+            try:
+                return ImageFont.truetype(fp, size)
+            except Exception:
+                continue
+    return None
+
+
+def _render_picker_via_html(
+    variants: list[dict],
+    picker_path: Path,
+    title_txt: str,
+    sub_txt: str,
+    cols: int,
+    tw: int,
+    th: int,
+    pad: int,
+    gap: int,
+    hdr: int,
+    lbl_h: int,
+    W: int,
+    H: int,
+) -> None:
+    """Cross-platform HTML/Playwright fallback when no OS CJK TTF/TTC is available for Pillow."""
+    cards = []
+    for i, v in enumerate(variants):
+        ht = f"（底图 {v['hero_tag']}）" if v["hero_tag"] else ""
+        badge_txt = html_lib.escape(f"方案 {v['index']} · {v['label']}{ht}")
+        uri = Path(v["png_path"]).resolve().as_uri()
+        color = "#D61F2C" if i == 0 else "#1E293B"
+        cards.append(
+            f'<div style="width:{tw}px;display:flex;flex-direction:column;">'
+            f'<img src="{uri}" style="width:{tw}px;height:{th}px;object-fit:cover;display:block;border-radius:4px;box-shadow:0 4px 12px rgba(15,23,42,0.08);">'
+            f'<div style="height:{lbl_h}px;line-height:{lbl_h}px;font-size:19px;font-weight:800;color:{color};padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{badge_txt}</div>'
+            f'</div>'
+        )
+    picker_html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<style>{get_local_font_css()}
+* {{ box-sizing:border-box; margin:0; padding:0; }}
+body {{ width:{W}px; background:#F4F6F9; font-family:var(--font-sans); -webkit-font-smoothing:antialiased; }}
+.poster-canvas {{ width:{W}px; height:{H}px; background:#F4F6F9; padding:{pad}px; display:flex; flex-direction:column; }}
+</style></head><body><div class="poster-canvas">
+  <div style="height:{hdr - pad}px;margin-bottom:6px;">
+    <div style="font-size:26px;font-weight:900;color:#111315;line-height:1.25;">{html_lib.escape(title_txt)}</div>
+    <div style="font-size:16px;font-weight:500;color:#525C6C;margin-top:6px;">{html_lib.escape(sub_txt)}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat({min(cols, len(variants))},{tw}px);gap:{gap}px;">
+    {"".join(cards)}
+  </div>
+</div></body></html>"""
+    html_path = picker_path.with_suffix(".html")
+    html_path.write_text(picker_html, encoding="utf-8")
+    render_poster(html_path, picker_path, scale=1, auto_long=False)
 
 SCENARIO_DEFAULT_TRIOS = {
     "01_external_recruitment": ["full_bleed_overlay", "editorial_magazine", "mega_number"],
@@ -151,32 +243,33 @@ def generate_three_variants(
     pad, gap, hdr, lbl_h = 28, 22, 86, 44
     W = pad * 2 + tw * min(cols, len(variants)) + gap * max(0, min(cols, len(variants)) - 1)
     H = hdr + rows * (th + lbl_h) + gap * max(0, rows - 1) + pad
-    canvas = Image.new("RGB", (W, H), (244, 246, 249))
-    draw = ImageDraw.Draw(canvas)
-    try:
-        fh = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 26)
-        fs = ImageFont.truetype(r"C:\Windows\Fonts\msyh.ttc", 16)
-        fl = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 19)
-    except Exception:
-        fh = fs = fl = ImageFont.load_default()
-
     title_txt = f"{len(variants)} 套构图方案速览（回复 1~{len(variants)} 选用，或指定『方案 X + 底图 #Y』自由混搭）"
-    sub_txt = "想看更多背景？回复『看底图』查看本场景全部 10 款离线底图" + ("；回复『看全部6版式』展开全量构图" if len(variants) == 3 else "")
-    draw.text((pad, 18), title_txt, fill=(17, 19, 21), font=fh)
-    draw.text((pad, 54), sub_txt, fill=(82, 92, 108), font=fs)
-
-    for i, v in enumerate(variants):
-        r, c = divmod(i, cols)
-        x = pad + c * (tw + gap)
-        y = hdr + r * (th + lbl_h + gap)
-        img = Image.open(v["png_path"]).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
-        canvas.paste(img, (x, y))
-        ht = f"（底图 {v['hero_tag']}）" if v["hero_tag"] else ""
-        badge_txt = f"方案 {v['index']} · {v['label']}{ht}"
-        draw.text((x + 4, y + th + 10), badge_txt, fill=(214, 31, 44) if i == 0 else (30, 41, 59), font=fl)
-
+    sub_txt = "想看更多背景？回复『看底图』查看本场景全部 15 款离线底图" + ("；回复『看全部6版式』展开全量构图" if len(variants) == 3 else "")
     picker_path = out_dir / "variants_picker.png"
-    canvas.save(picker_path, optimize=True)
+
+    fh = _load_cjk_pil_font(26, bold=True)
+    fs = _load_cjk_pil_font(16, bold=False)
+    fl = _load_cjk_pil_font(19, bold=True)
+
+    if fh and fs and fl:
+        canvas = Image.new("RGB", (W, H), (244, 246, 249))
+        draw = ImageDraw.Draw(canvas)
+        draw.text((pad, 18), title_txt, fill=(17, 19, 21), font=fh)
+        draw.text((pad, 54), sub_txt, fill=(82, 92, 108), font=fs)
+
+        for i, v in enumerate(variants):
+            r, c = divmod(i, cols)
+            x = pad + c * (tw + gap)
+            y = hdr + r * (th + lbl_h + gap)
+            img = Image.open(v["png_path"]).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
+            canvas.paste(img, (x, y))
+            ht = f"（底图 {v['hero_tag']}）" if v["hero_tag"] else ""
+            badge_txt = f"方案 {v['index']} · {v['label']}{ht}"
+            draw.text((x + 4, y + th + 10), badge_txt, fill=(214, 31, 44) if i == 0 else (30, 41, 59), font=fl)
+
+        canvas.save(picker_path, optimize=True)
+    else:
+        _render_picker_via_html(variants, picker_path, title_txt, sub_txt, cols, tw, th, pad, gap, hdr, lbl_h, W, H)
 
     summary = {
         "picker_path": str(picker_path),

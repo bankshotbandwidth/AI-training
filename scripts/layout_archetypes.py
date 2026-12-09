@@ -150,11 +150,11 @@ def _masthead_inline(brief: dict, ink: str, accent: str, border: str, dark_bg: b
         text_size_px=32,
     )
     if bm_html:
-        left.append(bm_html)
+        left.append(f'<span data-slot="brand_mark" style="display:inline-flex;align-items:center;">{bm_html}</span>')
     if bm_html and org:
         left.append(f'<span style="width:1.5px;height:20px;background:{border};"></span>')
     if org:
-        left.append(f'<span style="font-size:19px;font-weight:700;color:{ink};letter-spacing:0.04em;">{org}</span>')
+        left.append(f'<span data-slot="org_name" style="font-size:19px;font-weight:700;color:{ink};letter-spacing:0.04em;">{org}</span>')
     right = (
         f'<span style="border:1.5px solid {accent};color:{accent};font-family:var(--font-mono);font-size:14px;font-weight:800;padding:6px 14px;border-radius:999px;letter-spacing:0.12em;">{badge}</span>'
         if badge else ""
@@ -199,7 +199,7 @@ def _render_full_bleed_overlay(brief: dict) -> str:
 
     hero_block = f"""
     <section style="position:relative;z-index:10;padding:12px 0;">
-      {f'<div style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.28em;color:{accent};margin-bottom:16px;text-transform:uppercase;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
+      {f'<div data-slot="kicker" style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.28em;color:{accent};margin-bottom:16px;text-transform:uppercase;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
       <h1 style="font-family:{h1_font};font-size:{h1_sz}px;font-weight:900;line-height:1.05;letter-spacing:-0.02em;text-wrap:balance;color:{ink};margin-bottom:20px;text-shadow:{'0 4px 28px rgba(0,0,0,0.32)' if is_dark_zone else '0 2px 18px rgba(255,255,255,0.55)'};">{esc(brief.get("title",""))}</h1>
       {f'<p style="font-size:24px;line-height:1.52;color:{muted};max-width:860px;font-weight:500;">{esc(brief.get("subtitle",""))}</p>' if brief.get("subtitle") else ''}
     </section>
@@ -260,7 +260,7 @@ def _render_editorial_magazine(brief: dict) -> str:
   <div class="grain-overlay"></div>
   {_masthead_inline(brief, pal['ink'], pal['accent'], pal['border'])}
   <div style="border-top:3px solid {pal['ink']};border-bottom:1px solid {pal['border']};padding:22px 0 20px;position:relative;z-index:10;flex-shrink:0;">
-    {f'<div style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.28em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
+    {f'<div data-slot="kicker" style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.28em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
     <h1 style="font-family:{h1_font};font-size:{h1_sz}px;font-weight:900;line-height:1.05;letter-spacing:-0.025em;text-wrap:balance;color:{pal['ink']};margin-bottom:14px;">{esc(brief.get("title",""))}</h1>
     {f'<p style="font-size:22px;line-height:1.55;color:{pal["muted"]};">{esc(brief.get("subtitle",""))}</p>' if brief.get("subtitle") else ''}
   </div>
@@ -312,7 +312,7 @@ def _render_vertical_oriental(brief: dict) -> str:
   {_masthead_inline(brief, pal['ink'], pal['accent'], pal['border'])}
   <section style="position:relative;z-index:10;flex:1;display:flex;justify-content:space-between;padding:24px 12px 16px;">
     <div style="max-width:460px;align-self:flex-end;padding-bottom:12px;">
-      {f'<div style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.26em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
+      {f'<div data-slot="kicker" style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.26em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
       <p style="font-family:var(--font-serif);font-size:23px;line-height:1.82;color:{pal['ink']};">{esc(brief.get("subtitle",""))}</p>
     </div>
     <div style="display:flex;flex-direction:row-reverse;align-items:flex-start;gap:26px;padding-top:24px;">
@@ -357,7 +357,7 @@ def _render_mega_number(brief: dict) -> str:
   <div class="grain-overlay"></div>
   {_masthead_inline(brief, pal['ink'], pal['accent'], pal['border'])}
   <section style="position:relative;z-index:10;flex-shrink:0;padding:8px 0 4px;">
-    <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.24em;color:{pal['accent']};margin-bottom:4px;">{mega_lbl}</div>
+    <div data-slot="kicker" style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.24em;color:{pal['accent']};margin-bottom:4px;">{mega_lbl}</div>
     <div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{num_sz}px;font-weight:900;line-height:0.84;letter-spacing:-0.04em;color:{pal['accent']};">{mega_num}</div>
   </section>
   <section style="position:relative;z-index:10;flex-shrink:0;border-top:2.5px solid {pal['ink']};padding-top:20px;">
@@ -411,7 +411,7 @@ def _render_diagonal_kinetic(brief: dict) -> str:
   </div>
   <div style="padding:18px 58px 50px;flex-shrink:0;display:flex;flex-direction:column;gap:26px;position:relative;z-index:10;">
     <div>
-      {f'<div style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.26em;color:{pal["accent"]};margin-bottom:10px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
+      {f'<div data-slot="kicker" style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.26em;color:{pal["accent"]};margin-bottom:10px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
       <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.05;letter-spacing:-0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:14px;">{esc(brief.get("title",""))}</h1>
       <p style="font-size:22px;line-height:1.55;color:{pal['muted']};">{esc(brief.get("subtitle",""))}</p>
     </div>
@@ -451,12 +451,12 @@ def _render_ceremonial_center(brief: dict) -> str:
   <div style="position:absolute;inset:32px;border:1.5px solid {pal['accent']};opacity:0.45;pointer-events:none;z-index:20;"></div>
   <div style="position:absolute;inset:42px;border:1px solid {pal['border']};pointer-events:none;z-index:20;"></div>
   <div style="position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:8px;">
-    {f'<div>{render_brand_mark_html(brief.get("brand_mark",""), accent=pal["accent"], dark_bg=bool(pal.get("dark")), use_brand_logo=bool(brief.get("use_brand_logo", False)), brand_id=brief.get("brand_id"), text_font_css="var(--font-numeric)", text_size_px=32)}</div>' if (brief.get("brand_mark") or brief.get("use_brand_logo")) else ''}
-    <div style="font-size:18px;font-weight:700;letter-spacing:0.18em;color:{pal['muted']};">{esc(brief.get("org_name",""))}</div>
+    {f'<div data-slot="brand_mark">{render_brand_mark_html(brief.get("brand_mark",""), accent=pal["accent"], dark_bg=bool(pal.get("dark")), use_brand_logo=bool(brief.get("use_brand_logo", False)), brand_id=brief.get("brand_id"), text_font_css="var(--font-numeric)", text_size_px=32)}</div>' if (brief.get("brand_mark") or brief.get("use_brand_logo")) else ''}
+    <div data-slot="org_name" style="font-size:18px;font-weight:700;letter-spacing:0.18em;color:{pal['muted']};">{esc(brief.get("org_name",""))}</div>
   </div>
   {f'<div style="width:100%;flex:1;min-height:460px;border-radius:10px;overflow:hidden;border:1px solid {pal["border"]};position:relative;z-index:10;"><img src="{h_uri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></div>' if h_uri else ''}
   <section style="position:relative;z-index:10;flex-shrink:0;max-width:860px;">
-    {f'<div style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.32em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
+    {f'<div data-slot="kicker" style="font-family:var(--font-mono);font-size:14px;font-weight:700;letter-spacing:0.32em;color:{pal["accent"]};margin-bottom:14px;">{esc(brief.get("kicker",""))}</div>' if brief.get("kicker") else ''}
     <h1 style="font-family:var(--font-serif);font-size:{h1_sz}px;font-weight:900;line-height:1.1;letter-spacing:0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:16px;">{esc(brief.get("title",""))}</h1>
     <p style="font-size:21px;line-height:1.62;color:{pal['muted']};">{esc(brief.get("subtitle",""))}</p>
   </section>
@@ -479,10 +479,25 @@ RENDERERS = {
 }
 
 
+def _normalize_brief(brief: dict) -> dict:
+    """Backward-compatible normalization for alternate field names (e.g. list_items, footer.lines)."""
+    norm = dict(brief)
+    if not norm.get("items") and isinstance(norm.get("list_items"), list):
+        norm["items"] = norm["list_items"]
+    footer = norm.get("footer")
+    if isinstance(footer, dict):
+        if not norm.get("footer_title") and footer.get("title"):
+            norm["footer_title"] = footer["title"]
+        if not norm.get("footer_lines") and isinstance(footer.get("lines"), list):
+            norm["footer_lines"] = footer["lines"]
+    return norm
+
+
 def render_archetype_to_html(brief: dict, archetype: str | None = None) -> str:
-    arch = archetype or brief.get("archetype") or "full_bleed_overlay"
+    norm = _normalize_brief(brief)
+    arch = archetype or norm.get("archetype") or "full_bleed_overlay"
     fn = RENDERERS.get(arch, _render_full_bleed_overlay)
-    return fn(brief)
+    return fn(norm)
 
 
 def main():

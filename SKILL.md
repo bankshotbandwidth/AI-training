@@ -27,16 +27,16 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 ### 第一步：意图判别与会话路由
 检查当前会话工作区 `workspace/<session_id>/poster_state.json` 是否已存在：
 - **若已存在且用户提出局部修改**（如“把时间改成 15:00”“换成杂志编辑风”“加上腾势官方 Logo”“去掉二维码”“回退上一版”）→ 直接跳至 **第五步（三引擎统一增量 Patch 微调）**，**严禁推翻重做或重抽底图**。
-- **若为首次制作海报**：
-  1. 读取 `assets/curated_heroes/manifest.json` 与 `references/copywriting-rules.md`；
+- **若为首次制作海报**（**严禁手写 HTML/CSS 从零拼排版，必须严格调用内置脚本引擎**）：
+  1. 读取 `assets/curated_heroes/manifest.json`、`references/copywriting-rules.md` 与 **`references/brief-example.json`**（直接复制其中的 `archetype_example` 或 `compose_example` 完整字段模板进行填槽，切勿凭空猜测字段名，切勿将 `brand_mark` / `org_name` 与 `kicker` 填成重复文字）；
   2. **信息完整性判定（极模糊输入一次性追问门禁）**：
      - 若用户输入极度模糊，缺少该场景**核心刚需事实**（如只说“帮我做张海报/招聘海报/活动海报”，缺少主题、时间、地点、岗位或核心卖点等），**严禁脑补虚构时间、地点、联系人或数据**；请对照 `references/copywriting-rules.md` 的「8 大场景缺项一次性追问清单」，**一次性**用简洁清单追问最关键的 3~4 项核心信息（可顺带询问是否需放二维码或指定品牌 Logo），收到回复后再继续出图；
      - 若核心事实已齐全、仅缺个别次要项（如是否加二维码、落款署名），**不要阻塞出图**，直接进入下一步并在发选版速览图的同一轮中顺带确认；
   3. 识别对应场景 ID（`01_external_recruitment` ~ `08_event_recruitment`，或 `custom`），并将用户长文本浓缩为符合字数预算的海报文案草稿；
   4. **底图匹配**：优先从该场景 `hero_06 ~ hero_15`（浅色明亮现代扩展包）或 `hero_01 ~ hero_05` 中按主题匹配 1 张最契合的离线无字底图（避免暗黑赛博风，除非用户明确指定暗黑科技/黑金晚宴）；
   5. **二维码判定**：仅当用户提供了二维码图片或链接时启用 `qrcode.enabled = true`，否则默认 `false`。
-  6. **一轮确认（零门槛所见即所得选版选图）**：
-     - 常规 `9:16` 竖版海报（条目 ≤ 4 条）：默认调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants --hero-rows 2`（精选 **2~3 张最契合当前场景的底图 × 每张底图 3 套精选构图风格** 的矩阵速览卡 `variants_picker.png`，或加 `--count 3` 极速 3 方案模式），每个方案底部自动标注 `底图 #01~#15`，用 Markdown 图片语法直出给用户，并附极简引导：
+  6. **一轮确认（首次出图必选门禁 — 严禁跳过选版）**：
+     - 常规 `9:16` 竖版海报（条目 ≤ 4 条）：**首次出图严禁跳过选版直接定稿**（仅当用户明确说明“直接出图/不用选版”时允许跳过）。必须先将完整 brief JSON 写入 `workspace/<session_id>/brief.json`，再调用 `python3 scripts/multi_variant.py workspace/<session_id>/brief.json workspace/<session_id>/variants --hero-rows 2`（Windows 可用 `python`），一键产出 **2 张最契合底图 × 每张 3 套精选构图风格** 的 6 方案矩阵速览卡 `variants_picker.png`（每个方案底部自动标注 `底图 #01~#15`），用 Markdown 图片语法直出给用户，并附极简引导：
        > “请直接回复方案编号（如 **`1~6`**）选用成品；想看本场景全部 15 款背景回复 **`看底图`**（0 秒展示 `assets/curated_heroes/<scenario_id>/heroes_sheet.jpg`）；想看全部 6 种构图原型回复 **`看全部6版式`**。”
      - 若用户回复 **`看底图` / `换背景`**：立即用 Markdown 图片语法 0 秒直出 `assets/curated_heroes/<scenario_id>/heroes_sheet.jpg`，让用户看图报编号 `1~15` 秒换底图！
 
@@ -44,7 +44,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 
 ### 第二步：双引擎路由生成自包含 HTML（全部接入 `patch_poster.py` 持久化）
 
-#### 分支 A（默认主引擎）：6 大画廊级构图原型 + 3 方案择优（常规 `9:16` 且条目 ≤ 4 条）
+#### 分支 A（默认主引擎）：6 大画廊级构图原型（常规 `9:16` 且条目 ≤ 4 条）
 绝大多数手机竖版海报默认走本分支（`engine = "archetype"`），彻底告别单一模板感，内置离线底图自动取色、文字安全区检测与 `flex: 1` 零底部死白：
 1. **6 套精选构图原型**（`scripts/layout_archetypes.py`）：
    - `full_bleed_overlay`（整版出血大片压字，自动找画面留白区压大标题 — 适合招聘、活动大片、户外徒步）
@@ -53,11 +53,10 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
    - `mega_number`（280px 巨型数字视觉锚点 — 适合产品版本发布、黑客松 48H、100% 安全合规）
    - `diagonal_kinetic`（斜切动感赛事风 — 适合健康跑、羽毛球赛、活力校园活动）
    - `ceremonial_center`（细线双框居中仪式感画框 — 适合 VIP 品鉴晚宴、答谢宴、私享茶叙）
-2. **标准出图并落盘状态（支持后续多轮无损微调）**：将 brief JSON（含 `"engine": "archetype"`, `"archetype": "<原型名>"`, `"hero_path": "<离线底图绝对路径>"`）写入 `workspace/<session_id>/poster_state.json`，然后执行：
-   ```powershell
-   python scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2
+2. **用户拍板后（或明确跳过选版时）渲染定稿并落盘状态**：参照 `references/brief-example.json` 中的 `archetype_example`，将选定方案的 brief JSON（含 `"engine": "archetype"`, `"archetype": "<原型名>"`, `"hero_path": "<离线底图绝对路径>"`）写入 `workspace/<session_id>/poster_state.json`，然后执行（Windows 用 `python`，Linux/macOS 用 `python3`）：
+   ```bash
+   python3 scripts/patch_poster.py init workspace/<session_id> workspace/<session_id>/poster_state.json --scale 2
    ```
-3. **3 方案自动择优（推荐重要宣发启用）**：调用 `python scripts/multi_variant.py <brief.json> workspace/<session_id>/variants` 一键产出 3 套不同构图原型并拼出 `variants_picker.png`，可由用户回复 `1 / 2 / 3` 拍板或由 `multimodal_understanding` 自动择优，再将选中的原型 brief 通过 `patch_poster.py init` 固化为会话状态。
 
 #### 分支 B（专业扩展引擎）：多画幅 / 长列表 / 复杂图表乐高积木引擎（`engine = "compose"`）
 当满足以下**任意一条硬条件**时，自动路由至 `scripts/compose_blocks.py`（同样配 120 张离线底图、离线自动取色、`flex: 1` 零死白与 4 种页脚风格）：
@@ -73,11 +72,12 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill。支持外�
 
 ---
 
-### 第三步：纯内网离屏渲染与 5 维 DOM/中文寡字硬检（必跑）
-`patch_poster.py init` 会自动调用 `scripts/render_and_inspect.py` 完成本机 Edge/Chrome 离屏 `@2x` 渲染与 5 维硬检（如需单独重跑：`python scripts/render_and_inspect.py workspace/<session_id>/poster.html workspace/<session_id>/poster_v1.png --scale 2 --auto-long`）。
+### 第三步：纯内网离屏渲染与 6 维 DOM/寡字/防重硬检（必跑）
+`patch_poster.py init` 会自动调用 `scripts/render_and_inspect.py` 完成本机 Edge/Chrome/Chromium 离屏 `@2x` 渲染与 6 维硬检（如需单独重跑：`python3 scripts/render_and_inspect.py workspace/<session_id>/poster.html workspace/<session_id>/poster_v1.png --scale 2 --auto-long`）。
 解析返回的 JSON 报告：
 - 若 `externalUrlsBlocked` 非空 → 立即删除外网链接；
 - 若出现 `BROKEN_IMAGE`、`TEXT_COLLISION`、`OUT_OF_BOUNDS_HORIZONTAL`、`CANVAS_VERTICAL_OVERFLOW` → 立即精准修复对应配置/DOM 并重跑；
+- 若出现 `DUPLICATE_HEADER_TEXT`（`brand_mark` / `org_name` / `kicker` 之间出现重复机构名或文字重叠）→ 立即去重（保留 `org_name` 中文署名，将 `kicker` 改为全大写英文短标或留空）后重跑；
 - 若出现 `CHINESE_ORPHAN_WRAP`（中文标题末行单字寡行折行）→ 精简 1~2 字或微调断行消除寡字后重跑。
 
 ---

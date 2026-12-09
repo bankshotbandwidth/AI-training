@@ -23,6 +23,11 @@ BROWSER_CANDIDATES = [
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/microsoft-edge",
 ]
 
 DOM_INSPECTOR_JS = """
@@ -152,6 +157,35 @@ DOM_INSPECTOR_JS = """
       }
     }
   });
+
+  // 6. Duplicate header text check (brand_mark vs org_name vs kicker)
+  const headerSlots = [];
+  document.querySelectorAll('[data-slot="brand_mark"], [data-slot="org_name"], [data-slot="kicker"]').forEach((el) => {
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return;
+    const raw = (el.innerText || '').trim();
+    const norm = raw.replace(/[\\s·•/\\\\|×xX\\-—_]+/g, '').toLowerCase();
+    if (norm.length >= 2) {
+      headerSlots.push({ slot: el.getAttribute('data-slot'), raw, norm });
+    }
+  });
+  for (let i = 0; i < headerSlots.length; i++) {
+    for (let j = i + 1; j < headerSlots.length; j++) {
+      const a = headerSlots[i], b = headerSlots[j];
+      if (a.slot === b.slot) continue;
+      const shorter = a.norm.length <= b.norm.length ? a : b;
+      const longer = a.norm.length <= b.norm.length ? b : a;
+      if (a.norm === b.norm || (shorter.norm.length >= 4 && longer.norm.includes(shorter.norm))) {
+        issues.push({
+          type: 'DUPLICATE_HEADER_TEXT',
+          severity: 'ERROR',
+          target: `${a.slot} vs ${b.slot}`,
+          text: `${a.raw.slice(0, 24)} / ${b.raw.slice(0, 24)}`,
+          detail: `Header slot "${a.slot}" ("${a.raw}") duplicates "${b.slot}" ("${b.raw}"); keep kicker as English/short label and avoid repeating org_name/brand_mark`
+        });
+      }
+    }
+  }
 
   const errorCount = issues.filter(i => i.severity === 'ERROR').length;
   const warnCount = issues.filter(i => i.severity === 'WARN').length;

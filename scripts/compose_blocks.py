@@ -116,11 +116,11 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
             text_size_px=32,
         )
         if bm_html:
-            left.append(bm_html)
+            left.append(f'<span data-slot="brand_mark" style="display:inline-flex;align-items:center;">{bm_html}</span>')
         if bm_html and org:
             left.append(f'<span style="width:2px;height:22px;background:{bd};"></span>')
         if org:
-            left.append(f'<span style="font-size:20px;font-weight:800;color:{ink};">{org}</span>')
+            left.append(f'<span data-slot="org_name" style="font-size:20px;font-weight:800;color:{ink};">{org}</span>')
         right = f'<span style="background:{accent};color:{_btn_ink(accent)};font-family:var(--font-mono);font-size:16px;font-weight:800;padding:8px 18px;border-radius:6px;letter-spacing:0.1em;">{badge}</span>' if badge else ""
         if not left and not right:
             return ""
@@ -161,14 +161,14 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
         if art:
             return f"""<section style="position:relative;z-index:5;display:grid;grid-template-columns:1.45fr 0.55fr;gap:24px;align-items:center;padding:{'10px 0' if compact else '14px 0'};">
               <div>
-                {f'<div style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.26em;color:{accent};opacity:0.86;margin-bottom:12px;">{kicker}</div>' if kicker else ''}
+                {f'<div data-slot="kicker" style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.26em;color:{accent};opacity:0.86;margin-bottom:12px;">{kicker}</div>' if kicker else ''}
                 <h1 style="{h1_style}">{title}</h1>
                 {f'<p style="font-size:{20 if compact else 23}px;line-height:1.58;color:{muted};">{sub}</p>' if sub else ''}
               </div>
               <div style="display:flex;justify-content:flex-end;">{art}</div>
             </section>"""
         return f"""<section style="position:relative;z-index:5;padding:{'8px 0' if compact else '12px 0'};">
-          {f'<div style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.26em;color:{accent};opacity:0.86;margin-bottom:12px;">{kicker}</div>' if kicker else ''}
+          {f'<div data-slot="kicker" style="font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:0.26em;color:{accent};opacity:0.86;margin-bottom:12px;">{kicker}</div>' if kicker else ''}
           <h1 style="{h1_style}">{title}</h1>
           {f'<p style="font-size:{20 if compact else 23}px;line-height:1.58;color:{muted};">{sub}</p>' if sub else ''}
         </section>"""
