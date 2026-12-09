@@ -40,6 +40,7 @@
 | `assets/curated_heroes/` | 120 张（8 场景 × 15 风格）离线无字底图 + `manifest.json` + 15 图速览墙 |
 | `assets/fonts/` & `assets/brands/` | 9 套 WOFF2 商用免费字体；7 大品牌 14 份双底色矢量 SVG |
 | `docs/HANDOFF.md` | 最新项目基线、踩坑记录与交接文档（接手任务前建议先读） |
+| `docs/ISSUE_FIX_LOG.md` | 问题追踪与复盘日志（按 `ISS-001` 递增记录现象、根因、修复方案与时间） |
 | `docs/DEPLOYMENT_GUIDE.md` | 内网桌面智能体部署集成与排障清单 |
 | `docs/TEST_CASES.md` | 12 条企业办公真实端到端验收用例 |
 | `tests/` | 自动化单元测试、跨平台护栏测试与全链路 E2E 套件 |
@@ -152,5 +153,8 @@ python tests/test_fonts_verified.py
      git -c http.proxy= -c https.proxy= push origin main
      ```
    - 推送完成后，核对 `git status -s` 与最新 commit hash，并在回复中明确告知用户已推送的 commit 与验证结果。
-4. **文档同步**：
+4. **问题追踪与复盘强制记录（每次修复必更新）**：
+   - 后续每次修复问题并准备推送 GitHub 前，**必须同步更新 `docs/ISSUE_FIX_LOG.md`**，按 `ISS-001`、`ISS-002`… 递增记录：发现日期、修复时间、问题分类、现象、根因、修复方案与改动文件、验证结果、预防措施及关联 Commit，并**严格脱敏**（不记录内网私有地址、真实员工隐私或未脱敏业务数据）。
+   - 该文档随本次改动一并提交推送至 `https://github.com/bankshotbandwidth/AI-training`；同时因 `docs/` 不在 SkillHub 打包白名单内，不会打入 `dist/byd-poster-maker.zip`，不影响上传包体积。
+5. **其他文档同步**：
    - 当架构路由、测试套件数量、部署步骤或关键护栏发生变化时，同步更新 `docs/HANDOFF.md`（及必要时的 `docs/DEPLOYMENT_GUIDE.md`），确保下一次新开会话能无缝衔接。
