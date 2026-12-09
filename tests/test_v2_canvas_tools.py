@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""End-to-end verification for byd-poster-maker-v2 (canvas_tools + freeform Canvas Path)."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+WORK = ROOT / "workspace" / "test_v2_canvas"
+
+
+def run_tests():
+    skill_bytes = (ROOT / "SKILL.md").stat().st_size
+    print(f"SKILL.md size: {skill_bytes} bytes ({skill_bytes / 1024:.2f} KB)")
+    assert skill_bytes < 7500, f"SKILL.md too large for host read budget: {skill_bytes}"
+    skill_txt = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    assert "name: byd-poster-maker-v2" in skill_txt
+    assert "license: Proprietary" in skill_txt
+
+    # 1. list-heroes
+    r_ls = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-heroes", "--scenario", "05_training_promo"],
+        text=True, encoding="utf-8"
+    ))
+    assert r_ls["count"] == 15
+    hero_path = r_ls["heroes"][5]["path"]
+    print(f"[PASS] list-heroes: 15 heroes, picked {r_ls['heroes'][5]['id']}")
+
+    # 2. palette
+    r_pal = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "palette", hero_path],
+        text=True, encoding="utf-8"
+    ))
+    assert "palette" in r_pal and "safe_text_zone" in r_pal and r_pal["hero_uri"].startswith("file:///")
+    print(f"[PASS] palette: accent={r_pal['palette']['accent']}, safe_zone={r_pal['safe_text_zone']['best_zone']}")
+
+    # 3. font-css
+    font_css = subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "font-css"],
+        text=True, encoding="utf-8"
+    )
+    assert "@font-face" in font_css and "--font-display" in font_css
+    print(f"[PASS] font-css: {len(font_css)} chars")
+
+    # 4. qrcode
+    qr_svg = subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "qrcode", "https://training.example.com/ai"],
+        text=True, encoding="utf-8"
+    )
+    assert "<svg" in qr_svg and "shape-rendering" in qr_svg
+    print(f"[PASS] qrcode: {len(qr_svg)} chars SVG")
+
+    # 5. brand
+    r_br = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "brand", "denza"],
+        text=True, encoding="utf-8"
+    ))
+    assert r_br["logo_data_uri"].startswith("data:image/svg+xml;utf8,")
+    print(f"[PASS] brand: {r_br['brand_id']} URL-encoded SVG ready")
+
+    # 6. End-to-end Canvas Path training poster with lecturer portrait + curated hero + QR
+    WORK.mkdir(parents=True, exist_ok=True)
+    lect = WORK / "lecturer_demo.jpg"
+    im = Image.new("RGB", (600, 600), (235, 240, 246))
+    d = ImageDraw.Draw(im)
+    d.ellipse((180, 90, 420, 330), fill=(190, 148, 120))
+    d.rounded_rectangle((120, 340, 480, 590), radius=60, fill=(38, 66, 112))
+    im.save(lect, quality=92)
+
+    pal = r_pal["palette"]
+    html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>AI 实战训练营</title>
+<style>{font_css}
+* {{ box-sizing:border-box; margin:0; padding:0; }}
+body {{ background:#E5E7EB; }}
+.poster-canvas {{ width:1080px; min-height:1920px; position:relative; overflow:hidden; background:{pal['bg']}; color:{pal['ink']}; display:flex; flex-direction:column; font-family:var(--font-sans); }}
+</style></head><body>
+<div class="poster-canvas">
+  <div style="position:relative;height:660px;width:1080px;overflow:hidden;flex-shrink:0;">
+    <img src="{r_pal['hero_uri']}" alt="Hero" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(15,23,42,0.52) 0%,rgba(15,23,42,0.18) 55%,rgba(15,23,42,0.68) 100%);"></div>
+    <div style="position:relative;z-index:2;padding:56px 64px;color:#FFFFFF;height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span data-slot="org_name" style="font-size:22px;font-weight:800;letter-spacing:0.08em;">工程技术培训中心</span>
+        <span data-slot="kicker" style="font-family:var(--font-mono);font-size:16px;letter-spacing:0.2em;opacity:0.9;">AI WORKSHOP 2026</span>
+      </div>
+      <div>
+        <h1 style="font-family:var(--font-display);font-size:92px;line-height:1.08;font-weight:900;margin-bottom:16px;">智能体实战训练营</h1>
+        <p style="font-size:26px;opacity:0.92;">从业务需求到纯内网落地的全链路工程实践</p>
+      </div>
+    </div>
+  </div>
+  <div style="flex:1;padding:48px 64px;display:flex;flex-direction:column;gap:32px;justify-content:space-between;">
+    <section style="display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:center;background:{pal['surface']};border:1.5px solid {pal['border']};border-radius:22px;padding:28px;">
+      <div style="width:240px;height:280px;border-radius:16px;overflow:hidden;border:2px solid {pal['accent']};">
+        <img src="{lect.as_uri()}" alt="主讲讲师" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:800;color:{pal['accent']};letter-spacing:0.14em;margin-bottom:8px;">特邀主讲嘉宾</div>
+        <h2 style="font-size:40px;font-weight:900;margin-bottom:10px;">张明远 · 首席架构师</h2>
+        <p style="font-size:22px;line-height:1.6;color:{pal['muted']};">深耕企业级数据平台与智能体工程落地十年，主导多项集团级效率工具与自动化流水线建设。</p>
+      </div>
+    </section>
+    <section style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+      <div style="background:{pal['surface']};border:1px solid {pal['border']};border-radius:18px;padding:26px;"><div style="font-size:24px;font-weight:900;color:{pal['accent']};margin-bottom:8px;">01 架构拆解</div><p style="font-size:20px;line-height:1.55;color:{pal['muted']};">剖析原子工具与客观校验器如何协同提升交付上限。</p></div>
+      <div style="background:{pal['surface']};border:1px solid {pal['border']};border-radius:18px;padding:26px;"><div style="font-size:24px;font-weight:900;color:{pal['accent']};margin-bottom:8px;">02 现场实操</div><p style="font-size:20px;line-height:1.55;color:{pal['muted']};">真实业务场景演练，手把手完成纯内网部署验证。</p></div>
+    </section>
+    <footer style="background:#111827;color:#FFFFFF;border-radius:20px;padding:28px 36px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:26px;font-weight:900;margin-bottom:8px;">时间：12月15日 14:00 - 17:00</div>
+        <div style="font-size:20px;opacity:0.86;">地点：深圳坪山六角大楼 A 栋三楼报告厅</div>
+      </div>
+      <div style="background:#FFFFFF;padding:8px;border-radius:12px;width:116px;height:116px;">{qr_svg}</div>
+    </footer>
+  </div>
+</div></body></html>"""
+
+    hp = WORK / "poster_v1.html"
+    png = WORK / "poster_v1.png"
+    hp.write_text(html, encoding="utf-8")
+    rep = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/render_and_inspect.py"), str(hp), str(png), "--scale", "2", "--auto-long"],
+        text=True, encoding="utf-8"
+    ))
+    assert rep["pass"] and rep["errorCount"] == 0 and rep["warnCount"] == 0 and not rep["externalUrlsBlocked"], rep
+    assert "张明远" in rep["renderedText"] and "智能体实战训练营" in rep["renderedText"]
+    print(f"[PASS] E2E v2 Canvas Poster (lecturer + curated hero + QR): {rep['canvasWidth']}x{rep['canvasHeight']} | 0 Error / 0 Warning | trailingVoid={rep['trailingVoidRatio']}")
+    print("\nALL V2 CANVAS TOOLS & E2E TESTS PASSED!")
+
+
+if __name__ == "__main__":
+    run_tests()
