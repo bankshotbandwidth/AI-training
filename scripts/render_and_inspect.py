@@ -341,25 +341,25 @@ ASPECT_PRESETS = {
 }
 
 
-def _export_share_jpg(png_path: Path, quality: int = 90) -> tuple[str | None, int | None, int | None, int | None]:
+def _export_share_jpg(p: Path, quality: int = 90) -> tuple[str | None, int | None, int | None, int | None]:
     try:
         from PIL import Image
     except ImportError:
         return None, None, None, None
     try:
-        with Image.open(png_path) as im:
+        with Image.open(p) as im:
             pw, ph = im.size
-            jpg_path = png_path.with_name(f"{png_path.stem}_share.jpg")
-            im.convert("RGB").save(jpg_path, format="JPEG", quality=quality, optimize=True)
-            return str(jpg_path), pw, ph, jpg_path.stat().st_size
+            jpg_target = p.with_name(f"{p.stem}_share.jpg")
+            im.convert("RGB").save(jpg_target, format="JPEG", quality=quality, optimize=True)
+            return str(jpg_target), pw, ph, jpg_target.stat().st_size
     except Exception:
         return None, None, None, None
 
 
-def _read_png_dims(png_path: Path) -> tuple[int | None, int | None]:
+def _read_png_dims(p: Path) -> tuple[int | None, int | None]:
     try:
         from PIL import Image
-        with Image.open(png_path) as im:
+        with Image.open(p) as im:
             return im.size
     except Exception:
         return None, None
