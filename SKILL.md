@@ -37,7 +37,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
      `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" clean-image "<raw>" "<SESSION_DIR>/assets/<name>.png" --size 640 --white-bg`
 
 2. **编写自包含 HTML/CSS**（草稿保存 `<SESSION_DIR>/draft_v1.html`）：
-   - **按信息量选画幅**：精简信息（≤3 项）或微信群发默认 **`3:4`（`1080×1440`）**；长议程/招聘选 `9:16`；大屏 `16:9`；方图 `1:1`；横幅 `2.35:1`。根容器带 `class="poster-canvas"`。
+   - **按信息量选画幅**：**默认统一用修长的 `9:16`（`1080×1920`）**（活动、派对、招聘、议程、喜报、培训全按标准海报比例）；**仅当信息极简（≤3 项，如仅主题+讲师+时间）时自动切 `3:4`（`1080×1440`）**防空洞；大屏 `16:9`、方图 `1:1`、横幅 `2.35:1` 按需选用。根容器带 `class="poster-canvas"`。
    - **字号与字体底线（1080px 画布）**：标签 ≥ `24px`（用胶囊徽章/高对比色），正文/日期 ≥ `32px`，姓名 ≥ `44px`，主标题 ≥ `76px`。`--font-display` 仅用于主标题；日期/时间/正文必用 `--font-sans` 并加 `letter-spacing: 0.04em`。
    - **底图融合与破框构图**：严禁“顶部硬切小图 + 底部大白板 + 宽大空心白卡片”；用满版底图+柔光渐变遮罩，或顶部大图+渐变羽化过渡；讲师照配合 `portrait-cutout` 与圆弧几何背板破框叠加；奖品/二维码用 `object-fit: contain` 配柔白框。
    - **去重与豁免**：顶部短标加 `data-slot="brand_mark"/"org_name"/"kicker"`；多场次同时段等合法重复加 `data-allow-dup="true"`。

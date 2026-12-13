@@ -18,16 +18,16 @@
   {
     "id": "03_festive_event_prizes",
     "title": "活力派对奖品展陈",
-    "aspect": "3:4 / 9:16",
-    "size": "1080x1440",
+    "aspect": "9:16",
+    "size": "1080x1920",
     "use_for": "工会活动、趣味派对、多场次(data-allow-dup)+多张奖品图",
     "file": "03_festive_event_prizes.html"
   },
   {
     "id": "04_milestone_victory_3_4",
     "title": "喜报巨型数字冲击",
-    "aspect": "3:4",
-    "size": "1080x1440",
+    "aspect": "9:16",
+    "size": "1080x1920",
     "use_for": "业绩战报、销量突破、里程碑数据喜报",
     "file": "04_milestone_victory_3_4.html"
   },
@@ -58,24 +58,24 @@
   {
     "id": "08_compliance_notice_3_4",
     "title": "严谨合规安全宣贯",
-    "aspect": "3:4",
-    "size": "1080x1440",
+    "aspect": "9:16",
+    "size": "1080x1920",
     "use_for": "信息安全、廉洁合规、规章制度要点",
     "file": "08_compliance_notice_3_4.html"
   },
   {
     "id": "09_honor_leaderboard_3_4",
     "title": "荣誉榜单/优秀表彰",
-    "aspect": "3:4",
-    "size": "1080x1440",
+    "aspect": "9:16",
+    "size": "1080x1920",
     "use_for": "月度之星、优秀团队 TOP5 榜单表彰",
     "file": "09_honor_leaderboard_3_4.html"
   },
   {
     "id": "10_panel_dual_speakers_3_4",
     "title": "双人圆桌/多嘉宾对话",
-    "aspect": "3:4",
-    "size": "1080x1440",
+    "aspect": "9:16",
+    "size": "1080x1920",
     "use_for": "2-3 位讲师并排破框卡、技术圆桌对谈",
     "file": "10_panel_dual_speakers_3_4.html"
   },
