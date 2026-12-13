@@ -1,49 +1,44 @@
-# AGENTS.md — `byd-poster-maker` 开发与桌面智能体体验优化指南
+# AGENTS.md — `byd-poster-maker-v2` 开发与桌面智能体体验优化指南
 
-> 本文档为所有在本仓库协作的 AI Coding Agent 与研发同学提供统一的上下文、红线约束、验证标准与 Git 提交规范。
+> 本文档为所有在本仓库协作的 AI Coding Agent 与研发同学提供统一的上下文、红线约束、验证标准与 Git 提交规范。**当前 v2 灵活画布版（`byd-poster-maker-v2`，分支 `exp/v2-canvas`）为线上主版本**，旧 v1 基线保留在 `main` 分支供历史对照。
 
 ---
 
 ## 1. 项目定位与当前阶段目标
 
 - **归属部门**：比亚迪大数据中台管理部门
-- **项目名称**：`byd-poster-maker`（企业级纯内网离线办公海报制作 Skill）
+- **项目名称**：`byd-poster-maker-v2`（企业级纯内网离线办公海报制作 Skill · v2 灵活画布主版本）
 - **服务对象**：全集团各事业部及子品牌（王朝、海洋、腾势、方程豹、仰望、弗迪、研究院、职能部门等）的通用中台能力
-- **目标宿主**：公司内部桌面智能体（参考/基于 **DeerFlow** 架构，具备多轮会话工作区、工具调用与前端 Markdown 渲染能力）
-- **GitHub 仓库**：`https://github.com/bankshotbandwidth/AI-training`（默认分支 `main`）
+- **目标宿主**：公司内部桌面智能体（参考/基于 **DeerFlow** 架构，运行于 Linux/Docker 容器或桌面沙箱，具备多轮会话工作区、工具调用与前端 Markdown 渲染能力；主力轻量模型如 `DeepSeek-V2.5-Flash`，生图支持 `text2img-drawer`）
+- **GitHub 仓库**：`https://github.com/bankshotbandwidth/AI-training`（**当前 v2 主开发分支 `exp/v2-canvas`**；v1 历史基线在 `main`）
 - **当前阶段核心目标**：
-  面向内部桌面智能体真实使用场景，**持续优化端到端交互体验、指令遵从度、跨平台稳定性、渲染与排版质量**，并以小步高频的方式验证并提交至 GitHub，支撑内部桌面端拉取更新与实测调优。
+  面向内部桌面智能体真实办公场景，基于「**稀缺离线资产 + 极简原子工具 + 自由 HTML/CSS 画布 + 强 DOM 物理裁判**」架构，持续优化端到端交互体验、轻量模型审美下限、Linux 容器稳定性与排版质量，并以小步高频的方式验证并提交至 `exp/v2-canvas`。
 
 ---
 
 ## 2. 核心架构与目录速查
 
-核心执行链路：
-**大模型输出结构化 JSON → Python 确定性引擎编译自包含 HTML → 本机/容器 Edge/Chrome/Chromium 离屏 `@2x` 渲染 → 6 维 DOM/寡字/防重硬检 → 多模态视觉终检 → 三引擎统一 Patch 状态机多轮无损微调**
+v2 双通道执行链路：
+- **通道 A（默认主力 · 自由画布通道）**：`canvas_tools.py` 离线原子工具（底图列表与拼图拷贝 / WCAG 自动取色 / 本地 WOFF2 字体 / 离线 SVG 二维码 / Opt-In 品牌 VI / `clean-image` 一键去水印）→ 大模型遵循 `SKILL.md` 排版底线编写自包含 HTML/CSS（`draft_vN.html`）→ `render_and_inspect.py` 离屏 `@2x` 渲染（可选 `--jpg` 群发压缩版）+ 强 DOM/寡字/小字/防重硬检 → **`read_image` 多模态视觉终检（不阻塞导出）** → 多轮基于 `draft_vN.html` 局部精修并统一输出至 `poster_final.png`。
+- **通道 B（可选快车道 · Fast Path）**：常规 `9:16` 竖版、条目 ≤ 4 条、无讲师/奖品附图且需 `2×3` 多方案选版时，可复用 `multi_variant.py` + `patch_poster.py`；超出固定原型后直接读 `poster.html` 平滑转入通道 A 精修。
 
 | 路径 | 职责说明 |
 | :--- | :--- |
-| `SKILL.md` | **核心 Agent Skill 指令**（直接面向内部桌面智能体 LLM 执行） |
-| `references/brief-example.json` | `archetype` / `compose` 标准 JSON 字段示范（防止模型猜字段） |
-| `references/copywriting-rules.md` | 8 大场景文案预算与极模糊输入一次性追问清单 |
-| `references/lego-blocks-spec.md` | 5 大画幅、11 大乐高积木（含 `media_gallery`）与参考图风格规范 |
-| `references/hybrid-ai-visual-spec.md` | 防御式 AI 视窗与熔断降级规范 |
-| `scripts/layout_archetypes.py` | 分支 A：6 大画廊级构图原型（常规 `9:16` 且条目 ≤ 4 条） |
-| `scripts/multi_variant.py` | 首次出图 `2×3` 选版矩阵生成（`variants_picker.png`） |
-| `scripts/compose_blocks.py` | 分支 B：多画幅 / 长列表（> 4 条）/ 复杂图表 / 用户奖品附图乐高引擎 |
-| `scripts/patch_poster.py` | 分支 C：三引擎（`archetype` / `compose` / `template`）统一增量微调与回滚 |
-| `scripts/render_and_inspect.py` | 离屏 `@2x` 渲染 + 外网拦截 + 6 维 DOM / 中文寡字 / 重复抬头硬检 |
-| `scripts/color_extractor.py` | `<30ms` 离线底图自动取色（WCAG AA）+ 文字安全留白区检测 |
-| `scripts/brand_vi.py` | 7 大子品牌 Opt-In 标准色板与深浅双底色矢量 SVG Logo |
+| `SKILL.md` | **核心 Agent Skill 指令**（内网发行版，体积严格 `< 7500 bytes`，直接面向桌面智能体执行） |
+| `scripts/canvas_tools.py` | **v2 核心原子工具箱**：`list-heroes --copy-sheet`、`palette`、`font-css`、`qrcode`、`brand`、`clean-image` |
+| `scripts/render_and_inspect.py` | 离屏 `@2x` 渲染（内置 Linux 容器安全启动参数、`--jpg` 群发导出、超时结构化报错与强清理）+ 强 DOM 裁判（含 `data-allow-dup` 豁免、`FONT_TOO_SMALL`、`CANVAS_AUTO_EXPANDED`、`pngWidth/Height`） |
+| `scripts/color_extractor.py` | `<30ms` 离线底图自动取色（WCAG AA + 黄绿发脏色相校正 + `badge_accent`）+ 安全留白区检测 |
+| `scripts/brand_vi.py` | 7 大子品牌 Opt-In 标准色板与深浅双底色 URL 编码矢量 SVG Logo |
 | `scripts/font_loader.py` | 9 套本地免费商用 WOFF2 字体自动加载器 |
 | `scripts/make_qrcode.py` | 零三方依赖纯 Python 离线矢量 SVG 二维码生成器 |
-| `assets/curated_heroes/` | 120 张（8 场景 × 15 风格）离线无字底图 + `manifest.json` + 15 图速览墙 |
+| `scripts/layout_archetypes.py` / `multi_variant.py` / `compose_blocks.py` / `patch_poster.py` | 通道 B 快车道原型、2×3 选版矩阵与增量 Patch 引擎（兼容复用） |
+| `references/` | 文案规则、画幅与乐高规范、AI 视窗规范与标准 JSON 示范 |
+| `assets/curated_heroes/` | 120 张（8 场景 × 15 风格）离线无字底图 + `manifest.json` + 8 张 15 图速览墙（`heroes_sheet.jpg`） |
 | `assets/fonts/` & `assets/brands/` | 9 套 WOFF2 商用免费字体；7 大品牌 14 份双底色矢量 SVG |
-| `docs/HANDOFF.md` | 最新项目基线、踩坑记录与交接文档（接手任务前建议先读） |
-| `docs/ISSUE_FIX_LOG.md` | 问题追踪与复盘日志（按 `ISS-001` 递增记录现象、根因、修复方案与时间） |
-| `docs/DEPLOYMENT_GUIDE.md` | 内网桌面智能体部署集成与排障清单 |
-| `docs/TEST_CASES.md` | 12 条企业办公真实端到端验收用例 |
-| `tests/` | 自动化单元测试、跨平台护栏测试与全链路 E2E 套件 |
+| `docs/ISSUE_FIX_LOG.md` | 问题追踪与复盘日志（按 `ISS-001` 递增记录现象、根因、修复方案、验证与预防措施） |
+| `docs/HANDOFF.md` & `docs/DEPLOYMENT_GUIDE.md` | 基线交接、内网部署集成与排障清单 |
+| `tests/test_v2_canvas_tools.py` & `tests/eval_v2/` | v2 原子工具与自由画布 E2E 回归测试、25 题 Eval v2 评测套件 |
+| `dist/byd-poster-maker-v2.zip` | 面向内部 SkillHub 的白名单精简分发包（`< 100 MB`） |
 
 ---
 
@@ -51,110 +46,109 @@
 
 在修改 `SKILL.md`、`references/` 或 `scripts/` 时，优先从真实内部员工在桌面智能体里的使用体验出发：
 
-1. **指令防幻觉与强确定性**：
-   - `SKILL.md` 中的流程、命令、字段名必须简洁、明确、无歧义；严禁放任大模型手写 HTML/CSS 拼排版。
-   - 新增或调整脚本参数/JSON 字段时，**必须同步更新 `references/brief-example.json` 与 `SKILL.md`**，确保模型直接照抄填槽不出错。
+1. **指令防幻觉与自由画布底线约束**：
+   - v2 鼓励大模型在自由画布上排布高质量自包含 HTML/CSS，但必须通过 **`SKILL.md` 排版底线 + DOM 强裁判** 兜住轻量模型（如 Flash）的视觉下限：精简信息（≤3 项）或群发默认 `3:4`；1080px 画布标签 ≥ 24px / 正文 ≥ 32px / 主标题 ≥ 76px；`--font-display` 仅用于主标题，日期正文必用 `--font-sans` 并加字距；严禁“顶部硬切小图 + 底部大白板”。
+   - `SKILL.md` 必须精简清晰，体积严格控制在 **`< 7500 bytes`**，避免挤占宿主上下文预算；新增或调整脚本参数时必须同步更新 `SKILL.md`。
 2. **工具绑定与优雅降级**：
-   - 本仓库（内网发行版）固定绑定内部工具名：**`multimodal_understanding`**（多模态视觉质检/择优）与 **`text2img-drawer`**（可选文生图增强）。
+   - 本仓库（内网发行版）固定绑定内部工具名：**`read_image`**（多模态视觉终检与查看底图速览墙）与 **`text2img-drawer`**（可选文生图增强，带水印素材一步用 `canvas_tools.py clean-image` 清理）。
    - **严禁**引入占位符（如 `{{TOOL_...}}`）或本机私有开发工具/MCP 名称（如 `seedream-5-5`、`read_file`）。
-   - 当上述视觉工具未启用或调用失败时，流程必须能无缝降级：底图回退 120 图离线池，质检以 6 维 DOM 硬检为准直接交付。
-3. **跨平台与沙箱兼容（Windows 开发 ↔ Linux/Docker 桌面端运行）**：
-   - 脚本与指令需同时兼容 Windows（`python`、Edge/Chrome）与 Linux/macOS 容器沙箱（`python3`、Chromium、字体与路径正斜杠）。
-   - 不强依赖非必要系统字体或外网资源；拼图/渲染等路径具备兜底回退机制（参考 `tests/test_cross_platform_and_guardrails.py`）。
+   - 当上述视觉工具未启用、报错或重试满 2 次时，流程必须无缝降级：底图回退 120 图离线池，质检以 DOM 硬检为准立即放行交付 PNG，严禁阻塞导出；**未真实调用 `read_image` 时严禁声称已做视觉检查**。
+3. **跨平台与沙箱兼容（Windows 开发 ↔ Linux/Docker 容器运行）**：
+   - `render_and_inspect.py` 必须默认携带容器安全启动参数（`--no-sandbox`、`--disable-dev-shm-usage`、`--disable-gpu`、`--font-render-hinting=none`），支持 `PLAYWRIGHT_CHROMIUM_PATH` 探测，并用 `try/except/finally` 保证超时返回结构化 JSON 且彻底回收浏览器进程。
+   - 沙箱环境下不得假设看图工具可直接读取 Skill 安装目录；选图速览墙通过 `list-heroes --copy-sheet "<SESSION_DIR>"` 拷贝到当前工作区后再读取。
 4. **交互闭环与多轮体验**：
-   - 保护好 3 个关键体验门禁：**极模糊输入一次性追问门禁**（不瞎编时间地点）、**首次出图选版门禁**（先出 `2×3` 选版矩阵，除非用户明确要求跳过）、**多轮无损微调**（检测同一会话 `poster_state.json` 走 `patch_poster.py`，严禁改几个字就推翻重画）。
-   - 注意聊天框 Markdown 图片展示路径兼容性，避免出现裂图或越权目录读取失败。
+   - 保护 4 个关键体验门禁：**极模糊输入一次性追问**、**事实零虚构与表达善提炼**、**`read_image` 真实视觉终检（不阻塞）**、**多轮精修不改终稿路径**（草稿用 `draft_vN.html`，终稿统一输出 `poster_final.png` 及 `poster_final_share.jpg`，避免更换文件名与宿主产物登记机制冲突）。
+   - 交付说明必须对照渲染返回的真实 `pngWidth × pngHeight` 汇报画幅，杜绝误报。
 5. **响应速度意识**：
-   - 保持离线取色 `<30ms`、增量 Patch `<2s`、看底图速览墙 `0s` 直出；避免在常规路径引入不必要的重计算或冗余渲染。
+   - 保持离线取色 `<30ms`、`clean-image` `<150ms`、多轮局部改 HTML 重渲 `<5s`；避免在常规路径引入冗余调用或重复生图。
 
 ---
 
 ## 4. 不可违背的业务与技术红线（Hard Rules）
 
-1. **全集团去部门化**：严禁在默认模板、示例或生成逻辑中硬编码「大数据中台管理部」「大数据管理部」「AI 研发中心」或默认「BYD」抬头；`brand_mark` 与 `org_name` 必须严格来自用户输入，未提及则留空自动隐藏。
-2. **二维码默认关闭**：`qrcode.enabled` 默认为 `false`，仅当用户提供真实链接或上传二维码图片时开启，绝不虚构假二维码或联系方式。
-3. **品牌 VI 纯增量（Opt-In）**：7 大品牌官方色板与矢量 SVG Logo 默认关闭，优先使用 `color_extractor.py` 离线底图自动取色；仅在用户明确要求时开启。
-4. **100% 纯内网离线**：生成的所有 HTML、文档与资源严禁包含任何 `http/https` 外链（CDN、Google Fonts、外链图片等）；`render_and_inspect.py` 外网拦截必须保持生效。
-5. **默认必须配底图**：淘汰无配图纯前端硬排版，默认从 120 张无字底图池匹配。
-6. **审美基调约束**：坚持明亮、通透、现代杂志编辑感、阳光建筑、陶瓷/玻璃静物、扁平插画、温润丝绸、新中式水墨风格；避免暗黑赛博风、宽色块侧边栏分屏，保持 `flex: 1` 零底部死白。
-7. **字体路由逻辑冻结**：除非用户显式要求，**不要修改**字体自动选择路由规则，也不要给 `patch_poster.py` 增加 `--font` 参数。
-8. **安全与隐私红线**：严禁将任何 API Key、Token、内网私有地址、未脱敏真实业务数据或员工隐私信息写入代码、文档或提交至 GitHub。
+1. **全集团去部门化**：严禁在默认模板、范本或生成逻辑中硬编码任何部门名或默认「BYD」抬头；机构/品牌署名必须严格来自用户输入，未提及则留空不显示。
+2. **事实零虚构，表达善提炼**：时间、地点、讲师、主办方、大纲、奖品、参与要求等事实必须严格源自用户输入，严禁无中生有编造大纲板块或规则来凑字数；长文本/文档须主动提炼浓缩为短句与要点卡片（切忌大段照搬），精简输入可克制润色引导并用 `3:4` 紧凑构图兜底。
+3. **二维码默认关闭**：仅当用户提供真实链接或上传二维码图片时渲染，绝不虚构假二维码或联系方式。
+4. **品牌 VI 纯增量（Opt-In）**：7 大品牌官方色板与矢量 SVG Logo 默认关闭，优先使用 `color_extractor.py` 离线取色；仅在用户明确要求时开启。
+5. **100% 纯内网离线**：生成的所有 HTML、文档与资源严禁包含任何 `http/https` 外链（CDN、Google Fonts、外链图片等）；`render_and_inspect.py` 外网拦截必须保持生效（精准放行 inline SVG 命名空间）。
+6. **默认必配无字底图**：淘汰无配图纯白板硬排版，默认从 120 张离线无字底图池匹配（或 `text2img-drawer` 生成无文字底图），底图与内容区须自然融合。
+7. **审美基调约束**：坚持明亮、通透、现代杂志编辑感、阳光建筑、陶瓷/玻璃静物、扁平插画、温润丝绸、新中式水墨风格；避免暗黑赛博风、顶部硬切小图配大片死白。
+8. **字体路由逻辑冻结**：除非用户显式要求，**不要修改** `font_loader.py` 与底层字体自动选择路由规则，也不要给 `patch_poster.py` 增加 `--font` 参数。
+9. **SkillHub 静态安全扫描红线**：所有运行时 `.py` 脚本严禁出现 `base64.b64encode`、`open(*_path)` 命名（如 `open(img_path)` / `open(png_path)`）与裸 `^ 0x5412`；`SKILL.md` frontmatter 必须包含 `license: Proprietary`。
+10. **安全与隐私红线**：严禁将任何 API Key、Token、内网私有地址、员工域账号、未脱敏真实业务数据或员工隐私信息写入代码、文档或提交至 GitHub。
 
 ---
 
 ## 5. 开发与修改后验证规范
 
-修改 `scripts/`、`SKILL.md`、`references/` 或 `assets/` 后，提交前必须在本地运行受影响的测试套件；涉及核心引擎或指令改动时，建议全量回归（Windows PowerShell）：
+修改 `scripts/`、`SKILL.md`、`references/` 或 `assets/` 后，提交前必须在本地运行核心测试套件（Windows PowerShell）：
 
 ```powershell
-# 核心引擎与跨平台护栏（必跑）
+# v2 核心原子工具、自由画布与跨平台护栏（必跑）
+python tests/test_v2_canvas_tools.py
 python tests/test_cross_platform_and_guardrails.py
 python tests/test_step2_archetypes_and_variants.py
 python tests/test_patch_multi_engine.py
 python tests/run_e2e_suite.py
 
 # 按改动范围补充回归
-python tests/test_phase1_5_upgrades.py
-python tests/test_phase2_visual_pack.py
 python tests/test_brand_vi_optin.py
 python tests/test_user_media_and_qr.py
 python tests/test_fonts_verified.py
 ```
 
-- **核查 `SKILL.md` 规范**：确认无 `{{TOOL_`，确认工具名为 `multimodal_understanding` 与 `text2img-drawer`。
+- **核查 `SKILL.md` 规范**：确认体积 `< 7500 bytes`，含 `license: Proprietary`，无 `{{TOOL_`、无 `seedream-5-5`/`read_file`，内网工具名为 `read_image` 与 `text2img-drawer`。
 - **更新成品示例图时**：若覆盖了 `examples/` 下同名 PNG，需同步递增 `examples/README.md` 中的 `?raw=true&v=N` 参数以破除 GitHub CDN 缓存。
 
 ---
 
 ## 6. SkillHub 分发包打包规范（每次推送 GitHub 同步更新）
 
-为方便研发同学从 GitHub 拉取后直接上传至内部 **SkillHub**，每次涉及运行时文件（`SKILL.md`、`references/`、`scripts/`、`assets/`）的改动准备推送 GitHub 时，**必须同步重新生成精简版 Skill 压缩包 `dist/byd-poster-maker.zip` 并一并提交推送**（仅修改 `docs/`、`tests/`、`AGENTS.md` 等非运行时文件时可按需跳过）。
+为方便研发同学从 GitHub 拉取后直接上传至内部 **SkillHub**，每次涉及运行时文件（`SKILL.md`、`references/`、`scripts/`、`assets/`）的改动准备推送 GitHub 时，**必须同步重新生成精简版 Skill 压缩包 `dist/byd-poster-maker-v2.zip` 并一并提交推送**（仅修改 `docs/`、`tests/`、`AGENTS.md` 等非运行时文件时可按需跳过）。
 
-1. **体积硬红线**：压缩包必须严格 **`< 100 MB`**（内部 SkillHub 上传上限 100 MB，亦满足 GitHub 单文件上限；按下方白名单裁剪压缩后实测约 **54~60 MB**）。
-2. **包内目录结构**：压缩包顶层包含 `byd-poster-maker/` 目录（解压即用，`byd-poster-maker/SKILL.md` 位于首层）。
+1. **体积硬红线**：压缩包必须严格 **`< 100 MB`**（内部 SkillHub 上传上限 100 MB，亦满足 GitHub 单文件上限；按白名单打包实测约 **54~58 MB**）。
+2. **包内目录结构**：压缩包顶层包含 `byd-poster-maker-v2/` 目录（解压即用，`byd-poster-maker-v2/SKILL.md` 位于首层）。
 3. **白名单（仅保留运行时必需文件）**：
    - `SKILL.md`
    - `references/`（全部参考规范与 `brief-example.json`）
-   - `scripts/` 中的运行时脚本：`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_and_inspect.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`render_template.py`（兼容旧状态回滚）
+   - `scripts/` 中的运行时脚本：`canvas_tools.py`、`render_and_inspect.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
    - `assets/fonts/`、`assets/brands/`、`assets/css/`
    - `assets/curated_heroes/manifest.json` 及 `assets/curated_heroes/01_*` ~ `08_*`（120 张离线底图 + 8 张 `heroes_sheet.jpg`）
 4. **必须剔除的非运行文件**：
-   - `examples/`（~103 MB，成品展示图，运行无需）
-   - `template_library/`（~60 MB，历史旧模板库，当前运行链路不依赖）
-   - `docs/`、`tests/`、`dist/`、`README.md`、`AGENTS.md`、`.git/`、`.gitignore`
-   - 运行时临时目录：`workspace/`、`output/`、`templates/`、`assets/ai_heroes/`、`assets/qrcodes/`
+   - `examples/`、`template_library/`、`docs/`、`tests/`、`dist/`、`README.md`、`AGENTS.md`、`.git/`、`.gitignore`
+   - 运行时临时目录：`workspace/`、`output/`、`outputs/`、`templates/`、`assets/ai_heroes/`、`assets/qrcodes/`
    - 底图质检墙与草稿：`assets/curated_heroes/00_curated_heroes_*_wall.*`、`assets/curated_heroes/remaining_27_prompts.json`
    - 维护脚本与缓存：`scripts/rebuild_*.py`、`scripts/finalize_library.py`、`scripts/inline_templates.py`、`scripts/render_library.py`、`scripts/build_hero_sheets.py`，以及所有 `__pycache__/`、`*.pyc`、`.DS_Store`、`Thumbs.db`
 5. **打包后必检项**：
-   - 校验 `dist/byd-poster-maker.zip` 体积严格 `< 100 MB`；
-   - 校验包内关键入口存在（`byd-poster-maker/SKILL.md`、`byd-poster-maker/scripts/patch_poster.py`、`byd-poster-maker/assets/curated_heroes/manifest.json`）且不含 `examples/`、`template_library/`、`__pycache__/`；
+   - 校验 `dist/byd-poster-maker-v2.zip` 体积严格 `< 100 MB`；
+   - 校验关键入口存在（`byd-poster-maker-v2/SKILL.md`、`byd-poster-maker-v2/scripts/canvas_tools.py`、`byd-poster-maker-v2/scripts/render_and_inspect.py`、`byd-poster-maker-v2/assets/curated_heroes/manifest.json`）且不含 `examples/`、`template_library/`、`outputs/`、`workspace/`、`__pycache__/`；
+   - 校验包内所有 `.py` 文件 **0 命中** `open(*_path)`、`base64.b64encode`、`^ 0x5412`；
    - 在推送后的回复中一并报告压缩包路径与实际体积（MB）。
 
 ---
 
 ## 7. Git 提交流程与高频推送规范
 
-本阶段需要反复迭代并同步至 `https://github.com/bankshotbandwidth/AI-training`（`origin/main`），请严格遵守：
+本阶段需要反复迭代并同步至 `https://github.com/bankshotbandwidth/AI-training`（当前 v2 主分支 **`origin/exp/v2-canvas`**），请严格遵守：
 
 1. **精确暂存（严禁盲目 `git add .` / `git add -A`）**：
-   - 先运行 `git status -s` 检查变更列表，**逐文件或按明确目录路径 `git add`**（含同步重打的 `dist/byd-poster-maker.zip`）。
-   - **切勿误提交**本地临时调试脚本（如 `tests/run_v2_visual_showcase.py`）、运行时目录（`workspace/`、`output/`）或其他无关本地文件。
+   - 先运行 `git status -s` 检查变更列表，**逐文件或按明确目录路径 `git add`**（涉及运行时改动时含同步重打的 `dist/byd-poster-maker-v2.zip`）。
+   - **切勿误提交**本地临时调试脚本（如 `tests/run_v2_visual_showcase.py`）、运行时目录（`workspace/`、`output/`、`outputs/`）或其他无关本地文件。
 2. **Conventional Commits 提交信息**：
    - 格式：`<type>(<scope>): <简明描述>`，例如：
-     - `fix(poster-skill): fix linux picker fallback and duplicate header check`
-     - `feat(poster-skill): improve deerflow markdown image path handling`
-     - `docs: update HANDOFF.md with latest baseline`
-     - `test: add regression case for empty subtitle handling`
+     - `fix(v2-canvas): harden linux renderer and bind read_image`
+     - `feat(v2-canvas): add curated layout recipes and portrait cutout`
+     - `docs(v2-canvas): sync AGENTS.md with v2 primary baseline`
    - 保持单次提交职责清晰，便于在内部桌面智能体实测异常时快速 `git revert` 定位。
 3. **Windows 本机代理绕过（必用）**：
    - 本机全局 Git 配置了失效代理 `http://127.0.0.1:7890`，**所有远端 Git 操作（`push` / `pull` / `fetch`）必须显式清空代理参数**：
      ```powershell
-     git -c http.proxy= -c https.proxy= pull --rebase origin main
-     git -c http.proxy= -c https.proxy= push origin main
+     git -c http.proxy= -c https.proxy= pull --rebase origin exp/v2-canvas
+     git -c http.proxy= -c https.proxy= push origin exp/v2-canvas
      ```
    - 推送完成后，核对 `git status -s` 与最新 commit hash，并在回复中明确告知用户已推送的 commit 与验证结果。
 4. **问题追踪与复盘强制记录（每次修复必更新）**：
-   - 后续每次修复问题并准备推送 GitHub 前，**必须同步更新 `docs/ISSUE_FIX_LOG.md`**，按 `ISS-001`、`ISS-002`… 递增记录：发现日期、修复时间、问题分类、现象、根因、修复方案与改动文件、验证结果、预防措施及关联 Commit，并**严格脱敏**（不记录内网私有地址、真实员工隐私或未脱敏业务数据）。
-   - 该文档随本次改动一并提交推送至 `https://github.com/bankshotbandwidth/AI-training`；同时因 `docs/` 不在 SkillHub 打包白名单内，不会打入 `dist/byd-poster-maker.zip`，不影响上传包体积。
+   - 每次修复问题并准备推送 GitHub 前，**必须同步更新 `docs/ISSUE_FIX_LOG.md`**，按 `ISS-001`、`ISS-002`… 递增记录：发现日期、修复时间、问题分类、现象、根因、修复方案与改动文件、验证结果、预防措施及关联 Commit，并**严格脱敏**。
+   - 该文档随本次改动一并提交推送；因 `docs/` 不在 SkillHub 打包白名单内，不占用上传包体积。
 5. **其他文档同步**：
    - 当架构路由、测试套件数量、部署步骤或关键护栏发生变化时，同步更新 `docs/HANDOFF.md`（及必要时的 `docs/DEPLOYMENT_GUIDE.md`），确保下一次新开会话能无缝衔接。
