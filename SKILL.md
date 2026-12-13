@@ -17,7 +17,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
 3. **二维码默认关闭**：仅用户提供真实链接或上传二维码时渲染，绝不虚构假二维码或联系方式。
 4. **品牌 VI 纯增量（Opt-In）**：默认用底图取色或情绪色板；仅用户明确要求官方 Logo/标准色时才调 `canvas_tools.py brand`。
 5. **100% 纯内网离线**：HTML 禁用 `http/https` 外链；图片用本机 `file:///` 或内联 SVG/Data URI。
-6. **先问清再选型，首次必展双墙**：缺主题、时间、地点等刚需事实时，先一次性追问 3~4 项；**无论原本齐全还是追问补齐，首次正式出图前必须先向用户展示 12 套范本墙与 12 套色板墙并给推荐组合，等用户选定或确认按推荐后再出图，严禁未经展示直接闷头出图**（多轮精修不再重复展示）。
+6. **先问清再选型，首次必展双墙**：缺主题、时间、地点等刚需事实时，先一次性追问 3~4 项；**无论原本齐全还是追问补齐，首次出图前必先展示范本墙与色板墙并给推荐，等用户选定或确认按推荐后再出图，严禁未经展示跳过**（多轮精修不重复展示）。
 
 ---
 
@@ -27,15 +27,15 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
 适用：**培训宣传（讲师照）、高密度通知（>4 条目或奖品图）、群发精简海报、多画幅（`3:4 / 9:16 / 16:9 / 1:1 / 2.35:1`）与多轮精修**。
 
 1. **首次必走「0 秒选型双墙」与拿原子资源**（Windows 用 `python`，Linux 用 `python3`；路径加双引号）：
-   - **Step 1a（首次出图必跑 · 展双墙让用户选）**：
+   - **Step 1a（首次必跑 · 展双墙选型）**：
      `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" list-recipes --copy-sheet "<SESSION_DIR>"`
      `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" mood-palette --list --copy-sheet "<SESSION_DIR>"`
-     立即用 Markdown 展示拷贝后的 `recipes_sheet.jpg`（12 套范本 01–12）与 `palettes_sheet.jpg`（12 套色板 01–12），结合内容推荐 1–2 组编号，**等用户选定编号或确认「按推荐生成」后再继续**（若用户想自挑底图，同样可展示 `heroes_sheet.jpg`）。
-   - **Step 1b（用户确认后 · 按需取资源）**：
-     - 读用户选中的单套范本：`canvas_tools.py list-recipes --get <recipe_id>`（起手式参考，可 100% 自由改写）；
-     - 拿色板与底图：`canvas_tools.py mood-palette <mood_id>`、`list-heroes --scenario <id> --copy-sheet "<SESSION_DIR>"`、`palette "<hero_path>"`；
-     - 字体与扩展：`font-css`、`qrcode "<url>"`（仅给网址时）、`brand <id> [--dark]`（仅 Opt-In 时）、`portrait-cutout "<in>" "<out.png>"`（讲师白底照离线去底破框）；
-     - 可选文生图与去水印：默认优先 120 张离线底图；仅定制需求调 `text2img-drawer`（写明主视觉偏上/右、文字区自然羽化留白、无文字；失败回退离线池），带水印素材一步 `clean-image "<raw>" "<out.png>" --size 640 --white-bg`。
+     Markdown 展示 `recipes_sheet.jpg` 与 `palettes_sheet.jpg` 并推荐 1–2 组编号，**等用户选定或确认按推荐后再继续**。
+   - **Step 1b（确认后按需取资源）**：
+     - 读单套范本：`list-recipes --get <id>`（起手式参考，可自由改写）；
+     - 拿色板底图：`mood-palette <id>`、`list-heroes --scenario <id> --copy-sheet "<SESSION_DIR>"`、`palette "<hero>"`；
+     - 字体与扩展：`font-css`、`qrcode "<url>"`（仅给网址）、`brand <id> [--dark]`（仅 Opt-In）、`portrait-cutout "<in>" "<out.png>"`（讲师去底破框）；
+     - 可选文生图：默认用 120 张离线底图；仅定制调 `text2img-drawer`（主视觉偏上/右、文字区留白、无文字；失败回退离线池），去水印一步 `clean-image "<raw>" "<out.png>" --size 640 --white-bg`。
 
 2. **编写自包含 HTML/CSS**（草稿保存 `<SESSION_DIR>/draft_v1.html`）：
    - **按信息量选画幅**：**默认统一用修长的 `9:16`（`1080×1920`）**（活动、派对、招聘、议程、喜报、培训全按标准海报比例）；**仅当信息极简（≤3 项，如仅主题+讲师+时间）时自动切 `3:4`（`1080×1440`）**防空洞；大屏 `16:9`、方图 `1:1`、横幅 `2.35:1` 按需选用。根容器带 `class="poster-canvas"`。
@@ -43,20 +43,20 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
    - **底图融合与破框构图**：严禁“顶部硬切小图 + 底部大白板 + 宽大空心白卡片”；用满版底图+柔光渐变遮罩，或顶部大图+渐变羽化过渡；讲师照配合 `portrait-cutout` 与圆弧几何背板破框叠加；奖品/二维码用 `object-fit: contain` 配柔白框。
    - **去重与豁免**：顶部短标加 `data-slot="brand_mark"/"org_name"/"kicker"`；多场次同时段等合法重复加 `data-allow-dup="true"`。
 
-3. **离屏渲染与 DOM 美学裁判（必跑）**：
+3. **离屏渲染与 DOM 美学裁判（必跑，首版总渲染硬上限 ≤ 3 次）**：
    ```bash
    python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" "<SESSION_DIR>/draft_v1.html" "<SESSION_DIR>/poster_final.png" --scale 2 --auto-long --jpg
    ```
-   - 内置 Linux 容器安全启动参数，同步导出高清 PNG 与群发 `_share.jpg`，返回真实 `pngWidth`/`pngHeight`。
-   - **核字靠 DOM `renderedText`**；`ERROR` 或外链拦截必改；`WARN` 分类处理：`FONT_TOO_SMALL` / `WEAK_HIERARCHY` / `HOLLOW_CARD` / `CHINESE_ORPHAN_WRAP` / `LAYOUT_IMBALANCE` / `CANVAS_AUTO_EXPANDED` 优先优化排版，合法重复事实加 `data-allow-dup="true"` 即可。
+   - 内置 Linux 容器安全参数，同步导出 PNG 与 `_share.jpg`，返回真实 `pngWidth`/`pngHeight`；**核字靠 `renderedText`**。
+   - `ERROR` 或外链拦截必改；`WARN`（`FONT_TOO_SMALL`/`WEAK_HIERARCHY`/`HOLLOW_CARD`/`CHINESE_ORPHAN_WRAP`/`LAYOUT_IMBALANCE`/`CANVAS_AUTO_EXPANDED`）优先修一次，合法重复加 `data-allow-dup="true"`。**首版未交付前最多渲染 3 次，严禁出现 `draft_v4` 及以上**。
 
-4. **多模态视觉终检（强制调用 `read_image`，`Max Retry <= 2`，绝不阻塞）**：
-   - 调 `read_image` 审 `<SESSION_DIR>/poster_final.png`，逐项自查 **5 问**：① 手机缩略图视角主标题是第一眼焦点吗？② 底图与文字区无硬切割裂吗？③ 无大片空心大白框且人像无裁切吗？④ 日期数字无粘连吗？⑤ 像设计海报而非 Word 文档吗？任一不达标即微调 1 轮。**未调用 `read_image` 严禁声称已检查**。
-   - **熔断放行**：`read_image` 不可用/报错或重试满 `2` 次，**立即放行交付当前最佳成品**。
+4. **多模态视觉终检（`read_image` 审成品硬上限 ≤ 2 次，绝不自嗨改七八版）**：
+   - 第 1 次调 `read_image` 审 `<SESSION_DIR>/poster_final.png`，过 5 问：① 主标题是第一眼焦点？② 底图无硬切割裂？③ 无空心大白框且人像无裁切？④ 日期不粘连？⑤ 像海报非 Word？
+   - 仅存在明显硬伤时，**将所有问题一次性合并修完**重渲并调第 2 次 `read_image` 确认；**无论第 2 次结果如何，或 `read_image` 报错时，必须立即交付！严禁调第 3 次 `read_image`**（未调用时严禁声称已检查）。
 
-5. **交付与多轮精修**：
-   - 先定版再登记产物；按真实 `pngWidth × pngHeight` 汇报画幅，Markdown 展示成品（群发附 `_share.jpg`）。
-   - 多轮修改基于 `draft_vN.html` 另存 `draft_v(N+1).html` 重渲至 `poster_final.png`（不改终稿路径防登记冲突）。
+5. **交付与多轮无损精修**：
+   - 先定版再登记；按真实 `pngWidth × pngHeight` 汇报画幅，Markdown 展示成品（群发附 `_share.jpg`），并**附 1 行微调引导**（提示可直接改字/时间、换色板编号、换范本编号、换底图或加二维码，秒级无损重出）。
+   - **按修改类型走最快路径**（草稿递增 `draft_v(N+1).html`，终稿统一重渲至 `poster_final.png` 防登记冲突）：改字局部改 HTML；**只换配色调 `mood-palette <id>` 仅替 `:root` 变量（不动版式秒换肤）**；换版式/底图保留已整理文案与抠好素材调 `list-recipes --get` / `list-heroes` 切换重渲（重挑时可再展双墙）。
 
 ---
 
