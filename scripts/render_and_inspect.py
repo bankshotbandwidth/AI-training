@@ -13,8 +13,9 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 BROWSER_CANDIDATES = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -23,11 +24,19 @@ BROWSER_CANDIDATES = [
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/opt/chromium.org/chromium/chromium-browser",
     "/usr/bin/chromium",
     "/usr/bin/chromium-browser",
     "/usr/bin/google-chrome",
     "/usr/bin/google-chrome-stable",
     "/usr/bin/microsoft-edge",
+]
+
+DEFAULT_CHROME_ARGS = [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu",
+    "--font-render-hinting=none",
 ]
 
 DOM_INSPECTOR_JS = """
@@ -53,11 +62,13 @@ DOM_INSPECTOR_JS = """
   const isFixed = canvas.classList.contains('fixed-9-16') || canvas.classList.contains('fixed-3-4') ||
                   (csCanvas.height !== 'auto' && !canvas.classList.contains('auto-long'));
   if (isFixed && canvas.scrollHeight > canvas.clientHeight + 4) {
+    const overPx = canvas.scrollHeight - canvas.clientHeight;
+    const hint = overPx <= 25 ? ` (仅超出 ${overPx}px，微调对应区块 padding/gap 即可修正)` : '';
     issues.push({
       type: 'CANVAS_VERTICAL_OVERFLOW',
       severity: 'ERROR',
       target: '.poster-canvas',
-      detail: `scrollHeight (${canvas.scrollHeight}px) exceeds clientHeight (${canvas.clientHeight}px) by ${canvas.scrollHeight - canvas.clientHeight}px`
+      detail: `scrollHeight (${canvas.scrollHeight}px) exceeds clientHeight (${canvas.clientHeight}px) by ${overPx}px${hint}`
     });
   }
 
@@ -200,10 +211,11 @@ DOM_INSPECTOR_JS = """
     });
   });
 
-  // 8. Cross-block duplicate content check (catches repeated info items across cards/sections)
+  // 8. Cross-block duplicate content check (catches repeated info items across cards/sections; supports data-allow-dup="true")
   const seenBlocks = new Map();
   const contentCandidates = Array.from(canvas.querySelectorAll('h1, h2, h3, h4, p, li, div, span')).filter((el) => {
     if (el.hasAttribute('data-slot')) return false;
+    if (el.closest('[data-allow-dup="true"]')) return false;
     if (el.querySelector('h1, h2, h3, h4, p, li, div, section, article')) return false;
     const style = window.getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) return false;
@@ -257,6 +269,26 @@ DOM_INSPECTOR_JS = """
     }
   }
 
+  // 10. Readability floor check (flag tiny Chinese text < 13px on >= 1000px poster canvases)
+  if (canvasRect.width >= 1000) {
+    const tinyReported = new Set();
+    textLeaves.forEach(({ el, text }) => {
+      if (el.getAttribute('data-slot') === 'kicker' || el.closest('[data-allow-small="true"]')) return;
+      if (!/[\\u4e00-\\u9fff]/.test(text)) return;
+      const fs = parseFloat(window.getComputedStyle(el).fontSize || '0');
+      if (fs > 0 && fs < 13 && !tinyReported.has(text)) {
+        tinyReported.add(text);
+        issues.push({
+          type: 'FONT_TOO_SMALL',
+          severity: 'WARN',
+          target: el.tagName + (el.className ? '.' + String(el.className).trim().split(/\\s+/)[0] : ''),
+          text,
+          detail: `Chinese text rendered at ${Math.round(fs)}px on ${Math.round(canvasRect.width)}px canvas (<13px unreadable on mobile; recommend >=24px for labels, >=32px for body)`
+        });
+      }
+    });
+  }
+
   const renderedText = (canvas.innerText || '').replace(/[ \\t]+\\n/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
   const errorCount = issues.filter(i => i.severity === 'ERROR').length;
   const warnCount = issues.filter(i => i.severity === 'WARN').length;
@@ -278,6 +310,9 @@ DOM_INSPECTOR_JS = """
 
 
 def find_local_browser() -> str | None:
+    env_path = os.environ.get("PLAYWRIGHT_CHROMIUM_PATH")
+    if env_path and os.path.exists(env_path):
+        return env_path
     for p in BROWSER_CANDIDATES:
         if os.path.exists(p):
             return p
@@ -286,12 +321,15 @@ def find_local_browser() -> str | None:
 
 def scan_external_urls(html_path: Path) -> list[str]:
     content = html_path.read_text(encoding="utf-8")
+    # Strip inline data:image/svg+xml URIs before scanning so SVG namespaces never false-positive
+    cleaned = re.sub(r'data:image/svg\+xml[^"\'\)\s>]*', '', content, flags=re.I)
     matches = re.findall(
         r'(?:src|href|url)\s*[\(=]\s*["\']?(https?://[^"\'\)\s>]+)',
-        content,
+        cleaned,
         flags=re.I,
     )
-    return [m for m in matches if "w3.org" not in m]
+    svg_ns = ("w3.org/2000/svg", "w3.org/1999/xlink", "w3.org/2000/xmlns")
+    return [m for m in matches if not any(ns in m.lower() for ns in svg_ns)]
 
 
 ASPECT_PRESETS = {
@@ -303,81 +341,164 @@ ASPECT_PRESETS = {
 }
 
 
+def _export_share_jpg(png_path: Path, quality: int = 90) -> tuple[str | None, int | None, int | None, int | None]:
+    try:
+        from PIL import Image
+    except ImportError:
+        return None, None, None, None
+    try:
+        with Image.open(png_path) as im:
+            pw, ph = im.size
+            jpg_path = png_path.with_name(f"{png_path.stem}_share.jpg")
+            im.convert("RGB").save(jpg_path, format="JPEG", quality=quality, optimize=True)
+            return str(jpg_path), pw, ph, jpg_path.stat().st_size
+    except Exception:
+        return None, None, None, None
+
+
+def _read_png_dims(png_path: Path) -> tuple[int | None, int | None]:
+    try:
+        from PIL import Image
+        with Image.open(png_path) as im:
+            return im.size
+    except Exception:
+        return None, None
+
+
 def render_poster(
     html_path: Path,
     out_png: Path,
     scale: float = 2,
     auto_long: bool = False,
     aspect: str | None = None,
+    chrome_args: list[str] | None = None,
+    export_jpg: bool = False,
+    jpg_quality: int = 90,
 ) -> dict:
+    t0 = time.perf_counter()
     ext_urls = scan_external_urls(html_path)
     browser_exe = find_local_browser()
     vp_w, vp_h = ASPECT_PRESETS.get(aspect, (1920, 1920))
+    launch_args = list(DEFAULT_CHROME_ARGS) if chrome_args is None else list(chrome_args)
 
+    report: dict = {}
+    browser = None
+    context = None
     with sync_playwright() as p:
-        launch_kwargs = {"headless": True}
-        if browser_exe:
-            launch_kwargs["executable_path"] = browser_exe
-        browser = p.chromium.launch(**launch_kwargs)
-        context = browser.new_context(
-            viewport={"width": vp_w, "height": vp_h},
-            device_scale_factor=scale,
-        )
-        page = context.new_page()
-        page.route("http://**/*", lambda route: route.abort())
-        page.route("https://**/*", lambda route: route.abort())
+        try:
+            launch_kwargs = {"headless": True, "args": launch_args}
+            if browser_exe:
+                launch_kwargs["executable_path"] = browser_exe
+            browser = p.chromium.launch(**launch_kwargs)
+            context = browser.new_context(
+                viewport={"width": vp_w, "height": vp_h},
+                device_scale_factor=scale,
+            )
+            page = context.new_page()
+            page.route("http://**/*", lambda route: route.abort())
+            page.route("https://**/*", lambda route: route.abort())
 
-        page.goto(html_path.resolve().as_uri(), wait_until="load")
-        page.evaluate("() => document.fonts ? document.fonts.ready : Promise.resolve()")
-        page.wait_for_timeout(140)
+            page.goto(html_path.resolve().as_uri(), wait_until="load")
+            page.evaluate("() => document.fonts ? document.fonts.ready : Promise.resolve()")
+            page.wait_for_timeout(140)
 
-        # Auto-align viewport width to the actual .poster-canvas CSS width (supports 1080, 1800, 1920)
-        dims = page.evaluate("""
-        () => {
-          const c = document.querySelector('.poster-canvas');
-          if (!c) return null;
-          const r = c.getBoundingClientRect();
-          return { w: Math.round(r.width), h: Math.round(r.height) };
-        }
-        """)
-        if dims and dims["w"] > 0 and dims["h"] > 0:
-            page.set_viewport_size({"width": dims["w"], "height": max(dims["h"], 766)})
-            page.wait_for_timeout(60)
-
-        report = page.evaluate(DOM_INSPECTOR_JS)
-
-        # Optional auto-long safeguard: expand fixed canvas vertically if content overflows
-        auto_expanded = False
-        if auto_long and any(i["type"] == "CANVAS_VERTICAL_OVERFLOW" for i in report["issues"]):
-            page.evaluate("""
+            # Auto-align viewport width to the actual .poster-canvas CSS width (supports 1080, 1800, 1920)
+            dims = page.evaluate("""
             () => {
               const c = document.querySelector('.poster-canvas');
-              if (c) {
-                c.classList.remove('fixed-9-16', 'fixed-3-4');
-                c.classList.add('auto-long');
-                c.style.height = 'auto';
-                c.style.minHeight = '1920px';
-              }
+              if (!c) return null;
+              const r = c.getBoundingClientRect();
+              return { w: Math.round(r.width), h: Math.round(r.height) };
             }
             """)
-            page.wait_for_timeout(80)
+            if dims and dims["w"] > 0 and dims["h"] > 0:
+                page.set_viewport_size({"width": dims["w"], "height": max(dims["h"], 766)})
+                page.wait_for_timeout(60)
+
             report = page.evaluate(DOM_INSPECTOR_JS)
-            auto_expanded = True
 
-        report["externalUrlsBlocked"] = ext_urls
-        report["autoExpandedToLong"] = auto_expanded
-        report["browserUsed"] = browser_exe or "playwright-bundled"
-        if ext_urls:
-            report["pass"] = False
+            # Optional auto-long safeguard: expand fixed canvas vertically if content overflows
+            auto_expanded = False
+            orig_height = report.get("canvasHeight", 0)
+            if auto_long and any(i["type"] == "CANVAS_VERTICAL_OVERFLOW" for i in report["issues"]):
+                page.evaluate("""
+                () => {
+                  const c = document.querySelector('.poster-canvas');
+                  if (c) {
+                    c.classList.remove('fixed-9-16', 'fixed-3-4');
+                    c.classList.add('auto-long');
+                    c.style.height = 'auto';
+                    c.style.minHeight = '1920px';
+                  }
+                }
+                """)
+                page.wait_for_timeout(80)
+                report = page.evaluate(DOM_INSPECTOR_JS)
+                auto_expanded = True
+                new_h = report.get("canvasHeight", 0)
+                if new_h > orig_height:
+                    ratio_str = f"{report.get('canvasWidth', 1080)}:{new_h}"
+                    report["issues"].append({
+                        "type": "CANVAS_AUTO_EXPANDED",
+                        "severity": "WARN",
+                        "target": ".poster-canvas",
+                        "text": f"{orig_height}px -> {new_h}px (+{new_h - orig_height}px)",
+                        "detail": f"--auto-long expanded canvas height from {orig_height}px to {new_h}px ({ratio_str}); verify aspect ratio or tighten spacing if fixed ratio is desired"
+                    })
+                    report["issueCount"] = len(report["issues"])
+                    report["warnCount"] = sum(1 for i in report["issues"] if i["severity"] == "WARN")
 
-        canvas = page.locator(".poster-canvas").first
-        out_png.parent.mkdir(parents=True, exist_ok=True)
-        if canvas.count() > 0:
-            canvas.screenshot(path=str(out_png), type="png")
+            report["externalUrlsBlocked"] = ext_urls
+            report["autoExpandedToLong"] = auto_expanded
+            report["browserUsed"] = browser_exe or "playwright-bundled"
+            if ext_urls:
+                report["pass"] = False
+
+            canvas = page.locator(".poster-canvas").first
+            out_png.parent.mkdir(parents=True, exist_ok=True)
+            if canvas.count() > 0:
+                canvas.wait_for(state="visible", timeout=10000)
+                canvas.scroll_into_view_if_needed(timeout=5000)
+                canvas.screenshot(path=str(out_png), type="png", timeout=45000)
+            else:
+                page.screenshot(path=str(out_png), full_page=True, type="png", timeout=45000)
+        except PlaywrightTimeoutError as exc:
+            return {
+                "pass": False,
+                "reason": "RENDER_TIMEOUT",
+                "message": f"Chromium render/screenshot timed out: {exc}. Check Linux container /dev/shm size, PLAYWRIGHT_CHROMIUM_PATH, or --chrome-args.",
+                "browserUsed": browser_exe or "playwright-bundled",
+                "externalUrlsBlocked": ext_urls,
+                "domReport": report or None,
+                "elapsedMs": int((time.perf_counter() - t0) * 1000),
+            }
+        finally:
+            if context is not None:
+                try:
+                    context.close()
+                except Exception:
+                    pass
+            if browser is not None:
+                try:
+                    browser.close()
+                except Exception:
+                    pass
+
+    if out_png.exists():
+        report["pngBytes"] = out_png.stat().st_size
+        if export_jpg:
+            jpg_path, pw, ph, jpg_bytes = _export_share_jpg(out_png, quality=jpg_quality)
+            report["pngWidth"] = pw
+            report["pngHeight"] = ph
+            if jpg_path:
+                report["jpgPath"] = jpg_path
+                report["jpgBytes"] = jpg_bytes
         else:
-            page.screenshot(path=str(out_png), full_page=True, type="png")
+            pw, ph = _read_png_dims(out_png)
+            report["pngWidth"] = pw
+            report["pngHeight"] = ph
 
-        browser.close()
+    report["elapsedMs"] = int((time.perf_counter() - t0) * 1000)
     return report
 
 
@@ -388,9 +509,22 @@ def main():
     parser.add_argument("--scale", type=float, default=2, help="Device scale factor (default: 2)")
     parser.add_argument("--auto-long", action="store_true", help="Auto-expand canvas height on vertical overflow")
     parser.add_argument("--aspect", choices=list(ASPECT_PRESETS.keys()), default=None, help="Optional aspect ratio preset")
+    parser.add_argument("--chrome-args", default=None, help="Comma-separated Chromium launch args override")
+    parser.add_argument("--jpg", action="store_true", help="Also export compressed share JPG (<stem>_share.jpg) for chat groups")
+    parser.add_argument("--jpg-quality", type=int, default=90, help="Share JPG quality (default: 90)")
     args = parser.parse_args()
 
-    res = render_poster(args.html, args.output, scale=args.scale, auto_long=args.auto_long, aspect=args.aspect)
+    custom_args = [a.strip() for a in args.chrome_args.split(",") if a.strip()] if args.chrome_args else None
+    res = render_poster(
+        args.html,
+        args.output,
+        scale=args.scale,
+        auto_long=args.auto_long,
+        aspect=args.aspect,
+        chrome_args=custom_args,
+        export_jpg=args.jpg,
+        jpg_quality=args.jpg_quality,
+    )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     sys.exit(0 if res["pass"] else 2)
 

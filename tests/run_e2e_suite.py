@@ -220,13 +220,13 @@ def test_e2e_3_branch_b_freeform_custom():
 
 def test_e2e_4_internal_visual_tools():
     skill_md = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    assert "multimodal_understanding" in skill_md, "Missing multimodal_understanding tool binding in SKILL.md"
+    assert "read_image" in skill_md, "Missing read_image tool binding in SKILL.md"
     assert "text2img-drawer" in skill_md, "Missing text2img-drawer tool binding in SKILL.md"
     assert "{{TOOL_VLM_INSPECT}}" not in skill_md, "Stale {{TOOL_VLM_INSPECT}} placeholder remains in SKILL.md"
     assert "{{TOOL_IMAGE_GENERATE}}" not in skill_md, "Stale {{TOOL_IMAGE_GENERATE}} placeholder remains in SKILL.md"
     assert not (ROOT / "scripts" / "vlm_critic.py").exists(), "vlm_critic.py should be removed"
     assert not (ROOT / "scripts" / "image_gen_adapter.py").exists(), "image_gen_adapter.py should be removed"
-    print("[PASS] E2E-4: Internal visual tools (multimodal_understanding, text2img-drawer) verified cleanly")
+    print("[PASS] E2E-4: Internal visual tools (read_image, text2img-drawer) verified cleanly")
 
 
 if __name__ == "__main__":

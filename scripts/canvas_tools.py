@@ -8,7 +8,9 @@ self-contained HTML/CSS posters without rigid JSON slot constraints.
 """
 import argparse
 import json
+import shutil
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,6 +24,7 @@ CURATED_DIR = ROOT / "assets" / "curated_heroes"
 
 
 def cmd_palette(args) -> None:
+    t0 = time.perf_counter()
     hp = Path(args.hero_path).resolve()
     if not hp.exists():
         print(json.dumps({"error": f"Hero path not found: {hp}"}, ensure_ascii=False))
@@ -32,6 +35,7 @@ def cmd_palette(args) -> None:
         "hero_uri": hp.as_uri(),
         "palette": pal,
         "safe_text_zone": zone,
+        "elapsedMs": int((time.perf_counter() - t0) * 1000),
     }
     print(json.dumps(out, ensure_ascii=False, indent=2))
 
@@ -72,15 +76,110 @@ def cmd_list_heroes(args) -> None:
     rows = []
     for h in heroes:
         fpath = (CURATED_DIR / h["file"]).resolve()
-        rows.append({
+        row = {
             "id": h.get("id"),
             "scenario": h.get("scenario"),
             "tone": h.get("tone"),
             "style_tag": h.get("style_tag") or h.get("label") or "",
             "path": str(fpath),
-            "uri": fpath.as_uri(),
-        })
-    print(json.dumps({"count": len(rows), "heroes": rows}, ensure_ascii=False, indent=2))
+        }
+        if args.include_uri:
+            row["uri"] = fpath.as_uri()
+        rows.append(row)
+
+    result = {"count": len(rows), "heroes": rows}
+    if args.scenario:
+        sheet_src = (CURATED_DIR / args.scenario / "heroes_sheet.jpg").resolve()
+        if sheet_src.exists():
+            if args.copy_sheet:
+                dst_dir = Path(args.copy_sheet).resolve()
+                dst_dir.mkdir(parents=True, exist_ok=True)
+                sheet_dst = dst_dir / f"{args.scenario}_heroes_sheet.jpg"
+                shutil.copy2(sheet_src, sheet_dst)
+                result["sheet_path"] = str(sheet_dst)
+            else:
+                result["sheet_path"] = str(sheet_src)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def cmd_clean_image(args) -> None:
+    """
+    Offline post-processor for AI-generated prize/product icons or photos:
+    - Masks or trims bottom-right corner watermark strip (common in text2img-drawer)
+    - Optionally normalizes near-white background to pure #FFFFFF
+    - Optionally centers onto a clean square canvas (e.g. 640x640) for uniform prize grids
+    """
+    t0 = time.perf_counter()
+    from PIL import Image, ImageDraw
+
+    src = Path(args.input).resolve()
+    if not src.exists():
+        print(json.dumps({"error": f"Input image not found: {src}"}, ensure_ascii=False))
+        sys.exit(1)
+
+    dst = Path(args.output).resolve()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+
+    with Image.open(src) as raw:
+        im = raw.convert("RGB")
+        w, h = im.size
+
+        # Sample background color from top-left and top-right corners
+        samples = [
+            im.getpixel((min(6, w - 1), min(6, h - 1))),
+            im.getpixel((max(0, w - 7), min(6, h - 1))),
+            im.getpixel((min(6, w - 1), max(0, h - 7))),
+        ]
+        bg_rgb = tuple(int(round(sum(s[i] for s in samples) / len(samples))) for i in range(3))
+        is_light_bg = all(c >= 225 for c in bg_rgb)
+
+        if args.trim_bottom > 0:
+            cut_h = max(1, int(h * (1.0 - args.trim_bottom)))
+            im = im.crop((0, 0, w, cut_h))
+            w, h = im.size
+        elif args.mask_watermark:
+            # Cover bottom-right watermark region (32% width x 11% height) with sampled corner color
+            fill_col = (255, 255, 255) if (args.white_bg and is_light_bg) else bg_rgb
+            mw = max(1, int(w * 0.32))
+            mh = max(1, int(h * 0.11))
+            draw = ImageDraw.Draw(im)
+            draw.rectangle((w - mw, h - mh, w, h), fill=fill_col)
+
+        if args.white_bg and is_light_bg:
+            # Lift near-white background pixels cleanly to pure white
+            px = im.load()
+            for yy in range(h):
+                for xx in range(w):
+                    r, g, b = px[xx, yy]
+                    if r >= 238 and g >= 238 and b >= 238:
+                        px[xx, yy] = (255, 255, 255)
+
+        if args.size and args.size > 0:
+            target = args.size
+            pad = int(target * 0.06)
+            inner = max(1, target - pad * 2)
+            im.thumbnail((inner, inner), Image.Resampling.LANCZOS)
+            canvas_bg = (255, 255, 255) if (args.white_bg or is_light_bg) else bg_rgb
+            sq = Image.new("RGB", (target, target), canvas_bg)
+            ox = (target - im.width) // 2
+            oy = (target - im.height) // 2
+            sq.paste(im, (ox, oy))
+            im = sq
+
+        ext = dst.suffix.lower()
+        if ext in (".jpg", ".jpeg"):
+            im.save(dst, format="JPEG", quality=92, optimize=True)
+        else:
+            im.save(dst, format="PNG", optimize=True)
+
+        out = {
+            "output": str(dst),
+            "width": im.width,
+            "height": im.height,
+            "is_light_bg": is_light_bg,
+            "elapsedMs": int((time.perf_counter() - t0) * 1000),
+        }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
 
 
 def main() -> None:
@@ -108,7 +207,19 @@ def main() -> None:
 
     p_ls = sub.add_parser("list-heroes", help="List curated offline text-free hero images")
     p_ls.add_argument("--scenario", default=None, help="Filter by scenario id (e.g. 05_training_promo)")
+    p_ls.add_argument("--copy-sheet", default=None, help="Copy scenario heroes_sheet.jpg into this workspace dir for sandbox read_image")
+    p_ls.add_argument("--include-uri", action="store_true", help="Also include file:/// URI for each hero")
     p_ls.set_defaults(func=cmd_list_heroes)
+
+    p_cl = sub.add_parser("clean-image", help="Clean AI-generated image (mask corner watermark, white-bg normalize, square resize)")
+    p_cl.add_argument("input", help="Source image path")
+    p_cl.add_argument("output", help="Cleaned output image path")
+    p_cl.add_argument("--size", type=int, default=640, help="Square canvas size in px (0 to keep original size; default: 640)")
+    p_cl.add_argument("--mask-watermark", action="store_true", default=True, help="Mask bottom-right AI watermark region (default: True)")
+    p_cl.add_argument("--no-mask-watermark", dest="mask_watermark", action="store_false", help="Disable bottom-right watermark masking")
+    p_cl.add_argument("--trim-bottom", type=float, default=0.0, help="Optional bottom strip ratio to crop instead of masking (e.g. 0.08)")
+    p_cl.add_argument("--white-bg", action="store_true", help="Normalize near-white backgrounds to pure #FFFFFF")
+    p_cl.set_defaults(func=cmd_clean_image)
 
     args = parser.parse_args()
     args.func(args)

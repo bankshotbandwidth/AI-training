@@ -18,15 +18,37 @@ def run_tests():
     skill_txt = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert "name: byd-poster-maker-v2" in skill_txt
     assert "license: Proprietary" in skill_txt
+    assert "read_image" in skill_txt and "text2img-drawer" in skill_txt
+    assert "seedream-5-5" not in skill_txt and "read_file" not in skill_txt and "{{TOOL_" not in skill_txt
 
-    # 1. list-heroes
+    # 1. list-heroes + --copy-sheet
+    WORK.mkdir(parents=True, exist_ok=True)
     r_ls = json.loads(subprocess.check_output(
-        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-heroes", "--scenario", "05_training_promo"],
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-heroes", "--scenario", "05_training_promo", "--copy-sheet", str(WORK)],
         text=True, encoding="utf-8"
     ))
     assert r_ls["count"] == 15
+    assert "sheet_path" in r_ls and Path(r_ls["sheet_path"]).exists()
     hero_path = r_ls["heroes"][5]["path"]
-    print(f"[PASS] list-heroes: 15 heroes, picked {r_ls['heroes'][5]['id']}")
+    print(f"[PASS] list-heroes: 15 heroes + sheet copied to {Path(r_ls['sheet_path']).name}")
+
+    # 1b. clean-image (watermark mask + white-bg + 640x640)
+    raw_prize = WORK / "raw_prize.png"
+    pim = Image.new("RGB", (512, 512), (244, 244, 244))
+    pd = ImageDraw.Draw(pim)
+    pd.ellipse((150, 150, 362, 362), fill=(220, 60, 50))
+    pd.rectangle((370, 465, 505, 505), fill=(80, 80, 80))  # simulated AI watermark
+    pim.save(raw_prize)
+    cleaned_prize = WORK / "cleaned_prize.png"
+    r_cl = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "clean-image", str(raw_prize), str(cleaned_prize), "--size", "640", "--white-bg"],
+        text=True, encoding="utf-8"
+    ))
+    assert r_cl["width"] == 640 and r_cl["height"] == 640 and cleaned_prize.exists()
+    with Image.open(cleaned_prize) as cim:
+        # Bottom-right corner should now be pure white, not dark watermark
+        assert cim.getpixel((620, 620)) == (255, 255, 255)
+    print(f"[PASS] clean-image: 640x640 watermark masked & white-bg normalized in {r_cl['elapsedMs']}ms")
 
     # 2. palette
     r_pal = json.loads(subprocess.check_output(
@@ -120,12 +142,35 @@ body {{ background:#E5E7EB; }}
     png = WORK / "poster_v1.png"
     hp.write_text(html, encoding="utf-8")
     rep = json.loads(subprocess.check_output(
-        [sys.executable, str(ROOT / "scripts/render_and_inspect.py"), str(hp), str(png), "--scale", "2", "--auto-long"],
+        [sys.executable, str(ROOT / "scripts/render_and_inspect.py"), str(hp), str(png), "--scale", "2", "--auto-long", "--jpg"],
         text=True, encoding="utf-8"
     ))
     assert rep["pass"] and rep["errorCount"] == 0 and rep["warnCount"] == 0 and not rep["externalUrlsBlocked"], rep
+    assert rep["pngWidth"] == 2160 and rep["pngHeight"] >= 3840 and rep["elapsedMs"] > 0
+    assert rep.get("jpgPath") and Path(rep["jpgPath"]).exists() and rep["jpgBytes"] < rep["pngBytes"]
     assert "张明远" in rep["renderedText"] and "智能体实战训练营" in rep["renderedText"]
-    print(f"[PASS] E2E v2 Canvas Poster (lecturer + curated hero + QR): {rep['canvasWidth']}x{rep['canvasHeight']} | 0 Error / 0 Warning | trailingVoid={rep['trailingVoidRatio']}")
+    print(f"[PASS] E2E v2 Canvas Poster (lecturer + curated hero + QR): {rep['canvasWidth']}x{rep['canvasHeight']} (PNG {rep['pngWidth']}x{rep['pngHeight']}, JPG {rep['jpgBytes']//1024}KB) | 0 Error / 0 Warning")
+
+    # 7. Verify data-allow-dup exemption + FONT_TOO_SMALL check
+    dup_html = WORK / "test_guardrails_v2.html"
+    dup_png = WORK / "test_guardrails_v2.png"
+    dup_html.write_text("""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    .poster-canvas { width:1080px; height:1440px; padding:64px; background:#fff; display:flex; flex-direction:column; gap:32px; }
+    </style></head><body><div class="poster-canvas">
+      <h1 style="font-size:80px;">趣味文体活动通知</h1>
+      <div data-allow-dup="true" style="font-size:32px;">活动时间：18:00-19:30（无需报名现场参与）</div>
+      <div data-allow-dup="true" style="font-size:32px;">活动时间：18:00-19:30（无需报名现场参与）</div>
+      <div style="font-size:12px;">这是一行过小的蚂蚁字测试</div>
+    </div></body></html>""", encoding="utf-8")
+    rep2 = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/render_and_inspect.py"), str(dup_html), str(dup_png), "--scale", "1"],
+        text=True, encoding="utf-8"
+    ))
+    issue_types = [i["type"] for i in rep2["issues"]]
+    assert "DUPLICATE_CONTENT_TEXT" not in issue_types, f"data-allow-dup failed: {rep2['issues']}"
+    assert "FONT_TOO_SMALL" in issue_types, f"FONT_TOO_SMALL not triggered: {rep2['issues']}"
+    print(f"[PASS] v2 guardrails: data-allow-dup exempted, FONT_TOO_SMALL caught ({issue_types})")
     print("\nALL V2 CANVAS TOOLS & E2E TESTS PASSED!")
 
 

@@ -10,7 +10,8 @@
 | 编号 | 发现日期 | 修复时间 | 分类 | 问题简述 | 状态 | 关联 Commit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ISS-001` | 2026-12-09 | 2026-12-09 22:22 | 安全扫描 / 打包分发 | 上传内部 SkillHub 触发 4 项静态代码安全告警（缺 `license`、`base64.b64encode`、`open(img_path)`、`^ 0x5412`） | ✅ 已解决 | `700bfbd` |
-| `ISS-002` | 2026-12-09 | 2026-12-09 23:58 | 渲染硬检 / 防呆 / 闭环体验 | 补齐缺失素材硬检、跨块重复内容检测、空白均衡检测、DOM `innerText` 核字、多模态熔断不阻塞导出、Fail-Fast 护栏与 `manifest.json` 40 条字段补齐，并顺带修复 `diagonal_kinetic` 重复渲染 `badge` Bug | ✅ 已解决 | 待推送 |
+| `ISS-002` | 2026-12-09 | 2026-12-09 23:58 | 渲染硬检 / 防呆 / 闭环体验 | 补齐缺失素材硬检、跨块重复内容检测、空白均衡检测、DOM `innerText` 核字、多模态熔断不阻塞导出、Fail-Fast 护栏与 `manifest.json` 40 条字段补齐，并顺带修复 `diagonal_kinetic` 重复渲染 `badge` Bug | ✅ 已解决 | `48bbf61` |
+| `ISS-003` | 2026-12-13 | 2026-12-13 18:36 | v2 容器适配 / 裁判增强 / 审美底线 | 修复 Linux 容器 Chromium 缺启动参数超时、异常丢报告与僵尸进程；多模态工具统一替换为 `read_image`；新增 `data-allow-dup` 豁免、`FONT_TOO_SMALL` 硬检、`CANVAS_AUTO_EXPANDED` 告警、`--jpg` 群发压缩导出、`clean-image` 一键去水印、`--copy-sheet` 沙箱拷贝、取色器防亮黄发脏及零虚构正文/字号字体底线 | ✅ 已解决 | 本次提交（`exp/v2-canvas`） |
 
 ---
 
@@ -88,3 +89,45 @@
 #### 5. 预防措施
 - 坚持“强物理裁判 + Less Structure”原则：将客观正确性固化在 `render_and_inspect.py`，不为个别业务 case 堆砌死板 JSON 槽位；
 - 后续探索性架构演进在独立分支 `exp/v2-canvas` 以独立 Skill 名称 `byd-poster-maker-v2` 并行灰度，保障 `main` 稳定基线不受冲击。
+
+---
+
+### ISS-003：`byd-poster-maker-v2` 内网容器适配、素材去水印、裁判增强与自由画布审美底线加固
+
+- **发现日期**：2026-12-13
+- **修复时间**：2026-12-13 18:36
+- **问题分类**：v2 容器适配 / 裁判增强 / 审美底线
+- **关联 Commit**：本次提交（`exp/v2-canvas`）
+
+#### 1. 现象
+内部桌面智能体实测 `byd-poster-maker-v2`（群发活动宣传海报与极简信息培训海报）时暴露以下典型问题：
+1. **Linux 容器渲染超时**：容器默认 `/dev/shm` 仅 64MB 且以 root 运行，Chromium 缺启动参数导致截图 30s 超时、报错吞掉 DOM 报告且残留僵尸进程；
+2. **素材与沙箱衔接断点**：`text2img-drawer` 生成的奖品小图带角落 AI 水印导致多轮手写擦除脚本；`heroes_sheet.jpg` 位于 Skill 目录导致沙箱 `read_image` 无法直接读取；
+3. **裁判误报与漏报**：多场次同一时段等合法重复事实被判 `DUPLICATE_CONTENT_TEXT` 且无豁免机制；`--auto-long` 静默拉长画幅无告警；缺少真实 PNG 像素宽高与群发轻量 JPG 输出；
+4. **自由画布极简内容翻车**：用户仅提供少量信息时，模型为填满 9:16 大画布虚构未提供的课程大纲与入场须知；删去虚构内容后出现顶部硬切贴图 + 大片空白、标签小字看不清、误用窄斜体排日期导致数字汉字粘连；
+5. **取色器亮黄发脏**：节庆/活动类明快黄底图压暗满足对比度时偏绿发暗（橄榄土黄）。
+
+#### 2. 根因分析
+- `render_and_inspect.py` 未默认携带容器安全启动参数、未用 `try/except/finally` 保护截图与浏览器回收、未输出真实 PNG 像素宽高及 `--auto-long` 变形告警；
+- `canvas_tools.py` 缺少沙箱拼图拷贝参数与离线去水印/白底归一原子命令；
+- `color_extractor.py` 在 HSL 空间直接降低黄色亮度导致泥泞偏绿；
+- `SKILL.md` 未绑定内网实测多模态工具名 `read_image`，缺少“严禁虚构未提供正文”、少内容优先 `3:4` 画幅、最小字号底线及 `--font-display` 禁排日期正文等明确约束。
+
+#### 3. 修复方案与改动文件
+- `scripts/render_and_inspect.py`：
+  - 新增 `PLAYWRIGHT_CHROMIUM_PATH` 环境变量与 `/opt/chromium.org/chromium/chromium-browser` 路径探测，默认携带 `--no-sandbox`、`--disable-dev-shm-usage`、`--disable-gpu`、`--font-render-hinting=none`（支持 `--chrome-args` 覆盖）；
+  - 截图前后增加显式可见等待与 `try/except PlaywrightTimeoutError/finally` 强清理，超时返回结构化 `RENDER_TIMEOUT` 与已完成 DOM 报告；
+  - `DUPLICATE_CONTENT_TEXT` 支持 `data-allow-dup="true"` 豁免；新增 `FONT_TOO_SMALL`（`<13px` 中文硬检）、`CANVAS_AUTO_EXPANDED` 显式告警、SVG 命名空间外链精准过滤、真实 `pngWidth`/`pngHeight`/`elapsedMs` 输出及 `--jpg` 群发压缩导出。
+- `scripts/canvas_tools.py`：`list-heroes` 精简冗余字段并新增 `--copy-sheet <session_dir>`；新增纯 Pillow 离线 `clean-image` 子命令（角落水印掩膜/裁切 + 白底归一 + 640×640 方形居中）。
+- `scripts/color_extractor.py`：修复黄色/黄绿区间降明度发脏问题（向暖赤陶/珊瑚色相平滑校正）并新增高饱和 `badge_accent` 输出。
+- `SKILL.md`：内网多模态工具统一替换为 `read_image`（保持 `text2img-drawer`）；补齐零虚构正文红线、少内容优先 `3:4` 画幅、字号与字体防挤底线、底图融合范式及 `draft_vN.html -> poster_final.png` 防宿主登记冲突流程（控制在 7.27 KB 以内）。
+- `tests/test_v2_canvas_tools.py`、`tests/run_e2e_suite.py`：新增上述全部能力自动化回归断言并对齐 `read_image` 工具绑定校验。
+- `dist/byd-poster-maker-v2.zip`：严格按白名单重打精简包（剔除 `outputs/`、`workspace/`、`__pycache__/` 等非运行文件）。
+
+#### 4. 验证结果
+- 5 套核心测试全绿通过：`test_v2_canvas_tools.py`、`test_cross_platform_and_guardrails.py`、`test_step2_archetypes_and_variants.py`（6/6 + 3-Up Picker）、`test_patch_multi_engine.py`（6/6）、`run_e2e_suite.py`（4/4 Suites）；
+- `dist/byd-poster-maker-v2.zip` 体积 **54.30 MB**（172 个文件，`< 100 MB`），白名单与静态安全模式 0 命中校验通过。
+
+#### 5. 预防措施
+- 所有跨平台渲染改动必须在 Windows 与 Linux 容器双视角校验启动参数、僵尸进程回收与沙箱文件读写边界；
+- 每次重打 SkillHub 包强制走白名单与安全模式自检，杜绝将本地调试目录混入分发包。

@@ -100,14 +100,20 @@ def extract_palette_from_image(image_path: str | Path, force_mode: str | None = 
         muted_rgb = _hls_to_rgb255(acc_h, 0.36, min(0.16, acc_s * 0.35))
         border_rgb = _hls_to_rgb255(dom["h"], 0.86, min(0.22, bg_s * 1.1))
 
-        # Tune accent lightness until WCAG AA (>= 4.6:1 against both bg and white)
+        # Tune accent lightness until WCAG AA (>= 4.6:1 against both bg and white).
+        # Avoid muddy olive/brown when darkening yellow/chartreuse hues (0.10..0.22):
+        # gently shift hue toward warm terracotta/coral so festive/event palettes stay vibrant.
+        text_acc_h = acc_h
+        if 0.10 <= text_acc_h <= 0.22:
+            text_acc_h = 0.042 if text_acc_h < 0.165 else 0.36
         acc_l = 0.42
-        acc_rgb = _hls_to_rgb255(acc_h, acc_l, acc_s)
+        acc_rgb = _hls_to_rgb255(text_acc_h, acc_l, max(0.55, acc_s) if text_acc_h != acc_h else acc_s)
         while acc_l > 0.20 and (_contrast_ratio(acc_rgb, bg_rgb) < 4.6 or _contrast_ratio(acc_rgb, surf_rgb) < 4.6):
             acc_l -= 0.025
-            acc_rgb = _hls_to_rgb255(acc_h, acc_l, acc_s)
+            acc_rgb = _hls_to_rgb255(text_acc_h, acc_l, max(0.55, acc_s) if text_acc_h != acc_h else acc_s)
 
-        acc2_rgb = _hls_to_rgb255((acc_h + 0.06) % 1.0, max(0.22, acc_l - 0.06), acc_s * 0.85)
+        acc2_rgb = _hls_to_rgb255((text_acc_h + 0.06) % 1.0, max(0.22, acc_l - 0.06), acc_s * 0.85)
+        badge_rgb = _hls_to_rgb255(text_acc_h, max(0.42, min(0.52, acc_l + 0.08)), max(0.68, acc_s))
         return {
             "dark": False,
             "bg": _rgb_to_hex(bg_rgb),
@@ -116,6 +122,7 @@ def extract_palette_from_image(image_path: str | Path, force_mode: str | None = 
             "muted": _rgb_to_hex(muted_rgb),
             "accent": _rgb_to_hex(acc_rgb),
             "accent2": _rgb_to_hex(acc2_rgb),
+            "badge_accent": _rgb_to_hex(badge_rgb),
             "border": _rgb_to_hex(border_rgb),
             "grid": f"rgba({ink_rgb[0]},{ink_rgb[1]},{ink_rgb[2]},0.05)",
             "wm": f"rgba({ink_rgb[0]},{ink_rgb[1]},{ink_rgb[2]},0.055)",
