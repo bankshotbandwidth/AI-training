@@ -17,7 +17,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
 3. **二维码默认关闭**：仅用户提供真实链接或上传二维码时渲染，绝不虚构假二维码或联系方式。
 4. **品牌 VI 纯增量（Opt-In）**：默认用底图取色或情绪色板；仅用户明确要求官方 Logo/标准色时才调 `canvas_tools.py brand`。
 5. **100% 纯内网离线**：HTML 禁用 `http/https` 外链；图片用本机 `file:///` 或内联 SVG/Data URI。
-6. **极模糊输入一次性追问**：缺主题、时间、地点等刚需事实时，一次性追问 3~4 项后再出图；事实齐全直接执行。
+6. **先问清再选型，首次必展双墙**：缺主题、时间、地点等刚需事实时，先一次性追问 3~4 项；**无论原本齐全还是追问补齐，首次正式出图前必须先向用户展示 12 套范本墙与 12 套色板墙并给推荐组合，等用户选定或确认按推荐后再出图，严禁未经展示直接闷头出图**（多轮精修不再重复展示）。
 
 ---
 
@@ -26,15 +26,16 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
 ### 通道 A：自由画布通道（Canvas Path · 默认主力）
 适用：**培训宣传（讲师照）、高密度通知（>4 条目或奖品图）、群发精简海报、多画幅（`3:4 / 9:16 / 16:9 / 1:1 / 2.35:1`）与多轮精修**。
 
-1. **拿原子资源与按需选范本**（Windows 用 `python`，Linux 用 `python3`；路径含中文/空格加双引号）：
-   - 查底图并拷贝拼图到工作区：`python3 "<SKILL_ROOT>/scripts/canvas_tools.py" list-heroes --scenario <id> --copy-sheet "<SESSION_DIR>"`（`01_external_recruitment` ~ `08_event_recruitment`；用 `read_image` 看返回的 `sheet_path` 选图）。
-   - 查 12 套配色解耦 CSS 范本（起手式参考，可 100% 自由改写）：`python3 "<SKILL_ROOT>/scripts/canvas_tools.py" list-recipes [--get <recipe_id>]`（每次只按需读 1 套）。
-   - 底图取色 + 推荐情绪色板：`python3 "<SKILL_ROOT>/scripts/canvas_tools.py" palette "<hero_path>"`（亦可用 `mood-palette --list` 或 `mood-palette <id>` 取 7 清爽 + 2 温润 + 3 深色高阶色板 CSS 变量）。
-   - 本地商用字体 CSS：`python3 "<SKILL_ROOT>/scripts/canvas_tools.py" font-css`
-   - 离线二维码（仅给网址时）：`python3 "<SKILL_ROOT>/scripts/canvas_tools.py" qrcode "<url>"`；品牌 VI（仅 Opt-In 时）：`brand <id> [--dark]`
-   - 讲师白底/纯色照一键离线去底破框：`python3 "<SKILL_ROOT>/scripts/canvas_tools.py" portrait-cutout "<in>" "<SESSION_DIR>/assets/speaker_cut.png"`
-   - 可选文生图与去水印：默认优先 120 张离线底图；仅用户要求定制或离线池无匹配时调 `text2img-drawer`（Prompt 写明主视觉偏上/右、文字区自然羽化留白、无文字；失败即回退离线池）。带水印素材**一步清理**：
-     `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" clean-image "<raw>" "<SESSION_DIR>/assets/<name>.png" --size 640 --white-bg`
+1. **首次必走「0 秒选型双墙」与拿原子资源**（Windows 用 `python`，Linux 用 `python3`；路径加双引号）：
+   - **Step 1a（首次出图必跑 · 展双墙让用户选）**：
+     `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" list-recipes --copy-sheet "<SESSION_DIR>"`
+     `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" mood-palette --list --copy-sheet "<SESSION_DIR>"`
+     立即用 Markdown 展示拷贝后的 `recipes_sheet.jpg`（12 套范本 01–12）与 `palettes_sheet.jpg`（12 套色板 01–12），结合内容推荐 1–2 组编号，**等用户选定编号或确认「按推荐生成」后再继续**（若用户想自挑底图，同样可展示 `heroes_sheet.jpg`）。
+   - **Step 1b（用户确认后 · 按需取资源）**：
+     - 读用户选中的单套范本：`canvas_tools.py list-recipes --get <recipe_id>`（起手式参考，可 100% 自由改写）；
+     - 拿色板与底图：`canvas_tools.py mood-palette <mood_id>`、`list-heroes --scenario <id> --copy-sheet "<SESSION_DIR>"`、`palette "<hero_path>"`；
+     - 字体与扩展：`font-css`、`qrcode "<url>"`（仅给网址时）、`brand <id> [--dark]`（仅 Opt-In 时）、`portrait-cutout "<in>" "<out.png>"`（讲师白底照离线去底破框）；
+     - 可选文生图与去水印：默认优先 120 张离线底图；仅定制需求调 `text2img-drawer`（写明主视觉偏上/右、文字区自然羽化留白、无文字；失败回退离线池），带水印素材一步 `clean-image "<raw>" "<out.png>" --size 640 --white-bg`。
 
 2. **编写自包含 HTML/CSS**（草稿保存 `<SESSION_DIR>/draft_v1.html`）：
    - **按信息量选画幅**：**默认统一用修长的 `9:16`（`1080×1920`）**（活动、派对、招聘、议程、喜报、培训全按标准海报比例）；**仅当信息极简（≤3 项，如仅主题+讲师+时间）时自动切 `3:4`（`1080×1440`）**防空洞；大屏 `16:9`、方图 `1:1`、横幅 `2.35:1` 按需选用。根容器带 `class="poster-canvas"`。

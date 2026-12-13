@@ -29,6 +29,7 @@ from make_qrcode import generate_qr_svg
 
 ROOT = Path(__file__).resolve().parents[1]
 CURATED_DIR = ROOT / "assets" / "curated_heroes"
+PICKERS_DIR = ROOT / "assets" / "pickers"
 RECIPES_DIR = ROOT / "references" / "recipes"
 
 
@@ -52,9 +53,26 @@ def cmd_palette(args) -> None:
     print(json.dumps(out, ensure_ascii=False, indent=2))
 
 
+def _resolve_picker_sheet(filename: str, copy_dir: str | None) -> str | None:
+    src = (PICKERS_DIR / filename).resolve()
+    if not src.exists():
+        return None
+    if copy_dir:
+        dst_dir = Path(copy_dir).resolve()
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        dst = dst_dir / filename
+        shutil.copy2(src, dst)
+        return str(dst)
+    return str(src)
+
+
 def cmd_mood_palette(args) -> None:
     if args.list or not args.mood_id:
-        print(json.dumps({"count": 12, "palettes": list_mood_palettes()}, ensure_ascii=False, indent=2))
+        out = {"count": 12, "palettes": list_mood_palettes()}
+        sp = _resolve_picker_sheet("palettes_sheet.jpg", args.copy_sheet)
+        if sp:
+            out["sheet_path"] = sp
+        print(json.dumps(out, ensure_ascii=False, indent=2))
         return
     p = get_mood_palette(args.mood_id)
     if not p:
@@ -83,7 +101,11 @@ def cmd_list_recipes(args) -> None:
         row = dict(it)
         row["path"] = str((RECIPES_DIR / it["file"]).resolve())
         out_rows.append(row)
-    print(json.dumps({"count": len(out_rows), "recipes": out_rows}, ensure_ascii=False, indent=2))
+    out = {"count": len(out_rows), "recipes": out_rows}
+    sp = _resolve_picker_sheet("recipes_sheet.jpg", args.copy_sheet)
+    if sp:
+        out["sheet_path"] = sp
+    print(json.dumps(out, ensure_ascii=False, indent=2))
 
 
 def cmd_portrait_cutout(args) -> None:
@@ -331,10 +353,12 @@ def main() -> None:
     p_mood = sub.add_parser("mood-palette", help="List or fetch 12 curated WCAG-AA mood palettes (7 crisp + 2 warm + 3 dark)")
     p_mood.add_argument("mood_id", nargs="?", default=None, help="Mood palette ID (e.g. 02_glacier_blue)")
     p_mood.add_argument("--list", action="store_true", help="List all 12 mood palettes")
+    p_mood.add_argument("--copy-sheet", default=None, help="Copy palettes_sheet.jpg into workspace dir for 0s user selection")
     p_mood.set_defaults(func=cmd_mood_palette)
 
     p_rec = sub.add_parser("list-recipes", help="List or fetch 12 decoupled CSS visual recipes (references/recipes/)")
     p_rec.add_argument("--get", default=None, help="Print full CSS/HTML snippet for a single recipe ID")
+    p_rec.add_argument("--copy-sheet", default=None, help="Copy recipes_sheet.jpg into workspace dir for 0s user selection")
     p_rec.set_defaults(func=cmd_list_recipes)
 
     p_pc = sub.add_parser("portrait-cutout", help="Offline Pillow studio-bg removal for breakout lecturer portraits")

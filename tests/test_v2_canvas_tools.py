@@ -172,12 +172,12 @@ body {{ background:#E5E7EB; }}
     assert "FONT_TOO_SMALL" in issue_types, f"FONT_TOO_SMALL not triggered: {rep2['issues']}"
     print(f"[PASS] v2 guardrails: data-allow-dup exempted, FONT_TOO_SMALL caught ({issue_types})")
 
-    # 8. Verify 12 mood palettes, 12 decoupled recipes, portrait-cutout, and WEAK_HIERARCHY / HOLLOW_CARD
+    # 8. Verify 12 mood palettes, 12 decoupled recipes (+ --copy-sheet), portrait-cutout, and WEAK_HIERARCHY / HOLLOW_CARD
     r_mp_ls = json.loads(subprocess.check_output(
-        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "mood-palette", "--list"],
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "mood-palette", "--list", "--copy-sheet", str(WORK)],
         text=True, encoding="utf-8"
     ))
-    assert r_mp_ls["count"] == 12
+    assert r_mp_ls["count"] == 12 and r_mp_ls.get("sheet_path") and Path(r_mp_ls["sheet_path"]).exists()
     r_mp = json.loads(subprocess.check_output(
         [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "mood-palette", "02_glacier_blue"],
         text=True, encoding="utf-8"
@@ -185,10 +185,10 @@ body {{ background:#E5E7EB; }}
     assert r_mp["bg"] == "#F2F7FE" and "--badge-accent:" in r_mp["css_vars"]
 
     r_rec_ls = json.loads(subprocess.check_output(
-        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-recipes"],
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-recipes", "--copy-sheet", str(WORK)],
         text=True, encoding="utf-8"
     ))
-    assert r_rec_ls["count"] == 12
+    assert r_rec_ls["count"] == 12 and r_rec_ls.get("sheet_path") and Path(r_rec_ls["sheet_path"]).exists()
     rec_html = subprocess.check_output(
         [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-recipes", "--get", "02_lecturer_breakout_3_4"],
         text=True, encoding="utf-8"

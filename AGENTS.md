@@ -57,7 +57,7 @@ v2 双通道执行链路：
    - `render_and_inspect.py` 必须默认携带容器安全启动参数（`--no-sandbox`、`--disable-dev-shm-usage`、`--disable-gpu`、`--font-render-hinting=none`），支持 `PLAYWRIGHT_CHROMIUM_PATH` 探测，并用 `try/except/finally` 保证超时返回结构化 JSON 且彻底回收浏览器进程。
    - 沙箱环境下不得假设看图工具可直接读取 Skill 安装目录；选图速览墙通过 `list-heroes --copy-sheet "<SESSION_DIR>"` 拷贝到当前工作区后再读取。
 4. **交互闭环与多轮体验**：
-   - 保护 4 个关键体验门禁：**极模糊输入一次性追问**、**事实零虚构与表达善提炼**、**`read_image` 真实视觉终检（不阻塞）**、**多轮精修不改终稿路径**（草稿用 `draft_vN.html`，终稿统一输出 `poster_final.png` 及 `poster_final_share.jpg`，避免更换文件名与宿主产物登记机制冲突）。
+   - 保护 5 个关键体验门禁：**极模糊输入一次性追问**、**首次出图必展「0 秒选型双墙」**（无论原本齐全还是追问补齐，必先展示 `recipes_sheet.jpg` 与 `palettes_sheet.jpg` 让用户选或确认按推荐生成，严禁未经展示跳过）、**事实零虚构与表达善提炼**、**`read_image` 真实视觉终检（不阻塞）**、**多轮精修不改终稿路径**（草稿用 `draft_vN.html`，终稿统一输出 `poster_final.png` 及 `poster_final_share.jpg`，避免更换文件名与宿主产物登记机制冲突）。
    - 交付说明必须对照渲染返回的真实 `pngWidth × pngHeight` 汇报画幅，杜绝误报。
 5. **响应速度意识**：
    - 保持离线取色 `<30ms`、`clean-image` `<150ms`、多轮局部改 HTML 重渲 `<5s`；避免在常规路径引入冗余调用或重复生图。
@@ -112,7 +112,7 @@ python tests/test_fonts_verified.py
    - `SKILL.md`
    - `references/`（全部参考规范与 `brief-example.json`）
    - `scripts/` 中的运行时脚本：`canvas_tools.py`、`render_and_inspect.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
-   - `assets/fonts/`、`assets/brands/`、`assets/css/`
+   - `assets/fonts/`、`assets/brands/`、`assets/css/`、`assets/pickers/`（`recipes_sheet.jpg` 与 `palettes_sheet.jpg`）
    - `assets/curated_heroes/manifest.json` 及 `assets/curated_heroes/01_*` ~ `08_*`（120 张离线底图 + 8 张 `heroes_sheet.jpg`）
 4. **必须剔除的非运行文件**：
    - `examples/`、`template_library/`、`docs/`、`tests/`、`dist/`、`README.md`、`AGENTS.md`、`.git/`、`.gitignore`
