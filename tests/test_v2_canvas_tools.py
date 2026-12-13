@@ -171,6 +171,61 @@ body {{ background:#E5E7EB; }}
     assert "DUPLICATE_CONTENT_TEXT" not in issue_types, f"data-allow-dup failed: {rep2['issues']}"
     assert "FONT_TOO_SMALL" in issue_types, f"FONT_TOO_SMALL not triggered: {rep2['issues']}"
     print(f"[PASS] v2 guardrails: data-allow-dup exempted, FONT_TOO_SMALL caught ({issue_types})")
+
+    # 8. Verify 12 mood palettes, 12 decoupled recipes, portrait-cutout, and WEAK_HIERARCHY / HOLLOW_CARD
+    r_mp_ls = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "mood-palette", "--list"],
+        text=True, encoding="utf-8"
+    ))
+    assert r_mp_ls["count"] == 12
+    r_mp = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "mood-palette", "02_glacier_blue"],
+        text=True, encoding="utf-8"
+    ))
+    assert r_mp["bg"] == "#F2F7FE" and "--badge-accent:" in r_mp["css_vars"]
+
+    r_rec_ls = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-recipes"],
+        text=True, encoding="utf-8"
+    ))
+    assert r_rec_ls["count"] == 12
+    rec_html = subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-recipes", "--get", "02_lecturer_breakout_3_4"],
+        text=True, encoding="utf-8"
+    )
+    assert "var(--bg)" in rec_html and "var(--accent)" in rec_html and "BYD" not in rec_html
+
+    # portrait-cutout test on synthetic white-bg lecturer photo
+    cut_out = WORK / "lecturer_cutout.png"
+    r_pc = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "portrait-cutout", str(lect), str(cut_out)],
+        text=True, encoding="utf-8"
+    ))
+    assert r_pc["cutout_applied"] is True and cut_out.exists()
+    with Image.open(cut_out) as cim:
+        assert cim.mode == "RGBA" and cim.getpixel((4, 4))[3] == 0
+
+    # WEAK_HIERARCHY & HOLLOW_CARD judge test
+    bad_html = WORK / "test_aesthetic_judge.html"
+    bad_png = WORK / "test_aesthetic_judge.png"
+    bad_html.write_text("""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    .poster-canvas { width:1080px; height:1440px; padding:64px; background:#F8FAFC; display:flex; flex-direction:column; gap:36px; }
+    </style></head><body><div class="poster-canvas">
+      <h1 style="font-size:44px;">产品培训工作坊通知</h1>
+      <p style="font-size:32px;">这是一段正文信息用于验证主次层级比例检查</p>
+      <div class="speaker-card" style="width:940px;height:300px;background:#FFFFFF;border-radius:20px;padding:24px;">
+        <div style="font-size:28px;">林舒然</div>
+      </div>
+    </div></body></html>""", encoding="utf-8")
+    rep3 = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/render_and_inspect.py"), str(bad_html), str(bad_png), "--scale", "1"],
+        text=True, encoding="utf-8"
+    ))
+    types3 = [i["type"] for i in rep3["issues"]]
+    assert "WEAK_HIERARCHY" in types3, f"WEAK_HIERARCHY not caught: {rep3['issues']}"
+    assert "HOLLOW_CARD" in types3, f"HOLLOW_CARD not caught: {rep3['issues']}"
+    print(f"[PASS] v2 visual upgrades: 12 mood palettes, 12 recipes, portrait-cutout ({r_pc['elapsedMs']}ms), WEAK_HIERARCHY & HOLLOW_CARD caught")
     print("\nALL V2 CANVAS TOOLS & E2E TESTS PASSED!")
 
 

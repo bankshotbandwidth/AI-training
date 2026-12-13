@@ -7,6 +7,7 @@ opt-in brand VI, and curated hero catalog) so the agent can compose flexible,
 self-contained HTML/CSS posters without rigid JSON slot constraints.
 """
 import argparse
+import collections
 import json
 import shutil
 import sys
@@ -15,12 +16,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brand_vi import get_brand_logo_data_uri, get_brand_palette, list_available_brands
-from color_extractor import detect_safe_text_zone, extract_palette_from_image
+from color_extractor import (
+    detect_safe_text_zone,
+    extract_palette_from_image,
+    format_palette_css_vars,
+    get_mood_palette,
+    list_mood_palettes,
+    recommend_mood_for_palette,
+)
 from font_loader import get_local_font_css
 from make_qrcode import generate_qr_svg
 
 ROOT = Path(__file__).resolve().parents[1]
 CURATED_DIR = ROOT / "assets" / "curated_heroes"
+RECIPES_DIR = ROOT / "references" / "recipes"
 
 
 def cmd_palette(args) -> None:
@@ -31,12 +40,139 @@ def cmd_palette(args) -> None:
         sys.exit(1)
     pal = extract_palette_from_image(str(hp), force_mode=args.mode)
     zone = detect_safe_text_zone(str(hp))
+    rec_mood = recommend_mood_for_palette(pal, scenario=args.scenario) if pal else None
     out = {
         "hero_uri": hp.as_uri(),
         "palette": pal,
+        "css_vars": format_palette_css_vars(pal) if pal else "",
+        "recommended_mood": rec_mood,
         "safe_text_zone": zone,
         "elapsedMs": int((time.perf_counter() - t0) * 1000),
     }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+
+
+def cmd_mood_palette(args) -> None:
+    if args.list or not args.mood_id:
+        print(json.dumps({"count": 12, "palettes": list_mood_palettes()}, ensure_ascii=False, indent=2))
+        return
+    p = get_mood_palette(args.mood_id)
+    if not p:
+        print(json.dumps({"error": f"Unknown mood palette: {args.mood_id}", "available": [m["id"] for m in list_mood_palettes()]}, ensure_ascii=False))
+        sys.exit(1)
+    print(json.dumps(p, ensure_ascii=False, indent=2))
+
+
+def cmd_list_recipes(args) -> None:
+    idx_file = RECIPES_DIR / "index.json"
+    if not idx_file.exists():
+        print(json.dumps({"count": 0, "recipes": []}, ensure_ascii=False))
+        return
+    items = json.loads(idx_file.read_text(encoding="utf-8"))
+    if args.get:
+        key = args.get.strip().lower()
+        hit = next((it for it in items if key == it["id"].lower() or key in it["id"].lower()), None)
+        if not hit:
+            print(json.dumps({"error": f"Unknown recipe: {args.get}", "available": [it["id"] for it in items]}, ensure_ascii=False))
+            sys.exit(1)
+        rf = (RECIPES_DIR / hit["file"]).resolve()
+        print(rf.read_text(encoding="utf-8"))
+        return
+    out_rows = []
+    for it in items:
+        row = dict(it)
+        row["path"] = str((RECIPES_DIR / it["file"]).resolve())
+        out_rows.append(row)
+    print(json.dumps({"count": len(out_rows), "recipes": out_rows}, ensure_ascii=False, indent=2))
+
+
+def cmd_portrait_cutout(args) -> None:
+    """
+    Pure Pillow offline studio-background removal for lecturer/speaker portraits:
+    - Detects whether top-left/top-right corners share a uniform studio background
+      (white, light gray, or solid blue ID backdrop)
+    - Flood-fills border-connected background pixels to transparent alpha with soft 1px feather
+    - Safely preserves original photo if background is complex/non-uniform
+    """
+    t0 = time.perf_counter()
+    from PIL import Image, ImageFilter
+
+    src = Path(args.input).resolve()
+    if not src.exists():
+        print(json.dumps({"error": f"Portrait not found: {src}"}, ensure_ascii=False))
+        sys.exit(1)
+
+    dst = Path(args.output).resolve()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tol = int(args.tolerance)
+
+    with Image.open(src) as raw:
+        rgba = raw.convert("RGBA")
+        # Resize very large portraits to max 1000px side for fast <60ms flood-fill
+        if max(rgba.size) > 1000:
+            rgba.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
+        w, h = rgba.size
+        px = rgba.load()
+
+        c1 = px[min(4, w - 1), min(4, h - 1)][:3]
+        c2 = px[max(0, w - 5), min(4, h - 1)][:3]
+        c3 = px[min(4, w - 1), min(h // 3, h - 1)][:3]
+        c4 = px[max(0, w - 5), min(h // 3, h - 1)][:3]
+        corner_spread = max(
+            abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
+            for a in (c1, c2, c3, c4) for b in (c1, c2, c3, c4)
+        )
+        bg_rgb = tuple(int(round(sum(c[i] for c in (c1, c2, c3, c4)) / 4.0)) for i in range(3))
+
+        cutout_applied = False
+        if corner_spread <= tol * 1.6:
+            visited = [[False] * w for _ in range(h)]
+            bg_mask = [[False] * w for _ in range(h)]
+            q = collections.deque()
+            for xx in range(w):
+                q.append((xx, 0))
+                q.append((xx, h - 1))
+            for yy in range(h):
+                q.append((0, yy))
+                q.append((w - 1, yy))
+
+            removed = 0
+            while q:
+                cx, cy = q.popleft()
+                if cx < 0 or cx >= w or cy < 0 or cy >= h or visited[cy][cx]:
+                    continue
+                visited[cy][cx] = True
+                r, g, b = px[cx, cy][:3]
+                if abs(r - bg_rgb[0]) + abs(g - bg_rgb[1]) + abs(b - bg_rgb[2]) <= tol:
+                    bg_mask[cy][cx] = True
+                    removed += 1
+                    q.append((cx + 1, cy))
+                    q.append((cx - 1, cy))
+                    q.append((cx, cy + 1))
+                    q.append((cx, cy - 1))
+
+            ratio = removed / max(1, w * h)
+            # Only apply if removed background is a sensible studio backdrop (8%..78% of frame)
+            if 0.08 <= ratio <= 0.78:
+                alpha = Image.new("L", (w, h), 255)
+                apx = alpha.load()
+                for yy in range(h):
+                    for xx in range(w):
+                        if bg_mask[yy][xx]:
+                            apx[xx, yy] = 0
+                alpha = alpha.filter(ImageFilter.GaussianBlur(radius=1.0))
+                rgba.putalpha(alpha)
+                cutout_applied = True
+
+        rgba.save(dst, format="PNG", optimize=True)
+        out = {
+            "output": str(dst),
+            "width": w,
+            "height": h,
+            "cutout_applied": cutout_applied,
+            "bg_rgb": list(bg_rgb),
+            "elapsedMs": int((time.perf_counter() - t0) * 1000),
+        }
     print(json.dumps(out, ensure_ascii=False, indent=2))
 
 
@@ -186,10 +322,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Atomic Offline Primitives for BYD Poster Maker v2")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_pal = sub.add_parser("palette", help="Extract WCAG palette & safe text zone from a hero image")
+    p_pal = sub.add_parser("palette", help="Extract WCAG palette, CSS vars, mood recommendation & safe text zone")
     p_pal.add_argument("hero_path", help="Local path to hero image")
     p_pal.add_argument("--mode", choices=["light", "dark"], default=None)
+    p_pal.add_argument("--scenario", default=None, help="Optional scenario id to refine mood recommendation")
     p_pal.set_defaults(func=cmd_palette)
+
+    p_mood = sub.add_parser("mood-palette", help="List or fetch 12 curated WCAG-AA mood palettes (7 crisp + 2 warm + 3 dark)")
+    p_mood.add_argument("mood_id", nargs="?", default=None, help="Mood palette ID (e.g. 02_glacier_blue)")
+    p_mood.add_argument("--list", action="store_true", help="List all 12 mood palettes")
+    p_mood.set_defaults(func=cmd_mood_palette)
+
+    p_rec = sub.add_parser("list-recipes", help="List or fetch 12 decoupled CSS visual recipes (references/recipes/)")
+    p_rec.add_argument("--get", default=None, help="Print full CSS/HTML snippet for a single recipe ID")
+    p_rec.set_defaults(func=cmd_list_recipes)
+
+    p_pc = sub.add_parser("portrait-cutout", help="Offline Pillow studio-bg removal for breakout lecturer portraits")
+    p_pc.add_argument("input", help="Source portrait image path")
+    p_pc.add_argument("output", help="Output transparent PNG path")
+    p_pc.add_argument("--tolerance", type=int, default=45, help="RGB Manhattan tolerance for studio backdrop (default: 45)")
+    p_pc.set_defaults(func=cmd_portrait_cutout)
 
     p_font = sub.add_parser("font-css", help="Output local WOFF2 @font-face CSS and font variables")
     p_font.set_defaults(func=cmd_font_css)

@@ -256,6 +256,11 @@ DOM_INSPECTOR_JS = """
         if (r.bottom > maxVisibleBottom) maxVisibleBottom = r.bottom;
       }
     });
+    textLeaves.forEach(({ rect: r }) => {
+      if (r.width > 8 && r.height > 8 && r.bottom <= canvasRect.bottom + 4 && r.bottom > maxVisibleBottom) {
+        maxVisibleBottom = r.bottom;
+      }
+    });
     const trailingVoidPx = Math.max(0, canvasRect.bottom - maxVisibleBottom);
     trailingVoidRatio = +(trailingVoidPx / canvasRect.height).toFixed(3);
     if (trailingVoidRatio > 0.28) {
@@ -284,6 +289,70 @@ DOM_INSPECTOR_JS = """
           target: el.tagName + (el.className ? '.' + String(el.className).trim().split(/\\s+/)[0] : ''),
           text,
           detail: `Chinese text rendered at ${Math.round(fs)}px on ${Math.round(canvasRect.width)}px canvas (<13px unreadable on mobile; recommend >=24px for labels, >=32px for body)`
+        });
+      }
+    });
+
+    // 11. Typographic hierarchy check (WEAK_HIERARCHY: headline too close in size to body)
+    let maxH1 = 0;
+    canvas.querySelectorAll('h1, .main-title, .hero-title, .h1-main, .h1-big, .sec-h1, .sec-main-h1').forEach((el) => {
+      const st = window.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden') return;
+      const fs = parseFloat(st.fontSize || '0');
+      if (fs > maxH1) maxH1 = fs;
+    });
+    const bodySizes = [];
+    textLeaves.forEach(({ el, text }) => {
+      if (el.closest('h1, .main-title, .hero-title, .h1-main, .h1-big, .sec-h1, .sec-main-h1')) return;
+      if (text.length < 6 || !/[\\u4e00-\\u9fff]/.test(text)) return;
+      const fs = parseFloat(window.getComputedStyle(el).fontSize || '0');
+      if (fs >= 14) bodySizes.push(fs);
+    });
+    if (maxH1 > 0 && maxH1 < 64 && bodySizes.length > 0) {
+      bodySizes.sort((a, b) => a - b);
+      const medBody = bodySizes[Math.floor(bodySizes.length / 2)];
+      if (medBody > 0 && (maxH1 / medBody) < 1.65) {
+        issues.push({
+          type: 'WEAK_HIERARCHY',
+          severity: 'WARN',
+          target: 'h1',
+          text: `H1=${Math.round(maxH1)}px / body=${Math.round(medBody)}px`,
+          detail: `Headline/body font ratio is ${(maxH1 / medBody).toFixed(2)} (<1.65); enlarge main headline to >=76px for clear visual focus`
+        });
+      }
+    }
+
+    // 12. Hollow card check (HOLLOW_CARD: overly wide styled card with <14% visual content coverage)
+    const hollowReported = [];
+    canvas.querySelectorAll('section, article, div').forEach((el) => {
+      if (el === canvas || el.classList.contains('poster-canvas') || el.closest('[data-allow-hollow="true"]')) return;
+      const st = window.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return;
+      const bg = st.backgroundColor || '';
+      if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return;
+      const br = parseFloat(st.borderRadius || '0');
+      if (br < 8) return;
+      const cr = el.getBoundingClientRect();
+      if (cr.width < 600 || cr.height < 180 || cr.height > canvasRect.height * 0.45) return;
+      // Skip wrapper containers that hold multiple sub-cards
+      if (el.querySelectorAll('section, article').length >= 2) return;
+      let contentArea = 0;
+      el.querySelectorAll('img, svg').forEach((m) => {
+        const mr = m.getBoundingClientRect();
+        if (mr.width > 10 && mr.height > 10) contentArea += mr.width * mr.height;
+      });
+      textLeaves.forEach(({ el: tl, rect: tr }) => {
+        if (el.contains(tl)) contentArea += tr.width * tr.height;
+      });
+      const ratio = contentArea / Math.max(1, cr.width * cr.height);
+      if (contentArea > 0 && ratio < 0.14 && hollowReported.length < 2) {
+        hollowReported.push(el);
+        issues.push({
+          type: 'HOLLOW_CARD',
+          severity: 'WARN',
+          target: el.tagName + (el.className ? '.' + String(el.className).trim().split(/\\s+/)[0] : ''),
+          text: `${Math.round(cr.width)}x${Math.round(cr.height)}px (${Math.round(ratio * 100)}%)`,
+          detail: `Card fills only ${Math.round(ratio * 100)}% with content (<14%); tighten card width, center layout, or add visual anchor`
         });
       }
     });

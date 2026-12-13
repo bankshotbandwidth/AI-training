@@ -1,0 +1,22 @@
+<!-- Recipe 09: 荣誉榜单 / 优秀表彰 (3:4 · 1080x1440) -->
+<style>
+  .poster-canvas { width:1080px; height:1440px; position:relative; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--font-sans); display:flex; flex-direction:column; }
+  .hero-full { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.45; }
+  .scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(15,17,24,0.45) 0%, var(--bg) 96%); }
+  .inner { position:relative; z-index:2; flex:1; padding:72px 72px 64px; display:flex; flex-direction:column; justify-content:space-between; gap:28px; }
+  .pill { display:inline-block; border:1.5px solid var(--accent); color:var(--badge-accent); font-size:24px; font-weight:800; padding:8px 26px; border-radius:999px; letter-spacing:0.1em; }
+  .h1 { font-family:var(--font-serif); font-size:84px; font-weight:900; color:var(--badge-accent); text-align:center; margin-top:16px; }
+  .board { display:flex; flex-direction:column; gap:18px; }
+  .rank-row { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:26px 36px; display:flex; justify-content:space-between; align-items:center; }
+  .rank-name { font-size:34px; font-weight:900; color:var(--ink); }
+  .rank-score { font-family:var(--font-numeric); font-size:44px; font-weight:900; color:var(--badge-accent); }
+  .footer { text-align:center; font-size:28px; color:var(--muted); letter-spacing:0.08em; }
+</style>
+<div class="poster-canvas">
+  <img class="hero-full" src="{{HERO_URI}}" alt=""><div class="scrim"></div>
+  <div class="inner">
+    <div style="text-align:center;"><span class="pill">{{TAG}}</span><h1 class="h1">{{TITLE}}</h1></div>
+    <div class="board">{{RANK_ROWS}}</div>
+    <div class="footer">{{FOOTER_NOTE}}</div>
+  </div>
+</div>

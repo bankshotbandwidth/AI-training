@@ -1,0 +1,31 @@
+<!-- Recipe 03: 活力派对奖品展陈 (3:4 · 1080x1440 或 9:16 · 1080x1920) | 多场次同时段加 data-allow-dup="true" -->
+<style>
+  .poster-canvas { width:1080px; min-height:1440px; position:relative; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--font-sans); display:flex; flex-direction:column; }
+  .hero-top { position:absolute; top:0; left:0; right:0; height:480px; overflow:hidden; }
+  .hero-top img { width:100%; height:100%; object-fit:cover; opacity:0.46; }
+  .hero-fade { position:absolute; inset:0; background:linear-gradient(to bottom, transparent 10%, var(--bg) 96%); }
+  .inner { position:relative; z-index:2; flex:1; padding:60px 64px 56px; display:flex; flex-direction:column; justify-content:space-between; gap:30px; }
+  .badge { display:inline-block; background:var(--badge-accent); color:#FFFFFF; font-size:26px; font-weight:800; padding:10px 26px; border-radius:999px; }
+  .h1 { font-family:var(--font-playful); font-size:88px; line-height:1.1; color:var(--ink); margin-top:18px; }
+  .sessions { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .sess-card { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:26px 28px; }
+  .sess-place { font-size:26px; font-weight:800; color:var(--accent); margin-bottom:8px; }
+  .sess-time { font-family:var(--font-sans); font-size:32px; font-weight:900; color:var(--ink); letter-spacing:0.04em; }
+  .prize-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .prize-item { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .prize-item img { width:148px; height:148px; object-fit:contain; border-radius:12px; background:#FFFFFF; }
+  .prize-name { font-size:26px; font-weight:800; color:var(--ink); }
+  .cta-bar { background:var(--accent); color:#FFFFFF; border-radius:20px; padding:26px 32px; text-align:center; font-size:32px; font-weight:900; letter-spacing:0.04em; }
+</style>
+<div class="poster-canvas">
+  <div class="hero-top"><img src="{{HERO_URI}}" alt=""><div class="hero-fade"></div></div>
+  <div class="inner">
+    <div><span class="badge">{{TAG}}</span><h1 class="h1">{{TITLE}}</h1></div>
+    <div class="sessions">
+      <div class="sess-card"><div class="sess-place">{{SESSION_1_PLACE}}</div><div class="sess-time" data-allow-dup="true">{{SESSION_1_TIME}}</div></div>
+      <div class="sess-card"><div class="sess-place">{{SESSION_2_PLACE}}</div><div class="sess-time" data-allow-dup="true">{{SESSION_2_TIME}}</div></div>
+    </div>
+    <div class="prize-grid">{{PRIZE_ITEMS}}</div>
+    <div class="cta-bar">{{PARTICIPATION_NOTE}}</div>
+  </div>
+</div>

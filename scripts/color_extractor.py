@@ -140,6 +140,7 @@ def extract_palette_from_image(image_path: str | Path, force_mode: str | None = 
             acc_rgb = _hls_to_rgb255(acc_h, acc_l, max(0.55, acc_s))
 
         acc2_rgb = _hls_to_rgb255((acc_h - 0.06) % 1.0, max(0.52, acc_l - 0.08), acc_s)
+        badge_rgb = _hls_to_rgb255(acc_h, min(0.76, acc_l + 0.06), max(0.68, acc_s))
         return {
             "dark": True,
             "bg": _rgb_to_hex(bg_rgb),
@@ -148,10 +149,154 @@ def extract_palette_from_image(image_path: str | Path, force_mode: str | None = 
             "muted": _rgb_to_hex(muted_rgb),
             "accent": _rgb_to_hex(acc_rgb),
             "accent2": _rgb_to_hex(acc2_rgb),
+            "badge_accent": _rgb_to_hex(badge_rgb),
             "border": f"rgba({acc_rgb[0]},{acc_rgb[1]},{acc_rgb[2]},0.28)",
             "grid": "rgba(255,255,255,0.045)",
             "wm": f"rgba({acc_rgb[0]},{acc_rgb[1]},{acc_rgb[2]},0.075)",
         }
+
+
+# ---------------------------------------------------------------------------
+# 12 Curated Designer Mood Palettes (7 Crisp Light + 2 Warm Light + 3 Dark)
+# WCAG-AA verified; completely independent of opt-in corporate brand VI.
+# ---------------------------------------------------------------------------
+CURATED_MOOD_PALETTES: dict[str, dict[str, Any]] = {
+    "01_crisp_gallery": {
+        "id": "01_crisp_gallery", "name": "极简冷白 · 杂志培训", "group": "crisp_light",
+        "scenes": ["05_training_promo", "03_event_agenda"], "dark": False,
+        "bg": "#F7F9FC", "surface": "#FFFFFF", "ink": "#111827", "muted": "#5B6577",
+        "accent": "#C2412D", "accent2": "#9E3120", "badge_accent": "#E14D36", "border": "#E2E8F0",
+    },
+    "02_glacier_blue": {
+        "id": "02_glacier_blue", "name": "晴空冰蓝 · 科技发布", "group": "crisp_light",
+        "scenes": ["06_product_launch", "05_training_promo", "01_external_recruitment"], "dark": False,
+        "bg": "#F2F7FE", "surface": "#FFFFFF", "ink": "#0F1E36", "muted": "#526887",
+        "accent": "#165DFF", "accent2": "#0E42B8", "badge_accent": "#2B7FFF", "border": "#D6E4F8",
+    },
+    "03_fresh_mint": {
+        "id": "03_fresh_mint", "name": "清透薄荷 · 行政通知", "group": "crisp_light",
+        "scenes": ["08_event_recruitment", "02_internal_recruitment"], "dark": False,
+        "bg": "#F3FAF7", "surface": "#FFFFFF", "ink": "#102822", "muted": "#4E6B63",
+        "accent": "#0E8A6D", "accent2": "#0A6650", "badge_accent": "#12A683", "border": "#D4ECE3",
+    },
+    "04_vivid_festive": {
+        "id": "04_vivid_festive", "name": "纯净正红 · 活力派对", "group": "crisp_light",
+        "scenes": ["08_event_recruitment", "04_invitation"], "dark": False,
+        "bg": "#FFFFFF", "surface": "#FFF8F8", "ink": "#1F1215", "muted": "#6E5258",
+        "accent": "#D92638", "accent2": "#B01B2A", "badge_accent": "#F03E47", "border": "#F2DCE0",
+    },
+    "05_trust_cobalt": {
+        "id": "05_trust_cobalt", "name": "静谧钴蓝 · 严谨合规", "group": "crisp_light",
+        "scenes": ["07_security_compliance", "03_event_agenda"], "dark": False,
+        "bg": "#F4F6FA", "surface": "#FFFFFF", "ink": "#111C33", "muted": "#52607D",
+        "accent": "#1D4ED8", "accent2": "#163B9E", "badge_accent": "#3B66F5", "border": "#D8E0F0",
+    },
+    "06_pop_cyan_coral": {
+        "id": "06_pop_cyan_coral", "name": "冰青珊瑚 · 青春招新", "group": "crisp_light",
+        "scenes": ["08_event_recruitment", "01_external_recruitment"], "dark": False,
+        "bg": "#F6FAFC", "surface": "#FFFFFF", "ink": "#13202E", "muted": "#55687A",
+        "accent": "#009990", "accent2": "#00736C", "badge_accent": "#FF5A36", "border": "#D9E8EE",
+    },
+    "07_arch_silver": {
+        "id": "07_arch_silver", "name": "银雾极灰 · 现代建筑", "group": "crisp_light",
+        "scenes": ["01_external_recruitment", "02_internal_recruitment", "03_event_agenda"], "dark": False,
+        "bg": "#F5F6F8", "surface": "#FFFFFF", "ink": "#181B20", "muted": "#5F6672",
+        "accent": "#2563EB", "accent2": "#1D4ED8", "badge_accent": "#3B82F6", "border": "#E0E4EA",
+    },
+    "08_warm_terracotta": {
+        "id": "08_warm_terracotta", "name": "暖米陶土 · 人文沙龙", "group": "warm_light",
+        "scenes": ["05_training_promo", "04_invitation"], "dark": False,
+        "bg": "#FAF6F0", "surface": "#FFFFFF", "ink": "#1F1A17", "muted": "#6B5E55",
+        "accent": "#C24D2C", "accent2": "#9A391E", "badge_accent": "#E05A34", "border": "#E8DDD0",
+    },
+    "09_oriental_celadon": {
+        "id": "09_oriental_celadon", "name": "宣纸青黛 · 东方礼仪", "group": "warm_light",
+        "scenes": ["04_invitation", "03_event_agenda"], "dark": False,
+        "bg": "#F8F7F2", "surface": "#FFFFFF", "ink": "#1A2824", "muted": "#5A6B65",
+        "accent": "#1E6B58", "accent2": "#155041", "badge_accent": "#2B856E", "border": "#DFE5DF",
+    },
+    "10_obsidian_gold": {
+        "id": "10_obsidian_gold", "name": "曜石鎏金 · 尊享峰会", "group": "premium_dark",
+        "scenes": ["04_invitation", "03_event_agenda"], "dark": True,
+        "bg": "#111318", "surface": "#1C2029", "ink": "#F8FAFC", "muted": "#A6B0C3",
+        "accent": "#E3B86A", "accent2": "#C99A49", "badge_accent": "#F0C97D", "border": "#2E3442",
+    },
+    "11_aurora_cyan": {
+        "id": "11_aurora_cyan", "name": "极光深海 · 硬核技术", "group": "premium_dark",
+        "scenes": ["06_product_launch", "07_security_compliance"], "dark": True,
+        "bg": "#0B1220", "surface": "#131F35", "ink": "#F1F5F9", "muted": "#94A3B8",
+        "accent": "#22D3EE", "accent2": "#0EA5E9", "badge_accent": "#38BDF8", "border": "#223552",
+    },
+    "12_royal_crimson": {
+        "id": "12_royal_crimson", "name": "绯红丝绸 · 里程碑战报", "group": "premium_dark",
+        "scenes": ["08_event_recruitment", "06_product_launch"], "dark": True,
+        "bg": "#26090E", "surface": "#380F17", "ink": "#FFF7ED", "muted": "#E6B8A8",
+        "accent": "#F5B942", "accent2": "#D99826", "badge_accent": "#F7CE68", "border": "#5E232B",
+    },
+}
+
+
+def _hex_to_hue(hex_str: str) -> float:
+    h = hex_str.lstrip("#")
+    if len(h) != 6:
+        return 0.5
+    r, g, b = int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0
+    return colorsys.rgb_to_hls(r, g, b)[0]
+
+
+def format_palette_css_vars(pal: dict[str, Any]) -> str:
+    return (
+        ":root {\n"
+        f"  --bg: {pal['bg']};\n"
+        f"  --surface: {pal['surface']};\n"
+        f"  --ink: {pal['ink']};\n"
+        f"  --muted: {pal['muted']};\n"
+        f"  --accent: {pal['accent']};\n"
+        f"  --accent2: {pal.get('accent2', pal['accent'])};\n"
+        f"  --badge-accent: {pal.get('badge_accent', pal['accent'])};\n"
+        f"  --border: {pal['border']};\n"
+        "}"
+    )
+
+
+def list_mood_palettes() -> list[dict[str, Any]]:
+    return [
+        {"id": p["id"], "name": p["name"], "group": p["group"], "dark": p["dark"], "bg": p["bg"], "accent": p["accent"], "scenes": p["scenes"]}
+        for p in CURATED_MOOD_PALETTES.values()
+    ]
+
+
+def get_mood_palette(mood_id: str) -> dict[str, Any] | None:
+    key = mood_id.strip().lower()
+    if key in CURATED_MOOD_PALETTES:
+        p = dict(CURATED_MOOD_PALETTES[key])
+        p["css_vars"] = format_palette_css_vars(p)
+        return p
+    for k, v in CURATED_MOOD_PALETTES.items():
+        if key in k or key in v["name"]:
+            p = dict(v)
+            p["css_vars"] = format_palette_css_vars(p)
+            return p
+    return None
+
+
+def recommend_mood_for_palette(pal: dict[str, Any], scenario: str | None = None) -> dict[str, Any]:
+    """Recommend the closest curated mood palette matching extracted hero tone & hue."""
+    is_dark = bool(pal.get("dark", False))
+    target_h = _hex_to_hue(pal.get("accent", "#165DFF"))
+    candidates = [v for v in CURATED_MOOD_PALETTES.values() if v["dark"] == is_dark]
+    if scenario:
+        sc_hits = [v for v in candidates if scenario in v["scenes"]]
+        if sc_hits:
+            candidates = sc_hits
+
+    def hue_dist(c):
+        d = abs(_hex_to_hue(c["accent"]) - target_h)
+        return min(d, 1.0 - d)
+
+    best = dict(min(candidates, key=hue_dist))
+    best["css_vars"] = format_palette_css_vars(best)
+    return best
 
 
 def detect_safe_text_zone(image_path: str | Path) -> dict[str, Any]:

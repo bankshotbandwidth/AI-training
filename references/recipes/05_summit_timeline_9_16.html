@@ -1,0 +1,23 @@
+<!-- Recipe 05: 峰会时间轴议程 (9:16 · 1080x1920) | 适合 4-8 项清晰日程 -->
+<style>
+  .poster-canvas { width:1080px; min-height:1920px; position:relative; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--font-sans); display:flex; flex-direction:column; }
+  .hero-top { position:absolute; top:0; left:0; right:0; height:520px; overflow:hidden; }
+  .hero-top img { width:100%; height:100%; object-fit:cover; opacity:0.45; }
+  .hero-fade { position:absolute; inset:0; background:linear-gradient(to bottom, transparent 10%, var(--bg) 96%); }
+  .inner { position:relative; z-index:2; flex:1; padding:72px 68px 64px; display:flex; flex-direction:column; justify-content:space-between; gap:36px; }
+  .badge { display:inline-block; background:var(--badge-accent); color:#FFFFFF; font-size:26px; font-weight:800; padding:10px 26px; border-radius:999px; }
+  .h1 { font-family:var(--font-display); font-size:90px; line-height:1.1; color:var(--ink); margin-top:20px; }
+  .timeline { display:flex; flex-direction:column; gap:20px; border-left:5px solid var(--accent); padding-left:32px; margin-left:10px; }
+  .tl-item { background:var(--surface); border:1.5px solid var(--border); border-radius:20px; padding:26px 32px; display:flex; gap:24px; align-items:baseline; }
+  .tl-time { font-family:var(--font-sans); font-size:32px; font-weight:900; color:var(--accent); white-space:nowrap; letter-spacing:0.04em; }
+  .tl-topic { font-size:32px; font-weight:800; color:var(--ink); line-height:1.35; }
+  .footer { background:var(--ink); color:#FFFFFF; border-radius:20px; padding:28px 36px; display:flex; justify-content:space-between; font-size:30px; font-weight:800; letter-spacing:0.04em; }
+</style>
+<div class="poster-canvas">
+  <div class="hero-top"><img src="{{HERO_URI}}" alt=""><div class="hero-fade"></div></div>
+  <div class="inner">
+    <div><span class="badge">{{TAG}}</span><h1 class="h1">{{TITLE}}</h1></div>
+    <div class="timeline">{{TIMELINE_ITEMS}}</div>
+    <div class="footer"><span>{{DATE_AND_PLACE}}</span></div>
+  </div>
+</div>

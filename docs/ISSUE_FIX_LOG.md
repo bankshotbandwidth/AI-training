@@ -12,7 +12,8 @@
 | `ISS-001` | 2026-12-09 | 2026-12-09 22:22 | 安全扫描 / 打包分发 | 上传内部 SkillHub 触发 4 项静态代码安全告警（缺 `license`、`base64.b64encode`、`open(img_path)`、`^ 0x5412`） | ✅ 已解决 | `700bfbd` |
 | `ISS-002` | 2026-12-09 | 2026-12-09 23:58 | 渲染硬检 / 防呆 / 闭环体验 | 补齐缺失素材硬检、跨块重复内容检测、空白均衡检测、DOM `innerText` 核字、多模态熔断不阻塞导出、Fail-Fast 护栏与 `manifest.json` 40 条字段补齐，并顺带修复 `diagonal_kinetic` 重复渲染 `badge` Bug | ✅ 已解决 | `48bbf61` |
 | `ISS-003` | 2026-12-13 | 2026-12-13 18:36 | v2 容器适配 / 裁判增强 / 审美底线 | 修复 Linux 容器 Chromium 缺启动参数超时、异常丢报告与僵尸进程；多模态工具统一替换为 `read_image`；新增 `data-allow-dup` 豁免、`FONT_TOO_SMALL` 硬检、`CANVAS_AUTO_EXPANDED` 告警、`--jpg` 群发压缩导出、`clean-image` 一键去水印、`--copy-sheet` 沙箱拷贝、取色器防亮黄发脏及零虚构正文/字号字体底线 | ✅ 已解决 | `2e64cfd` / `ac70849` |
-| `ISS-004` | 2026-12-13 | 2026-12-13 19:05 | 安全扫描 / 打包分发 | 上传 `byd-poster-maker-v2.zip` 至内部 SkillHub 触发 2 处 `open(png_path)` 静态安全扫描误报 | ✅ 已解决 | 本次提交（`exp/v2-canvas`） |
+| `ISS-004` | 2026-12-13 | 2026-12-13 19:05 | 安全扫描 / 打包分发 | 上传 `byd-poster-maker-v2.zip` 至内部 SkillHub 触发 2 处 `open(png_path)` 静态安全扫描误报 | ✅ 已解决 | `f651baa` |
+| `ISS-005` | 2026-12-13 | 2026-12-13 22:50 | v2 视觉升级 / 美学裁判 / 范本库 | 落地 12 套精选情绪色板（7 清爽 + 2 温润 + 3 深色）、12 套版式与配色解耦 CSS 视觉范本、纯 Pillow 离线讲师去底破框 `portrait-cutout`、美学裁判 `WEAK_HIERARCHY`/`HOLLOW_CARD` 与 `read_image` 5 问自查，并修复 `LAYOUT_IMBALANCE` 底部文字识别与范本基线 5px 溢出 | ✅ 已解决 | 本次提交（`exp/v2-canvas`） |
 
 ---
 
@@ -158,3 +159,36 @@
 
 #### 5. 预防措施
 - 运行时脚本统一避免 `open(*_path)` 命名并在打包脚本中固化正则防回归校验。
+
+---
+
+### ISS-005：`byd-poster-maker-v2` 视觉上限升级（12 套情绪色板 + 12 套解耦 CSS 范本 + 离线破框人像 + 美学裁判）
+
+- **发现日期**：2026-12-13
+- **修复时间**：2026-12-13 22:50
+- **问题分类**：v2 视觉升级 / 美学裁判 / 范本库
+- **关联 Commit**：本次提交（`exp/v2-canvas`）
+
+#### 1. 现象
+面向内部轻量主力模型（如 `DeepSeek-V2.5-Flash`）在自由画布下从零编写 HTML/CSS 时，容易出现“顶部硬切小图 + 大片空白 + 宽大空心白卡片 + 证件照工牌感 + 弱标题层级”的视觉下限问题；同时端到端实测发现 `LAYOUT_IMBALANCE` 仅扫描语义标签漏算底部 `<div>` 文本，以及内联 `<img>` 导致 5px 隐式基线溢出。
+
+#### 2. 根因分析
+- 自由画布缺少轻量级高颜值 CSS 技法起手式参考，且自动取色缺少经过设计师调校的情绪色板兜底；
+- 缺少员工白底证件照的离线去底破框工具与主次层级/空心卡片的量化 DOM 告警。
+
+#### 3. 修复方案与改动文件
+- `scripts/color_extractor.py`：内置 12 套 WCAG-AA 精选情绪色板（7 清爽通透 + 2 温润暖色 + 3 深色盛典），新增 `list_mood_palettes` / `get_mood_palette` / `recommend_mood_for_palette` / `format_palette_css_vars`；
+- `references/recipes/`：新增 12 套版式与配色彻底解耦的 CSS 视觉范本（全用 CSS 变量，零硬编码颜色/部门名/BYD/假二维码）及 `index.json` 按需索引；
+- `scripts/canvas_tools.py`：新增 `mood-palette`、`list-recipes [--get <id>]`、纯 Pillow 离线 `portrait-cutout`（边缘柔化去底，不破坏复杂背景照片）；`palette` 自动附带 `css_vars` 与 `recommended_mood`；
+- `scripts/render_and_inspect.py`：新增 `WEAK_HIERARCHY` 与 `HOLLOW_CARD` 美学量化告警；修复 `LAYOUT_IMBALANCE` 漏计底部 `textLeaves` 问题；
+- `SKILL.md`（6.80 KB）：接入新原子命令、万相按需生图留白无字底图 Prompt 规范与 `read_image` 5 问视觉自查清单；
+- `tests/test_v2_canvas_tools.py`：补全 12 色板、12 范本、`portrait-cutout`、`WEAK_HIERARCHY`、`HOLLOW_CARD` 自动化断言；
+- `dist/byd-poster-maker-v2.zip`：严格按白名单重打精简包（自动纳入 `references/recipes/`）。
+
+#### 4. 验证结果
+- 5 套核心回归全绿 PASS：`test_v2_canvas_tools.py`、`test_cross_platform_and_guardrails.py`、`test_step2_archetypes_and_variants.py`、`test_patch_multi_engine.py`、`run_e2e_suite.py`；
+- 4 大真实场景（极简培训讲师、趣味派对、人文沙龙、里程碑喜报）端到端命令行实机渲染全部 **0 Error / 0 Warning**；
+- `dist/byd-poster-maker-v2.zip` 体积 `< 100 MB`，全包静态安全扫描 **0 命中**。
+
+#### 5. 预防措施
+- 坚持“版式与配色彻底解耦、按需加载单套范本”原则，既守住轻量模型视觉下限，又不牺牲上下文预算与自由画布灵活度。
