@@ -120,7 +120,7 @@
   - `DUPLICATE_CONTENT_TEXT` 支持 `data-allow-dup="true"` 豁免；新增 `FONT_TOO_SMALL`（`<13px` 中文硬检）、`CANVAS_AUTO_EXPANDED` 显式告警、SVG 命名空间外链精准过滤、真实 `pngWidth`/`pngHeight`/`elapsedMs` 输出及 `--jpg` 群发压缩导出。
 - `scripts/canvas_tools.py`：`list-heroes` 精简冗余字段并新增 `--copy-sheet <session_dir>`；新增纯 Pillow 离线 `clean-image` 子命令（角落水印掩膜/裁切 + 白底归一 + 640×640 方形居中）。
 - `scripts/color_extractor.py`：修复黄色/黄绿区间降明度发脏问题（向暖赤陶/珊瑚色相平滑校正）并新增高饱和 `badge_accent` 输出。
-- `SKILL.md`：内网多模态工具统一替换为 `read_image`（保持 `text2img-drawer`）；补齐零虚构正文红线、少内容优先 `3:4` 画幅、字号与字体防挤底线、底图融合范式及 `draft_vN.html -> poster_final.png` 防宿主登记冲突流程（控制在 7.27 KB 以内）。
+- `SKILL.md`：内网多模态工具统一替换为 `read_image`（保持 `text2img-drawer`）；补齐“事实零虚构、表达善提炼”红线（长文本主动提炼浓缩、精简输入可克制润色但禁编造未提供大纲/规则）、少内容优先 `3:4` 画幅、字号与字体防挤底线、底图融合范式及 `draft_vN.html -> poster_final.png` 防宿主登记冲突流程（控制在 7.5 KB 以内）。
 - `tests/test_v2_canvas_tools.py`、`tests/run_e2e_suite.py`：新增上述全部能力自动化回归断言并对齐 `read_image` 工具绑定校验。
 - `dist/byd-poster-maker-v2.zip`：严格按白名单重打精简包（剔除 `outputs/`、`workspace/`、`__pycache__/` 等非运行文件）。
 
