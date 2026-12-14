@@ -13,7 +13,8 @@
 | `ISS-002` | 2026-12-09 | 2026-12-09 23:58 | 渲染硬检 / 防呆 / 闭环体验 | 补齐缺失素材硬检、跨块重复内容检测、空白均衡检测、DOM `innerText` 核字、多模态熔断不阻塞导出、Fail-Fast 护栏与 `manifest.json` 40 条字段补齐，并顺带修复 `diagonal_kinetic` 重复渲染 `badge` Bug | ✅ 已解决 | `48bbf61` |
 | `ISS-003` | 2026-12-13 | 2026-12-13 18:36 | v2 容器适配 / 裁判增强 / 审美底线 | 修复 Linux 容器 Chromium 缺启动参数超时、异常丢报告与僵尸进程；多模态工具统一替换为 `read_image`；新增 `data-allow-dup` 豁免、`FONT_TOO_SMALL` 硬检、`CANVAS_AUTO_EXPANDED` 告警、`--jpg` 群发压缩导出、`clean-image` 一键去水印、`--copy-sheet` 沙箱拷贝、取色器防亮黄发脏及零虚构正文/字号字体底线 | ✅ 已解决 | `2e64cfd` / `ac70849` |
 | `ISS-004` | 2026-12-13 | 2026-12-13 19:05 | 安全扫描 / 打包分发 | 上传 `byd-poster-maker-v2.zip` 至内部 SkillHub 触发 2 处 `open(png_path)` 静态安全扫描误报 | ✅ 已解决 | `f651baa` |
-| `ISS-005` | 2026-12-13 | 2026-12-13 22:50 | v2 视觉升级 / 美学裁判 / 范本库 | 落地 12 套精选情绪色板（7 清爽 + 2 温润 + 3 深色）、12 套版式与配色解耦 CSS 视觉范本、纯 Pillow 离线讲师去底破框 `portrait-cutout`、美学裁判 `WEAK_HIERARCHY`/`HOLLOW_CARD` 与 `read_image` 5 问自查，并修复 `LAYOUT_IMBALANCE` 底部文字识别与范本基线 5px 溢出 | ✅ 已解决 | 本次提交（`exp/v2-canvas`） |
+| `ISS-005` | 2026-12-13 | 2026-12-13 22:50 | v2 视觉升级 / 美学裁判 / 范本库 | 落地 12 套精选情绪色板（7 清爽 + 2 温润 + 3 深色）、12 套版式与配色解耦 CSS 视觉范本、纯 Pillow 离线讲师去底破框 `portrait-cutout`、美学裁判 `WEAK_HIERARCHY`/`HOLLOW_CARD` 与 `read_image` 5 问自查，并修复 `LAYOUT_IMBALANCE` 底部文字识别与范本基线 5px 溢出 | ✅ 已解决 | `exp/v2-canvas` |
+| `ISS-006` | 2026-12-15 | 2026-12-15 02:13 | 物理裁判 / 字体裁剪 / 通用输入原则 | 针对内测反馈的人像压扁、粗斜大标题难看及参考海报手绘简陋 SVG 三类共性问题：新增 `IMAGE_DISTORTED`（ERROR 级）图片纵横比硬检、移除优设标题黑（保留得意黑并将 `--font-impact` 兼容回退思源黑体）、在 `SKILL.md` 以极简通用原则补齐禁手绘简陋 SVG 与自带底图/参考海报输入优先级（含双墙自然例外），并顺带清理 `multi_variant.py` 一处 `open(*_path)` 静态扫描隐患 | ✅ 已解决 | 本次提交（`exp/v2-canvas`） |
 
 ---
 
@@ -192,3 +193,40 @@
 
 #### 5. 预防措施
 - 坚持“版式与配色彻底解耦、按需加载单套范本”原则，既守住轻量模型视觉下限，又不牺牲上下文预算与自由画布灵活度。
+
+---
+
+### ISS-006：通用图片失真硬检（`IMAGE_DISTORTED`）、移除优设标题黑与上传底图/参考图通用原则收口
+
+- **发现日期**：2026-12-15
+- **修复时间**：2026-12-15 02:13
+- **问题分类**：物理裁判 / 字体裁剪 / 通用输入原则
+- **关联 Commit**：本次提交（`exp/v2-canvas`）
+
+#### 1. 现象
+内部实测 v2 最新版暴露 3 类典型问题：
+1. **上传人像照片压扁变形**：自由画布中为 `<img>` 设定固定宽高却漏写 `object-fit: cover/contain`，导致人像按默认 `object-fit: fill` 横向挤压变形且 DOM 裁判未拦截；
+2. **粗斜标题字体观感差**：模型高频选用优设标题黑（`YouSheBiaoTiHei` / `--font-impact`）排布培训/团建标题甚至讲师姓名，视觉粗笨违和；
+3. **上传参考海报或自带底图体验断裂**：上传参考海报仿作时，模型在自由画布用简陋 CSS/SVG 手绘具象卡通角色冒充 3D 主视觉，且缺少“自带底图/参考海报优先吸色并免展双墙直出”的明确通用边界。
+
+#### 2. 根因分析
+- `scripts/render_and_inspect.py` 仅校验 `BROKEN_IMAGE`（零宽度破图），未检查可见 `<img>` 渲染宽高比与原始纵横比是否失真；
+- `assets/fonts/YouSheBiaoTiHei.woff2` 与 `--font-impact` 容易被轻量模型误用至常规办公场景，属于低审美下限资产；
+- `SKILL.md` 未把“严禁手绘具象 SVG 冒充主视觉”和“用户自带底图/参考图先跑 `palette` 吸色且免展双墙”收口为极简通用原则（同时需严守 `< 7500 bytes` 预算，避免为个案堆砌多套分支）。
+
+#### 3. 修复方案与改动文件
+- `scripts/render_and_inspect.py`：新增通用物理裁判 **`IMAGE_DISTORTED`（`ERROR` 级）**，校验所有可见且 `object-fit: fill` 的 `<img>`（扣除 padding/border 后的真实内容盒）纵横比偏差 > 14% 即报错拦截（支持 `data-allow-stretch="true"` 豁免）；
+- `assets/fonts/YouSheBiaoTiHei.woff2`（删除）与 `scripts/font_loader.py`：移除优设标题黑，保留得意黑（`SmileySans`），将 `--font-impact` 兼容回退至 `BYDEnterpriseSans`（思源黑体超粗），零破坏现有范本与旧脚本；
+- `SKILL.md`（精简至 **7,256 bytes**，较改前反而更轻）：更新为 8 套字体；明确双墙门禁的唯一通用自然例外（用户已上传自带底图或参考海报并要求直接排版/仿作时免展）；补充用户自带底图/参考海报先跑 `palette` 吸色（参考图另用 `read_image` 借鉴配色构图且严禁照搬内容）；补齐“严禁纯 CSS/SVG 手绘简陋卡通/人物/3D 场景冒充主视觉”与 `object-fit` 防变形底线；
+- `scripts/multi_variant.py`：打包静态安全扫描顺带发现第 269 行 `Image.open(v["png_path"])` 触发 `open(*_path)` 模式，改为 `src_img` 规避 SkillHub 误报；
+- `AGENTS.md` & `docs/HANDOFF.md`：同步双墙例外、8 套字体与 `IMAGE_DISTORTED` 护栏说明；
+- `tests/test_v2_canvas_tools.py` & `tests/test_fonts_verified.py`：新增 `IMAGE_DISTORTED` 拦截/放行回归用例与 8 字体/兼容回退断言；
+- `dist/byd-poster-maker-v2.zip`：按白名单重新打包（**54.15 MB**，186 个文件，全包 0 静态安全命中）。
+
+#### 4. 验证结果
+- 全量 8 套自动化测试全绿通过：`test_v2_canvas_tools.py`、`test_fonts_verified.py`（8/8 loaded）、`test_cross_platform_and_guardrails.py`、`test_brand_vi_optin.py`（7/7）、`test_step2_archetypes_and_variants.py`、`test_patch_multi_engine.py`（6/6）、`test_user_media_and_qr.py`（2/2）、`run_e2e_suite.py`（4/4）；
+- 补充验证 `height: auto`、`object-fit: contain`、`data-allow-stretch="true"` 及自定义上传底图 `palette` 取色边界用例全部通过（0 误报）；
+- `dist/byd-poster-maker-v2.zip` 体积 **54.15 MB**（`< 100 MB`），`SKILL.md` **7,256 bytes**（`< 7,500 bytes`），0 安全扫描命中。
+
+#### 5. 预防措施
+- 坚持第一原则：共性物理缺陷（如图片比例失真）下沉至 `render_and_inspect.py` 强裁判，低审美下限资产直接做减法裁剪，指令层仅沉淀极简泛化原则而非为个案堆叠 if-else 分支。

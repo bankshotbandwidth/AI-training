@@ -26,15 +26,15 @@ v2 双通道执行链路：
 | :--- | :--- |
 | `SKILL.md` | **核心 Agent Skill 指令**（内网发行版，体积严格 `< 7500 bytes`，直接面向桌面智能体执行） |
 | `scripts/canvas_tools.py` | **v2 核心原子工具箱**：`list-heroes --copy-sheet`、`palette`、`font-css`、`qrcode`、`brand`、`clean-image` |
-| `scripts/render_and_inspect.py` | 离屏 `@2x` 渲染（内置 Linux 容器安全启动参数、`--jpg` 群发导出、超时结构化报错与强清理）+ 强 DOM 裁判（含 `data-allow-dup` 豁免、`FONT_TOO_SMALL`、`CANVAS_AUTO_EXPANDED`、`pngWidth/Height`） |
+| `scripts/render_and_inspect.py` | 离屏 `@2x` 渲染（内置 Linux 容器安全启动参数、`--jpg` 群发导出、超时结构化报错与强清理）+ 强 DOM 裁判（含 `IMAGE_DISTORTED`、`data-allow-dup` 豁免、`FONT_TOO_SMALL`、`CANVAS_AUTO_EXPANDED`、`pngWidth/Height`） |
 | `scripts/color_extractor.py` | `<30ms` 离线底图自动取色（WCAG AA + 黄绿发脏色相校正 + `badge_accent`）+ 安全留白区检测 |
 | `scripts/brand_vi.py` | 7 大子品牌 Opt-In 标准色板与深浅双底色 URL 编码矢量 SVG Logo |
-| `scripts/font_loader.py` | 9 套本地免费商用 WOFF2 字体自动加载器 |
+| `scripts/font_loader.py` | 8 套本地免费商用 WOFF2/TTF 字体自动加载器（已移除优设标题黑，保留得意黑，`--font-impact` 兼容回退思源黑体） |
 | `scripts/make_qrcode.py` | 零三方依赖纯 Python 离线矢量 SVG 二维码生成器 |
 | `scripts/layout_archetypes.py` / `multi_variant.py` / `compose_blocks.py` / `patch_poster.py` | 通道 B 快车道原型、2×3 选版矩阵与增量 Patch 引擎（兼容复用） |
 | `references/` | 文案规则、画幅与乐高规范、AI 视窗规范与标准 JSON 示范 |
 | `assets/curated_heroes/` | 120 张（8 场景 × 15 风格）离线无字底图 + `manifest.json` + 8 张 15 图速览墙（`heroes_sheet.jpg`） |
-| `assets/fonts/` & `assets/brands/` | 9 套 WOFF2 商用免费字体；7 大品牌 14 份双底色矢量 SVG |
+| `assets/fonts/` & `assets/brands/` | 8 套 WOFF2/TTF 商用免费字体；7 大品牌 14 份双底色矢量 SVG |
 | `docs/ISSUE_FIX_LOG.md` | 问题追踪与复盘日志（按 `ISS-001` 递增记录现象、根因、修复方案、验证与预防措施） |
 | `docs/HANDOFF.md` & `docs/DEPLOYMENT_GUIDE.md` | 基线交接、内网部署集成与排障清单 |
 | `tests/test_v2_canvas_tools.py` & `tests/eval_v2/` | v2 原子工具与自由画布 E2E 回归测试、25 题 Eval v2 评测套件 |
@@ -57,7 +57,7 @@ v2 双通道执行链路：
    - `render_and_inspect.py` 必须默认携带容器安全启动参数（`--no-sandbox`、`--disable-dev-shm-usage`、`--disable-gpu`、`--font-render-hinting=none`），支持 `PLAYWRIGHT_CHROMIUM_PATH` 探测，并用 `try/except/finally` 保证超时返回结构化 JSON 且彻底回收浏览器进程。
    - 沙箱环境下不得假设看图工具可直接读取 Skill 安装目录；选图速览墙通过 `list-heroes --copy-sheet "<SESSION_DIR>"` 拷贝到当前工作区后再读取。
 4. **交互闭环与多轮体验**：
-   - 保护 5 个关键体验门禁：**极模糊输入一次性追问**、**首次出图必展「0 秒选型双墙」**（无论原本齐全还是追问补齐，必先展示 `recipes_sheet.jpg` 与 `palettes_sheet.jpg` 让用户选或确认按推荐生成，严禁未经展示跳过）、**事实零虚构与表达善提炼**、**`read_image` 真实视觉终检（不阻塞）**、**多轮精修不改终稿路径**（草稿用 `draft_vN.html`，终稿统一输出 `poster_final.png` 及 `poster_final_share.jpg`，避免更换文件名与宿主产物登记机制冲突）。
+   - 保护 5 个关键体验门禁：**极模糊输入一次性追问**、**首次出图必展「0 秒选型双墙」**（无论原本齐全还是追问补齐，必先展示 `recipes_sheet.jpg` 与 `palettes_sheet.jpg` 让用户选或确认按推荐生成；仅当用户已上传明确参考海报或自带底图并要求直接仿作/排版时，可免展双墙直出）、**事实零虚构与表达善提炼**、**`read_image` 真实视觉终检（不阻塞）**、**多轮精修不改终稿路径**（草稿用 `draft_vN.html`，终稿统一输出 `poster_final.png` 及 `poster_final_share.jpg`，避免更换文件名与宿主产物登记机制冲突）。
    - 交付说明必须对照渲染返回的真实 `pngWidth × pngHeight` 汇报画幅，杜绝误报。
 5. **响应速度意识**：
    - 保持离线取色 `<30ms`、`clean-image` `<150ms`、多轮局部改 HTML 重渲 `<5s`；避免在常规路径引入冗余调用或重复生图。

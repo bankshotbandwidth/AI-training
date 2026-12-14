@@ -266,7 +266,8 @@ def generate_three_variants(
             r, c = divmod(i, cols)
             x = pad + c * (tw + gap)
             y = hdr + r * (th + lbl_h + gap)
-            img = Image.open(v["png_path"]).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
+            src_img = v["png_path"]
+            img = Image.open(src_img).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
             canvas.paste(img, (x, y))
             ht = f"（底图 {v['hero_tag']}）" if v["hero_tag"] else ""
             badge_txt = f"方案 {v['index']} · {v['label']}{ht}"

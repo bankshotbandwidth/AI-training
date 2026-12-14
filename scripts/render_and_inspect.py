@@ -45,7 +45,7 @@ DOM_INSPECTOR_JS = """
   const canvas = document.querySelector('.poster-canvas') || document.body;
   const canvasRect = canvas.getBoundingClientRect();
 
-  // 1. Broken images
+  // 1. Broken images & aspect-ratio distortion check (catches squished/stretched photos missing object-fit)
   document.querySelectorAll('img').forEach((img, idx) => {
     if (!img.complete || img.naturalWidth === 0) {
       issues.push({
@@ -54,6 +54,33 @@ DOM_INSPECTOR_JS = """
         target: img.getAttribute('src') || `img[${idx}]`,
         detail: 'Image failed to load or has zero naturalWidth'
       });
+      return;
+    }
+    if (img.closest('[data-allow-stretch="true"]')) return;
+    const st = window.getComputedStyle(img);
+    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return;
+    const rect = img.getBoundingClientRect();
+    const padX = parseFloat(st.paddingLeft || '0') + parseFloat(st.paddingRight || '0') +
+                 parseFloat(st.borderLeftWidth || '0') + parseFloat(st.borderRightWidth || '0');
+    const padY = parseFloat(st.paddingTop || '0') + parseFloat(st.paddingBottom || '0') +
+                 parseFloat(st.borderTopWidth || '0') + parseFloat(st.borderBottomWidth || '0');
+    const cw = rect.width - padX;
+    const ch = rect.height - padY;
+    if (cw <= 16 || ch <= 16 || img.naturalHeight <= 0) return;
+    const fit = (st.objectFit || 'fill').toLowerCase();
+    if (fit === '' || fit === 'fill') {
+      const natRatio = img.naturalWidth / img.naturalHeight;
+      const renRatio = cw / ch;
+      const distortion = Math.max(renRatio / natRatio, natRatio / renRatio);
+      if (distortion > 1.14) {
+        issues.push({
+          type: 'IMAGE_DISTORTED',
+          severity: 'ERROR',
+          target: img.getAttribute('alt') || (img.getAttribute('src') || `img[${idx}]`).slice(-40),
+          text: `${img.naturalWidth}x${img.naturalHeight} -> ${Math.round(cw)}x${Math.round(ch)} (+${Math.round((distortion - 1) * 100)}%)`,
+          detail: `Image aspect ratio distorted under object-fit: fill (natural ${img.naturalWidth}x${img.naturalHeight} vs rendered ${Math.round(cw)}x${Math.round(ch)}); add object-fit: cover (with object-position: center 20% for portraits) or object-fit: contain`
+        });
+      }
     }
   });
 

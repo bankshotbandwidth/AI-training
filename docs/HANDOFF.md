@@ -89,7 +89,7 @@
 | `build_hero_sheets.py` | 生成 8 大场景 3×5（15 图）编号速览表 `heroes_sheet.jpg` |
 | `brand_vi.py` | 7 大集团子品牌 Opt-In 标准色板与深浅双底色矢量 SVG Logo 渲染器 |
 | `color_extractor.py` | `<30ms` 离线底图自动取色（WCAG AA）+ `<20ms` 文字安全留白区检测 |
-| `font_loader.py` | 9 套本地 WOFF2 商用免费字体 `@font-face` 与 CSS 变量注入器 |
+| `font_loader.py` | 8 套本地 WOFF2/TTF 商用免费字体 `@font-face` 与 CSS 变量注入器（已移除优设标题黑，`--font-impact` 兼容回退思源黑体） |
 | `render_and_inspect.py` | 本机 Edge/Chrome 离屏 `@2x` 渲染 + 外网拦截 + 5 维 DOM/中文单字寡行硬检 |
 | `make_qrcode.py` | 纯 Python 零三方依赖离线矢量 SVG 二维码生成器 |
 | `render_template.py` | 传统参数化模板引擎（已修复重复 `:root` 覆盖本地字体的 bug，保留供 `patch_poster.py` 向后兼容） |
@@ -98,7 +98,7 @@
 | 目录 | 当前规模 |
 |---|---|
 | `assets/curated_heroes/` | **120 张**离线无字底图（8 场景 × 15 风格，版本 `v2.4.0-bright-120`）+ 8 张 3×5 编号速览表 `heroes_sheet.jpg` + 质检全景墙 |
-| `assets/fonts/` | **9 套**离线免费商用字体（约 `37.8 MB`，`NotoSansSC` 与 `NotoSerifSC` 已做 7,599 常用汉字 WOFF2 子集瘦身，体积极速压降 79%；含思源黑/宋、得意黑、Barlow Condensed、霞鹜文楷、马善政毛笔楷书、优设标题黑、站酷庆科黄油体、汇文明朝体） |
+| `assets/fonts/` | **8 套**离线免费商用字体（`NotoSansSC` 与 `NotoSerifSC` 已做 7,599 常用汉字 WOFF2 子集瘦身；含思源黑/宋、得意黑、Barlow Condensed、霞鹜文楷、马善政毛笔楷书、站酷庆科黄油体、汇文明朝体） |
 | `assets/brands/` | **7 大品牌**（`byd`、`denza`、`yangwang`、`fangchengbao`、`findreams`、`dynasty`、`ocean`）共 14 份浅/深双底色矢量 SVG Logo + WCAG 校准色板 |
 | `examples/` | **32 张**全高定成品海报（8 场景 × 4，已移除 8 张无图纯前端示例）+ `examples/README.md` |
 
@@ -138,7 +138,7 @@ python tests/test_patch_multi_engine.py
 # 6. 用户奖品实拍图 + 上传二维码截图测试（2/2 PASS）
 python tests/test_user_media_and_qr.py
 
-# 7. 9 套本地 WOFF2 字体真实加载校验（3/3 PASS，9/9 loaded）
+# 7. 8 套本地 WOFF2/TTF 字体真实加载校验（3/3 PASS，8/8 loaded）
 python tests/test_fonts_verified.py
 
 # 8. 全链路端到端测试（4/4 Suites PASS，含内部工具名校验）

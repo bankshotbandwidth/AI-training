@@ -64,7 +64,9 @@ def run_tests():
         text=True, encoding="utf-8"
     )
     assert "@font-face" in font_css and "--font-display" in font_css
-    print(f"[PASS] font-css: {len(font_css)} chars")
+    assert "SmileySans" in font_css and "YouSheBiaoTiHei" not in font_css and "BYDImpactDisplay" not in font_css
+    assert "--font-impact: 'BYDEnterpriseSans'" in font_css
+    print(f"[PASS] font-css: {len(font_css)} chars (SmileySans kept, YouSheBiaoTiHei removed)")
 
     # 4. qrcode
     qr_svg = subprocess.check_output(
@@ -226,6 +228,41 @@ body {{ background:#E5E7EB; }}
     assert "WEAK_HIERARCHY" in types3, f"WEAK_HIERARCHY not caught: {rep3['issues']}"
     assert "HOLLOW_CARD" in types3, f"HOLLOW_CARD not caught: {rep3['issues']}"
     print(f"[PASS] v2 visual upgrades: 12 mood palettes, 12 recipes, portrait-cutout ({r_pc['elapsedMs']}ms), WEAK_HIERARCHY & HOLLOW_CARD caught")
+
+    # 9. Verify IMAGE_DISTORTED hard ERROR check (missing object-fit vs fixed with object-fit: cover)
+    dist_html = WORK / "test_img_distorted.html"
+    dist_png = WORK / "test_img_distorted.png"
+    dist_html.write_text(f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+    * {{ box-sizing:border-box; margin:0; padding:0; }}
+    .poster-canvas {{ width:1080px; height:1440px; padding:64px; background:#F8FAFC; display:flex; flex-direction:column; gap:36px; }}
+    </style></head><body><div class="poster-canvas">
+      <h1 style="font-size:84px;">主讲讲师风采展示</h1>
+      <img src="{lect.as_uri()}" alt="squished-portrait" style="width:280px;height:520px;border-radius:140px 140px 0 0;">
+    </div></body></html>""", encoding="utf-8")
+    p_dist = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/render_and_inspect.py"), str(dist_html), str(dist_png), "--scale", "1"],
+        capture_output=True, text=True, encoding="utf-8"
+    )
+    rep_dist = json.loads(p_dist.stdout)
+    assert p_dist.returncode == 2 and not rep_dist["pass"], f"IMAGE_DISTORTED should fail render: {rep_dist}"
+    assert any(i["type"] == "IMAGE_DISTORTED" and i["severity"] == "ERROR" for i in rep_dist["issues"]), rep_dist["issues"]
+
+    fixed_html = WORK / "test_img_fixed.html"
+    fixed_png = WORK / "test_img_fixed.png"
+    fixed_html.write_text(f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+    * {{ box-sizing:border-box; margin:0; padding:0; }}
+    .poster-canvas {{ width:1080px; height:1440px; padding:64px; background:#F8FAFC; display:flex; flex-direction:column; gap:36px; justify-content:space-between; }}
+    </style></head><body><div class="poster-canvas">
+      <h1 style="font-size:84px;">主讲讲师风采展示</h1>
+      <img src="{lect.as_uri()}" alt="proper-portrait" style="width:280px;height:520px;border-radius:140px 140px 0 0;object-fit:cover;object-position:center 20%;">
+      <div style="font-size:34px;">时间：2026年12月15日 15:00-16:00</div>
+    </div></body></html>""", encoding="utf-8")
+    rep_fixed = json.loads(subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/render_and_inspect.py"), str(fixed_html), str(fixed_png), "--scale", "1"],
+        text=True, encoding="utf-8"
+    ))
+    assert rep_fixed["pass"] and not any(i["type"] == "IMAGE_DISTORTED" for i in rep_fixed["issues"]), rep_fixed["issues"]
+    print("[PASS] IMAGE_DISTORTED hard check: caught squished portrait (ERROR), passed with object-fit: cover")
     print("\nALL V2 CANVAS TOOLS & E2E TESTS PASSED!")
 
 
