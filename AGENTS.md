@@ -1,6 +1,6 @@
-# AGENTS.md — `byd-poster-maker-v2` 开发与桌面智能体体验优化指南
+# AGENTS.md — `byd-poster-maker-v3` 开发与桌面智能体体验优化指南
 
-> 本文档为所有在本仓库协作的 AI Coding Agent 与研发同学提供统一的上下文、红线约束、验证标准与 Git 提交规范。**当前 v2 灵活画布版（`byd-poster-maker-v2`，分支 `exp/v2-canvas`）为线上主版本**，旧 v1 基线保留在 `main` 分支供历史对照。
+> 本文档为所有在本仓库协作的 AI Coding Agent 与研发同学提供统一的上下文、红线约束、验证标准与 Git 提交规范。**当前 v3 离线程序化视觉增强版（`byd-poster-maker-v3`，分支 `exp/v3-procedural`）为最新演进分支**，v2 灵活画布基线保留在 `exp/v2-canvas`，v1 历史基线保留在 `main`。
 
 ---
 
@@ -25,7 +25,8 @@ v2 双通道执行链路：
 | 路径 | 职责说明 |
 | :--- | :--- |
 | `SKILL.md` | **核心 Agent Skill 指令**（内网发行版，体积严格 `< 7500 bytes`，直接面向桌面智能体执行） |
-| `scripts/canvas_tools.py` | **v2 核心原子工具箱**：`list-heroes --copy-sheet`、`palette`、`font-css`、`qrcode`、`brand`、`clean-image` |
+| `scripts/canvas_tools.py` | **核心原子工具箱**：`list-heroes --copy-sheet`、`palette`、`mood-palette`、`list-recipes`、`font-css`、`qrcode`、`brand`、`portrait-cutout`、`clean-image`、`chart`、`gen-hero` |
+| `scripts/procedural_graphics.py` | **v3 纯 Python 离线程序化视觉引擎**：精确矢量 SVG 数据图表（`donut`/`bar`/`kpi`/`radar`）+ 毫秒级影棚程序化底图（`aurora_silk`/`glass_prism`/`ink_wash`/`topo_grid`/`festive_bokeh`，WCAG 亮度校准 + 无暗边模糊 + 微噪点纸纹） |
 | `scripts/render_and_inspect.py` | 离屏 `@2x` 渲染（内置 Linux 容器安全启动参数、`--jpg` 群发导出、超时结构化报错与强清理）+ 强 DOM 裁判（含 `IMAGE_DISTORTED`、`data-allow-dup` 豁免、`FONT_TOO_SMALL`、`CANVAS_AUTO_EXPANDED`、`pngWidth/Height`） |
 | `scripts/color_extractor.py` | `<30ms` 离线底图自动取色（WCAG AA + 黄绿发脏色相校正 + `badge_accent`）+ 安全留白区检测 |
 | `scripts/brand_vi.py` | 7 大子品牌 Opt-In 标准色板与深浅双底色 URL 编码矢量 SVG Logo |
@@ -37,8 +38,8 @@ v2 双通道执行链路：
 | `assets/fonts/` & `assets/brands/` | 8 套 WOFF2/TTF 商用免费字体；7 大品牌 14 份双底色矢量 SVG |
 | `docs/ISSUE_FIX_LOG.md` | 问题追踪与复盘日志（按 `ISS-001` 递增记录现象、根因、修复方案、验证与预防措施） |
 | `docs/HANDOFF.md` & `docs/DEPLOYMENT_GUIDE.md` | 基线交接、内网部署集成与排障清单 |
-| `tests/test_v2_canvas_tools.py` & `tests/eval_v2/` | v2 原子工具与自由画布 E2E 回归测试、25 题 Eval v2 评测套件 |
-| `dist/byd-poster-maker-v2.zip` | 面向内部 SkillHub 的白名单精简分发包（`< 100 MB`） |
+| `tests/test_v3_procedural.py` & `tests/test_v2_canvas_tools.py` | v3 离线程序化图表/底图测试、v2 原子工具与自由画布 E2E 回归测试 |
+| `dist/byd-poster-maker-v3.zip` | 面向内部 SkillHub 的白名单精简分发包（`< 100 MB`） |
 
 ---
 
@@ -111,7 +112,7 @@ python tests/test_fonts_verified.py
 3. **白名单（仅保留运行时必需文件）**：
    - `SKILL.md`
    - `references/`（全部参考规范与 `brief-example.json`）
-   - `scripts/` 中的运行时脚本：`canvas_tools.py`、`render_and_inspect.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
+   - `scripts/` 中的运行时脚本：`canvas_tools.py`、`procedural_graphics.py`、`render_and_inspect.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
    - `assets/fonts/`、`assets/brands/`、`assets/css/`、`assets/pickers/`（`recipes_sheet.jpg` 与 `palettes_sheet.jpg`）
    - `assets/curated_heroes/manifest.json` 及 `assets/curated_heroes/01_*` ~ `08_*`（120 张离线底图 + 8 张 `heroes_sheet.jpg`）
 4. **必须剔除的非运行文件**：

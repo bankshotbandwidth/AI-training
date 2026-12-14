@@ -26,6 +26,12 @@ from color_extractor import (
 )
 from font_loader import get_local_font_css
 from make_qrcode import generate_qr_svg
+from procedural_graphics import (
+    CHART_TYPES,
+    HERO_STYLES,
+    render_chart_svg,
+    render_procedural_hero,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CURATED_DIR = ROOT / "assets" / "curated_heroes"
@@ -340,8 +346,60 @@ def cmd_clean_image(args) -> None:
     print(json.dumps(out, ensure_ascii=False, indent=2))
 
 
+def cmd_chart(args) -> None:
+    t0 = time.perf_counter()
+    raw_data = args.data
+    data_path = Path(raw_data)
+    if data_path.exists() and data_path.is_file():
+        items = json.loads(data_path.read_text(encoding="utf-8"))
+    else:
+        items = json.loads(raw_data)
+    if isinstance(items, dict) and "items" in items:
+        items = items["items"]
+    svg = render_chart_svg(
+        args.type,
+        items,
+        title=args.title or "",
+        center_value=args.center_value or "",
+        unit=args.unit if args.unit is not None else "%",
+        mood=args.mood,
+        accent=args.accent,
+        dark=True if args.dark else (False if args.light else None),
+        width=args.width,
+        uid_prefix=args.uid or "pc",
+    )
+    if args.output:
+        dst = Path(args.output).resolve()
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(svg, encoding="utf-8")
+        print(json.dumps({
+            "output": str(dst),
+            "type": args.type,
+            "items": len(items),
+            "bytes": len(svg.encode("utf-8")),
+            "elapsedMs": int((time.perf_counter() - t0) * 1000),
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(svg)
+
+
+def cmd_gen_hero(args) -> None:
+    res = render_procedural_hero(
+        args.output,
+        style=args.style,
+        mood=args.mood,
+        aspect=args.aspect,
+        safe_zone=args.safe_zone,
+        accent=args.accent,
+        bg=args.bg,
+        dark=True if args.dark else (False if args.light else None),
+        seed=args.seed,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Atomic Offline Primitives for BYD Poster Maker v2")
+    parser = argparse.ArgumentParser(description="Atomic Offline Primitives for BYD Poster Maker v3")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_pal = sub.add_parser("palette", help="Extract WCAG palette, CSS vars, mood recommendation & safe text zone")
@@ -396,6 +454,34 @@ def main() -> None:
     p_cl.add_argument("--trim-bottom", type=float, default=0.0, help="Optional bottom strip ratio to crop instead of masking (e.g. 0.08)")
     p_cl.add_argument("--white-bg", action="store_true", help="Normalize near-white backgrounds to pure #FFFFFF")
     p_cl.set_defaults(func=cmd_clean_image)
+
+    p_ch = sub.add_parser("chart", help="Render offline precision vector SVG data chart (donut/bar/kpi/radar)")
+    p_ch.add_argument("--type", choices=list(CHART_TYPES), required=True, help="Chart type: donut, bar, kpi, radar")
+    p_ch.add_argument("--data", required=True, help="JSON array string or JSON file path of [{label, value, sub?, color?}]")
+    p_ch.add_argument("--title", default="", help="Optional chart / center title")
+    p_ch.add_argument("--center-value", default="", help="Optional center callout value for donut chart")
+    p_ch.add_argument("--unit", default="%", help="Value suffix unit (default: %%, pass '' for plain numbers)")
+    p_ch.add_argument("--mood", default=None, help="Curated mood palette ID (e.g. 02_glacier_blue)")
+    p_ch.add_argument("--accent", default=None, help="Optional hex accent color override (e.g. #165DFF)")
+    p_ch.add_argument("--dark", action="store_true", help="Force dark canvas styling")
+    p_ch.add_argument("--light", action="store_true", help="Force light canvas styling")
+    p_ch.add_argument("--width", type=int, default=920, help="SVG logical viewBox width (default: 920)")
+    p_ch.add_argument("--uid", default="pc", help="Unique SVG defs ID prefix when embedding multiple charts")
+    p_ch.add_argument("--output", "-o", default=None, help="Optional output .svg path (prints inline SVG to stdout if omitted)")
+    p_ch.set_defaults(func=cmd_chart)
+
+    p_gh = sub.add_parser("gen-hero", help="Generate offline procedural studio hero backdrop PNG/JPG (<250ms)")
+    p_gh.add_argument("output", help="Output image path (.png or .jpg)")
+    p_gh.add_argument("--style", choices=list(HERO_STYLES), default="aurora_silk", help="Procedural backdrop style")
+    p_gh.add_argument("--mood", default=None, help="Curated mood palette ID (e.g. 02_glacier_blue)")
+    p_gh.add_argument("--aspect", default="9:16", help="Canvas aspect (9:16, 3:4, 16:9, 1:1, 2.35:1, or WxH)")
+    p_gh.add_argument("--safe-zone", choices=["bottom", "top", "left", "right", "none"], default=None, help="Clean typography safe zone")
+    p_gh.add_argument("--accent", default=None, help="Optional custom accent hex")
+    p_gh.add_argument("--bg", default=None, help="Optional custom background hex")
+    p_gh.add_argument("--dark", action="store_true", help="Force dark theme")
+    p_gh.add_argument("--light", action="store_true", help="Force light theme")
+    p_gh.add_argument("--seed", type=int, default=42, help="Deterministic layout seed (default: 42)")
+    p_gh.set_defaults(func=cmd_gen_hero)
 
     args = parser.parse_args()
     args.func(args)

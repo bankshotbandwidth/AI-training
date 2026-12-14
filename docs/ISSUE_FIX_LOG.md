@@ -14,7 +14,8 @@
 | `ISS-003` | 2026-12-13 | 2026-12-13 18:36 | v2 容器适配 / 裁判增强 / 审美底线 | 修复 Linux 容器 Chromium 缺启动参数超时、异常丢报告与僵尸进程；多模态工具统一替换为 `read_image`；新增 `data-allow-dup` 豁免、`FONT_TOO_SMALL` 硬检、`CANVAS_AUTO_EXPANDED` 告警、`--jpg` 群发压缩导出、`clean-image` 一键去水印、`--copy-sheet` 沙箱拷贝、取色器防亮黄发脏及零虚构正文/字号字体底线 | ✅ 已解决 | `2e64cfd` / `ac70849` |
 | `ISS-004` | 2026-12-13 | 2026-12-13 19:05 | 安全扫描 / 打包分发 | 上传 `byd-poster-maker-v2.zip` 至内部 SkillHub 触发 2 处 `open(png_path)` 静态安全扫描误报 | ✅ 已解决 | `f651baa` |
 | `ISS-005` | 2026-12-13 | 2026-12-13 22:50 | v2 视觉升级 / 美学裁判 / 范本库 | 落地 12 套精选情绪色板（7 清爽 + 2 温润 + 3 深色）、12 套版式与配色解耦 CSS 视觉范本、纯 Pillow 离线讲师去底破框 `portrait-cutout`、美学裁判 `WEAK_HIERARCHY`/`HOLLOW_CARD` 与 `read_image` 5 问自查，并修复 `LAYOUT_IMBALANCE` 底部文字识别与范本基线 5px 溢出 | ✅ 已解决 | `exp/v2-canvas` |
-| `ISS-006` | 2026-12-15 | 2026-12-15 02:13 | 物理裁判 / 字体裁剪 / 通用输入原则 | 针对内测反馈的人像压扁、粗斜大标题难看及参考海报手绘简陋 SVG 三类共性问题：新增 `IMAGE_DISTORTED`（ERROR 级）图片纵横比硬检、移除优设标题黑（保留得意黑并将 `--font-impact` 兼容回退思源黑体）、在 `SKILL.md` 以极简通用原则补齐禁手绘简陋 SVG 与自带底图/参考海报输入优先级（含双墙自然例外），并顺带清理 `multi_variant.py` 一处 `open(*_path)` 静态扫描隐患 | ✅ 已解决 | 本次提交（`exp/v2-canvas`） |
+| `ISS-006` | 2026-12-15 | 2026-12-15 02:13 | 物理裁判 / 字体裁剪 / 通用输入原则 | 针对内测反馈的人像压扁、粗斜大标题难看及参考海报手绘简陋 SVG 三类共性问题：新增 `IMAGE_DISTORTED`（ERROR 级）图片纵横比硬检、移除优设标题黑（保留得意黑并将 `--font-impact` 兼容回退思源黑体）、在 `SKILL.md` 以极简通用原则补齐禁手绘简陋 SVG 与自带底图/参考海报输入优先级（含双墙自然例外），并顺带清理 `multi_variant.py` 一处 `open(*_path)` 静态扫描隐患 | ✅ 已解决 | `679d508` |
+| `ISS-007` | 2026-12-15 | 2026-12-15 02:34 | v3 离线程序化视觉引擎 | 借鉴“确定性代码离线渲染替代大模型手写脆弱 SVG”思路，在独立演进分支 `exp/v3-procedural`（`byd-poster-maker-v3`）新增纯 Python 离线精确矢量数据图表（`donut`/`bar`/`kpi`/`radar`）与 5 类影棚级程序化底图渲染器（`aurora_silk`/`glass_prism`/`ink_wash`/`topo_grid`/`festive_bokeh`）；经多轮视觉实拍修复了透明黑未预乘模糊暗边、浅/深色头部亮度对比度失衡、`ink_wash` 底部横缝与未知 `--mood` 静默回退，并将 1080×1920 渲染耗时优化 5~7 倍至 `230~440ms` | ✅ 已解决 | 本次提交（`exp/v3-procedural`） |
 
 ---
 
@@ -230,3 +231,39 @@
 
 #### 5. 预防措施
 - 坚持第一原则：共性物理缺陷（如图片比例失真）下沉至 `render_and_inspect.py` 强裁判，低审美下限资产直接做减法裁剪，指令层仅沉淀极简泛化原则而非为个案堆叠 if-else 分支。
+
+---
+
+### ISS-007：`byd-poster-maker-v3` 离线程序化视觉引擎（精确数据图表 + 影棚程序化底图）与多轮视觉调优
+
+- **发现日期**：2026-12-15
+- **修复时间**：2026-12-15 02:34
+- **问题分类**：v3 离线程序化视觉引擎
+- **关联 Commit**：本次提交（`exp/v3-procedural`）
+
+#### 1. 演进动机与实测发现的问题
+借鉴“用确定性渲染程序离线产图替代大模型手写脆弱 SVG”思路，面向纯内网零新增依赖与轻量模型约束，新增纯 Python（stdlib + Pillow）程序化视觉渲染模块。首轮多图实拍视觉审查暴露 4 个关键画质与性能缺陷：
+1. **未预乘 Alpha 模糊暗边**：Pillow 对 `(0,0,0,0)` 透明黑底上的浅色丝绸/光晕/光斑执行 `GaussianBlur` 产生灰黑色轮廓环；
+2. **头图亮度对比度失衡**：浅色主题顶部弥散光过深导致深色主标题发闷，深色主题顶部青光过亮导致白色主标题泛白；
+3. **`ink_wash` 底部横缝与 `--mood` 静默回退**：水墨山峦多边形未延展至画布底边导致可见水平截断线；拼错 `--mood` 时静默回退到 `02_glacier_blue`；
+4. **首版渲染偏慢**：全分辨率模糊叠加 `PNG optimize=True` 导致单张 1080×1920 耗时 `~2.1s`。
+
+#### 2. 修复与架构落地
+- `scripts/procedural_graphics.py`（新增，零三方新增依赖）：
+  - **4 类精确矢量 SVG 数据图表**（`donut` / `bar` / `kpi` / `radar`）：自动继承离线 WOFF2 字体变量，支持浅/深色自动和谐配色、防碰撞标签定位、`<5ms` 离线生成；
+  - **5 类影棚级程序化底图**（`aurora_silk` / `glass_prism` / `ink_wash` / `topo_grid` / `festive_bokeh`）：
+    - 所有模糊光晕/丝带/光斑层均采用**同色透明底 `(r,g,b,0)` 初始化**，彻底消除未预乘模糊黑边；
+    - 校准浅色（高通透粉彩 `L>=0.80`）与深色（深绒大气 `L<=0.24`）主标题对比度，确保头图上排字达到 WCAG 高可读；
+    - 水墨山峦延展至底边由三次方平滑雾效遮罩自然融底（0 横缝）；未知 `--mood` 立即 Fail-Fast 报错；
+    - 环境柔光层改用半分辨率模糊 + `BICUBIC` 放大与快速 PNG 压缩，单张 1080×1920 耗时从 `~2.1s` 压降至 **`230~445ms`**（5~7× 加速）。
+- `scripts/canvas_tools.py`：新增 `chart` 与 `gen-hero` 两个原子 CLI 子命令；
+- `SKILL.md`（升级为 `byd-poster-maker-v3`，精简至 **7,389 bytes `< 7,500 bytes`**）：以 2 行精炼指令接入 `chart` 与 `gen-hero`；
+- `tests/test_v3_procedural.py`（新增）：覆盖全部 5 种画幅（`9:16` / `3:4` / `16:9` / `1:1` / `2.35:1`）、5 种底图风格、4 种图表、未知 `--mood` Fail-Fast 及 `@2x` 端到端 DOM 零告警渲染；
+- `dist/byd-poster-maker-v3.zip`：白名单打包 **54.16 MB**（187 文件，全包 0 静态安全命中）。
+
+#### 3. 验证结果
+- 全部 **9 套自动化测试全绿 PASS**：`test_v3_procedural.py`（5/5）、`test_v2_canvas_tools.py`、`test_fonts_verified.py`（8/8）、`test_cross_platform_and_guardrails.py`、`test_brand_vi_optin.py`（7/7）、`test_step2_archetypes_and_variants.py`、`test_patch_multi_engine.py`（6/6）、`test_user_media_and_qr.py`（2/2）、`run_e2e_suite.py`（4/4）；
+- 多轮多模态实拍复核（5 风格拼图 + 4 图表样张 + 浅色评审标准大赛海报 + 深色科技 KPI 战报海报），全部确认无暗边、高对比、零错字、0 Error / 0 Warning。
+
+#### 4. 预防措施
+- 凡涉及 Pillow RGBA `GaussianBlur` 的光学发光/柔光效果，统一使用同色透明底 `(r,g,b,0)` 初始化；新增视觉原子能力坚持零额外依赖与真图视觉复核后再合入。

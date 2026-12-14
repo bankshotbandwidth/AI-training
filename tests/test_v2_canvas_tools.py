@@ -16,7 +16,7 @@ def run_tests():
     print(f"SKILL.md size: {skill_bytes} bytes ({skill_bytes / 1024:.2f} KB)")
     assert skill_bytes < 7500, f"SKILL.md too large for host read budget: {skill_bytes}"
     skill_txt = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    assert "name: byd-poster-maker-v2" in skill_txt
+    assert "name: byd-poster-maker-v3" in skill_txt
     assert "license: Proprietary" in skill_txt
     assert "read_image" in skill_txt and "text2img-drawer" in skill_txt
     assert "seedream-5-5" not in skill_txt and "read_file" not in skill_txt and "{{TOOL_" not in skill_txt

@@ -1,19 +1,19 @@
 ---
-name: byd-poster-maker-v2
+name: byd-poster-maker-v3
 license: Proprietary
-description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活画布内网发行版）。采用「稀缺离线资产 + 12 套解耦 CSS 范本 + 12 套情绪色板 + 离线原子工具 + 强 DOM 美学裁判」架构，纯内网零外链、read_image 视觉终检不阻塞导出、多轮改 HTML 秒级精修。
+description: 比亚迪集团桌面智能体办公海报制作 Skill（v3 离线程序化视觉版）。基于灵活画布、强 DOM 美学裁判与纯 Python 离线精确图表（donut/bar/kpi/radar）+ 程序化影棚底图渲染，纯内网零外链、read_image 视觉终检不阻塞导出。
 ---
 
-# 比亚迪集团办公海报制作 Skill（`byd-poster-maker-v2` · 灵活画布内网版）
+# 比亚迪集团办公海报制作 Skill（`byd-poster-maker-v3` · 灵活画布 + 离线程序化视觉版）
 
-> **核心理念**：提供 **120 张离线无字底图 + 8 套 WOFF2 字体 + 12 套精选情绪色板 + 12 套配色解耦 CSS 范本 + 离线原子工具 + 强 DOM 美学裁判**。路径统一以 `<SKILL_ROOT>` 引用，禁止混读旧版 Skill。
+> **核心理念**：**120 张离线无字底图 + 8 套 WOFF2 字体 + 12 套情绪色板 + 12 套解耦范本 + 离线程序化图表/底图渲染器 + 强 DOM 裁判**。路径统一用 `<SKILL_ROOT>`，禁混读旧版。
 
 ---
 
 ## 一、不可违背的业务与合规红线
 
 1. **全集团去部门化**：严禁默认写死部门名或「BYD」；机构/品牌署名严格来自用户输入，未提及则留空不显示。
-2. **事实零虚构，表达善提炼**：时间、地点、讲师、主办方、大纲、奖品、参与要求等事实源自用户输入，严禁无中生有编造大纲板块凑字数；长文本/文档须提炼浓缩为短句与要点卡片（忌大段照搬），精简输入可克制润色并用 `3:4` 紧凑构图兜底。
+2. **事实零虚构，表达善提炼**：时间、地点、讲师、主办方、大纲、奖品、规则均须源自用户输入，严禁编造凑字数；长文/文档提炼为短句卡片，精简输入可用 `3:4` 紧凑构图兜底。
 3. **二维码默认关闭**：仅用户提供真实链接或上传二维码时渲染，绝不虚构假二维码或联系方式。
 4. **品牌 VI 纯增量（Opt-In）**：默认用底图取色或情绪色板；仅用户明确要求官方 Logo/标准色时才调 `canvas_tools.py brand`。
 5. **100% 纯内网离线**：HTML 禁用 `http/https` 外链；图片用本机 `file:///` 或内联 SVG/Data URI。
@@ -35,7 +35,8 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
      - 读单套范本：`list-recipes --get <id>`（起手式参考，可自由改写）；
      - 拿色板底图：`mood-palette <id>`、`list-heroes --scenario <id> --copy-sheet "<SESSION_DIR>"`、`palette "<图>"`（**用户自带底图或参考海报时先跑 `palette` 吸色；参考图另用 `read_image` 借鉴配色与构图，严禁照搬参考图内容**）；
      - 字体与扩展：`font-css`、`qrcode "<url>"`（仅给网址）、`brand <id> [--dark]`（仅 Opt-In）、`portrait-cutout "<in>" "<out.png>"`（讲师去底破框）；
-     - 可选文生图：默认用 120 张离线底图；仅定制调 `text2img-drawer`（主视觉偏上/右、文字区留白、无文字；失败回退离线池），去水印一步 `clean-image "<raw>" "<out.png>" --size 640 --white-bg`。
+     - 离线程序化视觉（v3）：有占比/对比/KPI/雷达数据时调 `chart --type donut|bar|kpi|radar --data '<JSON>' --mood <id>`（严禁手写 SVG 图表）；按色板定制无字抽象底图调 `gen-hero "<out.png>" --style aurora_silk|glass_prism|ink_wash|topo_grid|festive_bokeh --mood <id> --aspect <ratio>`；
+     - 可选文生图：默认用 120 张离线底图或 `gen-hero`；仅需具象定制画面调 `text2img-drawer`（主视觉偏上/右、无文字；失败回退），去水印用 `clean-image "<raw>" "<out.png>" --size 640 --white-bg`。
 
 2. **编写自包含 HTML/CSS**（草稿保存 `<SESSION_DIR>/draft_v1.html`）：
    - **按信息量选画幅**：**默认 `9:16`（`1080×1920`）**；**仅信息极简（≤3 项）时切 `3:4`（`1080×1440`）**防空洞；大屏 `16:9`、方图 `1:1`、横幅 `2.35:1` 按需选用。根容器带 `class="poster-canvas"`。
@@ -51,8 +52,8 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v2 灵活�
    - `ERROR` 或外链拦截必改；`WARN`（`FONT_TOO_SMALL`/`WEAK_HIERARCHY`/`HOLLOW_CARD`/`CHINESE_ORPHAN_WRAP`/`LAYOUT_IMBALANCE`/`CANVAS_AUTO_EXPANDED`）优先修一次，合法重复加 `data-allow-dup="true"`。**首版未交付前最多渲染 3 次，严禁出现 `draft_v4` 及以上**。
 
 4. **多模态视觉终检（`read_image` 审成品硬上限 ≤ 2 次，绝不自嗨改七八版）**：
-   - 第 1 次调 `read_image` 审 `<SESSION_DIR>/poster_final.png`，过 5 问：① 主标题是第一眼焦点？② 底图无硬切割裂？③ 无空心大白框且人像无裁切？④ 日期不粘连？⑤ 像海报非 Word？
-   - 仅存在明显硬伤时，**将所有问题一次性合并修完**重渲并调第 2 次 `read_image` 确认；**无论第 2 次结果如何，或 `read_image` 报错时，必须立即交付！严禁调第 3 次 `read_image`**（未调用时严禁声称已检查）。
+   - 第 1 次调 `read_image` 审 `<SESSION_DIR>/poster_final.png`，过 5 问：① 主标题是第一眼焦点？② 底图无硬切？③ 无空心大白框且人像无裁切变形？④ 日期不粘连？⑤ 像海报非 Word？
+   - 仅存在硬伤时**一次性合并修完**重渲并调第 2 次 `read_image`；**无论第 2 次结果如何或工具报错，必须立即交付！严禁调第 3 次**（未调用严禁声称已检）。
 
 5. **交付与多轮无损精修**：
    - 先定版再登记；按真实 `pngWidth × pngHeight` 汇报画幅，展示成品（附 `_share.jpg`）并**附 1 行微调引导**（可改字/换色板/换范本/换底图/加码）。
