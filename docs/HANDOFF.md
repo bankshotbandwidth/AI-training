@@ -1,5 +1,37 @@
 # 项目交接文档（Handoff Guide）— `byd-poster-maker` 企业级海报制作 Skill
 
+## V4 接手点 · 2026-12-17
+
+开发分支为 `V4`（大写），起点为 `exp/v3-procedural@f940741`。保留 v3 运行时与分发包，当前只交付测试环境与改造依据。先在浏览器打开 [架构与视觉诊断](V3_ARCHITECTURE_VISUAL_REVIEW.html)，再看 [实施方案](V4_IMPLEMENTATION_PLAN.md) 第 04、07、08 节。方案中的时间目标和开发任务尚待逐项验收。
+
+### 新机器首次运行
+
+使用 Python 3.10+，建议新机器使用独立的克隆目录。在仓库根目录运行以下命令。第一条在 .venv 安装依赖、探测本地浏览器并运行离线测试，缺少可用浏览器时尝试安装 Chromium。安装需要访问软件包源，离线验证本身不调用模型。
+
+```powershell
+python tests/setup_v4.py
+.\.venv\Scripts\python.exe tests/run_deepseek_1017.py --list
+.\.venv\Scripts\python.exe tests/run_deepseek_1017.py --case C03 --auto-confirm
+```
+
+Linux 或 macOS 将第二、三行的解释器改为 `.venv/bin/python`。受限环境可提前安装浏览器并设置 PLAYWRIGHT_CHROMIUM_PATH。第三条会产生云端调用费用，只能使用允许外发的测试材料。首次交互粘贴北京百炼工作空间的兼容接口根地址和密钥，均隐藏输入。仅地址保留在本机忽略目录。无人值守时由本机配置 POSTER_ALIYUN_BASE_URL 和 POSTER_ALIYUN_API_KEY。详见 [1017 测试说明](DEEPSEEK_1017_TESTING.md)。
+
+### 已验证的范围
+
+- T00 已完成测试入口。通道 A 加载当前 SKILL.md，模型调用离线工具、真实渲染与读图，保留每轮耗时及工具状态。25 条用例可选，尚未全量实跑。完整 DeerFlow、企业生图、Linux 宿主、真实上传登记与分位数仍需单独测量。
+- 阿里云 C03 单次样本为 12 轮 1017、15 次工具调用、2 次渲染，首张合格图 18.681 秒，完成本地登记 31.147 秒。独立复渲染通过，模型仍补写了未经提供的议程说明。保留此现象供 T01 对照。模型输出具有随机性，不把这次耗时当作性能保证。
+- 原始会话与输出留在原机器。新机器通过上述命令重新生成。比对时确认 telemetry.json 中 endpoint 为 aliyun、returned_model 为 deepseek-v4.1-flash-1017、source 为 api。
+
+### 下一项工作 · T00 + D01
+
+1. 先复现通道 B 的内容缺失。复制 `references/brief-example.json` 到隔离目录，补齐四条时间与标题，执行 `python scripts/multi_variant.py --help` 核对参数，再用 `--hero-rows 2` 生成六个候选，留存候选和 variants_report.json。
+2. 按 [实施方案](V4_IMPLEMENTATION_PLAN.md) 的第一张开发任务单建立 D01 正例和交换时间的负例。对每张可选稿检查四组时间与标题是否在同一可见分组。记录当前 all_pass、首个候选、首次合格、最终交付、错误码及耗时。C03 单稿通过不能替代这组验证。
+3. 基线可复现后，再动 `scripts/layout_archetypes.py` 与 `scripts/multi_variant.py`。本批只处理内容与候选选择，避免同时改视觉范本、字体和素材库。用相同输入复测，按 AGENTS.md 执行相关回归与发布检查。
+
+## 历史交接记录
+
+以下时间和分支描述保留作为历史参考。当前分支进度以上方 V4 接手点为准。
+
 > **文档目的**：供新开会话的 AI Agent 或研发同学在 2 分钟内完整接手本项目，无需回翻历史长对话即可直接开展后续迭代、端到端验收或内网生产部署。
 > **最后更新**：2026-12-09 | **当前 Git 基线**：`main` @ `ea5c8f6`（已同步至远端）
 
@@ -14,7 +46,7 @@
 | **本地工作区** | `d:\04_个人\海报制作skill` |
 | **GitHub 仓库（内网发行版）** | `https://github.com/bankshotbandwidth/AI-training`（分支 `main`） |
 | **内网发行版视觉工具绑定** | 已直接绑定内部视觉质检工具 **`multimodal_understanding`** 与文生图工具 **`text2img-drawer`**（全仓无任何占位符与“宿主内置”残留表述） |
-| **本机 Antigravity 全局生产版** | 已独立安装至 `C:\Users\Administrator\.agents\skills\byd-poster-maker`（**未提交 GitHub**），视觉质检绑定原生 **`read_file`** 多模态看图，文生图绑定本机 **`seedream-5-5`** MCP（`doubao-seedream-5-5-261028`） |
+| **旧版个人安装** | 安装位置和个人工具绑定仅适用于原开发机。V4 新机按本文开头初始化。 |
 
 ### 覆盖的 8 大核心企业场景 + 长尾自定义
 1. `01_external_recruitment`（外部招聘）

@@ -1,5 +1,15 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
+## V4 开发分支 · 从这里接手
+
+基于 `exp/v3-procedural@f940741`，当前已接通阿里云 DeepSeek V4.1 Flash 1017。下一项工作为 T00 补测与 D01 四条议程保真复现。运行时、分发包仍为 v3。
+
+1. [交接进度与首次运行](docs/HANDOFF.md) · [1017 调用与排错](docs/DEEPSEEK_1017_TESTING.md)
+2. [v3 架构与视觉诊断](docs/V3_ARCHITECTURE_VISUAL_REVIEW.html)（拉取后用浏览器打开，图片已内嵌）
+3. [v4 改造落地方案与验收标准](docs/V4_IMPLEMENTATION_PLAN.md)
+
+在仓库根目录运行 `python tests/setup_v4.py` 安装开发依赖并执行离线验证。需要 Python 3.10+。下文保留 v3 使用与部署资料。
+
 > **新手同事与部署同学推荐先看**：
 > - **8 大场景成品海报作品集（32 张全高定视觉成品直览）**：[examples/README.md](examples/README.md)
 > - **内部部署与集成清单（上线要改哪几处）**：[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
