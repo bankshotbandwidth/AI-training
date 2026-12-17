@@ -1,68 +1,45 @@
 ---
 name: byd-poster-maker-v3
 license: Proprietary
-description: 比亚迪集团桌面智能体办公海报制作 Skill（v3 离线程序化视觉版）。基于灵活画布、强 DOM 美学裁判与纯 Python 离线精确图表（donut/bar/kpi/radar）+ 程序化影棚底图渲染，纯内网零外链、read_image 视觉终检不阻塞导出。
+description: 企业海报制作，支持自由 HTML 画布、离线精确图表、多方案选版、视觉复核和局部改稿。V4 候选沿用 v3 安装名。
 ---
 
-# 比亚迪集团办公海报制作 Skill（`byd-poster-maker-v3` · 灵活画布 + 离线程序化视觉版）
+# 企业办公海报
 
-> **核心理念**：**120 张离线无字底图 + 8 套 WOFF2 字体 + 12 套情绪色板 + 12 套解耦范本 + 离线程序化图表/底图渲染器 + 强 DOM 裁判**。路径统一用 `<SKILL_ROOT>`，禁混读旧版。
+全程离线，HTML 禁止外链。部门、品牌、讲师、日期、名额、规则和数据均来自用户，不默认署名或补写星期、口径。不编职责、口号、限制或领奖方式。只写时不添角标。纯文字列表不造数作图。长文只提炼确认要点。仅真实网址或上传码可放二维码，用途只写一次，无副标。仅明确要求时启用品牌 VI。
+极模糊输入先一次问清刚需事实。首次展示双墙等确认，仅多轮修改或用户指定上传的底图、参考海报直接仿作时免展。
 
----
+### 通道 A · 自由画布（默认）
+排版前从原文或确认稿冻结会话内 `facts.json`，如 `{"required_groups":[{"id":"s1","keep":["14:00","致辞"],"exact":true}],"required_text":["主题"],"required_assets":["照片.jpg"]}`。仅列必保项，冲突集中问，长文只核已确认要点。短原文可用 facts.txt 替代。议程用 exact 防止额外补写说明。每组独立卡标 `data-fact-group="s1"`；共享时间标 `data-fact-shared="s1 s2"`。必显图用 img，参考图除外。禁止从成品倒推或放宽清单，改稿只改用户指定项。
 
-## 一、不可违背的业务与合规红线
+一稿一焦点。按 directions 取景，标题沿主体轮廓或净区按意群分行。人文题用 --font-art-serif，运动用 --font-display，数据用粗黑。墨字为主，--detail 点睛，少卡片。机构、题名与每张照片只用一次，禁止印画幅比例。实物图签和原码用途按 asset_labels 贴图同组，容器写 data-asset-group="对应id"，费用另列。日期地点标 data-role="date"/"venue"。战报期间、单位紧贴结果。
 
-1. **全集团去部门化**：严禁默认写死部门名或「BYD」；机构/品牌署名严格来自用户输入，未提及则留空不显示。
-2. **事实零虚构，表达善提炼**：时间、地点、讲师、主办方、大纲、奖品、规则均须源自用户输入，严禁编造凑字数；长文/文档提炼为短句卡片，精简输入可用 `3:4` 紧凑构图兜底。
-3. **二维码默认关闭**：仅用户提供真实链接或上传二维码时渲染，绝不虚构假二维码或联系方式。
-4. **品牌 VI 纯增量（Opt-In）**：默认用底图取色或情绪色板；仅用户明确要求官方 Logo/标准色时才调 `canvas_tools.py brand`。
-5. **100% 纯内网离线**：HTML 禁用 `http/https` 外链；图片用本机 `file:///` 或内联 SVG/Data URI。
-6. **先问清再选型，首次必展双墙**：缺主题、时间、地点等刚需事实时，先一次性追问 3~4 项；**首次出图前必先展双墙并给推荐，待用户确认后再出图**（仅用户已上传底图或参考海报并要求直接排版/仿作，或多轮精修时免展）。
-
----
-
-## 二、两条执行通道（自主择优）
-
-### 通道 A：自由画布通道（Canvas Path · 默认主力）
-适用：**培训宣传（讲师照）、高密度通知（>4 条目或奖品图）、群发精简海报、多画幅（`3:4 / 9:16 / 16:9 / 1:1 / 2.35:1`）与多轮精修**。
-
-1. **首次必走「0 秒选型双墙」与拿原子资源**（Windows 用 `python`，Linux 用 `python3`；路径加双引号）：
-   - **Step 1a（首次必跑 · 展双墙选型）**：
-     `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" list-recipes --copy-sheet "<SESSION_DIR>"`
-     `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" mood-palette --list --copy-sheet "<SESSION_DIR>"`
-     Markdown 展示 `recipes_sheet.jpg` 与 `palettes_sheet.jpg` 并推荐 1–2 组编号，**等用户选定或确认按推荐后再继续**。
-   - **Step 1b（确认后按需取资源）**：
-     - 读单套范本：`list-recipes --get <id>`（起手式参考，可自由改写）；
-     - 拿色板底图：`mood-palette <id>`、`list-heroes --scenario <id> --copy-sheet "<SESSION_DIR>"`、`palette "<图>"`（**用户自带底图或参考海报时先跑 `palette` 吸色；参考图另用 `read_image` 借鉴配色与构图，严禁照搬参考图内容**）；
-     - 字体与扩展：`font-css`、`qrcode "<url>"`（仅给网址）、`brand <id> [--dark]`（仅 Opt-In）、`portrait-cutout "<in>" "<out.png>"`（讲师去底破框）；
-     - 离线程序化视觉（v3）：有占比/对比/KPI/雷达数据时调 `chart --type donut|bar|kpi|radar --data '<JSON>' --mood <id>`（严禁手写 SVG 图表）；按色板定制无字抽象底图调 `gen-hero "<out.png>" --style aurora_silk|glass_prism|ink_wash|topo_grid|festive_bokeh --mood <id> --aspect <ratio>`；
-     - 可选文生图：默认用 120 张离线底图或 `gen-hero`；仅需具象定制画面调 `text2img-drawer`（主视觉偏上/右、无文字；失败回退），去水印用 `clean-image "<raw>" "<out.png>" --size 640 --white-bg`。
+1. **取资源**。子命令接在 `python3 "<SKILL_ROOT>/scripts/canvas_tools.py"` 后。
+   - 首次 `prepare picker --session "<SESSION_DIR>"`，展示 recipes_sheet.jpg 与 palettes_sheet.jpg，推荐 1–2 组，等待确认。
+   - 确认后 `prepare assets --session "<SESSION_DIR>" --recipe <id> --mood <id> --scenario <目录> --aspect <比例>`，--subject 物象，--exclude 排除词，--hero 指定图，--zone 留白，--lines 正文行数，--no-frame 关闭图框。照片逐张 --sample（不要码）。--color-mode 默认 hybrid，主动选色 locked，随图 photo，明确自定色加 --custom-color。读 recipe.html、fonts.css、palette.css。按 tones 选入画素材，根写 data-tone="对应id"，文字色块用变量，自配或指定色省略属性。换图同步改色源，回退图不充当实景。
+   - 参考图用 read_image 看构图及 palette 取色，禁抄文案或品牌。网址用 qrcode 或 --qr，讲师去底用 portrait-cutout，Logo 用 brand。
+   - 精确图表用 `chart --type kpi --data '<数组>' -o chart.svg`。进度环一次传全部 label、value，保留小数，单位另传。排名和部分占比用 bar，多维同口径用 radar，donut 原始占比用 --mode share，计数用 --mode count。核实际类型、项数和源值，缺值先问。原样嵌入 embed 或 SVG，禁止手绘、重抄。
+   - 优先用现有无字图或 `gen-hero "<out.png>" --style aurora_silk --mood <id> --aspect <ratio>`。仅具象定制调 text2img-drawer，失败回退并说明，必要时用 clean-image 清理。
 
 2. **编写自包含 HTML/CSS**（草稿保存 `<SESSION_DIR>/draft_v1.html`）：
-   - **按信息量选画幅**：**默认 `9:16`（`1080×1920`）**；**仅信息极简（≤3 项）时切 `3:4`（`1080×1440`）**防空洞；大屏 `16:9`、方图 `1:1`、横幅 `2.35:1` 按需选用。根容器带 `class="poster-canvas"`。
-   - **字号与字体底线（1080px 画布）**：标签 ≥ `24px`（用胶囊徽章/高对比色），正文/日期 ≥ `32px`，姓名 ≥ `44px`，主标题 ≥ `76px`。`--font-display` 仅用于主标题；日期/时间/正文必用 `--font-sans` 并加 `letter-spacing: 0.04em`。
-   - **底图融合与破框构图**：严禁“顶部硬切小图+大白板+空心卡”及**用 CSS/SVG 手绘简陋卡通/人物/3D 场景冒充主视觉**（缺主视觉用 120 图库或 `text2img-drawer`）；所有配图/人像必写 `object-fit: cover/contain` 防变形；讲师照配合 `portrait-cutout` 破框叠加。
+   - **画幅**：默认 9:16（1080×1920），两三项短稿用 3:4（1080×1440）；大屏 `16:9`、方图 `1:1`、横幅 `2.35:1` 按需选用。明确指定画幅优先，facts 中记 aspect 和 allow_long，默认 false。仅明确允许的竖图可扩高。根容器带 `class="poster-canvas"`。
+   - **字号（宽1080px）**：标签≥ `24px`，正文/日期 ≥ `32px`，姓名 ≥ `44px`，主标题 ≥ `76px`。`--font-display` 仅用于主标题；日期/正文用 `--font-sans` 并加 `letter-spacing: 0.04em`。
+   - **底图融合**：严禁“顶部硬切小图+大白板+空心卡”及**用 CSS/SVG 手绘简陋卡通/人物/3D 场景冒充主视觉**（缺主视觉用 120 图库或 `text2img-drawer`）；所有配图/人像必写 `object-fit: cover/contain` 防变形；实物露全，人物留头顶空间，破框才用 portrait-cutout。
+   - **密度**：优先明亮场景，图上小字用实底配对色。短稿放大主图，不用 auto 推底。多附件用 9:16，先扣边距、文案、原码再分图高。地点共享只写一次，小标题紧贴正文。长地址另起一行用 text-wrap:balance，姓名防单字断行，长题按词拆分，标题保留标点。单组进度环或双图默认 3:4，单图表为主视觉，下沿留一成，双图上下排，图宽≥820px。纯金额用文字，严禁改成百分比。图表随 --mood，取色后传 --accent 色值，单位照原文，勿重复。
    - **去重与豁免**：顶部短标加 `data-slot="brand_mark"/"org_name"/"kicker"`；多场次同时段等合法重复加 `data-allow-dup="true"`。
 
-3. **离屏渲染与 DOM 美学裁判（必跑，首版总渲染硬上限 ≤ 3 次）**：
+3. **硬检与导出**。将字体、色板、SVG 和实际素材装入同一稿，使用 --footer-bg/--footer-fg、--on-badge、--accent-text。宿主已装配时只写排版和 embed。
    ```bash
-   python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" "<SESSION_DIR>/draft_v1.html" "<SESSION_DIR>/poster_final.png" --scale 2 --auto-long --jpg
+   python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" "<SESSION_DIR>/draft_v1.html" "<SESSION_DIR>/candidate_1.png" --scale 2 --jpg --facts "<SESSION_DIR>/facts.json" --stage 1 0
    ```
-   - 内置 Linux 容器安全参数，同步导出 PNG 与 `_share.jpg`，返回真实 `pngWidth`/`pngHeight`；**核字靠 `renderedText`**。
-   - `ERROR` 或外链拦截必改；`WARN`（`FONT_TOO_SMALL`/`WEAK_HIERARCHY`/`HOLLOW_CARD`/`CHINESE_ORPHAN_WRAP`/`LAYOUT_IMBALANCE`/`CANVAS_AUTO_EXPANDED`）优先修一次，合法重复加 `data-allow-dup="true"`。**首版未交付前最多渲染 3 次，严禁出现 `draft_v4` 及以上**。
+   核 facts、renderedText、issues，未覆盖如实说。硬错一次合改列数与间距，勿删事实、缩字或改比例。WARN 与 designWarnings 只修明显问题，禁止原样重试。每次请求成稿最多渲染 3 次。
 
-4. **多模态视觉终检（`read_image` 审成品硬上限 ≤ 2 次，绝不自嗨改七八版）**：
-   - 第 1 次调 `read_image` 审 `<SESSION_DIR>/poster_final.png`，过 5 问：① 主标题是第一眼焦点？② 底图无硬切？③ 无空心大白框且人像无裁切变形？④ 日期不粘连？⑤ 像海报非 Word？
-   - 仅存在硬伤时**一次性合并修完**重渲并调第 2 次 `read_image`；**无论第 2 次结果如何或工具报错，必须立即交付！严禁调第 3 次**（未调用严禁声称已检）。
+4. **复核与发布**。用 read_image 看候选的焦点、层次、取景、遮挡和阅读舒适度，成品最多看 2 次。核字用原文、DOM 和图表源值。看图故障如实降级，未调用不得声称已检。硬检不通过只报具体缺项。通过后立即登记，勿为微调重绘，独立脚本用 `python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" publish "<SESSION_DIR>/candidate_v1.json"`。按 delivery.json 对应版本登记 poster_final.png 和 poster_final_share.jpg，报真实 pngWidth × pngHeight，附一行微调引导。登记失败只补登记。
 
-5. **交付与多轮无损精修**：
-   - 先定版再登记；按真实 `pngWidth × pngHeight` 汇报画幅，展示成品（附 `_share.jpg`）并**附 1 行微调引导**（可改字/换色板/换范本/换底图/加码）。
-   - **按修改类型走最快路径**（草稿递增 `draft_v(N+1).html`，终稿统一重渲至 `poster_final.png` 防登记冲突）：改字局部改 HTML；**只换配色调 `mood-palette <id>` 仅替 `:root` 变量（不动版式秒换肤）**；换版式/底图保留已整理文案与抠好素材调 `list-recipes --get` / `list-heroes` 切换重渲（重挑时可再展双墙）。
+5. **改稿和计时**。草稿递增，基版取上次已发布版本。改字同步来源和局部 HTML；换色更新变量及依赖色板的图表和生成底图，保留原始照片和数据；回滚恢复对应稿及资产。预留重检与至少 25 秒发布。240 秒无稿停止探索，300 秒无合格稿简化构图，360 秒只做必要修复和交付，420 秒只查验或发布，480 秒停止并报实际状态。
 
----
-
-### 通道 B：标准快车道（Fast Path · 可选）
+### 通道 B · 可选快车道
 仅当需求为**常规 `9:16` 竖版、条目 ≤ 4 条、无讲师照/奖品图**且用户想先看 `2×3` 选版时可用：
-- 选版：`python3 "<SKILL_ROOT>/scripts/multi_variant.py" "<SESSION_DIR>/brief.json" "<SESSION_DIR>/variants" --hero-rows 2`
-- 落盘：`python3 "<SKILL_ROOT>/scripts/patch_poster.py" init "<SESSION_DIR>" "<SESSION_DIR>/poster_state.json" --scale 2`
+- 每任务仅一批预览，单独计数。主稿仍限 3 次渲染、2 次读图。选版：`python3 "<SKILL_ROOT>/scripts/multi_variant.py" "<SESSION_DIR>/brief.json" "<SESSION_DIR>/variants" --hero-rows 2`
+- 仅展示 variants，数量不足如实说明，无合格稿转 A。选定后用其 brief_path 落盘：`python3 "<SKILL_ROOT>/scripts/patch_poster.py" init "<SESSION_DIR>" "<brief_path>" --scale 2`
 - 超出固定原型的复杂修改，直接读 `<SESSION_DIR>/poster.html` 转入 **通道 A** 精修。

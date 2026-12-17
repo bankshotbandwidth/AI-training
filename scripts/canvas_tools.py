@@ -8,7 +8,9 @@ self-contained HTML/CSS posters without rigid JSON slot constraints.
 """
 import argparse
 import collections
+from decimal import Decimal
 import json
+import re
 import shutil
 import sys
 import time
@@ -18,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brand_vi import get_brand_logo_data_uri, get_brand_palette, list_available_brands
 from color_extractor import (
     detect_safe_text_zone,
+    sample_art, resolve_palette,
     extract_palette_from_image,
     format_palette_css_vars,
     get_mood_palette,
@@ -29,6 +32,7 @@ from make_qrcode import generate_qr_svg
 from procedural_graphics import (
     CHART_TYPES,
     HERO_STYLES,
+    chart_metadata,
     render_chart_svg,
     render_procedural_hero,
 )
@@ -348,34 +352,34 @@ def cmd_clean_image(args) -> None:
 
 def cmd_chart(args) -> None:
     t0 = time.perf_counter()
-    raw_data = args.data
-    data_path = Path(raw_data)
-    if data_path.exists() and data_path.is_file():
-        items = json.loads(data_path.read_text(encoding="utf-8"))
-    else:
-        items = json.loads(raw_data)
-    if isinstance(items, dict) and "items" in items:
-        items = items["items"]
-    svg = render_chart_svg(
-        args.type,
-        items,
-        title=args.title or "",
-        center_value=args.center_value or "",
-        unit=args.unit if args.unit is not None else "%",
-        mood=args.mood,
-        accent=args.accent,
-        dark=True if args.dark else (False if args.light else None),
-        width=args.width,
-        uid_prefix=args.uid or "pc",
-    )
+    try:
+        raw = args.data.strip()
+        if not raw.startswith(("[", "{")):
+            raw = Path(raw).read_text(encoding="utf-8-sig")
+        items = json.loads(raw, parse_float=Decimal)
+        if isinstance(items, dict) and "items" in items:
+            items = items["items"]
+        svg = render_chart_svg(
+            args.type, items, title=args.title, center_value=args.center_value,
+            unit=args.unit, mode=args.mode, mood=args.mood, accent=args.accent,
+            dark=True if args.dark else (False if args.light else None),
+            width=args.width, uid_prefix=args.uid,
+        )
+    except (ValueError, OSError) as exc:
+        message = "Cannot read chart data file" if isinstance(exc, OSError) else str(exc)
+        print(json.dumps({"error": "INVALID_CHART_DATA", "detail": message}, ensure_ascii=False),
+              file=sys.stderr)
+        sys.exit(2)
     if args.output:
         dst = Path(args.output).resolve()
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(svg, encoding="utf-8")
+        info = chart_metadata(svg)
         print(json.dumps({
+            **info,
             "output": str(dst),
-            "type": args.type,
-            "items": len(items),
+            "type": info["actual_type"],
+            "items": info["rendered_count"],
             "bytes": len(svg.encode("utf-8")),
             "elapsedMs": int((time.perf_counter() - t0) * 1000),
         }, ensure_ascii=False, indent=2))
@@ -398,9 +402,342 @@ def cmd_gen_hero(args) -> None:
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
+_ALIASES = {
+    "篮球赛":"篮球", "篮球比赛":"篮球", "图书室":"图书馆", "阅读室":"图书馆",
+    "阅览室":"图书馆", "书籍":"书本", "演讲厅":"报告厅", "阶梯教室":"教室",
+    "单车":"骑行", "自行车":"骑行", "草坪":"草地", "安全盾牌":"盾牌",
+    "办公楼":"建筑", "露营":"帐篷", "山峰":"远山", "大礼堂":"报告厅",
+}
+_RELATED = {"书本":"书页", "图书馆":"书架", "篮球":"球类", "办公空间":"协作空间",
+            "园区建筑":"玻璃幕墙", "纸张":"折纸", "教室":"报告厅"}
+
+
+def visual_terms(text):
+    """Only a short visual brief belongs here. Strip exclusions before looking for nouns."""
+    blocked = []
+    def exclude(m):
+        for word in re.split("[、和或]", m[1]):
+            word = word.removesuffix("图").removesuffix("照片")
+            if word:
+                blocked.append(_ALIASES.get(word,word))
+        return ""
+    text = re.sub(r"(?:不要|不用|禁止|排除|别用|不含)([^,，。；;\s]+)",exclude,text or "")
+    text = re.sub(r"[^,，。；;\s]*(?:集合|签到|举办|举行|地点)[^,，。；;\s]*","",text)
+    specific = bool(re.search(r"(?:[一-龥]{2,}园区|本公司|我司|本校|总部).*(?:实景|实拍|真实)|真实的?[一-龥]{2,}园区",text))
+    medium = "photo" if re.search("实拍|摄影|照片|真实|实景",text) else "illustration" if "插画" in text else None
+    word = re.sub("仅用|只用|使用|主画面|背景|主视觉|实拍|真实|实景|照片|摄影|插画|[，,。；; ]","",text)
+    # Qualifiers often arrive inside a single subject field, e.g. library interior.
+    # Keep the longest concrete noun. A named location must never become a generic match.
+    if not specific and not re.search(r"(?:本校|本公司|我司|总部|[一-龥]{2,}园区)",word):
+        nouns = set(_ALIASES) | set(_ALIASES.values()) | {
+            "篮球场","图书馆","书架","骑行","报告厅","纸飞机","阶梯教室","园区建筑","折纸","玻璃幕墙",
+            "书桌","野餐","旋转楼梯","会议厅","开放式办公空间","灯泡","会展中心","水墨","山水"}
+        word = next((n for n in sorted(nouns,key=lambda n:(-len(n),n)) if n in word),word)
+    word = _ALIASES.get(word,word)
+    return ("" if specific or len(word)<2 else word), blocked, medium
+
+
+def frame_plan(recipe, aspect, lines=0, uploads=0):
+    from canvas_facts import ASPECT_PRESETS
+    w,h = ASPECT_PRESETS[aspect]
+    if w >= h:
+        return [("full",w,h),("split",round(.58*w),h)]
+    # Reserve type, image captions and the action area before assigning the art.
+    reserve = 250 + max(3,lines)*60 + (234 if uploads>=3 else 0)
+    space = h-reserve
+    if space < .18*h:
+        return [("split",round(.38*w),h-144)]
+    tall = min(space,round(h*(.54 if recipe in ("07","01") else .44)))
+    short = min(space,round(.32*h))
+    alt = ("split",round(.44*w),h-144) if lines<=5 else ("header",w,short)
+    return list(dict.fromkeys([("header",w,tall),alt]))
+
+
+def fit_frame(meta, slot, tone_ok, zone=None):
+    name,w,h = slot
+    a,b = meta["source"]
+    ratio = w*b/(h*a)
+    keep = min(ratio,1/ratio)
+    box = meta.get("focus_box") if meta.get("reviewed") else None
+    parts = [(20,keep),(15,int(tone_ok))]
+    pos = [.5,.5]
+    if box:
+        fraction = 1
+        for axis,span in enumerate((min(1,ratio),min(1,1/ratio))):
+            lo,hi = box[axis],box[axis+2]
+            start = max(0,min(1-span,(lo+hi-span)/2))
+            if span<1:
+                pos[axis] = round(start/(1-span),3)
+            fraction *= max(0,min(hi,start+span)-max(lo,start))/(hi-lo)
+        parts.append((40,fraction))
+    if zone:
+        parts.append((25,int(zone in meta.get("quiet",[meta.get("safe")]))))
+    quality = sum(w*v for w,v in parts)/sum(w for w,_ in parts)
+    if meta.get("frames") and name not in meta["frames"]:
+        quality -= .05
+    return quality,dict(frame=name,size=[w,h],slot_keep_pct=round(100*keep),position=pos)
+
+
+def hero_candidates(scenario, aspect, zone=None, tone=None, chosen=None, subject=None, *, frames=None, exclude=()):
+    from canvas_facts import ASPECT_PRESETS
+    rows = json.loads((CURATED_DIR/"manifest.json").read_text(encoding="utf-8"))["heroes"]
+    word, blocked, medium = visual_terms(subject)
+    blocked.extend(exclude)
+    ranked = []
+    for row in rows:
+        meta = row.get("composition") or {}
+        tag = row["style_tag"]
+        labels = [tag,*meta.get("subjects",[])]
+        kind = meta.get("medium") or ("photo" if "摄影" in tag else "illustration" if "插画" in tag else "")
+        if chosen:
+            if row["id"]!=chosen:
+                continue
+        elif (medium and kind!=medium) or any(b in t for b in blocked for t in labels):
+            continue
+        direct = bool(word and any(word in t for t in labels) and (not medium or kind==medium))
+        related = not direct and word in _RELATED and _RELATED[word] in tag
+        if not (chosen or direct or related or row["scenario"]==scenario):
+            continue
+        x,y,loss = meta.get("crops",{}).get(aspect,[.5,.5,None])
+        hint = meta.get("safe")
+        tone_ok = not tone or row["tone"]==tone
+        score = (loss if loss is not None else .5) + .2*bool(zone and hint!=zone) + .1*(not tone_ok)
+        if meta.get("confidence")=="low":
+            score += .05
+        w,h = ASPECT_PRESETS[aspect]
+        a,b = meta.get("source",(w,h))
+        keep = min(w*b/(h*a),h*a/(w*b))
+        extra = {}
+        if frames and meta.get("source"):
+            quality,extra = max((fit_frame(meta,f,tone_ok,zone) for f in frames[:2]),key=lambda v:v[0])
+            score = .25*score + .75*(1-quality)
+            hint = meta.get("quiet",[hint])[0]
+        rank = 0 if direct else 1 if related else 2
+        item = dict(id=row["id"],file=row["file"],style=tag,tone=row["tone"],zone=hint,
+                    focus=meta.get("focus_box",meta.get("focus")),loss=loss,confidence=meta.get("confidence","unknown"),
+                    match=("direct","related","fallback")[rank],role="hero" if direct else "background",
+                    medium=kind or None, family=meta.get("family",row["id"]))
+        item.update(position=[x,y])
+        item.update(extra)
+        ranked.append(((rank,score,-keep,row["id"]),item))
+    ranked.sort(key=lambda pair:pair[0])
+    best = []
+    while ranked and len(best)<3:
+        key = ranked[0][0]
+        seen = {r["family"] for r in best}
+        idx = next((i for i,(k,r) in enumerate(ranked) if frames and k[0]==key[0] and k[1]<=key[1]+.08
+                    and r["family"] not in seen),0)
+        best.append(ranked.pop(idx)[1])
+    for r in best:
+        if not r["zone"]:
+            r["zone"] = detect_safe_text_zone(CURATED_DIR/r["file"])["best_zone"]
+    return best
+
+
+def composition_options(tones, heroes, aspect, recipe=None):
+    """Offer image-specific alternatives. The author still owns all markup and typography."""
+    from canvas_facts import ASPECT_PRESETS
+    width, height = ASPECT_PRESETS[aspect]
+    indexed = {h["path"]:h for h in heroes}
+    options = []
+    for tone in tones:
+        hero = indexed.get(tone["path"], {})
+        focus = hero.get("focus")
+        if focus and hero.get("confidence") != "low":
+            x, y = (focus[0]+focus[2])/2, (focus[1]+focus[3])/2
+        else:
+            x, y = tone["detail_xy"]
+        # An image can lose most of its content when covering the entire canvas.
+        relative = max(tone["ratio"],.001) * height / width
+        keep = min(relative, 1/relative)
+        side = tone["quiet"]
+        # If the indicated strip contains the focal point, don't put type over it.
+        covered = {"left":x<.36,"right":x>.64,"top":y<.36,"bottom":y>.64}[side]
+        if hero.get("frame"):
+            side = hero["zone"]
+            cue = {"split":"窄幅出血对开，文字沿图边排", "header":"保留全景，题字锚定"+side+"净区",
+                   "full":"主图铺满，在"+side+"净区题字"}[hero["frame"]]
+            cue += {"02":"，人物留头顶，姓名沿肩线", "05":"，时间列贯穿议程，日期与标题相接",
+                    "07":"，等权岗位接投递区，短稿放大主图", "08":"，关键日期并置，规则接咨询",
+                    "01":"，短题可低置，保留呼吸感"}.get(recipe,"")
+        elif not hero:
+            if tone["ratio"] < .88:
+                cue = "竖幅用人物视线带出标题，试全高侧栏或让肩线与文字基线相接，不切头顶"
+            elif tone["ratio"] > 1.18:
+                cue = "横幅沿长边展开为主视觉，取图中线条连接下方时间或数据，实物露全"
+            else:
+                cue = "方图沿网格错落排，一大一小建立主次，图签贴图，人物信息不重复"
+        elif keep < .53:
+            cue = ("保留横向全景，让建筑或地平线延伸成信息分界，标题可跨图边"
+                   if relative>1 else "竖幅图占一侧，另一侧排大标题，沿照片边线对齐时间")
+        elif covered or tone["busy"]:
+            cue = ("主体靠右，标题靠左" if x>.5 else "主体靠左，标题靠右") + "，字区局部实底过渡，勿全图蒙白"
+        elif side in ("left","right"):
+            cue = ("沿左侧" if side=="left" else "沿右侧") + "留白窄排，图像出血，时间沿标题轴排"
+        else:
+            cue = ("上方题字，主体向下延伸" if side=="top" else "上方保留主体，标题低置，底线收住日期")
+        options.append(dict(id=tone["id"], cover_pct=round(100*keep), idea=cue))
+    return options
+
+
+def cmd_prepare(args):
+    """Assemble one phase, retaining successful artifacts across a partial retry."""
+    import hashlib
+    folder = Path(args.session).resolve()
+    folder.mkdir(parents=True,exist_ok=True)
+    started = time.perf_counter()
+    recipes = json.loads((RECIPES_DIR/"index.json").read_text(encoding="utf-8"))
+    result = {"phase":args.phase, "steps":{}}
+    cache_file=folder/".prepare.json"
+    try:
+        cache=json.loads(cache_file.read_text(encoding="utf-8"))
+    except (OSError,ValueError):
+        cache={}
+    def step(name, producer, source=None):
+        begin = time.perf_counter()
+        rec = result["steps"][name] = {}
+        try:
+            dest = folder/name
+            if dest.is_symlink():
+                raise ValueError("INVALID_OUTPUT")
+            if isinstance(source,Path):
+                stamp=source.stat()
+                source=(source.name,stamp.st_size,stamp.st_mtime_ns,hashlib.sha256(source.read_bytes()).digest())
+            signature=hashlib.sha256(repr((name,source)).encode()).hexdigest()
+            previous=cache.get(name,{})
+            if (source is not None and previous.get("key")==signature and dest.is_file()
+                and hashlib.sha256(dest.read_bytes()).hexdigest()==previous.get("digest")):
+                rec.update(status="cached",digest=previous["digest"][:16])
+                return True
+            data = producer()
+            if isinstance(data,str):
+                data = data.encode("utf-8")
+            if dest.is_file() and dest.read_bytes()==data:
+                rec["status"]="cached"
+            else:
+                dest.write_bytes(data)
+                rec["status"]="ok"
+            digest=hashlib.sha256(data).hexdigest()
+            cache[name]=dict(key=signature,digest=digest)
+            rec["digest"]=digest[:16]
+            return True
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            rec.update(status="error",code=type(exc).__name__)
+            return False
+        finally:
+            rec["ms"]=round((time.perf_counter()-begin)*1000)
+
+    if args.phase=="picker":
+        for name in ("recipes_sheet.jpg","palettes_sheet.jpg"):
+            step(name,lambda:(PICKERS_DIR/name).read_bytes(),PICKERS_DIR/name)
+        result.update(recipes=[[i["id"][:2],i["title"],i["aspect"]] for i in recipes],
+                      palettes=[[p["id"][:2],p["name"].split(" · ")[0]] for p in list_mood_palettes()],
+                      color_guide="按指定色优先，其次按照片、材质、氛围选。纸张/肤色看暖米与青黛，"
+                                  "建筑/器物看银灰与冷白，庆祝看正红。科技、企业、数据不默认蓝色。无指定蓝色或明确蓝色素材时避免 02、05、11。"
+                                  "没有色彩要求时选浅底与墨字，--detail 只点一处。")
+    else:
+        recipe = next((r for r in recipes if args.recipe in (r["id"],r["id"][:2])),None)
+        mood = get_mood_palette(args.mood) if args.mood else None
+        if args.recipe:
+            if recipe:
+                result["recipe_info"] = {k:recipe[k] for k in ("title","aspect","use_for")}
+            step("recipe.html",lambda:(RECIPES_DIR/recipe["file"]).read_bytes(),RECIPES_DIR/recipe["file"] if recipe else None)
+        if mood:
+            result["colors"] = {k: mood[k] for k in ("bg", "ink", "accent")}
+            result["type_hint"] = ("只用一组标题字与 --font-sans。文艺/人文试 --font-art-serif，行动感用 --font-display，理性用粗黑。"
+                                       "标题约正文的 2.6–3.5 倍，短标题可更大。两级字重、一条对齐轴、用间距分组。"
+                                       "墨字为主，--detail 只强调一处。"
+                                       "短稿不堆叠卡片，少量条目用分隔线。机构和标题各一次。无来源英文、链接尾码和标语省略。"
+                                       "六字内标题一行，长标题按词断行，禁单字收尾。亮色只作细线，勿铺满标签、页脚或标题。")
+        step("fonts.css",get_local_font_css)
+        if args.qr:
+            step("qr.svg",lambda:generate_qr_svg(args.qr),args.qr)
+        aspect = args.aspect or (recipe or {}).get("aspect","9:16")
+        code = (args.recipe or "")[:2]
+        frames = frame_plan(code,aspect,args.lines,len(args.sample)) if code and not args.no_frame else None
+        result.update(aspect=aspect,mood=(mood or {}).get("id"),heroes=[])
+        if args.hero and not any(args.hero.startswith(f"sc0{i}_") and args.hero[5:].isdigit() for i in range(1,9)):
+            user = (folder/args.hero).resolve()
+            if user.is_relative_to(folder) and user.is_file():
+                result["heroes"].append(dict(path=args.hero,zone=detect_safe_text_zone(user)["best_zone"],user=True))
+            else:
+                result["error"]="MISSING_USER_ASSET"
+        elif args.scenario or args.hero:
+            tone = ("dark" if mood["dark"] else "light") if mood else None
+            for row in hero_candidates(args.scenario,aspect,args.zone,tone,args.hero,args.subject,frames=frames,exclude=args.exclude):
+                src = CURATED_DIR/row.pop("file")
+                row["path"] = row["id"]+src.suffix
+                if step(row["path"],src.read_bytes,src):
+                    result["heroes"].append(row)
+            if args.subject:
+                result["subject_matches"] = [r["path"] for r in result["heroes"] if r["match"]=="direct"]
+                if not result["subject_matches"]:
+                    result["fallback"]="无精确主体，备选只作背景。指定地点实拍需用户提供。"
+            if not result["heroes"] and (args.hero or not (args.subject or args.exclude)):
+                result["error"]="NO_MATCHING_HERO"
+        if mood:
+            mode = args.color_mode or ("hybrid" if code or args.scenario else "photo")
+            result["color_mode"] = mode
+            css = mood["css_vars"]
+            if mode=="locked" and not args.custom_color:
+                css = css.replace(":root {",":root { --palette-lock:1;")
+            result["tones"] = []
+            sources = [h["path"] for h in result["heroes"]] + args.sample
+            for index, name in enumerate(dict.fromkeys(sources), 1):
+                try:
+                    source = (folder/name).resolve()
+                    if Path(name).is_absolute() or not source.is_relative_to(folder) or not source.is_file():
+                        raise ValueError("invalid source")
+                    art = sample_art(source, mood["dark"])
+                except (ValueError, OSError, RuntimeError):
+                    result.setdefault("unsampled", []).append(index)
+                    continue
+                key = f"t{index}"
+                pal = resolve_palette(mood,art.pop("palette"),mode)
+                result["tones"].append(dict(id=key, path=name, role="user" if name in args.sample else "hero", **art, accent=pal["accent"],
+                                            ink=pal["ink"], bg=pal["bg"]))
+                selector = f'.poster-canvas[data-tone="{key}"]'
+                css += "\n"+format_palette_css_vars(pal).replace(":root",selector)
+            if result["tones"]:
+                result["directions"] = composition_options(result["tones"],result["heroes"],aspect,code)
+                result["balance"] = "先扣边距、文字和原码，余量放大主图和组距，末栏紧随正文。实物按原比例同排，图签贴图。"
+                result["art_hint"] = "size为建议图框，position为0–1。根写入画图的data-tone，用变量。标题放净区，保留主体原色。"
+            elif mode!="locked":
+                result["fallback_color"]="无可用图，保留色板"
+            step("palette.css", lambda:css, css)
+        elif args.mood:
+            step("palette.css",lambda:mood["css_vars"])
+    if any(v["status"]=="error" for v in result["steps"].values()):
+        result["error"]="PREPARE_INCOMPLETE"
+    if not cache_file.is_symlink():
+        cache_file.write_text(json.dumps(cache),encoding="utf-8")
+    result["elapsedMs"]=round((time.perf_counter()-started)*1000)
+    print(json.dumps(result,ensure_ascii=False))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Atomic Offline Primitives for BYD Poster Maker v3")
     sub = parser.add_subparsers(dest="cmd", required=True)
+
+    from canvas_facts import ASPECT_PRESETS
+    prep = sub.add_parser("prepare", help="Stage picker walls, then assets after confirmation")
+    prep.add_argument("phase", choices=("picker","assets"))
+    prep.add_argument("--session",required=True)
+    prep.add_argument("--recipe")
+    prep.add_argument("--mood")
+    prep.add_argument("--scenario")
+    prep.add_argument("--sample", action="append", default=[], help="Sample a session photo, repeat for more")
+    prep.add_argument("--hero",help="User image relative to session or curated ID")
+    prep.add_argument("--aspect",choices=ASPECT_PRESETS)
+    prep.add_argument("--custom-color",action="store_true",help="Explicit user color overrides")
+    prep.add_argument("--color-mode",choices=("locked","photo","hybrid"))
+    prep.add_argument("--lines",type=int,default=5,help="Estimated lines of required copy")
+    prep.add_argument("--exclude",action="append",default=[],help="Excluded visual noun")
+    prep.add_argument("--no-frame",action="store_true",help="Use canvas ratio only")
+    prep.add_argument("--subject", help="Prefer this concrete subject in catalog style tags")
+    prep.add_argument("--zone",choices=("left","right","top","bottom"))
+    prep.add_argument("--qr",help="Only a user-provided URL")
+    prep.set_defaults(func=cmd_prepare)
 
     p_pal = sub.add_parser("palette", help="Extract WCAG palette, CSS vars, mood recommendation & safe text zone")
     p_pal.add_argument("hero_path", help="Local path to hero image")
@@ -457,10 +794,11 @@ def main() -> None:
 
     p_ch = sub.add_parser("chart", help="Render offline precision vector SVG data chart (donut/bar/kpi/radar)")
     p_ch.add_argument("--type", choices=list(CHART_TYPES), required=True, help="Chart type: donut, bar, kpi, radar")
-    p_ch.add_argument("--data", required=True, help="JSON array string or JSON file path of [{label, value, sub?, color?}]")
+    p_ch.add_argument("--data", required=True, help="JSON array or file with [{id?, label, value, max?, sub?, color?}]")
     p_ch.add_argument("--title", default="", help="Optional chart / center title")
     p_ch.add_argument("--center-value", default="", help="Optional center callout value for donut chart")
-    p_ch.add_argument("--unit", default="%", help="Value suffix unit (default: %%, pass '' for plain numbers)")
+    p_ch.add_argument("--mode", choices=("share", "count"), help="Donut: percentages or raw counts")
+    p_ch.add_argument("--unit", default=None, help="Value suffix unit (default: %%, pass '' for plain numbers)")
     p_ch.add_argument("--mood", default=None, help="Curated mood palette ID (e.g. 02_glacier_blue)")
     p_ch.add_argument("--accent", default=None, help="Optional hex accent color override (e.g. #165DFF)")
     p_ch.add_argument("--dark", action="store_true", help="Force dark canvas styling")

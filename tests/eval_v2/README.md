@@ -1,5 +1,9 @@
 # `byd-poster-maker` 黄金评测集（Eval v2 · Outcome-First）
 
+## V4 的评测口径
+
+优先验证 delivery.json、文件摘要、版本、原 PNG/JPG 及真实尺寸。历史稿需 telemetry.json 明确 delivered 并有固定文件名的原 PNG。仅有 HTML、任意图片、损坏的回执均不算成功。复渲单独写 verified_pngs。未评估的门槛写入 unassessed，首版、失败、登记、等待与分位数见 grade_report.json 的 cohorts。澄清待答、取消、改字、换色单列。每个明确选版任务只计一批预览，计入总耗时并分别记录候选数和主稿渲染数。参见 [V4 验收记录](../../docs/V4_OFFLINE_VALIDATION.md)。
+
 > **设计原则**：只测最终交付结果与效率（Grade Outcomes, Not Paths），**完全解耦实现路由**——同一套评测集可用于公平横评 **`v1` vs `v2`**，以及**当前模型 vs 未来下一代模型**。
 
 ---

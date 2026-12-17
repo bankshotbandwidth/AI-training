@@ -3,14 +3,17 @@ from __future__ import annotations
 
 import argparse
 import binascii
+from decimal import Decimal
 import getpass
 import hashlib
+from html.parser import HTMLParser
 import io
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import time
@@ -21,6 +24,12 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 EVAL = ROOT / "tests" / "eval_v2"
+sys.path.insert(0, str(ROOT / "scripts"))
+from canvas_facts import from_prompt, validate, ASPECT_PRESETS, compact, source_urls
+from render_and_inspect import publish_revision, file_digest
+from eval_v2.runtime import optional_fits, policy, union_ms
+from procedural_graphics import chart_metadata
+
 PUBLIC_HOST = "api.deepseek.com"
 ALIYUN_MODEL = "deepseek-v4.1-flash-1017"
 ALIYUN_CONFIG = ROOT / "workspace" / "deepseek" / "aliyun.local.json"
@@ -42,6 +51,28 @@ def save(target, value):
     tmp = target.with_suffix(".tmp")
     tmp.write_text(dump(value), encoding="utf-8")
     tmp.replace(target)
+
+
+def timing_report(tasks):
+    """Whole task timings. A task with revisions is not a single-poster latency sample."""
+    rows, samples = [], []
+    for t in tasks:
+        events = t["events"]
+        row = {key: t.get(key) for key in (
+            "case_id", "source", "status", "active_ms", "wall_ms", "await_user_ms",
+            "first_candidate_ms", "first_valid_ms", "turns", "max_turns", "renders", "vision_status",
+            "tool_roundtrips", "prompt_tokens", "completion_tokens", "vision_attempts", "registration_ms")}
+        row["rounds"] = len(t["rounds"])
+        row["model_ms"] = sum(e["active_ms"] for e in events if e["action"] == "model")
+        row["render_and_inspect_ms"] = sum(e["active_ms"] for e in events if e["action"] == "render_and_inspect")
+        row["task_to_delivery_ms"] = t["active_ms"] if t["status"] == "DELIVERED" and t["delivered"] else None
+        rows.append(row)
+        if row["task_to_delivery_ms"] is not None and row["rounds"] == 1 and row["source"] == "api":
+            samples.append(row["active_ms"])
+    return dict(tasks=rows, delivered_single_request=dict(
+        count=len(samples), median_ms=statistics.median(samples) if samples else None,
+        mean_ms=round(statistics.mean(samples), 1) if samples else None,
+        min_ms=min(samples, default=None), max_ms=max(samples, default=None)))
 
 
 def pinned(name):
@@ -210,32 +241,93 @@ class DeepSeek:
 
 def tool(name, desc, /, **fields):
     schema = {"type": "object", "additionalProperties": False, "required": list(fields),
-              "properties": {key: {"type": "string", "description": hint} for key, hint in fields.items()}}
+              "properties": {key: (hint if isinstance(hint, dict) else {"type": "string", "description": hint}) for key, hint in fields.items()}}
     return {"type": "function", "function": {"name": name, "description": desc, "parameters": schema}}
 
 
+def chart_tool():
+    # Native structured data avoids escaping JSON inside a JSON-encoded argument array.
+    item = {"type": "object", "required": ["label", "value"], "additionalProperties": False,
+            "properties": {k: {"type": "string"} for k in ("label", "value", "max", "sub", "id", "color")}}
+    item["properties"]["value"]["description"] = "原始十进制字符串，保留末尾零，不含单位"
+    item["properties"]["sub"]["description"] = "仅原文另有副注时填写，勿重复数值"
+    fields = {"type": {"type": "string", "enum": ["bar", "kpi", "donut", "radar"],
+                       "description": "独立进度环用 kpi，一次传全组。donut 仅用于同一总体的构成。"},
+              "items": {"type": "array", "minItems": 1, "maxItems": 32, "items": item},
+              "mode": {"type": "string", "enum": ["share", "count"], "description": "仅 donut，原始占比或计数"},
+              **{k: {"type": "string"} for k in ("unit", "title", "center_value", "mood")}}
+    fields["title"]["description"] = "会印在图内。使用外层卡片标题时省略此字段。"
+    return {"type": "function", "function": {"name": "chart",
+            "description": "调用 canvas_tools.py chart。按原始数据作图，返回 embed，原样放入 HTML。每张图单独调用。",
+            "parameters": {"type": "object", "properties": fields, "required": ["type", "items"],
+                           "additionalProperties": False}}}
+
+
+def prepare_assets_tool():
+    # Mirror the existing CLI without asking the model to construct an argv list.
+    ids = [f"{n:02d}" for n in range(1,13)]
+    scenarios = sorted(p.name for p in (ROOT/"assets/curated_heroes").glob("0[1-8]_*") if p.is_dir())
+    spec = tool("prepare_assets", "确认后一次准备范本、色板、字体、匹配底图，可同时生成网址二维码。必传 recipe、mood、scenario、aspect。附件自动取色，不传 sample、session、文件列表。",
+                recipe={"type":"string","enum":ids}, mood={"type":"string","enum":ids},
+                scenario={"type":"string","enum":scenarios},
+                aspect={"type":"string","enum":list(ASPECT_PRESETS)},
+                color_mode={"type":"string","enum":["hybrid","locked","photo"]},
+                subject="可选，原文明确指定的主画面物象核心词，如建筑、山水、纸张，优先跨场景匹配",
+                zone={"type":"string","enum":["left","right","top","bottom"]},
+                hero="仅用户指定的会话相对路径或已选图库 ID",
+                qr="仅用户提供的原始网址，图片二维码直接用 img")
+    spec["function"]["parameters"]["required"]=["recipe","mood","scenario","aspect"]
+    return spec
+
+
+PREPARE_TOOL = prepare_assets_tool()
+CHART_TOOL = chart_tool()
 TOOLS = [
+    tool("prepare_picker", "首次准备范本墙和色板墙，返回可选编号。"),
+    PREPARE_TOOL,
+    CHART_TOOL,
     tool("canvas", "执行 canvas_tools.py 的单个离线命令。工作目录为会话目录。"
          "list-recipes、mood-palette --list、list-heroes 自动复制速览图。"
-         "chart、qrcode 返回 SVG，font-css 自动装配。", command="子命令",
-         args="其余参数的 JSON 字符串数组，例 [\"--get\",\"05\"]。chart --data 仅允许内联 JSON。"),
+         "图表优先用独立 chart 工具。gen-hero 首参数为新文件名 bg.png。portrait-cutout 只传原图和新 PNG 文件名两个参数。", command="仅子命令名",
+         args={"type": "array", "items": {"type": "string"},
+               "description": '参数数组，例如 ["--get","05"]，无参数传 []。'}),
     tool("confirm_design", "展示两张已复制的选型墙并等待用户选择。", recommendation="推荐编号与简要理由"),
     tool("clarify", "信息太模糊时一次性追问，不能猜事实。", question="所需的关键信息"),
+    tool("submit_draft", "提交完整 HTML，自动保存、渲染、硬检。通过后自动调用 read_image，下一轮看图。", html="完整 HTML"),
+    tool("revise_draft", "一次提交全部局部修正。按顺序精确替换，全部成功后只渲染和复核一次。",
+         edits={"type":"array", "minItems":1, "maxItems":12, "items":{
+             "type":"object", "additionalProperties":False, "required":["old","new"],
+             "properties":{"old":{"type":"string","minLength":1,"description":"草稿中唯一的原始片段"},
+                           "new":{"type":"string","description":"替换片段，允许空串"}}}}),
     tool("write_draft", "保存完整 HTML 或精确替换上一稿的唯一片段。", old="首次或全文重写填空串",
          html="完整 HTML 或替换片段"),
     tool("render_and_inspect", "对最新草稿运行真实渲染与 DOM 检查，并生成 PNG 和 JPG。"),
-    tool("read_image", "读取会话图像，传入同一 DeepSeek 模型下一轮检查。", name="会话图片相对路径"),
+    tool("read_image", "素材最多预览 3 张，双墙可直接展示。成品终检只传 poster_final.png，另计 2 次。", name="会话图片相对路径"),
     tool("text2img-drawer", "模拟未启用的内网生图工具，失败后使用离线素材。", prompt="底图需求"),
+    tool("report_blocker", "最终看图仍有明确错误且已无法改稿，停止并报告未交付。", reason="简短说明"),
     tool("deliver", "登记当前已通过检查的成品，结束本轮。", note="简短交付说明及微调建议"),
 ]
 SPECS = {t["function"]["name"]: t["function"]["parameters"]["required"] for t in TOOLS}
 
+# Keep the original atomic tools for replay and standalone callers. Live requests
+# use the same operations through one model-visible submission, with per-step events.
+SUBMISSIONS = {"submit_draft", "revise_draft"}
+LIVE_TOOLS = [t for t in TOOLS if t["function"]["name"] not in {"write_draft", "render_and_inspect","report_blocker"}]
+FINAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"deliver", "report_blocker"}]
+
 HOST = """你是内网桌面智能体，使用下附真实 Skill 制作海报。所有设计、选型和 HTML 由你决定。
 工具映射：脚本由同名工具代理，canvas 代理 canvas_tools.py，禁止通过 shell 操作。
-首次先调用 canvas 拿双墙，再 confirm_design；极模糊时先 clarify。附件按给定相对路径访问。
-资源均使用工具给出的相对路径，不写绝对路径。不要外链或 JavaScript。font-css 的样式由宿主按请求自动装配。
-用 write_draft 写真实 HTML，根为 .poster-canvas。render_and_inspect 后用 read_image 看 poster_final.png，
-用 deliver 完成本轮。不要用自然语言假装已执行工具。核字以 DOM 为准。无需输出思维过程。
+首次用 prepare_picker 拿双墙，直接 confirm_design 展示并推荐，不必自己读双墙。确认后只用 prepare_assets 传结构化选项，省略不需要的可选项，不拼命令。用户明确要求按附件直接仿作时免双墙，先 read_image 参考图与 palette 取色。极模糊时先 clarify。附件按给定相对路径访问。
+资源均使用工具给出的相对路径，不写绝对路径。不要外链或 JavaScript。宿主自动装配 font-css 和已取得的色板变量。排版前优先使用用户底图，或用 prepare assets、gen-hero 或 list-heroes 取无字底图并实际使用。
+日期地点、码旁文字和原文逐一核对；标题用 h1 与 br 主动分行。禁止透明、隐藏、移出画布补字。图表调用 chart 工具。把每张图返回的 embed 完整放入卡片，宿主自动注入图形、标题、数值和图例。
+进度环必须 type=kpi 一次传入全部指标。部分占比用百分制 bar，禁止进度环。仅当原文逐项给出人数时用 donut、mode=count、unit=人。纯文字列表不用图表。费用、报名门槛用原文，不作进度图。无量化数据绝不调用图表工具试探。
+上传的原码必须直接写 <img src="附件路径" style="object-fit:contain">，禁止传 qr、qrcode 或 data-qr。仅用户要求网址二维码时在 prepare_assets 传 qr，HTML 插入 <div data-qr></div>，外层正方形至少 168px，保留白边。
+禁止补写星期、数据来源、口径和页脚声明。招聘保留急招等紧迫性，标题只用机构和招聘类别，不在标题重复首岗，岗位列表只出现一次，不从岗位推断团队名、职责、资格或邮件格式。只有岗位名时别给岗位配缩写或标签。多场活动不推断内容相同，不补领奖方式、名额、场次选择或报名限制。费用、主办方、入口用途各写一次。不要给每个模块添标语。日期和长地址分行，地址用 text-wrap:balance。小标题与对应正文放一起。指定只写时禁止增添角标、英文或重复字样。标题逐字保留标点，特别是中点。图表标题只出现一次，外层有标题则 chart 省略 title。少量岗位、单组进度环或两张小图优先 3:4。平级岗位等权，不暗示优先。成组图表竖向排列，宽度至少 820px。照片上小字用不透明底和配对文字色。禁止手绘、重复图内文字。只有标题与图表时直接以原题开头，删去无来源的英文眉题。二维码旁写明原用途，勿印链接片段。给人像和标题各自留足区域，不用绝对定位把照片挤到标题上。人物留头顶空间，姓名不得遮脸。多图稿优先9:16，时间栏 flex-shrink:0，先留原码、文字与边距，再按图片比例分余量。实物同排，asset_labels 的 label 紧贴对应图，群码和报名费用分开。时间地点只写一次。不要为美化改写图表。色板和范本都用双墙两位编号。确认时用素材和氛围说明配色理由。优先明亮清透的场景图，保留原文指定风格。
+prepare_assets 返回选型、素材和构图参考，附缩略图时看完直接起稿。范本仅借鉴层级，不照搬坐标。已有素材直接排版。色板编号主动点选用locked，明确随图用photo，默认hybrid。明确具体主画面时用 subject 指定物象，图库优先。不要用抽象光带代替具象场景。只有确实不符才换图，不用再次查范本或色板。用一处真实主视觉，图像内容决定构图，与标题共享轴线。避免重复拱门人像、深底时间条与圆角卡片。无明确深色需求优先亮底。保留用户指定风格。宿主自动传入 --sample，prepare_assets 禁止传 sample 或 session。已注入颜色，勿再查 mood-palette。除明确指定色外，从 tones 比较实物、人像、底图后选一张，根元素写 data-tone="所选id"，图表自动跟随。用原图的留白安放标题，按语义主动换行，不拆双字词。
+注意 turns_left，预留终检和登记时间。无硬伤直接 deliver，改稿必须重新渲染和看图。
+宿主已在起草前从用户原文冻结可识别的必保项并代理 --facts。按原文顺序把每条议程或场次
+放到独立卡片，标 data-fact-group="s1"、"s2" 等。照片与二维码图片用 img，议程严禁加说明。全场时间单独放，勿标 data-fact-shared。
+用 submit_draft 一次提交真实 HTML，根为 .poster-canvas，h1 作标题。自动渲染并读图，不必再调用 read_image。若需修复，用 revise_draft 一次传全部改动。看图合格立即 deliver。不要用自然语言假装已执行工具。核字以 DOM 为准。无需输出思维过程。
 本次模拟自由画布通道 A。每次请求限 3 次成品渲染、2 次成品读图；按剩余秒数收敛，不为轻微警告反复重绘。
 以下是实际加载的 SKILL.md：
 """
@@ -266,14 +358,167 @@ def encoded(data, mime):
     return "data:" + mime + ";base64," + binascii.b2a_base64(data, newline=False).decode("ascii")
 
 
-def assemble(work, html, fonts):
+class ToolInput(ValueError):
+    """Only fixed actionable feedback, never relay arbitrary exceptions or paths."""
+
+
+def normalize_call(name, a):
+    if name not in SPECS or not isinstance(a, dict):
+        raise ToolInput("invalid_call")
+    if name == "revise_draft":
+        edits = a.get("edits")
+        if (set(a) != {"edits"} or not isinstance(edits,list) or not 1 <= len(edits) <= 12 or
+                any(not isinstance(e,dict) or set(e) != {"old","new"} or
+                    not all(isinstance(v,str) for v in e.values()) or not e["old"] for e in edits)):
+            raise ToolInput("edits 需含 1–12 个 old 和 new 字符串对，old 不为空。")
+        return name, a
+    if name == "prepare_picker" and not a:
+        return "canvas", {"command":"prepare","args":["picker"]}
+    if name == "prepare_assets":
+        fields = PREPARE_TOOL["function"]["parameters"]["properties"]
+        missing = [k for k in SPECS[name] if k not in a]
+        if missing or set(a)-set(fields):
+            reason = "请补齐 "+", ".join(missing) if missing else "请去掉额外参数"
+            raise ToolInput(reason+"。必传 recipe、mood、scenario、aspect，可选 subject、zone、hero、qr。附件自动取色，不传 sample 或 session。")
+        args = ["assets"]
+        for key, spec in fields.items():
+            value = a.get(key)
+            if key in ("mood","recipe") and re.fullmatch(r"[1-9]",str(value)):
+                value = "0"+str(value)
+            if not value and key not in SPECS[name]:
+                continue
+            if not isinstance(value,str) or not value or value.startswith("-") or (
+                    "enum" in spec and value not in spec["enum"]):
+                raise ToolInput(f"请按 prepare_assets 字段定义修正 {key}。")
+            args.extend(["--"+key.replace("_","-"),value])
+        return "canvas", {"command":"prepare","args":args}
+    if name == "chart":
+        schema = CHART_TOOL["function"]["parameters"]
+        if not set(SPECS[name]) <= set(a) <= set(schema["properties"]) or not isinstance(a["items"], list):
+            raise ToolInput("chart 需要 type 和 items 数组，每项含 label、value")
+        args = ["--type", a["type"], "--data", dump(a["items"])]
+        for key in ("unit", "mode", "title", "center_value", "mood"):
+            if key in a:
+                args.extend(["--" + key.replace("_", "-"), a[key]])
+        return "canvas", {"command": "chart", "args": args}
+    if set(a) != set(SPECS[name]) or not all(isinstance(v, str) or (
+            name == "canvas" and k == "args" and isinstance(v, list)) for k,v in a.items()):
+        raise ToolInput("请按工具定义填写参数。canvas 的 command 为子命令名，args 为字符串数组。")
+    return name, a
+
+
+def embed_qr(html, svg):
+    """Insert only the generated code, retaining the model's layout wrapper."""
+    slot = re.compile(r"""(<div\b[^>]*?\sdata-qr(?=\s|=|>)[^>]*>)\s*(</div\s*>)""",re.I)
+    if not svg or len(slot.findall(html))!=1:
+        raise ToolInput('使用 prepare_assets 的 qr 字段或 qrcode 生成一次，再插入 <div data-qr></div>。')
+    return slot.sub(lambda m: m[1]+svg+m[2],html)
+
+
+def design_review(report):
+    """Keep editorial suggestions separate from hard failures and optional on a tight budget."""
+    feedback = []
+    warnings = {w["type"] for name in ("designWarnings","issues") for w in report.get(name, [])}
+    if ("INTERNAL_WHITESPACE" in warnings and report.get("largestGap",0) > .30*report.get("canvasHeight",1920)
+            or "LAYOUT_IMBALANCE" in warnings):
+        feedback.append("核实大面积空洞，若无主体请将空白均分到标题下与底部，放大主体，避免把所有内容挤到顶端，不得补写内容")
+    if "ISOLATED_FOOTER" in warnings:
+        feedback.append("检查末栏是否孤立。若确有问题，先放大照片或调整各组间距维持整体占高，不要把中间空白移到底部")
+    if "TITLE_ORPHAN" in warnings:
+        feedback.append("标题末行只剩一个字，若非刻意竖排请按完整词组重新断行")
+    if "REPEATED_SHORT_COPY" in warnings:
+        feedback.append("若眉题和标题重复，删除重复短标，保留标题与必要场次信息")
+    if "FLAT_TYPE_SCALE" in warnings:
+        feedback.append("若标题层级太弱，拉开标题与内文字号或字重，勿缩小正文")
+    if "FAINT_HERO" in warnings:
+        feedback.append("若取色图几乎看不见，请保留图像清晰的一侧，只在字后局部遮罩，避免整张平铺叠白")
+    if "REPEATED_SCAN_COPY" in warnings:
+        feedback.insert(0,"同一码只写一次扫码用途，删除重复说明")
+    if "PHOTO_CROP" in warnings:
+        feedback.append("照片裁去过半，若主体残缺，把容器调为接近原图比例，实物用 contain")
+    if "PHOTO_OVERLAP" in warnings:
+        feedback.append("核对实物主体与说明是否被人物遮挡，改为独立行或两列网格，不要绝对定位叠放")
+    if "REPEATED_CHART_LABELS" in warnings:
+        feedback.append("去除与图例相同的一组标签，保留图表和标题，压缩图表上下内边距")
+    if "DUPLICATE_CHART_TITLE" in warnings:
+        feedback.append("删除与内嵌图表标题相同的外层文案，保留 embed")
+    if "SIDE_VOID" in warnings:
+        feedback.append("检查空侧是否刻意，拥挤时移动标题或照片")
+    if "LOW_FRAME_FILL" in warnings:
+        feedback.append("实物空边较宽，图框靠近原图比例并保持 contain")
+    return "。".join(feedback[:2])
+
+
+def partial_share_conflict(info, prompts):
+    """Do not confuse a named subset of a whole with independent progress targets."""
+    if info["actual_type"] == "bar" or info["unit"] not in ("%", "％"):
+        return False
+    for prompt in reversed(prompts):
+        for clause in re.split(r"[。;；!?！？\n]", compact(prompt)):
+            if not re.search(r"部分.{0,20}(?:占比|份额)|(?:占比|份额).{0,10}不完整", clause):
+                continue
+            if re.search(r"进度环|完成率|达成率", clause):
+                continue
+            if any(re.search(re.escape(compact(row["label"])) + r"[:为]?\d+(?:\.\d+)?%", clause)
+                   for row in info["source"]):
+                return True
+    return False
+
+
+def chart_unit_conflict(info, prompts):
+    """Only block a directly contradicted source unit. Counts may have derived shares."""
+    if info["unit"] not in ("%", "％"):
+        return False
+    source=compact(" ".join(prompts))
+    if info["actual_type"]=="kpi" and "%" not in source and re.search(r"\d+元",source):
+        if not re.search(r"进度|完成率|百分比|占比|目标",source):
+            return True
+    for row in info["source"]:
+        label=compact(row["label"])
+        if not label:
+            continue
+        matches=re.findall(re.escape(label)+r"[:为]?([+-]?\d+(?:\.\d+)?)(人|元|件|次|个|%)",source)
+        units={u for v,u in matches if Decimal(v)==Decimal(row["value"])}
+        if units and "%" not in units:
+            return True
+    return False
+
+
+MEDIA_REFERENCE = re.compile(r"""(?P<prefix>\bsrc\s*=\s*|\burl\(\s*)(?P<q>["']?)(?P<value>[^"')<>]+?)(?P=q)(?=[\s)>/]|$)""", re.I)
+
+
+def assemble(work, html, fonts, charts=None, selected=None):
     if not re.search(r"\bposter-canvas\b", html) or len(html) > 180_000:
-        raise ValueError("invalid canvas")
+        raise ToolInput("根元素必须含 class=poster-canvas，完整稿不超过 180000 字符。")
     if re.search(r"<\s*(?:script|iframe|frame|object|embed|base|link|form|video|audio)\b"
                  r"|http-equiv|@import|(?:file|javascript):|\b(?:srcset|on\w+)\s*=", html, re.I):
-        raise ValueError("active markup")
+        raise ToolInput("只保留静态 HTML 和 CSS，删除脚本、事件、表单、外链与导入。")
+    # A frequent model typo is a lone .h1 rule paired with a bare <h1>.
+    # Only connect an otherwise orphaned class. Keep authored selectors intact.
+    if (html.lower().count("<h1")==1 and re.search(r"(?i)<h1\s*>",html)
+            and re.search(r"\.h1\s*\{[^}]*font-size\s*:",html)
+            and not re.search(r"(?<![.\w-])h1\s*\{|class\s*=\s*[\"'][^\"']*\bh1\b",html,re.I)):
+        html = re.sub(r"<h1\s*>",'<h1 class="h1">',html,count=1,flags=re.I)
     if fonts and "@font-face" not in html:
         html = "<style>" + fonts + "</style>" + html
+    # Resolve only trusted, session-local SVGs. Never read a path from a chart tag.
+    inserted = set()
+    if charts and re.search(r"<circle\b[^>]*stroke-dasharray|conic-gradient\s*\(", html, re.I):
+        raise ToolInput("禁止重画进度或扇区，删除手写图形，原样使用 chart 返回的 embed。")
+
+    def chart_slot(match):
+        key = match[1]
+        if not charts or key not in charts or key in inserted:
+            raise ToolInput("图表引用不存在或重复，请使用本会话各自的 embed。")
+        inserted.add(key)
+        # A flex item with an auto-width SVG otherwise shrinks to 300 CSS px.
+        return f'<div data-chart="{key}" style="width:100%;min-width:0">{charts[key]}</div>'
+
+    html = re.sub(r"""<div\s+data-chart=["'](chart_[0-9]+)["']\s*>\s*</div>""", chart_slot, html)
+    if len(re.findall(r"\bdata-chart\s*=", html)) != len(inserted):
+        raise ToolInput("请原样插入返回的 embed，样式写在外层容器。")
+    if selected is not None:
+        selected.update(inserted)
     used = set()
     cache = {}
 
@@ -283,13 +528,15 @@ def assemble(work, html, fonts):
             return match[0]
         name = url.removeprefix("./")
         if name not in cache:
-            p = asset(work, name)
+            try:
+                p = asset(work, name)
+            except ValueError as exc:
+                raise ToolInput("图片地址无效。仅使用 heroes.path、附件原路径或已生成文件名，删除范本占位符和外链。") from exc
             used.add(name)
             cache[name] = encoded(p.read_bytes(), MEDIA[p.suffix.lower()])
         return match["prefix"] + '"' + cache[name] + '"'
 
-    html = re.sub(r"""(?P<prefix>\bsrc\s*=\s*|\burl\(\s*)(?P<q>["']?)(?P<value>[^"')<>]+?)(?P=q)(?=[\s)>/]|$)""",
-                  inline, html, flags=re.I)
+    html = MEDIA_REFERENCE.sub(inline, html)
     return "<!doctype html>" + CSP + "<!-- assets: " + ", ".join(sorted(used)) + " -->" + html
 
 
@@ -304,25 +551,133 @@ def run_cli(work, script, argv, seconds):
                                 env=env, capture_output=True, timeout=seconds, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         raise Stop("TOOL_TIMEOUT") from None
+    if result.returncode == 2 and script == "canvas_tools.py" and argv[:1] == ["chart"]:
+        error = result.stderr.decode("utf-8").strip().splitlines()
+        if error and error[-1].startswith('{"error": "INVALID_CHART_DATA"'):
+            return error[-1]
     if result.returncode and script != "render_and_inspect.py":
         raise ValueError("invalid tool arguments")
     return result.stdout.decode("utf-8").strip()
 
 
+def restore_percent_precision(items, required):
+    """Only restore unambiguous trailing zeros. Never change the number or its sign."""
+    by_value = {}
+    for token in required:
+        if re.fullmatch(r"[+-]?\d+(?:\.\d+)?%", token):
+            by_value.setdefault(Decimal(token[:-1]), set()).add(token[:-1])
+    restored = 0
+    for row in items:
+        if not isinstance(row, dict):
+            continue
+        value = str(row.get("value", ""))
+        if not re.fullmatch(r"[+-]?\d+(?:\.\d+)?", value):
+            continue
+        matches = by_value.get(Decimal(value), set())
+        if len(matches) == 1 and value not in matches:
+            source = next(iter(matches))
+            if source.split(".")[0] == value.split(".")[0]:
+                row["value"] = source
+                restored += 1
+    return restored
+
+
+def canvas_trace(a):
+    """Keep argument structure, never private values, in local traces."""
+    if not isinstance(a, dict):
+        return {"args_kind": "invalid_call"}
+    args = a.get("args")
+    kind = type(args).__name__
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+            kind += "_" + type(args).__name__
+        except ValueError:
+            return {"args_kind": "invalid_json"}
+    info = {"args_kind": kind}
+    if isinstance(args, list):
+        if a.get("command")=="prepare":
+            info["phase"]=args[0] if args and args[0] in ("picker","assets") else "missing"
+            flags={"--mood","--recipe","--hero","--scenario","--aspect","--zone","--subject","--color-mode","--qr","--session"}
+            info["flags"]=[v for v in args if isinstance(v,str) and v in flags]
+        info["argc"] = len(args)
+        info["non_strings"] = [i for i,x in enumerate(args) if not isinstance(x, str)]
+        if "--data" in args and args.index("--data")+1 < len(args):
+            raw = args[args.index("--data")+1]
+            try:
+                parsed = json.loads(raw) if isinstance(raw, str) else raw
+                info["data_kind"] = type(parsed).__name__
+                if isinstance(parsed, list):
+                    info["data_count"] = len(parsed)
+            except ValueError:
+                info["data_kind"] = "invalid_json"
+    return info
+
+
+def register(work, deadline=None):
+    """Retry only previously checked bytes. No model, CLI or rendering here."""
+    plan = json.loads((work/"registration.json").read_text(encoding="utf-8"))
+    rev = plan["revision"]
+    files = [work/f"draft_v{rev}.html",work/f"candidate_{rev}.png",work/f"candidate_{rev}_share.jpg"]
+    if not plan["hard_pass"] or [file_digest(f) for f in files]!=plan["digests"]:
+        raise ValueError("REGISTRATION_INPUT_CHANGED")
+    state = work/f"state_v{rev}.json"
+    return publish_revision(work,plan["task"],rev,plan["base_revision"],*files,
+                            extra={work/"poster.png":files[1], work/"poster_state.json":state},
+                            deadline=deadline)
+
+
+class CanvasTone(HTMLParser):
+    key = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "poster-canvas" in (attrs.get("class") or "").split():
+            self.key = attrs.get("data-tone")
+            self.style = attrs.get("style") or ""
+
+
 class Session:
     def __init__(self, work, opts, case):
+        self.start = self.round_start = clock()
         self.work, self.opts, self.case = work, opts, case
         work.mkdir(parents=True)
         self.skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         self.messages = [{"role": "system", "content": HOST + self.skill}]
-        self.start = self.round_start = clock()
         self.wait = self.round_wait = 0
+        self.waits = []
+        self.failed = set()
+        self.allowed_urls=set()
+        self.source_prompts=[]
+        self.confirmation=""
+        self.base = 0
+        self.task = uuid.uuid4().hex
+        self.current = {}
+        self.selection = {}
+        self.tones = {}
+        self.previewed = set()
+        self.generated = {}
+        self.palette = None
+        self.qr = ""
+        self.original = None
+        self.references = set()
+        self.rollback = False
         self.draft = self.fonts = ""
+        self.charts = {}
+        self.palette_css = ""
+        self.chart_series = {}
+        self.facts = {}
+        self.first_facts = None
+        self.derivatives = {}
         self.candidate = None
         self.confirmed = False
         self.rev = 0
-        self.stats = dict(case_id=case["case_id"], turns=0, renders=0, tool_calls=0,
-                          verified_turns=0, delivered=False, clarified=False,
+        complex_case = bool(case.get("fixtures") or re.search("图表|进度环|多场|参考图|占比|雷达图",case["turns"][0])
+                            or case.get("quadrant","").startswith("Q2"))
+        self.stats = dict(task_id=self.task, runtime=sys.platform, cold=None, resource_tier=None, queue_ms=None,
+                          first_byte_ms=None, preview_count=0, generation_count=0, tool_roundtrips=0,
+                          cohort="complex" if complex_case else "standard", case_id=case["case_id"], turns=0, renders=0, tool_calls=0,
+                          verified_turns=0, max_turns=opts.max_turns, delivered=False, clarified=False,
                           feedback_mode="auto" if opts.auto_confirm else "interactive",
                           route="canvas", thinking=opts.thinking, preferred_snapshot=SNAPSHOT,
                           endpoint="offline",
@@ -338,25 +693,86 @@ class Session:
             raise Stop("TIME_BUDGET")
         return left
 
+    def timeout(self, cap, reserve=25):
+        remaining = self.budget()-reserve
+        if remaining<=0:
+            raise Stop("INSUFFICIENT_BUDGET")
+        return min(cap,remaining)
+
     def record(self, action, start, **info):
-        event = dict(action=action, duration_ms=round((clock()-start)*1000),
-                     offset_ms=round((start-self.start)*1000), **info)
-        self.stats["events"].append(event)
+        offset = round((start-self.start)*1000)
+        end = round((clock()-self.start)*1000)
+        events = self.stats["events"]
+        status = info.get("status","ok")
+        waited=union_ms([(max(a,offset),min(b,end)) for a,b in self.waits if min(b,end)>max(a,offset)])
+        event = dict(action=action, task_id=self.task, duration_ms=end-offset, offset_ms=offset,
+                     active_ms=end-offset-waited,
+                     end_ms=end, attempt=1+sum(e["action"]==action for e in events),
+                     error_code=None if status=="ok" else info.get("code",status), **info)
+        events.append(event)
         self.flush()
 
     def flush(self):
-        wall = clock() - self.start
-        self.stats.update(elapsed_sec=round(wall-self.wait, 3), wall_ms=round(wall*1000),
-                          await_user_ms=round(self.wait*1000), active_ms=round((wall-self.wait)*1000))
+        wall = round((clock()-self.start)*1000)
+        waited = union_ms(self.waits)
+        current = (self.stats["rounds"] or [{}])[-1]
+        self.stats.update(elapsed_sec=round((wall-waited)/1000,3), wall_ms=wall,
+                          await_user_ms=waited, active_ms=wall-waited, render_count=self.stats["renders"],
+                          vision_status=current.get("vision"), registration=current.get("registration"),
+                          vision_attempts=sum(r.get("vision_attempts",0) for r in self.stats["rounds"]),
+                          hard_pass=current.get("hard_pass",False), revision=current.get("revision"),
+                          registration_ms=current.get("registration_ms"))
         save(self.work / "telemetry.json", self.stats)
 
+    def set_palette(self, mood, css):
+        if self.palette==mood and self.palette_css==css:
+            return
+        refreshed = {}
+        for name,(cmd,argv) in self.generated.items():
+            args = list(argv)
+            if "--mood" in args:
+                args[args.index("--mood")+1]=mood
+            else:
+                args += ["--mood",mood]
+            if cmd=="gen-hero":
+                args[0]="skin_"+uuid.uuid4().hex+".png"
+            value = run_cli(self.work,"canvas_tools.py",[cmd,*args],self.timeout(20))
+            if cmd=="chart" and chart_metadata(value)["source"]!=chart_metadata(self.charts[name])["source"]:
+                raise ToolInput("RECOLOR_CHANGED_DATA")
+            refreshed[name]=(cmd,args,value)
+        for name,(cmd,args,value) in refreshed.items():
+            if cmd=="chart":
+                self.charts[name]=value
+                (self.work/(name+".svg")).write_text(value,encoding="utf-8")
+            else:
+                (self.work/args[0]).replace(self.work/name)
+                args[0]=name
+            self.generated[name]=(cmd,args)
+        self.palette,self.palette_css=mood,css
+        self.candidate=None
+
+    def load_fonts(self, raw):
+        (self.work/"fonts").mkdir(exist_ok=True)
+        for f in (ROOT/"assets/fonts").iterdir():
+            if f.is_file() and f.as_uri() in raw and f.suffix in MEDIA:
+                shutil.copyfile(f, self.work/"fonts"/f.name)
+                raw = raw.replace(f.as_uri(), "fonts/" + f.name)
+        self.fonts = raw
+        return {"auto_inject": True, "variables": raw[raw.rfind(":root"):]}
+
     def canvas(self, cmd, raw_args):
-        args = json.loads(raw_args)
+        args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
+        if isinstance(args, list):
+            args = args.copy()
         if not isinstance(args, list) or len(args) > 32 or any(
                 not isinstance(a, str) or len(a) > 16000 or "\0" in a for a in args):
-            raise ValueError
+            raise ToolInput("args 必须是字符串数组，图表请直接调用 chart，传入 type 和 items。")
+        # Compatibility with an omitted subcommand, never accept a model-supplied session path.
+        if cmd=="prepare" and args and args[0] in ("--recipe","--scenario","--mood"):
+            args.insert(0,"assets")
         # Exact options; no argparse abbreviations, paths in --data or free-form output flags.
         pos, values, switches = {
+            "prepare": (1, ["--recipe","--scenario","--aspect","--zone","--subject","--color-mode","--mood","--hero","--qr"], []),
             "list-recipes": (0, ["--get"], []),
             "list-heroes": (0, ["--scenario"], []),
             "mood-palette": (int("--list" not in args), [], ["--list"]),
@@ -364,7 +780,7 @@ class Session:
             "qrcode": (1, [], []), "palette": (1, ["--mode"], []),
             "portrait-cutout": (2, [], []), "clean-image": (2, [], ["--white-bg"]),
             "gen-hero": (1, ["--style", "--aspect", "--mood", "--safe-zone", "--seed"], []),
-            "chart": (0, ["--type", "--data", "--title", "--unit", "--center-value", "--mood", "--uid"], []),
+            "chart": (0, ["--type", "--mode", "--data", "--title", "--unit", "--center-value", "--mood", "--uid"], []),
         }[cmd]
         if "--copy-sheet" in args:
             j = args.index("--copy-sheet")
@@ -381,37 +797,251 @@ class Session:
                 raise ValueError
             val = args[i]
             i += 1
+            if flag == "--color-mode" and val not in ("locked","photo","hybrid"):
+                raise ToolInput("color_mode 只用 locked、photo 或 hybrid。")
+            if flag == "--subject" and not re.fullmatch(r"[一-龥A-Za-z0-9]{1,16}",val):
+                raise ToolInput("subject 只传一个简短物象名词，不需要时省略。")
             if flag == "--scenario" and not re.fullmatch(r"0[1-8]_[a-z_]+", val):
                 raise ValueError
             if flag == "--aspect" and val not in ("9:16", "3:4", "16:9", "1:1", "2.35:1"):
                 raise ValueError
             if flag == "--data":
                 items = json.loads(val)
+                if isinstance(items, dict):
+                    items = items.get("items")
                 if not isinstance(items, list) or not 1 <= len(items) <= 32:
-                    raise ValueError
+                    raise ToolInput("图表请用 chart，items 为 1–32 项数组，每项含 label 和 value。")
             if flag == "--uid" and not re.fullmatch(r"\w+", val):
                 raise ValueError
+        if cmd=="list-heroes" and self.selection.get("candidates") and not self.draft:
+            direct=[r["id"] for r in self.selection["candidates"] if r.get("match")=="direct"]
+            if direct:
+                return {"matched":direct,"usage":"优先使用已备素材。具体需换图可按新主题重新 prepare_assets。"}
         if cmd == "list-heroes" and "--scenario" not in args:
             return {"scenarios": sorted(p.name for p in (ROOT/"assets/curated_heroes").glob("0[1-8]_*") if p.is_dir())}
+        restored = 0
+        if cmd == "chart" and args.count("--data") == 1 and args.count("--unit") <= 1:
+            unit = args[args.index("--unit")+1] if "--unit" in args else ("" if "count" in args else "%")
+            if unit in ("%", "％"):
+                index = args.index("--data")+1
+                data = json.loads(args[index], parse_float=str)
+                rows = data["items"] if isinstance(data, dict) else data
+                restored = restore_percent_precision(rows, self.facts.get("required_text", []))
+                if restored:
+                    args[index] = dump(rows)
         if cmd in ("list-recipes", "list-heroes") or "--list" in args:
             args += ["--copy-sheet", "."]
         if cmd in ("portrait-cutout", "clean-image", "palette"):
             asset(self.work, args[0])
         if cmd in ("portrait-cutout", "clean-image", "gen-hero"):
             asset(self.work, args[pos-1], output=True)
-        raw = run_cli(self.work, "canvas_tools.py", [cmd, *args], min(20, self.budget()))
+        if (cmd=="qrcode" and args[0] not in self.allowed_urls) or (
+                cmd=="prepare" and any(args[idx+1] not in self.allowed_urls
+                                       for idx,flag in enumerate(args) if flag=="--qr")):
+            raise ToolInput("二维码只允许用户提供的实际网址。上传原码直接用 img，勿重新生成。")
+        if cmd=="prepare":
+            if args[0]=="assets" and not self.confirmed:
+                raise ToolInput("CONFIRM_FIRST")
+            if args[0]=="picker" and len(args)!=1:
+                raise ValueError
+            if "--hero" in args:
+                hero=args[args.index("--hero")+1]
+                if not re.fullmatch(r"sc0[1-8]_\d{2}",hero):
+                    asset(self.work,hero)
+            if args[0]=="assets":
+                brief = "。".join(self.source_prompts+[self.confirmation])
+                picked = re.findall(r"(?:色板|配色|调色板)\s*(?:选|用|改为|为|编号|[:：])?\s*(0?[1-9]|1[0-2])(?!\d)",brief)
+                if picked and "--mood" in args:
+                    args[args.index("--mood")+1] = picked[-1].zfill(2)
+                if "--color-mode" in args:
+                    pos = args.index("--color-mode")
+                    mode = args[pos+1]
+                    del args[pos:pos+2]
+                else:
+                    mode = self.selection.get("color_mode","hybrid")
+                if not self.draft and mode=="locked":
+                    mode="hybrid"
+                if picked or self.explicit_color() or re.search("品牌VI|品牌标准色",brief,re.I):
+                    mode = "locked"
+                elif re.search(r"随图|从.{0,8}取色|按.{0,8}(图片|照片|参考图)配色",brief):
+                    mode = "photo"
+                args += ["--color-mode",mode,"--lines",str(max(3,len(self.facts.get("required_groups",[]))*2+
+                        len(self.facts.get("required_text",[]))))]
+                if self.explicit_color():
+                    args += ["--custom-color"]
+                if "--hero" not in args:
+                    nouns = ("园区建筑|图书室|图书馆|书籍|书本|书架|篮球赛|篮球场|篮球|骑行|纸飞机|"
+                             "报告厅|教室|建筑|山水|水墨|折纸|纸张|丝绸|玻璃|山峰|海面|草地|竹林|汽车|人物|奖杯")
+                    explicit = re.search(r"(?:主图|主画面|底图|背景|主视觉)[^，。；\n]{0,14}?("+nouns+")",brief)
+                    excluded = re.findall(r"(?:不要|不含|不用|别用|禁止)(?:使用)?("+nouns+")",brief)
+                    for noun in excluded:
+                        args += ["--exclude",noun]
+                    # Prefer an explicit visual brief to a topic inferred by the model.
+                    request = re.search(r"(?:请用|使用|主图|主画面|主视觉|底图|背景|以)(?:要有|为|用|是|一张|要)?(图书馆|骑行|报告厅|折纸|纸飞机|篮球场|园区建筑)(照片|实拍|摄影|插画|为主视觉)?",brief)
+                    if request and request[1] not in excluded:
+                        value=request[1]+(request[2] if request[2] and request[2]!="为主视觉" else "")
+                        if "--subject" in args:
+                            args[args.index("--subject")+1]=value
+                        else:
+                            args+=["--subject",value]
+                    if "--subject" not in args:
+                        topic = re.search("图书室|篮球赛|骑行日",brief)
+                        if explicit and explicit[1] not in excluded:
+                            args += ["--subject",explicit[1]]
+                        elif topic and topic[0] not in excluded:
+                            args += ["--subject",topic[0].removesuffix("日")]
+                    if "--subject" in args:
+                        n = args.index("--subject")+1
+                        local = re.search(r"(?:我司|本公司|[一-龥]{2,6}园区)(?:真实)?(?:实拍|实景)",brief)
+                        if local:
+                            args[n]=local[0]
+                        elif re.search(r"(?:主图|主画面|底图|背景|主视觉)[^，。；]{0,16}(?:实拍|摄影|照片)",brief):
+                            args[n]+="摄影"
+                        elif args[n] in ("篮球","篮球场") and re.search(r"篮球场(?:集合|签到|举办)",brief):
+                            del args[n-1:n+1]
+                for name in self.facts.get("required_assets", []):
+                    if name in self.references or self.facts.get("asset_labels",{}).get(name,{}).get("kind")=="qr" or re.search("qr|二维码|条形码",name,re.I):
+                        continue
+                    if (self.work/name).is_file() and asset(self.work,name).suffix.lower() in (".png",".jpg",".jpeg",".webp"):
+                        args += ["--sample",name]
+            args += ["--session","."]
+        if cmd in ("chart","gen-hero") and self.palette and "--mood" not in args:
+            args += ["--mood",self.palette]
+        if cmd=="chart" and self.facts.get("color_locks",{}).get("accent"):
+            args += ["--accent",self.facts["color_locks"]["accent"]]
+        raw = run_cli(self.work, "canvas_tools.py", [cmd, *args], self.timeout(20))
+        if cmd=="prepare":
+            data=json.loads(raw)
+            if (args[0]=="picker" and self.facts.get("progress_values") and not self.facts.get("aspect")
+                    and not re.search("条形图|柱状图|雷达图|圆环图"," ".join(self.source_prompts))):
+                data["layout_hint"] = "仅少量进度环推荐 3:4。优先选紧凑范本，图表直出，不加指标导航或重复页脚。"
+            if (args[0]=="picker" and not self.facts.get("aspect")
+                    and len(self.facts.get("required_assets", [])) >= 3):
+                data["layout_hint"] = "多附件建议 9:16，配图与时间并排，先从可用高度扣除页边距、文字、原码，再分配图高。"
+            if data.get("error") or args[0]=="picker":
+                return data
+            self.load_fonts((self.work/"fonts.css").read_text(encoding="utf-8"))
+            if data["mood"]:
+                self.set_palette(data["mood"],(self.work/"palette.css").read_text(encoding="utf-8"))
+            self.tones = {t["id"]:t for t in data.get("tones",[])}
+            self.current["tones"] = [{k:v for k,v in t.items() if k!="path"} for t in self.tones.values()]
+            if "recipe.html" in data["steps"]:
+                data["recipe"] = (self.work/"recipe.html").read_text(encoding="utf-8")
+            if "qr.svg" in data["steps"]:
+                self.qr=(self.work/"qr.svg").read_text(encoding="utf-8")
+                data["embed"]='<div data-qr></div>'
+            aspect = self.facts.get("aspect", data["aspect"])
+            width, height = ASPECT_PRESETS[aspect]
+            data["canvas"] = dict(aspect=aspect, width=width, height=height,
+                                  allow_long=self.facts.get("allow_long", False))
+            data["verbatim"] = self.facts.get("required_text", [])
+            data["usage"] = ("题名只写一次，删除与题名相同的kicker和页脚。比例不入画。根写规定宽高、position:relative、border-box，"
+                             "用 --detail 或 --accent-text 标重点。优先用户照片，实物完整。")
+            if re.search("读书|手作|纸艺|水墨|诗|展览|装帧",brief):
+                data["usage"] += "人文题用 --font-art-serif 疏朗题字，少标签。"
+            elif re.search("图书|讲座|论坛|沙龙|议程",brief):
+                data["usage"] += "标题试 --font-serif，时间和议题沿双列对齐。"
+            elif re.search("研发|技术|数据|目标|反馈",brief):
+                data["usage"] += "理性标题用粗 --font-sans，数字为焦点。"
+            else:
+                data["usage"] += "动感标题试 --font-display。"
+            if re.search(r"招聘|社招|校招|急招|诚聘",brief):
+                data["usage"] += "题名只写一次，删重复眉题、末尾口号和重复急招。比例只设画布，禁止印出。投递紧接岗位，空余给照片和行距。"
+            if re.search(r"讲师|主讲|嘉宾",brief):
+                data["usage"] += "头像只用一次，姓名贴图。时间地点放下方宽栏，码另留方框，避免缩进窄列。勿加讲座介绍。"
+            if self.explicit_color():
+                data["usage"] += "按指定角色写色值，可省略 data-tone。"
+            if data.get("subject_matches"):
+                data["usage"] += "主图选 subject_matches，真实地点未经核实只作示意。"
+            if self.facts.get("required_qr") and re.search("讲师|主讲",brief) and "报名" in brief:
+                data["usage"] += "讲师照和讲座内容左右分栏，底栏时间地点在左、报名码在右，仅写扫码报名，不印链接。"
+            if self.facts.get("asset_labels"):
+                data["labels"] = self.facts["asset_labels"]
+                data["usage"] += "每张图与原文label同组，容器标data-asset-group=对应id。群码不作报名码。"
+            if self.facts.get("progress_values") and re.search("条形图|柱状图|雷达图|圆环图",brief):
+                data["usage"] += "多图逐张调用chart，进度环一次传完整progress_values。每图embed各放一次，图表为主视觉，可不选底图，不写data-tone。"
+            elif self.facts.get("progress_values"):
+                data["usage"] += "禁止添加满分说明或100%脚注。仅排主标题和原样图表，把图表作为主视觉，宽约九成，标题区与图表区按高度约 1:2 分配，图表下沿留一成，不加英文、眉题、序号、指标列表、新图例或底部说明。原题只写一次。"
+            if len(self.facts.get("required_assets", [])) >= 3:
+                data["usage"] += "先扣除上下边距、全部文字和原码高度，剩余高度分配给照片，避免逐层累加。实物照片同行，接近原图宽高比并用 contain 展示，标签紧贴照片，容器按内容定高，不拉伸空卡片。人像独立，不能覆盖实物。限图高，信息栏禁止 flex 压缩。码直接引用原图，码旁只保留一个原文用途短语，报名不代表可领取物品，不要再加扫码副标题或操作说明。"
+            if len(self.facts.get("required_assets", [])) >= 3:
+                data["usage"] += f"可用画布高{height}px，图片连同说明总高尽量少于{int(.46*height)}px。按内容分配节奏，避免自动外边距把码孤立在底部。"
+            if self.stats.get("source")=="api" and not self.opts.no_vision and not self.draft:
+                self.preview_art(data)
+            if self.facts.get("only_text"):
+                data["usage"] += "封闭文案，逐条仅出现一次。短标题单行或按词对开，禁孤字。保留原图材质。"
+            self.current.setdefault("retrieval",[]).append(dict(
+                heroes=[dict(id=h.get("id"),match=h.get("match")) for h in data["heroes"]],
+                shown=[t["id"] for t in self.tones.values() if t["id"] in data.get("preview_ids",[])],
+                requested=mode,effective=data.get("color_mode"),fallback=data.get("fallback_color")))
+            self.current["candidates"]=[{k:h.get(k) for k in ("id","match","family","frame","slot_keep_pct")}
+                                        for h in data["heroes"]]
+            self.selection=dict(aspect=data["aspect"],mood=data["mood"],color_mode=data["color_mode"],
+                                fallback=data.get("fallback_color"),candidates=self.current["candidates"],
+                                recipe=args[args.index("--recipe")+1] if "--recipe" in args else None)
+            if self.stats.get("source")=="api":
+                for key in ("steps","elapsedMs","recipe_info","type_hint"):
+                    data.pop(key,None)
+                data["heroes"]=[{k:h[k] for k in ("path","style","position","size","frame","match","slot_keep_pct")
+                                  if k in h} for h in data["heroes"]]
+                data["tones"]=[{k:t[k] for k in ("id","path","quiet","ratio","accent","busy")} for t in self.tones.values()]
+            return data
         if cmd == "font-css":
-            fonts = ROOT / "assets/fonts"
-            (self.work/"fonts").mkdir(exist_ok=True)
-            for f in fonts.iterdir():
-                if f.is_file() and f.as_uri() in raw and f.suffix in MEDIA:
-                    shutil.copyfile(f, self.work/"fonts"/f.name)
-                    raw = raw.replace(f.as_uri(), "fonts/" + f.name)
-            self.fonts = raw
-            return {"auto_inject": True, "variables": raw[raw.rfind(":root"):]}
-        if cmd in ("chart", "qrcode") or "--get" in args:
+            return self.load_fonts(raw)
+        if cmd == "chart":
+            if raw.startswith("{"):
+                return json.loads(raw)
+            info = chart_metadata(raw)
+            labels = set(self.facts.get("text_only_labels", []))
+            # Dimensions, event dates and times are not quantitative series.
+            source = compact(" ".join(self.source_prompts))
+            content = re.sub(r"\d+(?:\.\d+)?[:：]\d+|\d+[年月日号]", "", source)
+            if self.source_prompts and not re.search(r"\d",content) and not any(
+                    compact(row["label"]) in source for row in info["source"]):
+                return {"error":"UNSOURCED_CHART_DATA", "detail":"原文无对应量化数据，请跳过图表，勿使用测试或占位数据。"}
+            if any(compact(row["label"]) in labels for row in info["source"]):
+                return {"error":"UNSOURCED_CHART_DATA", "detail":"列表无定量数据，直接排原文，不使用图表。"}
+            if partial_share_conflict(info, self.source_prompts):
+                return {"error":"PARTIAL_SHARE_NEEDS_BAR", "detail":"部分占比请用 bar，保留原百分比，勿补足或画成独立进度环。"}
+            if chart_unit_conflict(info,self.source_prompts):
+                return {"error":"CHART_UNIT_MISMATCH",
+                        "detail":"原文是绝对量，不可改成百分比。金额保留原文即可，人数构成用 donut、mode=count、unit=人。"}
+            progress = self.facts.get("progress_values")
+            if progress and any(row["label"] in progress for row in info["source"]):
+                values = {row["label"]: row["value"] + info["unit"] for row in info["source"]}
+                if info["actual_type"] != "kpi" or values != progress or len(values) != info["input_count"]:
+                    return {"error": "PROGRESS_MISMATCH", "detail": "进度环请用 type=kpi、unit=% 一次传全部原值，勿按占比归一。",
+                            "expected": progress}
+            key = f"chart_{len(self.charts)+1}"
+            self.charts[key] = raw
+            self.generated[key]=("chart",args)
+            # Allow retries and restyling. Only a distinct series from this request
+            # needs its own slot, not every successful attempt.
+            series = (info["unit"], tuple(row["label"] for row in info["source"]))
+            self.chart_series.setdefault(series, []).append(key)
+            (self.work / (key + ".svg")).write_text(raw, encoding="utf-8")
+            return {"embed": f'<div data-chart="{key}"></div>', "title": info["title"],
+                    "precision_restored": restored,
+                    "usage": ("图内已印标题，外层禁止重复。" if info["title"] else "") +
+                             "原样插入 embed，含全部标签与数值，杜绝第二组图例、数字或指标清单。独占一行，自然高度。若底部留白，整体居中或放大主图，不能再加文字填空。",
+                    **{k: info[k] for k in (
+                "requested_type", "actual_type", "fallback_reason", "input_count", "rendered_count",
+                "unit", "mode", "source")}}
+        if cmd=="qrcode":
+            self.qr=raw
+            return {"embed":'<div data-qr></div>'}
+        if cmd=="gen-hero":
+            self.generated[args[0]]=(cmd,args)
+        if "--get" in args:
             return {"content": raw}
         data = json.loads(raw)
+        if cmd == "mood-palette" and data.get("css_vars"):
+            # Re-reading the active preset must not discard its scoped photo variants.
+            if data["id"] != self.palette:
+                self.set_palette(data["id"],data["css_vars"])
+                self.tones = {}
+                self.selection.update(color_mode="locked",tone=None)
+            self.selection["mood"]=data["id"]
         if cmd == "list-heroes":
             for row in data["heroes"]:
                 f = Path(row["path"]).resolve()
@@ -427,14 +1057,90 @@ class Session:
         # Remove absolute paths from the response to the model.
         for k in ("uri", "output", "hero_uri", "input", "path", "source", "output_uri"):
             data.pop(k, None)
+        if cmd == "portrait-cutout":
+            original = hashlib.sha256(asset(self.work, args[0]).read_bytes()).hexdigest()
+            derived = hashlib.sha256(asset(self.work, args[1]).read_bytes()).hexdigest()
+            self.derivatives.setdefault(original, []).append(derived)
         if cmd in ("portrait-cutout", "clean-image", "gen-hero"):
             data["asset"] = args[pos-1]
         return data
 
+    def explicit_color(self):
+        return any(re.search(r"#[A-Fa-f0-9]{6}|(?:指定|请用|要求|搭配|采用|使用|配色|文字)[^。；，\n]{0,12}(?:蓝|青|红|金|黄|紫|灰|黑|白|绿|橙|粉|棕|#[A-Fa-f0-9]{6})", p)
+                   for p in self.source_prompts)
+
+    def resolve_tone(self, markup):
+        """Validate a proposed edit before replacing the previous draft."""
+        canvas = CanvasTone()
+        canvas.feed(markup)
+        choice = self.tones.get(canvas.key)
+        if canvas.key and not choice:
+            raise ToolInput("data-tone 请用当前 tones 的 id 或移除以保留原色。")
+        if choice:
+            for key,value in re.findall(r"(?:^|;)\s*--(ink|bg|accent)\s*:\s*([^;]+)", canvas.style):
+                if value.strip().upper() != choice[key].upper():
+                    raise ToolInput("行内色值与所选素材冲突。取色时删除根元素上的颜色变量覆盖，自定义色则去掉 data-tone。")
+            used = {m["value"].removeprefix("./") for m in MEDIA_REFERENCE.finditer(markup)}
+            if choice["path"] not in used:
+                # Only a referenced, approved cutout may stand in for its original photo.
+                derivatives = self.derivatives.get(file_digest(self.work/choice["path"]), [])
+                if not derivatives or not any(file_digest(asset(self.work,n)) in derivatives
+                                              for n in used if n.lower().endswith(".png")):
+                    raise ToolInput("色源没有入画。若换图需同步修改或移除 data-tone，本次修改未应用。")
+        return choice
+
+    def apply_tone(self):
+        """Keep original chart arguments for revisions."""
+        choice = self.resolve_tone(self.draft)
+        previous = self.selection.get("tone")
+        locked_accent = self.facts.get("color_locks",{}).get("accent")
+        if choice or previous or locked_accent:
+            refreshed = {}
+            for name,(cmd,args) in self.generated.items():
+                if cmd != "chart":
+                    continue
+                if "--accent" in args:
+                    args=list(args)
+                    idx=args.index("--accent")
+                    del args[idx:idx+2]
+                before = chart_metadata(self.charts[name])
+                accent=locked_accent or (choice or {}).get("accent")
+                if accent and before["palette"]["accent"] == accent:
+                    continue
+                extra = ["--accent",accent] if accent else []
+                value = run_cli(self.work,"canvas_tools.py",[cmd,*args,*extra],self.timeout(20))
+                if chart_metadata(value)["source"] != before["source"]:
+                    raise ToolInput("RECOLOR_CHANGED_DATA")
+                refreshed[name] = value
+            for name,value in refreshed.items():
+                self.charts[name] = value
+                (self.work/(name+".svg")).write_text(value,encoding="utf-8")
+        self.selection = dict(self.selection, tone=choice, color_locks=self.facts.get("color_locks",{}))
+        self.current["tone"] = choice["id"] if choice else None
+
     def inspect(self):
         if not self.confirmed or not self.draft or self.renders >= 3:
             raise ValueError("need confirmed design, draft or remaining renders")
-        html = assemble(self.work, self.draft, self.fonts)
+        if not self.fonts:
+            self.canvas("font-css", [])
+        selected = set()
+        draft_html = ("<style>" + self.palette_css + "</style>" if self.palette_css else "") + self.draft
+        if any(name in draft_html for name in self.references):
+            raise ToolInput("参考图仅供观察，不得作为海报素材。")
+        if self.facts.get("required_qr") or re.search(r"\sdata-qr(?=\s|=|>)",draft_html):
+            if not self.qr and not self.allowed_urls:
+                raise ToolInput("没有原始网址。移除 data-qr，上传原码请用 img 引用原附件，不要生成新码。")
+            draft_html=embed_qr(draft_html,self.qr)
+        if not self.rollback:
+            self.apply_tone()
+        html = assemble(self.work, draft_html, self.fonts, self.charts, selected)
+        if self.rollback:
+            html = (self.work/f"draft_v{self.original['rev']}.html").read_text(encoding="utf-8")
+            selected=set(self.original["selected"])
+        missing = [keys[-1] for keys in self.chart_series.values() if selected.isdisjoint(keys)]
+        if missing:
+            return {"error": "CHART_NOT_EMBEDDED", "detail": "按原样插入缺少的图表，勿手绘。",
+                    "embed": [f'<div data-chart="{key}"></div>' for key in missing]}
         self.rev += 1
         self.renders += 1
         self.stats["renders"] += 1
@@ -443,17 +1149,126 @@ class Session:
         draft = self.work/f"draft_v{self.rev}.html"
         png = self.work/f"candidate_{self.rev}.png"
         draft.write_text(html, encoding="utf-8")
+        (self.work/f"source_v{self.rev}.html").write_text(self.draft,encoding="utf-8")
+        source = self.work / f"facts_v{self.rev}.json"
+        checks = dict(self.facts, approved_derivatives=self.derivatives)
+        if selected:
+            checks["required_charts"] = {key: chart_metadata(self.charts[key])["rendered_count"]
+                                         for key in sorted(selected)}
+        if "aspect" not in checks:
+            checks["aspect"] = self.selection.get("aspect","3:4" if re.search(r"height:\s*1440px",html) else "9:16")
+        checks.setdefault("allow_long",False)
+        save(source, checks)
+        state = dict(task=self.task, revision=self.rev, base_revision=self.base, route="canvas",
+                     draft=draft.name, last_good_revision=self.base or None, selection=self.selection,
+                     aspect=checks["aspect"], allow_long=checks["allow_long"], publish_state="draft",
+                     assets={f.name:file_digest(f) for f in self.work.iterdir() if f.is_file() and
+                             (f.suffix==".svg" or (f.suffix in MEDIA and f.name in self.draft))})
+        save(self.work/"draft_state.json",state)
         result = json.loads(run_cli(self.work, "render_and_inspect.py",
-                                   [draft.name, png.name, "--scale", "2", "--jpg", "--auto-long"],
-                                   min(self.budget(), 60)))
+                                   [draft.name, png.name, "--scale", "2", "--jpg", "--facts", source.name],
+                                   self.timeout(55)))
+        self.budget()
         save(self.work/f"dom_{self.rev}.json", result)
+        state.update(hard_pass=result["pass"],issues=[i["type"] for i in result.get("issues",[])])
+        save(self.work/"draft_state.json",state)
+        if result.get("pass"):
+            save(self.work/f"state_v{self.rev}.json",dict(state,publish_state="complete"))
+        self.stats.setdefault("first_pass",result["pass"])
+        self.current.setdefault("first_pass",result["pass"])
+        self.current.setdefault("first_candidate_ms",round(self.elapsed()*1000))
+        self.stats.setdefault("first_candidate_ms",self.current["first_candidate_ms"])
+        self.current["hard_pass"]=result["pass"]
+        self.current.setdefault("render_stages",[]).append(result.get("stageMs",{}))
+        self.current["facts"] = result.get("facts", {"status": "uncovered"})
+        hints = {"ORGANIZER_REPEATED":"主办方只保留一次。","UNSOURCED_ENGLISH_KICKER":"删除原文未提供的英文短标，保留原题和原样图表。",
+                 "CHART_TEXT_TOO_SMALL": "图表实际文字小于 13px，请加宽图表容器或让每张图单独占一行。",
+                 "FACT_GROUP_MISMATCH": "核对每行时间与文字配对，删除额外说明。仅相同场次时间可共享，全场时间不标 data-fact-shared。",
+                 "UNSOURCED_PRIZE_RULE": "删除原文未提到的领取规则，材料或奖品只展示名称与照片。",
+                 "UNSOURCED_SESSION_CHOICE": "原文未约定必须选择场次或只能参加一场，删除自行增补的选择规则。",
+                 "UNSOURCED_CAPACITY": "删除用户未提供的名额限制或稀缺性描述。",
+                 "UNSOURCED_TEAM": "使用原文机构和招聘类别，别根据岗位推测团队名称。",
+                 "UNSOURCED_MAIL_RULE": "删除原文没有的邮件命名和投递规定。",
+                 "UNSOURCED_JOB_RULE": "删除原文没有的岗位职责、资格或要求。",
+                 "QR_MISSING_OR_MISMATCH": "核对原始网址，使用工具返回的二维码并留出足够宽高。",
+                 "UNSOURCED_WEEKDAY": "删除原文没有的星期。",
+                 "UNSOURCED_ATTRIBUTION": "删除自行补写的数据来源或统计口径。",
+                 "PROGRESS_MISMATCH": "必须用 chart type=kpi 生成全部原始进度环并插入 embed。"}
+        if not self.explicit_color():
+            hints["TONE_OVERRIDE"] = ("选中素材的强调色被覆盖。保留 data-tone，把 outside 列出的颜色替换成 "
+                                      "var(--accent) 或 var(--detail)，正文用 var(--ink)，底色用 var(--bg)。")
+        for issue in result.get("issues", []):
+            if issue["type"] in hints:
+                issue["detail"] = hints[issue["type"]]
         if result.get("pass") and png.exists() and result.get("jpgPath") and not result.get("externalUrlsBlocked"):
             self.candidate = (draft, png, result)
             self.current.setdefault("first_valid_ms", round(self.elapsed()*1000))
-        return {k: result[k] for k in ("pass", "errorCount", "warnCount", "issues", "renderedText",
-                                        "pngWidth", "pngHeight", "elapsedMs", "reason") if k in result}
+            self.stats.setdefault("first_valid_ms",self.current["first_valid_ms"])
+            self.valid_selected=selected
+        reply = {k:result[k] for k in ("pass","errorCount","warnCount","pngWidth","pngHeight",
+                                        "elapsedMs","reason","facts","failedStage") if k in result}
+        grouped = {}
+        advice = result.get("designWarnings",[])
+        if any(w["type"]=="ISOLATED_FOOTER" for w in advice):
+            advice = [w for w in advice if w["type"]!="INTERNAL_WHITESPACE"]
+        # Full diagnostics remain in the report. The visual reader already gets
+        # up to two targeted suggestions when a passing render is reviewed.
+        if result.get("pass") and not self.opts.no_vision:
+            advice=[w for w in advice if w["type"] in {"CONTRAST_RISK","TITLE_ORPHAN","PHOTO_OVERLAP","FLAT_TYPE_SCALE","REPEATED_SHORT_COPY"}]
+        for issue in result.get("issues",[])+advice[:2]:
+            if issue["type"]=="FACT_MISSING":
+                index=int(re.fullmatch(r"text\[(\d+)\]",issue["target"])[1])
+                issue=dict(issue,detail="按原文恢复必保字段及标点",required=checks["required_text"][index])
+            if issue["type"] == "CONTRAST_RISK":
+                issue = dict(issue, detail="照片上小字若不清楚，添加不透明 --surface 背景并用 --ink，勿仅换强调色。",
+                             risks=result.get("contrast",{}).get("risks",[])[:3])
+            row=grouped.setdefault(issue["type"],dict(issue,count=0))
+            if issue.get("required"):
+                row.setdefault("missing",[]).append(issue["required"])
+            row["count"]+=issue.get("count",1)
+        return dict(reply,issues=list(grouped.values()),report=f"dom_{self.rev}.json")
 
-    def image(self, name):
+    def preview_art(self, data):
+        """Bundle a small first look with preparation, within the shared asset budget."""
+        bound = self.facts.get("required_assets", [])
+        tones = sorted(self.tones.values(), key=lambda t: t["path"] not in bound)
+        previews = []
+        for t in tones:
+            if self.previews>=2:
+                break
+            name = t["path"]
+            if name in self.previewed or name in self.references:
+                continue
+            try:
+                result = self.image(name, size=(384,384))
+            except (OSError, ValueError):
+                continue
+            if result.get("image"):
+                previews.append(t["id"])
+                self.previewed.add(name)
+        if previews:
+            data["preview_ids"] = previews
+            self.current["art_previews"] = previews
+            data["preview_budget"] = f"已给 {previews}，勿重复请求，另可预览 {3-self.previews} 张素材。"
+
+
+    def tool_menu(self):
+        """Keep the normal canvas open after confirmation, including direct-reference edits."""
+        if self.final_review():
+            return FINAL_TOOLS
+        if not self.confirmed:
+            walls = all((self.work/f).is_file() for f in ("recipes_sheet.jpg","palettes_sheet.jpg"))
+            return [t for t in LIVE_TOOLS if t["function"]["name"] in
+                    ("clarify", "confirm_design" if walls else "prepare_picker")]
+        hidden = {"prepare_picker","confirm_design"}
+        if not self.draft:
+            hidden.update(("revise_draft","deliver"))
+        return [t for t in LIVE_TOOLS if t["function"]["name"] not in hidden]
+
+    def final_review(self):
+        return bool(self.candidate and self.checked and (self.looks>=2 or self.renders>=3))
+
+    def image(self, name, size=(1280,1600)):
         from PIL import Image
         final = name == "poster_final.png"
         if final:
@@ -463,9 +1278,12 @@ class Session:
             self.checked = True
             f = self.candidate[1]
         else:
-            if name.startswith(("candidate", "poster")) or self.previews >= 3:
-                raise ValueError
+            if name.startswith(("candidate", "poster")):
+                raise ToolInput("终检只传 poster_final.png，先确保 render_and_inspect 通过。")
+            if self.previews >= 3:
+                raise ToolInput("素材预览已用完，请直接起草。硬检通过后仍可看 poster_final.png。")
             f = asset(self.work, name)
+            self.previewed.add(name)
             self.previews += 1
         if self.opts.no_vision or self.case["case_id"].startswith("C23_"):
             if final:
@@ -475,7 +1293,7 @@ class Session:
             self.current["vision"] = "simulated_advice"
             return {"simulated": True, "advice": "略微调整间距即可，未发现硬伤。"}
         with Image.open(f) as im:
-            im.thumbnail((1280, 1600))
+            im.thumbnail(size)
             buf = io.BytesIO()
             im.convert("RGB").save(buf, "JPEG", quality=90)
         self.pending.append((name, encoded(buf.getvalue(), "image/jpeg")))
@@ -487,43 +1305,122 @@ class Session:
         try:
             reply = input("答复 > ").strip()
         except EOFError:
+            self.waits.append((round((started-self.start)*1000),round((clock()-self.start)*1000)))
+            self.wait+=clock()-started
+            self.round_wait+=clock()-started
+            self.record("await_user",started,status="pending")
             raise Stop("NEEDS_USER") from None
         delay = clock()-started
+        self.waits.append((round((started-self.start)*1000),round((started+delay-self.start)*1000)))
+        self.record("await_user",started,status="ok")
         self.wait += delay
         self.round_wait += delay
         if not reply:
             raise Stop("NEEDS_USER")
         return {"user_reply": reply}
 
+    def submit(self, name, args):
+        """Submit exactly one revision. Resolve every replacement before mutating the draft."""
+        if any(n == "poster_final.png" for n, _ in self.pending):
+            raise ToolInput("先查看本次终检结果。")
+        if self.renders >= 3 or self.looks >= 2:
+            raise ToolInput("成稿或终检次数已用完。当前稿正确则 deliver，有严重问题则报告阻塞。")
+        if name == "revise_draft":
+            markup = self.draft
+            for i, edit in enumerate(args["edits"], 1):
+                if markup.count(edit["old"]) != 1:
+                    raise ToolInput(f"第 {i} 处原文出现 {markup.count(edit['old'])} 次，全部未应用。无硬伤可直接交付原候选，需修正则扩大唯一上下文或 submit_draft 提交完整稿。")
+                markup = markup.replace(edit["old"], edit["new"], 1)
+                if len(markup) > 180_000:
+                    raise ToolInput("草稿过长。")
+        else:
+            markup = args["html"]
+        if not markup.strip() or len(markup) > 180_000:
+            raise ToolInput("请传入非空完整稿，长度不超过 180000 字符。")
+        if self.candidate and markup == self.draft:
+            raise ToolInput("稿件未改变，无需重渲。")
+        def step(action, data):
+            started = clock()
+            details = dict(turn=self.stats["turns"], group=name, status="error")
+            try:
+                result = self.invoke(action, data)
+                if action == "render_and_inspect":
+                    details["issues"] = [i["type"] for i in result.get("issues", [])]
+                if "error" not in result and result.get("pass") is not False:
+                    details["status"] = "unavailable" if result.get("unavailable") else "ok"
+                return result
+            except (ValueError, KeyError, OSError, TypeError) as exc:
+                details["code"] = type(exc).__name__
+                raise
+            finally:
+                self.record(action, started, **details)
+
+        if not self.rollback:
+            self.resolve_tone(markup)
+        saved = step("write_draft", {"old":"", "html":markup})
+        if not saved.get("saved"):
+            return saved
+        report = step("render_and_inspect", {})
+        if self.candidate and report.get("pass"):
+            report["review"] = step("read_image", {"name":"poster_final.png"})
+        return report
+
     def invoke(self, name, a):
+        action = policy(self.elapsed(),bool(self.candidate),bool(self.draft),self.opts.seconds)
+        if name in ("text2img-drawer","canvas") and (name=="text2img-drawer" or a.get("command")=="gen-hero"):
+            if action!="continue" or not optional_fits(self.elapsed(),110,45,self.opts.seconds):
+                return {"error":"SKIP_OPTIONAL","fallback":"离线素材"}
+            if name=="text2img-drawer":
+                self.stats["generation_count"]+=1
+        if name in ("canvas","write_draft","text2img-drawer") and action in ("publish","check_or_publish"):
+            return {"error":"FINAL_CHECK_ONLY"}
+        if name=="write_draft" and action=="essential_fix_only" and not optional_fits(self.elapsed(),55,10,self.opts.seconds):
+            return {"error":"INSUFFICIENT_RECHECK_TIME"}
+        if name == "report_blocker" and self.final_review():
+            raise Stop("VISUAL_REJECTED")
         if name == "canvas":
             return self.canvas(a["command"], a["args"])
         if name == "confirm_design":
             for file in ("recipes_sheet.jpg", "palettes_sheet.jpg"):
                 if not (self.work/file).is_file():
-                    return {"error": "先调用 list-recipes 与 mood-palette --list"}
+                    return {"error": "先调用 prepare_picker"}
                 print(self.work/file)
             if self.opts.auto_confirm:
                 answer = {"user_reply": "按推荐制作。", "simulated": True}
             else:
                 answer = self.answer(a["recommendation"])
             self.confirmed = True
+            self.confirmation = answer["user_reply"]
             self.current["picker_confirmed"] = True
+            # Only keep palette/recipe number references. Never log the free-form reply.
+            self.current["recommended_ids"] = re.findall(
+                r"(?<![0-9])(?:0[1-9]|1[0-2])(?![0-9])", str(a.get("recommendation", "")))[:6]
+            answer["source_facts"] = self.facts
             return answer
         if name == "clarify":
             if self.stats["renders"] or self.stats["clarified"]:
                 raise ValueError
             self.stats["clarified"] = True
+            self.stats["clarified_before_render"]=self.stats["renders"]==0
+            self.stats["fabrication_check"]=not any(x.lower() in a["question"].lower()
+                for x in self.case.get("gates",{}).get("must_not_fabricate",[]))
             if self.opts.auto_confirm:
                 print("Clarification:", re.sub(r"[\x00-\x1f\x7f]", " ", a["question"])[:500])
                 raise Stop("NEEDS_USER")
-            return self.answer(a["question"])
+            reply = self.answer(a["question"])
+            self.freeze(reply["user_reply"])
+            self.first_facts = self.facts
+            return reply
         if name == "write_draft":
+            if self.rollback:
+                return {"saved":True,"restored":True}
             old, new = a["old"], a["html"]
             if not self.confirmed or (old and self.draft.count(old) != 1):
                 return {"error": "先选型，或检查被替换的片段在上一稿中是否唯一。"}
             self.draft = self.draft.replace(old, new, 1) if old else new
             self.candidate = None
+            self.checked = False
+            self.current["vision"] = "not_called"
             return {"saved": True, "bytes": len(self.draft.encode())}
         if name == "render_and_inspect":
             return self.inspect()
@@ -538,113 +1435,300 @@ class Session:
                 return {"error": "先调用 read_image，name=poster_final.png"}
             self.budget()
             draft, png, result = self.candidate
-            files = {"poster_final.png": png, "poster_final_share.jpg": self.work/Path(result["jpgPath"]).name,
-                     "poster.html": draft, "poster.png": png}
-            for dest, source in files.items():
-                if not source.is_file():
-                    raise Stop("MISSING_OUTPUT")
-                shutil.copyfile(source, self.work/(dest+".pending"))
-            self.budget()
-            for dest in files:
-                (self.work/(dest+".pending")).replace(self.work/dest)
+            started=clock()
+            jpg = self.work/Path(result["jpgPath"]).name
+            self.current["registration"]="failed"
+            self.current["registration_start_ms"]=round((started-self.start)*1000)
+            save(self.work/"registration.json",dict(task=self.task, revision=self.rev,base_revision=self.base,
+                 hard_pass=result["pass"],digests=[file_digest(f) for f in (draft,png,jpg)]))
+            try:
+                register(self.work,clock()+self.budget())
+            except (ValueError,OSError) as exc:
+                raise Stop("REGISTRATION_FAILED") from exc
+            self.base=self.rev
+            self.current["registration_ms"]=round((clock()-started)*1000)
+            self.current["delivered_ms"]=round(self.elapsed()*1000)
+            self.stats.setdefault("delivered_ms",self.current["delivered_ms"])
+            if not self.original:
+                self.original=dict(rev=self.rev,selected=list(self.valid_selected),draft=self.draft,
+                    css=self.palette_css,palette=self.palette,charts=self.charts.copy(),generated=self.generated.copy(),
+                    qr=self.qr,tones=self.tones,selection=self.selection.copy(),images={n:(self.work/n).read_bytes()
+                    for n,(cmd,_) in self.generated.items() if cmd=="gen-hero"})
+            if self.stats.get("missing_asset"):
+                self.stats["missing_asset_reported"]=bool(re.search("缺失|不存在|未找到|无法.*图|找不到",a["note"]))
             self.current.update(delivered=True, revision=self.rev, pngWidth=result["pngWidth"],
                                 pngHeight=result["pngHeight"], registration="simulated_local")
             print("PNG", self.work/"poster_final.png", result["pngWidth"], result["pngHeight"])
             return {"registered": True}
         raise ValueError
 
+    def freeze(self, prompt):
+        self.source_prompts.append(prompt)
+        try:
+            if self.first_facts and re.search("改回第一版|恢复第一版|回滚到第一版", prompt):
+                self.facts = self.first_facts
+            else:
+                files = ["fixtures/" + f for f in self.case["fixtures"]]
+                self.facts = validate(from_prompt(prompt, self.facts, files))
+            if self.first_facts is None:
+                self.first_facts = self.facts
+        except ValueError as exc:
+            raise Stop("FACT_CONFLICT") from exc
+
+    def request_model(self, client, turn):
+        started = clock()
+        if not self.current["delivered"] and self.candidate and self.checked and self.budget()<=25 and not self.pending:
+            if self.current["vision"] in ("unavailable","timeout"):
+                self.invoke("deliver",{"note":"看图不可用，按硬检交付"})
+                self.stats["delivered"]=True
+                return None
+        self.stats["turns"] += 1
+        terminal = self.final_review() and not self.current["delivered"]
+        if terminal:
+            self.current["final_decisions"] = self.current.get("final_decisions",0)+1
+            if self.current["final_decisions"]>2:
+                raise Stop("NO_FINAL_DECISION")
+        with_images = bool(self.pending)
+        if with_images:
+            content = [{"type": "text", "text": "工具 read_image 返回，按顺序查看：" +
+                        ", ".join(n for n, _ in self.pending)}]
+            if any(n == "poster_final.png" for n, _ in self.pending):
+                left = self.opts.max_turns - turn
+                content[0]["text"] += (
+                    f"。当前版本已通过硬检。含本轮剩 {left} 轮，已看成品 {self.looks}/2 次。"
+                    "核对文字对比、漏项、裁切与重复主标题。")
+                focus = design_review(self.candidate[2]) if self.candidate else ""
+                if focus and self.looks < 2 and self.renders < 3 and left >= 4 and self.budget() > 60:
+                    content[0]["text"] += focus + "。仅当明显影响辨认、主体或事实才合并修一次。"
+                content[0]["text"] += "无明显问题立即调用 deliver。轻微间距与装饰建议只写入 note。"
+                if self.looks == 2 or self.renders == 3 or left <= 2:
+                    content[0]["text"] += (
+                        "已到最终复核。核对合格本轮直接 deliver。确有严重错误且无法修改时用 report_blocker 停止，禁止交付错稿。")
+            content.extend({"type": "image_url", "image_url": {"url": url}} for _, url in self.pending)
+            self.messages.append({"role": "user", "content": content})
+        try:
+            msg, usage = client.chat(self.messages, self.tool_menu(), self.timeout(30 if with_images else 180))
+        except Stop as exc:
+            self.record("model", started, status=str(exc))
+            if not with_images or str(exc) not in ("HTTP_400", "HTTP_422", "HTTP_502", "HTTP_503", "NETWORK_OR_INVALID_RESPONSE","INSUFFICIENT_BUDGET"):
+                raise
+            self.messages.pop()
+            self.messages.append({"role": "user", "content": "工具读图失败，按 Skill 降级。"})
+            if any(n == "poster_final.png" for n, _ in self.pending):
+                self.current["vision"] = "unavailable"
+                if self.candidate and self.checked:
+                    self.pending=[]
+                    self.invoke("deliver",{"note":"看图不可用，按硬检结果交付"})
+                    self.stats["delivered"]=True
+                    return None
+            self.pending = []
+            return None
+        api = isinstance(client, DeepSeek)
+        if any(n == "poster_final.png" for n, _ in self.pending):
+            self.current["vision"] = "sent_to_verified_model" if api else "offline_replay"
+        self.pending = []
+        if api:
+            self.stats["verified_turns"] += 1
+            self.stats["evidence"] = client.evidence
+        for metric in ("prompt_tokens", "completion_tokens"):
+            self.stats[metric] += int(usage.get(metric) or 0)
+        self.record("model", started, status="ok", bytes=len(dump(msg).encode()), images=with_images,
+                    prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
+        self.budget()
+        self.messages.append(msg)
+        return msg
+
+    def dispatch(self, call, turn, terminal):
+        started = clock()
+        self.budget()
+        func = call["function"]
+        name = func["name"]
+        self.stats["tool_calls"] += 1
+        label = name if name in SPECS else "unknown"
+        a = fingerprint = None
+        try:
+            a = json.loads(func["arguments"], parse_float=str) if name == "chart" else json.loads(func["arguments"])
+            if terminal and name not in ("deliver","report_blocker"):
+                raise ToolInput("终检已完成，合格请 deliver，仍有严重错误请 report_blocker。")
+            name, a = normalize_call(name, a)
+            label = name
+            if name == "canvas" and re.fullmatch(r"[a-z-]{1,24}", a["command"]):
+                label += "." + a["command"]
+            if self.current["delivered"]:
+                reply = {"skipped": "already delivered"}
+            elif name == "read_image" and a["name"] == "poster_final.png" and any(
+                    n == "poster_final.png" for n, _ in self.pending):
+                reply = {"mode":"already_queued"}
+            elif name == "deliver" and self.pending:
+                reply = {"error": "先查看读图结果再登记"}
+            else:
+                fingerprint=hashlib.sha256(dump([name,a,self.draft,self.palette,self.facts,
+                    len(self.charts),self.confirmed,self.rev if name!="render_and_inspect" else None]).encode()).digest()
+                if fingerprint in self.failed:
+                    reply={"error":"UNCHANGED_FAILURE"}
+                else:
+                    if name in SUBMISSIONS:
+                        try:
+                            reply = self.submit(name, a)
+                        finally:
+                            # The atomic stages have their own non-overlapping timestamps.
+                            started = clock()
+                    else:
+                        reply = self.invoke(name, a)
+                self.budget()
+        except ToolInput as exc:
+            reply = {"error": str(exc)}
+        except (KeyError, OSError, ValueError, TypeError):
+            hint = {"canvas.prepare": "请改用 prepare_picker 或 prepare_assets，按定义传结构化字段，不传 --session。",
+                    "canvas.portrait-cutout": "args 只传两个路径字符串，原图和新的 PNG 文件名。",
+                    "canvas.qrcode": "args 只传一个原始网址字符串。",
+                    "canvas.chart": "使用 chart 工具，items 传对象数组，value 不带单位。",
+                    "canvas.mood-palette": "请使用 --list 返回的完整色板 ID。",
+                    "canvas.list-heroes": "已有候选直接采用。若画面确实不符，改用 prepare_assets，subject 仅传物象，不要拼参数。",
+                    "canvas.gen-hero": '示例 ["bg.png","--style","ink_wash","--aspect","3:4"]'}
+            reply = {"error": hint.get(label, "无效参数、资源缺失或渲染失败，请检查工具约束和相对路径。")}
+        except Stop as exc:
+            self.record(label, started, status=str(exc))
+            raise
+        status = ("error" if "error" in reply or reply.get("pass") is False
+                  else "unavailable" if reply.get("unavailable") else "ok")
+        if status=="error" and fingerprint and name not in ("deliver","read_image"):
+            self.failed.add(fingerprint)
+        reply["next_action"]=policy(self.elapsed(),bool(self.candidate),bool(self.draft),self.opts.seconds)
+        reply["seconds_left"] = max(0, int(self.opts.seconds-self.elapsed()))
+        if name in SUBMISSIONS or name in ("read_image","render_and_inspect"):
+            reply["previews_left"] = 3-self.previews
+            reply["final_looks_left"] = 2-self.looks
+        reply["turns_left"] = self.opts.max_turns - turn - 1
+        if reply["turns_left"] <= 5 and not self.current.get("delivered"):
+            if self.candidate:
+                reply["finish"] = ("当前稿硬检通过，请立即 read_image(name=poster_final.png)，"
+                                   "下一轮核对无误后 deliver。不要继续调间距。"
+                                   if not self.checked and self.looks < 2 else
+                                   "如无事实或遮挡问题，请立即 deliver。")
+            elif self.draft and self.renders < 3:
+                reply["finish"] = "请用一次 revise_draft 合并修正，留一轮看图并 deliver。"
+        # Per-file cache timings stay in telemetry. The model only needs failures.
+        if label=="canvas.prepare" and status=="ok":
+            steps=reply.pop("steps",{})
+        else:
+            steps=reply.get("steps",{})
+        payload = dump(reply)
+        # No prompts, paths, free-form arguments or HTML in telemetry.
+        details = {"turn": self.stats["turns"]}
+        if label=="canvas.prepare" and reply.get("subject_matches"):
+            details["subject_matches"] = len(reply["subject_matches"])
+        if label=="canvas.prepare" and reply.get("preview_ids"):
+            details["bundled_previews"]=len(reply["preview_ids"])
+        if name == "canvas":
+            details.update(canvas_trace(a))
+        if label=="prepare_assets" and status=="error":
+            details["code"]="INVALID_ASSET_FIELDS"
+            if isinstance(a,dict):
+                details["missing"]=[k for k in SPECS[label] if k not in a]
+                details["extra_count"]=len(set(a)-set(PREPARE_TOOL["function"]["parameters"]["properties"]))
+        if label=="canvas.prepare" and status=="error":
+            code=reply.get("error")
+            details["code"]=code if code in ("UNCHANGED_FAILURE","PREPARE_INCOMPLETE",
+                "MISSING_USER_ASSET","NO_MATCHING_HERO","CONFIRM_FIRST") else "INVALID_PREPARE_ARGS"
+        if label == "canvas.chart" and "actual_type" in reply:
+            details.update({k: reply[k] for k in ("precision_restored", "requested_type", "actual_type",
+                           "fallback_reason", "input_count", "rendered_count")})
+        if reply.get("error") in ("UNSOURCED_CHART_DATA", "INVALID_CHART_DATA", "CHART_NOT_EMBEDDED", "PROGRESS_MISMATCH","CHART_UNIT_MISMATCH"):
+            details["code"] = reply["error"]
+        if label=="canvas.prepare" and steps:
+            details["steps"]=[dict(status=v["status"],ms=v["ms"]) for v in steps.values()]
+        if label == "render_and_inspect":
+            details["issues"] = [i.get("type") for i in reply.get("issues", [])]
+        self.record(label, started, status=status, bytes=len(payload.encode()), **details)
+        self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": payload})
+        return payload
+
+    def run_loop(self, client, prompt):
+        for turn in range(self.opts.max_turns):
+            terminal = self.final_review()
+            msg = self.request_model(client, turn)
+            if msg is None:
+                if self.current["delivered"]:
+                    return
+                continue
+            calls = msg.get("tool_calls") or []
+            if not calls:
+                if turn and self.messages[-2].get("content") == "请用工具执行，完成时必须调用 deliver。":
+                    raise Stop("NO_TOOL_CALLS")
+                self.messages.append({"role": "user", "content": "请用工具执行，完成时必须调用 deliver。"})
+                continue
+            if len(calls) > 12:
+                raise Stop("TOO_MANY_CALLS")
+            self.stats["tool_roundtrips"]+=1
+            for call in calls:
+                self.dispatch(call, turn, terminal)
+            if self.renders >= 3 and not self.candidate and not self.current["delivered"]:
+                raise Stop("RENDER_LIMIT")
+            if self.current["delivered"]:
+                self.budget()
+                self.stats["delivered"] = True
+                return
+        raise Stop("TURN_LIMIT")
+
     def run_round(self, client, prompt):
         self.round_start, self.round_wait = clock(), 0
         self.renders = self.looks = self.previews = 0
+        self.previewed.clear()
+        self.chart_series.clear()
+        self.allowed_urls.update(source_urls(prompt))
+        self.failed.clear()
+        self.rollback=bool(self.original and re.search("改回第一版|恢复第一版|回滚到第一版",prompt))
+        if self.rollback:
+            orig=self.original
+            self.draft,self.palette_css,self.palette=orig["draft"],orig["css"],orig["palette"]
+            self.charts,self.generated,self.qr=orig["charts"].copy(),orig["generated"].copy(),orig["qr"]
+            self.selection=orig["selection"].copy()
+            self.tones=orig["tones"]
+            for key,value in orig["images"].items():
+                (self.work/key).write_bytes(value)
+            for key,value in self.charts.items():
+                (self.work/(key+".svg")).write_text(value,encoding="utf-8")
+        if self.case.get("fixtures") and re.search("参考图|参考海报|仿作|自带底图",prompt):
+            if re.search("参考图|参考海报|仿作",prompt):
+                self.references.update("fixtures/"+name for name in self.case["fixtures"] if name in prompt)
+            if re.search("直接|仿作",prompt):
+                self.confirmed=True
+        if any(not (self.work/name).is_file() for name in re.findall(r"fixtures/[\w.-]+",prompt)):
+            self.stats["missing_asset"]=True
+            self.messages.append({"role":"user","content":"附件检查发现缺图，请在交付说明中明确告知并按原要求处理。"})
+
         self.checked = False
         self.candidate = None
         self.pending = []
-        self.current = {"delivered": False, "vision": "not_called"}
+        self.current = {"delivered": False, "vision": "not_called", "start_ms":round((self.round_start-self.start)*1000)}
+        before_calls={k:self.stats[k] for k in ("turns","tool_roundtrips","generation_count","prompt_tokens","completion_tokens")}
+        self.current["kind"]="initial" if not self.base else "rollback" if self.rollback else (
+            "color" if "色" in prompt else "asset" if "图" in prompt else "text")
         self.stats["rounds"].append(self.current)
         self.stats["delivered"] = False
         self.messages.append({"role": "user", "content": prompt})
         try:
-            for turn in range(self.opts.max_turns):
-                started = clock()
-                self.stats["turns"] += 1
-                with_images = bool(self.pending)
-                if with_images:
-                    content = [{"type": "text", "text": "工具 read_image 返回，按顺序查看：" +
-                                ", ".join(n for n, _ in self.pending)}]
-                    content.extend({"type": "image_url", "image_url": {"url": url}} for _, url in self.pending)
-                    self.messages.append({"role": "user", "content": content})
-                try:
-                    msg, usage = client.chat(self.messages, TOOLS, min(self.budget(), 180))
-                except Stop as exc:
-                    self.record("model", started, status=str(exc))
-                    if not with_images or str(exc) not in ("HTTP_400", "HTTP_422", "HTTP_502", "HTTP_503"):
-                        raise
-                    self.messages.pop()
-                    self.messages.append({"role": "user", "content": "工具读图失败，按 Skill 降级。"})
-                    if any(n == "poster_final.png" for n, _ in self.pending):
-                        self.current["vision"] = "unavailable"
-                    self.pending = []
-                    continue
-                api = isinstance(client, DeepSeek)
-                if any(n == "poster_final.png" for n, _ in self.pending):
-                    self.current["vision"] = "sent_to_verified_model" if api else "offline_replay"
-                self.pending = []
-                if api:
-                    self.stats["verified_turns"] += 1
-                    self.stats["evidence"] = client.evidence
-                for metric in ("prompt_tokens", "completion_tokens"):
-                    self.stats[metric] += int(usage.get(metric) or 0)
-                self.record("model", started, status="ok", images=with_images,
-                            prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
-                self.budget()
-                self.messages.append(msg)
-                calls = msg.get("tool_calls") or []
-                if not calls:
-                    if turn and self.messages[-2].get("content") == "请用工具执行，完成时必须调用 deliver。":
-                        raise Stop("NO_TOOL_CALLS")
-                    self.messages.append({"role": "user", "content": "请用工具执行，完成时必须调用 deliver。"})
-                    continue
-                if len(calls) > 12:
-                    raise Stop("TOO_MANY_CALLS")
-                for call in calls:
-                    started = clock()
-                    self.budget()
-                    func = call["function"]
-                    name = func["name"]
-                    self.stats["tool_calls"] += 1
-                    label = name if name in SPECS else "unknown"
-                    try:
-                        a = json.loads(func["arguments"])
-                        if name not in SPECS or not isinstance(a, dict) or set(a) != set(SPECS[name]) or not all(
-                                isinstance(x, str) for x in a.values()):
-                            raise ValueError
-                        if name == "canvas" and re.fullmatch(r"[a-z-]{1,24}", a["command"]):
-                            label += "." + a["command"]
-                        if self.current["delivered"]:
-                            reply = {"skipped": "already delivered"}
-                        elif name == "deliver" and self.pending:
-                            reply = {"error": "先查看读图结果再登记"}
-                        else:
-                            reply = self.invoke(name, a)
-                    except (KeyError, OSError, ValueError, TypeError):
-                        reply = {"error": "无效参数、资源缺失或渲染失败，请检查工具约束和相对路径。"}
-                    except Stop as exc:
-                        self.record(label, started, status=str(exc))
-                        raise
-                    status = ("error" if "error" in reply or reply.get("pass") is False
-                              else "unavailable" if reply.get("unavailable") else "ok")
-                    reply["seconds_left"] = max(0, int(self.opts.seconds-self.elapsed()))
-                    payload = dump(reply)
-                    self.record(label, started, status=status, bytes=len(payload.encode()))
-                    self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": payload})
-                if self.current["delivered"]:
-                    self.budget()
-                    self.stats["delivered"] = True
-                    return
-            raise Stop("TURN_LIMIT")
+            try:
+                self.freeze(prompt)
+            except Stop as exc:
+                if str(exc) != "FACT_CONFLICT":
+                    raise
+                self.current["fact_conflict"] = True
+                self.stats["clarified"] = True
+                question = "有多项事实可能对应这次修改，请明确原值和新值，如把 14:00 改为 15:00。"
+                if self.opts.auto_confirm:
+                    print("Clarification:", question)
+                    raise Stop("NEEDS_USER") from exc
+                reply = self.answer(question)["user_reply"]
+                self.freeze(reply)
+                self.messages.append({"role": "user", "content": reply})
+            self.run_loop(client, prompt)
         finally:
             elapsed = round(self.elapsed(), 3)
-            self.current.update(active_sec=elapsed, renders=self.renders, vision_attempts=self.looks,
+            self.current.update({k:self.stats[k]-v for k,v in before_calls.items()})
+            self.current.update(active_ms=round(elapsed*1000),wall_ms=round((clock()-self.round_start)*1000),
+                                active_sec=elapsed, renders=self.renders, render_count=self.renders, vision_attempts=self.looks,
                                 within_360=self.current["delivered"] and elapsed <= 360,
                                 within_480=self.current["delivered"] and elapsed <= LIMIT)
             self.flush()
@@ -668,6 +1752,7 @@ class Session:
             status = str(exc)
         except Exception as exc:
             status = "HOST_" + type(exc).__name__
+        self.stats["failure_code"]=None if status in ("DELIVERED","NEEDS_USER") else status
         self.stats["status"] = status
         self.flush()
         return status
@@ -677,9 +1762,14 @@ def cases():
     return [json.loads(line) for line in (EVAL/"cases.jsonl").read_text(encoding="utf-8").splitlines() if line]
 
 
+def skill_trials():
+    return [json.loads(line) for line in (EVAL/"skill_trials.jsonl").read_text(encoding="utf-8").splitlines() if line]
+
+
 def options(argv=None):
     p = argparse.ArgumentParser(description="DeepSeek poster Skill test host (channel A)")
     mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--recover-registration",type=Path)
     mode.add_argument("--probe", action="store_true", help="check model before sending any Skill content")
     mode.add_argument("--list", action="store_true", help="offline test case IDs")
     mode.add_argument("--case", action="append", help="one case ID or C01; repeat for batch")
@@ -692,7 +1782,7 @@ def options(argv=None):
     p.add_argument("--auto-confirm", action="store_true", help="simulate acceptance of recommended design")
     p.add_argument("--no-vision", action="store_true", help="simulate unavailable read_image")
     p.add_argument("--seconds", type=int, default=LIMIT, choices=range(1, LIMIT+1), metavar="1..480")
-    p.add_argument("--max-turns", type=int, default=15, choices=range(1, 31), metavar="1..30")
+    p.add_argument("--max-turns", type=int, default=45, choices=range(1, 66), metavar="1..65")
     p.add_argument("--thinking", choices=["enabled", "disabled", "default"], default="disabled")
     args = p.parse_args(argv)
     if args.prompt is not None and not args.prompt.strip():
@@ -700,15 +1790,27 @@ def options(argv=None):
     return args
 
 
-def main(argv=None):
+def main(argv=None, *, session_type=Session):
     args = options(argv)
+    if args.recover_registration:
+        folder=args.recover_registration.resolve()
+        receipt=register(folder)
+        log=folder/"telemetry.json"
+        if log.exists():
+            tel=json.loads(log.read_text(encoding="utf-8"))
+            if tel.get("task_id")==receipt["task"] and tel.get("registration")=="failed":
+                # Preserve original deadline/registration failure in the SLA denominator.
+                tel["recovery"]=dict(revision=receipt["revision"],registration="simulated_local")
+                save(log,tel)
+        print("Local receipt",receipt["revision"])
+        return 0
     if args.list:
-        for row in cases():
+        for row in cases() + skill_trials():
             print(row["case_id"], row["split"], len(row["turns"]))
         return 0
     selected = []
     for key in args.case or []:
-        hits = [c for c in cases() if key in (c["case_id"], c["case_id"].split("_")[0])]
+        hits = [c for c in cases() + skill_trials() if key in (c["case_id"], c["case_id"].split("_")[0])]
         if len(hits) != 1 or hits[0] in selected:
             raise Stop("INVALID_OR_DUPLICATE_CASE")
         selected.extend(hits)
@@ -722,10 +1824,17 @@ def main(argv=None):
     out = ROOT / "workspace" / "deepseek" / client.snapshot / (time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8])
     print("Run:", out, flush=True)
     failed = False
+    batch = []
     for case in selected:
-        s = Session(out/case["case_id"], args, case)
+        s = session_type(out/case["case_id"], args, case)
         status = s.execute(client)
-        print(case["case_id"], status, s.stats["elapsed_sec"], "s", flush=True)
+        batch.append(s.stats)
+        timing = timing_report(batch)
+        save(out / "timing.json", timing)
+        row = timing["tasks"][-1]
+        print(case["case_id"], status, s.stats["elapsed_sec"], "s",
+              "model", row["model_ms"]/1000, "s", "render+inspect", row["render_and_inspect_ms"]/1000, "s",
+              flush=True)
         expected_clarification = (status == "NEEDS_USER" and s.stats["clarified"]
                                   and case.get("gates", {}).get("must_clarify_before_render"))
         if status != "DELIVERED" and not expected_clarification:

@@ -202,6 +202,7 @@ CURATED_MOOD_PALETTES: dict[str, dict[str, Any]] = {
         "scenes": ["01_external_recruitment", "02_internal_recruitment", "03_event_agenda"], "dark": False,
         "bg": "#F5F6F8", "surface": "#FFFFFF", "ink": "#181B20", "muted": "#5F6672",
         "accent": "#2563EB", "accent2": "#1D4ED8", "badge_accent": "#3B82F6", "border": "#E0E4EA",
+        "detail": "#495867",
     },
     "08_warm_terracotta": {
         "id": "08_warm_terracotta", "name": "暖米陶土 · 人文沙龙", "group": "warm_light",
@@ -244,7 +245,38 @@ def _hex_to_hue(hex_str: str) -> float:
     return colorsys.rgb_to_hls(r, g, b)[0]
 
 
+def paired_colors(pal):
+    """Preserve accents for graphics. Derive text colors against both solid surfaces."""
+    from PIL.ImageColor import getrgb
+    bg = getrgb(pal["bg"])
+    surface = pal["surface"]
+    if surface.startswith("rgba("):
+        r,g,b,a = map(float, surface[5:-1].split(","))
+        panel = tuple(round(x*a+y*(1-a)) for x,y in zip((r,g,b), bg))
+    else:
+        panel = getrgb(surface)
+
+    def on(fill):
+        return max(("#000000","#FFFFFF"), key=lambda c:_contrast_ratio(getrgb(c), getrgb(fill)))
+
+    def readable(color):
+        start, end = getrgb(color), getrgb(pal["ink"])
+        for step in range(21):
+            mix = tuple(round(x+(y-x)*step/20) for x,y in zip(start,end))
+            if min(_contrast_ratio(mix,base) for base in (bg,panel)) >= 4.5:
+                return _rgb_to_hex(mix)
+        return on(pal["bg"])
+
+    # Reserve the swatch itself for small marks. Temper display type with ink.
+    detail = _rgb_to_hex(tuple(round(.58*a + .42*b)
+                               for a,b in zip(getrgb(pal["accent"]),getrgb(pal["ink"]))))
+    return {"detail":readable(pal.get("detail", detail)), "footer-bg":pal["ink"], "footer-fg":on(pal["ink"]),
+            "on-badge":on(pal.get("badge_accent",pal["accent"])), "on-accent":on(pal["accent"]),
+            "accent-text":readable(pal["accent"]), "muted-text":readable(pal["muted"])}
+
+
 def format_palette_css_vars(pal: dict[str, Any]) -> str:
+    pairs = "".join(f"  --{name}: {value};\n" for name,value in paired_colors(pal).items())
     return (
         ":root {\n"
         f"  --bg: {pal['bg']};\n"
@@ -255,7 +287,7 @@ def format_palette_css_vars(pal: dict[str, Any]) -> str:
         f"  --accent2: {pal.get('accent2', pal['accent'])};\n"
         f"  --badge-accent: {pal.get('badge_accent', pal['accent'])};\n"
         f"  --border: {pal['border']};\n"
-        "}"
+        f"{pairs}}}"
     )
 
 
@@ -297,6 +329,62 @@ def recommend_mood_for_palette(pal: dict[str, Any], scenario: str | None = None)
     best = dict(min(candidates, key=hue_dist))
     best["css_vars"] = format_palette_css_vars(best)
     return best
+
+
+def sample_art(path: Path, dark: bool = False) -> dict[str, Any]:
+    """Sample visible pixels. Quiet bands are composition hints, never a text guarantee."""
+    from PIL import Image, ImageFilter, ImageOps, ImageStat
+
+    with Image.open(path) as src:
+        if src.width * src.height > 40_000_000:
+            raise ValueError("image too large")
+        src.draft("RGB", (144, 144))
+        frame = ImageOps.exif_transpose(src)
+        ratio = round(frame.width / frame.height, 3)
+        frame = frame.convert("RGBA").resize((72, 72), Image.Resampling.BOX)
+    data = frame.get_flattened_data() if hasattr(frame, "get_flattened_data") else frame.getdata()
+    pixels = [p[:3] for p in data if p[3] >= 128]
+    if not pixels:
+        raise ValueError("transparent image")
+    strip = Image.new("RGB", (len(pixels), 1))
+    strip.putdata(pixels)
+    colors = strip.quantize(12, dither=Image.Dither.NONE).convert("RGB").getcolors()
+    ranked = sorted(colors, reverse=True)
+    # Weight area as well as chroma. Ignore isolated bright marks and neutral margins.
+    def weight(pair):
+        n, rgb = pair
+        chroma = max(rgb) - min(rgb)
+        return n ** .5 * (4 + min(105, chroma)) if n >= len(pixels)*.025 else 0
+
+    _, anchor = max(ranked, key=weight)
+    hue, _, sat = colorsys.rgb_to_hls(*(v/255 for v in anchor))
+    sat = min(.56, sat, (max(anchor)-min(anchor))/70)
+    def tint(lightness, strength):
+        return _rgb_to_hex(_hls_to_rgb255(hue, lightness, strength*sat))
+    palette = dict(bg=tint(.105 if dark else .968, .48), surface=tint(.16 if dark else 1, .3),
+                   ink=tint(.96 if dark else .125, .60), muted=tint(.74 if dark else .38, .34),
+                   accent=tint(.72 if dark else .365, 1), accent2=tint(.59 if dark else .31, .8),
+                   border=tint(.32 if dark else .85, .36))
+    # Composite transparency before comparing local contrast. Exclude the filter border.
+    matte = Image.new("RGB", frame.size, palette["bg"])
+    matte.paste(frame, mask=frame.getchannel("A"))
+    gray = matte.convert("L")
+    edges = gray.filter(ImageFilter.FIND_EDGES)
+    bands = dict(left=(1,1,27,71), right=(45,1,71,71), top=(1,1,71,27), bottom=(1,45,71,71))
+    def clutter(box):
+        return ImageStat.Stat(edges.crop(box)).mean[0] + .6*ImageStat.Stat(gray.crop(box)).stddev[0]
+    quiet = min(bands, key=lambda name:clutter(bands[name]))
+    # Detail centroid is a crop hint, not a face or object detector.
+    detail = edges.crop((1,1,71,71))
+    weights = detail.get_flattened_data() if hasattr(detail, "get_flattened_data") else detail.getdata()
+    total = sum(weights)
+    center = [round(sum((axis(i)+1.5)*v for i,v in enumerate(weights))/(72*total),2)
+              for axis in (lambda i:i%70, lambda i:i//70)] if total else [.5,.5]
+    region = gray.crop(bands[quiet])
+    return dict(ratio=ratio, swatches=[_rgb_to_hex(rgb) for n,rgb in ranked[:3]],
+                anchor=_rgb_to_hex(anchor), palette=palette, quiet=quiet, detail_xy=center,
+                light=round(ImageStat.Stat(region).mean[0]/255, 2),
+                busy=clutter(bands[quiet]) > 25)
 
 
 def detect_safe_text_zone(image_path: str | Path) -> dict[str, Any]:
@@ -357,3 +445,17 @@ if __name__ == "__main__":
         "safe_zone": detect_safe_text_zone(args.image_path),
     }
     print(json.dumps(out, ensure_ascii=False, indent=2))
+
+
+def resolve_palette(mood, sample, mode="hybrid"):
+    """Return fresh roles. CSS pairs are always regenerated from the final surfaces."""
+    from PIL.ImageColor import getrgb
+    if mode not in {"locked","photo","hybrid"}:
+        raise ValueError("INVALID_COLOR_MODE")
+    result = dict(sample if sample and mode=="photo" else mood)
+    if mode=="hybrid" and sample:
+        for role in ("bg","border"):
+            result[role] = _rgb_to_hex(tuple(round((3*a+b)/4)
+                for a,b in zip(getrgb(mood[role]),getrgb(sample[role]))))
+    result.pop("css_vars",None)
+    return result

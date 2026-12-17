@@ -24,13 +24,12 @@ from make_qrcode import generate_qr_svg
 from color_extractor import extract_palette_from_image
 from brand_vi import get_brand_palette, render_brand_mark_html
 
-ASPECT_DIMS = {
-    "9:16": (1080, 1920, False),
-    "3:4": (1080, 1440, False),
-    "16:9": (1920, 1080, True),
-    "1:1": (1080, 1080, False),
-    "2.35:1": (1800, 766, True),
-}
+if __package__:
+    from .canvas_facts import ASPECT_PRESETS
+else:
+    from canvas_facts import ASPECT_PRESETS
+
+ASPECT_DIMS = {k:(w,h,w>h) for k,(w,h) in ASPECT_PRESETS.items()}
 
 THEMES = {
     "byd_swiss_red": {

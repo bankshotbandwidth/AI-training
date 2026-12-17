@@ -21,6 +21,7 @@ providing 6 distinct graphic-design composition archetypes:
 import argparse
 import html as html_lib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -60,6 +61,44 @@ html, body {
 
 def esc(v: Any) -> str:
     return html_lib.escape(str(v or ""), quote=True)
+
+
+def has_mega_stat(brief: dict) -> bool:
+    return any(c.isdecimal() for c in str(brief.get("mega_stat", "")))
+
+
+def agenda_items(brief: dict) -> list[dict[str, str]]:
+    """Freeze supported source fields before rendering. A row may have no time."""
+    items = brief.get("items") or brief.get("list_items") or []
+    if not isinstance(items, list) or len(items) > 4:
+        raise ValueError("AGENDA_CAPACITY: archetypes support up to four items. Use compose or canvas.")
+    rows = []
+    for i, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise ValueError(f"INVALID_AGENDA_ITEM: items[{i}]")
+        fields = ("date", "time", "tag", "title", "location", "desc", "meta")
+        row = {k: str(item[k]).strip() for k in fields if item.get(k) is not None and str(item[k]).strip()}
+        if not row.get("title"):
+            raise ValueError(f"MISSING_AGENDA_TITLE: items[{i}].title")
+        rows.append(row)
+    return rows
+
+
+def _fields(item: dict, *keys: str) -> str:
+    spans = []
+    for key in keys:
+        if key in item:
+            repeated = ' data-allow-dup="true"' if key in ("date", "time") else ""
+            spans.append(f'<span data-agenda-field="{key}"{repeated}>{esc(item[key])}</span>')
+    return " · ".join(spans)
+
+
+def _when(item: dict) -> str:
+    return _fields(item, "date", "time", "tag")
+
+
+def _details(item: dict) -> str:
+    return _fields(item, "location", "desc", "meta")
 
 
 def _cjk_units(text: str) -> float:
@@ -187,11 +226,12 @@ def _render_full_bleed_overlay(brief: dict) -> str:
 
     h1_sz = _poster_h1(brief.get("title", ""), max_px=134, min_px=84)
     h1_font = "var(--font-serif)" if brief.get("title_font") == "serif" else "var(--font-display)"
-    items = (brief.get("items") or [])[:4]
+    items = brief["items"]
     chips = "".join(
-        f'<div style="flex:1;min-width:190px;padding:14px 18px;border-left:3px solid {pal["accent"]};background:rgba(255,255,255,0.12);">'
-        f'<div style="font-size:19px;font-weight:800;color:#FFFFFF;margin-bottom:4px;">{esc(it.get("title",""))}</div>'
-        f'<div style="font-size:15px;color:rgba(255,255,255,0.82);line-height:1.45;">{esc(it.get("desc") or it.get("meta") or "")}</div></div>'
+        f'<div data-agenda-item style="flex:1;min-width:190px;padding:14px 18px;border-left:3px solid {pal["accent"]};background:rgba(255,255,255,0.12);">'
+        f'<div style="font-size:24px;color:#FFFFFF;font-weight:700;">{_when(it)}</div>'
+        f'<div style="font-size:19px;font-weight:800;color:#FFFFFF;margin-bottom:4px;">{_fields(it, "title")}</div>'
+        f'<div style="font-size:15px;color:rgba(255,255,255,0.82);line-height:1.45;">{_details(it)}</div></div>'
         for it in items
     )
     qr = _qr_html(brief, size=104, caption_color="#FFFFFF")
@@ -239,13 +279,13 @@ def _render_editorial_magazine(brief: dict) -> str:
     h_uri = _hero_uri(brief)
     h1_sz = _poster_h1(brief.get("title", ""), max_px=126, min_px=80)
     h1_font = "var(--font-serif)" if brief.get("title_font") == "serif" else "var(--font-display)"
-    items = (brief.get("items") or [])[:4]
+    items = brief["items"]
     cols_html = "".join(
-        f'<div style="border-top:2px solid {pal["ink"]};padding-top:14px;">'
-        f'<div style="font-family:var(--font-numeric);font-size:15px;font-weight:800;color:{pal["accent"]};letter-spacing:0.14em;margin-bottom:6px;">0{i+1} // {esc(it.get("time") or it.get("tag") or "HIGHLIGHT")}</div>'
-        f'<div style="font-size:21px;font-weight:800;color:{pal["ink"]};margin-bottom:6px;line-height:1.3;">{esc(it.get("title",""))}</div>'
-        f'<div style="font-size:16.5px;color:{pal["muted"]};line-height:1.52;">{esc(it.get("desc") or it.get("meta") or "")}</div></div>'
-        for i, it in enumerate(items)
+        f'<div data-agenda-item style="border-top:2px solid {pal["ink"]};padding-top:14px;">'
+        f'<div style="font-family:var(--font-numeric);font-size:15px;font-weight:800;color:{pal["accent"]};letter-spacing:0.14em;margin-bottom:6px;">{_when(it)}</div>'
+        f'<div style="font-size:21px;font-weight:800;color:{pal["ink"]};margin-bottom:6px;line-height:1.3;">{_fields(it, "title")}</div>'
+        f'<div style="font-size:16.5px;color:{pal["muted"]};line-height:1.52;">{_details(it)}</div></div>'
+        for it in items
     )
     qr = _qr_html(brief, size=104, caption_color=pal["ink"], border_css=f"border:1px solid {pal['border']};")
     photo_plate = (
@@ -284,23 +324,23 @@ def _render_vertical_oriental(brief: dict) -> str:
     h_uri = _hero_uri(brief)
     raw_t = str(brief.get("title", ""))
     # Split title into 1-2 vertical columns cleanly
-    parts = [p.strip() for p in raw_t.replace("·", "|").replace("，", "|").split("|") if p.strip()]
+    parts = [p.strip() for p in re.split(r"[·，|]", raw_t, maxsplit=1) if p.strip()]
     if len(parts) == 1 and len(raw_t) > 8:
         mid = len(raw_t) // 2
         parts = [raw_t[:mid], raw_t[mid:]]
     v_size = 96 if max((len(p) for p in parts), default=6) <= 7 else 78
     v_cols = "".join(
         f'<div style="writing-mode:vertical-rl;text-orientation:upright;font-family:var(--font-serif);font-size:{v_size}px;font-weight:900;letter-spacing:0.16em;line-height:1.15;color:{pal["ink"]};">{esc(p)}</div>'
-        for p in parts[:2]
+        for p in parts
     )
     seal_txt = esc((brief.get("brand_mark") or brief.get("badge") or "雅集")[:2])
-    items = (brief.get("items") or [])[:3]
+    items = brief["items"]
     sched = "".join(
-        f'<div style="display:flex;gap:18px;align-items:baseline;padding:10px 0;border-bottom:1px solid {pal["border"]};">'
-        f'<span style="font-family:var(--font-numeric);font-size:20px;font-weight:700;color:{pal["accent"]};min-width:84px;">{esc(it.get("time") or f"0{i+1}")}</span>'
-        f'<span style="font-size:20px;font-weight:800;color:{pal["ink"]};">{esc(it.get("title",""))}</span>'
-        f'<span style="font-size:16.5px;color:{pal["muted"]};margin-left:auto;">{esc(it.get("meta") or it.get("desc") or "")}</span></div>'
-        for i, it in enumerate(items)
+        f'<div data-agenda-item style="display:flex;gap:18px;align-items:baseline;padding:10px 0;border-bottom:1px solid {pal["border"]};">'
+        f'<span style="font-family:var(--font-numeric);font-size:24px;font-weight:700;color:{pal["accent"]};min-width:84px;">{_when(it)}</span>'
+        f'<span style="font-size:24px;font-weight:800;color:{pal["ink"]};">{_fields(it, "title")}</span>'
+        f'<span style="font-size:19px;color:{pal["muted"]};margin-left:auto;">{_details(it)}</span></div>'
+        for it in items
     )
     qr = _qr_html(brief, size=100, caption_color=pal["ink"], border_css=f"border:1px solid {pal['border']};")
 
@@ -337,17 +377,17 @@ def _render_vertical_oriental(brief: dict) -> str:
 def _render_mega_number(brief: dict) -> str:
     pal = _resolve_palette(brief, force_mode="light")
     h_uri = _hero_uri(brief)
-    mega_num = esc(brief.get("mega_stat") or "2026")
+    mega_num = esc(str(brief["mega_stat"]))
     mega_lbl = esc(brief.get("mega_label") or brief.get("kicker") or "KEY MILESTONE")
     num_sz = 290 if len(mega_num) <= 4 else (220 if len(mega_num) <= 6 else 168)
     h1_sz = _poster_h1(brief.get("title", ""), max_px=106, min_px=74)
-    items = (brief.get("items") or [])[:3]
+    items = brief["items"]
     rows = "".join(
-        f'<div style="background:{pal["surface"]};border:1px solid {pal["border"]};border-left:5px solid {pal["accent"]};border-radius:12px;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;">'
-        f'<div><div style="font-size:21px;font-weight:800;color:{pal["ink"]};margin-bottom:4px;">{esc(it.get("title",""))}</div>'
-        f'<div style="font-size:16.5px;color:{pal["muted"]};">{esc(it.get("desc") or it.get("meta") or "")}</div></div>'
-        f'<span style="font-family:var(--font-numeric);font-size:32px;font-weight:900;color:{pal["accent"]};flex-shrink:0;">0{i+1}</span></div>'
-        for i, it in enumerate(items)
+        f'<div data-agenda-item style="background:{pal["surface"]};border:1px solid {pal["border"]};border-left:5px solid {pal["accent"]};border-radius:12px;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;">'
+        f'<div><div style="font-size:21px;font-weight:800;color:{pal["ink"]};margin-bottom:4px;">{_fields(it, "title")}</div>'
+        f'<div style="font-size:16.5px;color:{pal["muted"]};">{_details(it)}</div></div>'
+        f'<span style="font-family:var(--font-numeric);font-size:32px;font-weight:900;color:{pal["accent"]};flex-shrink:0;">{_when(it)}</span></div>'
+        for it in items
     )
     qr = _qr_html(brief, size=104, caption_color="#FFFFFF")
 
@@ -358,7 +398,7 @@ def _render_mega_number(brief: dict) -> str:
   {_masthead_inline(brief, pal['ink'], pal['accent'], pal['border'])}
   <section style="position:relative;z-index:10;flex-shrink:0;padding:8px 0 4px;">
     <div data-slot="kicker" style="font-family:var(--font-mono);font-size:15px;font-weight:800;letter-spacing:0.24em;color:{pal['accent']};margin-bottom:4px;">{mega_lbl}</div>
-    <div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{num_sz}px;font-weight:900;line-height:0.84;letter-spacing:-0.04em;color:{pal['accent']};">{mega_num}</div>
+    <div style="font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:{num_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.04em;color:{pal['accent']};">{mega_num}</div>
   </section>
   <section style="position:relative;z-index:10;flex-shrink:0;border-top:2.5px solid {pal['ink']};padding-top:20px;">
     <h1 style="font-family:var(--font-display);font-size:{h1_sz}px;font-weight:900;line-height:1.06;letter-spacing:-0.02em;text-wrap:balance;color:{pal['ink']};margin-bottom:12px;">{esc(brief.get("title",""))}</h1>
@@ -383,13 +423,13 @@ def _render_diagonal_kinetic(brief: dict) -> str:
     pal = _resolve_palette(brief, force_mode="light")
     h_uri = _hero_uri(brief)
     h1_sz = _poster_h1(brief.get("title", ""), max_px=120, min_px=80)
-    items = (brief.get("items") or [])[:3]
+    items = brief["items"]
     cards = "".join(
-        f'<div style="background:{pal["surface"]};border:1.5px solid {pal["border"]};border-top:5px solid {pal["accent"]};border-radius:14px;padding:20px 22px;">'
-        f'<div style="font-family:var(--font-numeric);font-size:36px;font-weight:900;color:{pal["accent"]};line-height:1;margin-bottom:8px;">0{i+1}</div>'
-        f'<div style="font-size:20px;font-weight:800;color:{pal["ink"]};margin-bottom:6px;">{esc(it.get("title",""))}</div>'
-        f'<div style="font-size:16px;color:{pal["muted"]};line-height:1.48;">{esc(it.get("desc") or it.get("meta") or "")}</div></div>'
-        for i, it in enumerate(items)
+        f'<div data-agenda-item style="background:{pal["surface"]};border:1.5px solid {pal["border"]};border-top:5px solid {pal["accent"]};border-radius:14px;padding:20px 22px;">'
+        f'<div style="font-family:var(--font-numeric);font-size:36px;font-weight:900;color:{pal["accent"]};line-height:1;margin-bottom:8px;">{_when(it)}</div>'
+        f'<div style="font-size:20px;font-weight:800;color:{pal["ink"]};margin-bottom:6px;">{_fields(it, "title")}</div>'
+        f'<div style="font-size:16px;color:{pal["muted"]};line-height:1.48;">{_details(it)}</div></div>'
+        for it in items
     )
     qr = _qr_html(brief, size=104, caption_color="#FFFFFF")
 
@@ -434,13 +474,13 @@ def _render_ceremonial_center(brief: dict) -> str:
     pal = _resolve_palette(brief)
     h_uri = _hero_uri(brief)
     h1_sz = _poster_h1(brief.get("title", ""), max_px=112, min_px=76)
-    items = (brief.get("items") or [])[:3]
+    items = brief["items"]
     rows = "".join(
-        f'<div style="padding:14px 0;border-bottom:1px solid {pal["border"]};text-align:center;">'
-        f'<div style="font-family:var(--font-numeric);font-size:16px;font-weight:700;letter-spacing:0.2em;color:{pal["accent"]};margin-bottom:4px;">{esc(it.get("time") or f"PART 0{i+1}")}</div>'
-        f'<div style="font-family:var(--font-serif);font-size:23px;font-weight:800;color:{pal["ink"]};">{esc(it.get("title",""))}</div>'
-        f'<div style="font-size:16.5px;color:{pal["muted"]};margin-top:3px;">{esc(it.get("desc") or it.get("meta") or "")}</div></div>'
-        for i, it in enumerate(items)
+        f'<div data-agenda-item style="padding:14px 0;border-bottom:1px solid {pal["border"]};text-align:center;">'
+        f'<div style="font-family:var(--font-numeric);font-size:16px;font-weight:700;letter-spacing:0.2em;color:{pal["accent"]};margin-bottom:4px;">{_when(it)}</div>'
+        f'<div style="font-family:var(--font-serif);font-size:23px;font-weight:800;color:{pal["ink"]};">{_fields(it, "title")}</div>'
+        f'<div style="font-size:16.5px;color:{pal["muted"]};margin-top:3px;">{_details(it)}</div></div>'
+        for it in items
     )
     qr = _qr_html(brief, size=98, caption_color=pal["ink"], border_css=f"border:1px solid {pal['border']};")
 
@@ -496,6 +536,9 @@ def _normalize_brief(brief: dict) -> dict:
 def render_archetype_to_html(brief: dict, archetype: str | None = None) -> str:
     norm = _normalize_brief(brief)
     arch = archetype or norm.get("archetype") or "full_bleed_overlay"
+    norm["items"] = agenda_items(norm)
+    if arch == "mega_number" and not has_mega_stat(norm):
+        raise ValueError("MISSING_MEGA_STAT: select an archetype without a core number")
     fn = RENDERERS.get(arch, _render_full_bleed_overlay)
     html_out = fn(norm)
     hp = str(norm.get("hero_path") or "").strip()

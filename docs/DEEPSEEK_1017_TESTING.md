@@ -1,5 +1,67 @@
 # T00 · 用 DeepSeek 回归海报自由画布
 
+## 第六轮可选 DeerFlow 入口
+
+在已安装 deerflow-harness 2.3.0-dev、langchain-openai、PyYAML 及海报运行依赖的隔离 Python 3.12 环境运行。可复用 PPT 测试项目的 DeerFlow 评测环境。按下文配置百炼，密钥使用隐藏输入，禁止写入命令行和报告。仅测获准上传的合成题。保留原 tests/run_deepseek_1017.py 轻量入口。
+
+```bash
+python -B tests/test_deerflow_poster.py
+python -B tests/run_deerflow.py --aliyun --max-turns 65 --thinking disabled --auto-confirm --case R34 --case C08 --case R33 --case C09 --case D04
+python -B tests/run_deerflow.py --aliyun --max-turns 65 --thinking disabled --auto-confirm --case C08 --case R31 --case R33 --case D04 --case C09 --case C03 --case D06 --case C01 --case R32 --case R34
+```
+
+- 使用原生 make_lead_agent、技能发现、RBAC 和工具节点。模型先读唯一授权的 SKILL.md，工具只开放海报功能。每题新建线程、目录和授权配置。每进程串行执行，不要并发修改全局 DeerFlow 配置。配置在该题 .graph 目录。严禁将此目录、用户路径和原始输出提交到仓库。
+- 原生图使用严格核验的同一 1017 客户端。默认 65 次非探针模型请求、480 秒，含最终答复，默认关闭思考以延续前五轮。PPT 的默认思考模式不同。主模型收到真实缩略图和成图。保留三次渲染、两次成图读图和三次素材预览预算。无内部生图服务时不提供该工具，离线图库和程序化作图仍可用。
+- 主图外仍使用受限工具代理、双墙自动确认、事实冻结、阶段工具菜单和本地登记。未接入内部文件服务、消息队列、前端、生产鉴权或内部推理服务。正式部署参数以内部环境为准。
+- telemetry.json 的 harness、deerflow_version、skill_listed、skill_read、bound_tools、assembly_ms 与 rounds 内的 acknowledged 用于证明真实链路。active_ms 包含装配、登记和最终回复，registration_start_ms 加 registration_ms 可核对自动确认条件下的登记时间。逐张数据见[第六轮报告](V4_DS_ROUND6.md)。
+
+## 第五轮主视觉与耗时
+
+[第五轮逐次报告](V4_DS_ROUND5.md)。在已经按下文配置 1017 的研发环境执行，先用 R33、C08、R31、D04 四题，再独立运行十题。确认选型由合成用例自动完成。保留每次独立目录，不覆盖失败或换用成功的同题稿。
+
+```bash
+python tests/run_deepseek_1017.py --aliyun --auto-confirm --max-turns 45 --case R33 --case C08 --case R31 --case D04
+python tests/run_deepseek_1017.py --aliyun --auto-confirm --max-turns 45 --case C08 --case R31 --case R33 --case D04 --case C09 --case C03 --case D06 --case C01 --case R32 --case R34
+```
+
+准备素材时最多随工具结果送两张 384 像素以内的缩略图，消耗原素材预览预算。终稿读图单独限两次。按阶段提供工具，修订或看图预算耗尽且有已看合格候选时保留交付与报告阻塞，最多两次决策。记录 art_previews、final_decisions 与 DOM composition，另做独立验收。评分只汇总该批实际请求的题，未交付也进分母。人工看图单列。
+
+## 第四轮取色与构图
+
+见[第四轮报告](V4_DS_ROUND4.md)。复用下方十题。色彩变化较大的同题重复用 `--case R33 --case C08 --case C09 --case D04`，另测指定色 R34。对照时保留独立批次，禁止覆盖未登记和人工退回的结果。
+
+- `prepare assets --mood <id> --sample <会话照片> ...` 可重复传照片。宿主根据绑定素材调用。查看 tones 中的 id、原色样、代表色、比例、亮度、细节重心及留白。默认只采样已备好的底图和指定照片，gen-hero 新图需另行取色。
+- 让模型在 .poster-canvas 上选择 data-tone，或省略它写自定义色。核对 draft_state.json 的 selection.tone、实际入画文件和浏览器计算的 --accent、--bg、--ink。图表查原始数据与最终 SVG。telemetry 的轮次保存脱敏色样及选择编号，原始草稿只留本地。检查实际可见性、裁切、低透明度、扫码用途与姓名职务。命中提示不等于必须改稿。
+- 本地离线专项用 `python tests/test_v4_art.py`。其余复核命令见下。测试宿主的自动采样、挂载样式和重算图表操作需由正式桌面宿主实现或按 SKILL.md 手工执行。
+
+## 第三轮排版与泛化回归
+
+见[第三轮报告](V4_DS_ROUND3.md)。同批十题可使用以下命令。重复采样时另起进程，用相同参数与工具版本，保留各自输出目录。每个批次有一次版本预检。
+
+```sh
+python tests/run_deepseek_1017.py --aliyun --auto-confirm --max-turns 45 --case R33 --case C08 --case C09 --case D04 --case C01 --case C03 --case D06 --case R31 --case R32 --case R34
+python tests/check_skill_trials.py <批次目录>
+python tests/eval_v2/grade_eval.py grade <批次目录> --out <独立报告目录>
+```
+
+R31–R34 对应四段指定文字、邮件提炼、人物实物与原码、指定蓝色大屏。第一项复核脚本检查 D 和 R 题，第二项评估脚本按 C 题全集输出。汇总只选本批实际请求的编号，并把请求后失败的任务计入分母。PHOTO_OVERLAP 仅提示，查看成图另作判断。推荐编号记录只存两位数字，最终实际选型从交付版本的 selection 读取。
+
+## 第二轮回归与计时
+
+[第二轮结果和逐次耗时](V4_DS_ROUND2.md)包含三批同题的真实运行。研发宿主每条请求默认 45 轮，允许 1–65 轮。第一轮复现显式传 --max-turns 15。内部参考值 65 不作为当前默认。案例原始 max_turns 继续用于效率提示，超出提示值和达到本次运行上限分开判断。
+
+研发宿主向真实模型提供 submit_draft 和 revise_draft。后者按顺序应用最多 12 处精确替换，任一原文不唯一或不存在则本批修改不生效。二者按顺序调用保存、渲染硬检、合格后读图，成功读图在下一轮交给同一模型。DS 核对后仍须调用 deliver。本机宿主组合工具不随 Skill 安装包分发。旧原子工具保留用于本地回放。单轮提交的内部动作在 events 的 group 字段标记，时间分开计算。模型调用数读 turns，实际渲染和成品读图读 renders 与 vision_attempts，不能把事件条数当模型调用次数。timing.json 还记录每题上限、工具轮数、输入输出 token 及登记耗时。
+
+## 第一轮回归与计时
+
+见 [第一轮实测](V4_DS_ROUND1.md) 和 [离线验收](V4_OFFLINE_VALIDATION.md)。研发宿主提供 prepare_picker 和 prepare_assets，两者仍代理原有离线 CLI。每题结束打印总秒数、模型往返秒数及渲染检查秒数，在本批目录更新 timing.json。tasks 中 active_ms 为整题耗时，wall_ms 含用户等待，first_candidate_ms 为首次渲染返回，first_valid_ms 为首次硬检通过的候选，task_to_delivery_ms 在未交付时为空。model_ms 与 render_and_inspect_ms 均累计同类调用。delivered_single_request 仅汇总真实 API 单请求登记耗时，含修订的多请求任务查看逐题 telemetry.json 的 rounds。该统计不表示视觉验收。下列六题命令采用第二轮预算。
+
+```sh
+python tests/run_deepseek_1017.py --aliyun --auto-confirm --max-turns 45 --case C01 --case C03 --case C08 --case C09 --case D04 --case D06
+```
+
+研发宿主优先代理 canvas prepare，分 picker、确认和 assets，老命令仍可用。记录匿名事件偏移、尝试、状态码、工具回包大小、输出量和每轮结果。延迟采用宿主同一单调时钟，用户等待取并集。未提供的队列、首字和资源数据为空。阶段保护为软限时，浏览器 55 秒、成品读图 30 秒，发布预留 25 秒。企业生图工具仍模拟不可用。--recover-registration 后接原会话目录，仅校验摘要并补本地登记，保留原超时和失败记录。
+
 本工具位于 tests，只在研发机或授权的测试环境运行，不进入 SkillHub 分发包。它从本地工作树读取当前 SKILL.md，让 DeepSeek 决定选型、文案、HTML、工具调用和修订，使用仓库已有素材、脚本与 Chromium 实际渲染。没有其他模型接管失败请求。
 
 ## 运行阿里云 1017
@@ -48,11 +110,25 @@ python tests/run_deepseek_1017.py --case C03 --case C13 --case C19 --case C23 --
 python tests/run_deepseek_1017.py --case C03 --auto-confirm --no-vision --seconds 360
 ```
 
-- --list 离线列出 25 个现有用例。多个 --case 共用探测结果，各自建立会话。C19 至 C22 在同一用例中延续对话和草稿。
+- --list 离线列出原有 25 个用例及 4 个独立专项任务。多个 --case 共用探测结果，各自建立会话。C19 至 C22 在同一用例中延续对话和草稿。
 - 默认手动选型。终端输出双墙路径和推荐，请打开两张图并输入选择。--auto-confirm 模拟接受推荐，遇到必要追问就记录 NEEDS_USER。C13 预期在渲染前追问，其他意外中止返回非零退出码。
-- 默认每条用户请求限 15 次模型交互、3 次渲染、2 次成品看图，按 360 秒目标和 480 秒预算记录。--max-turns 和 --seconds 可调整。计时不含模型预检、手动等待和事后独立评分。时间检查在请求与工具边界执行，单次模型请求超时最多 180 秒，不能保证整个进程精确在第 480 秒退出。
+- 默认每条用户请求限 45 次模型交互、3 次渲染、2 次成品看图，按 360 秒目标和 480 秒预算记录。--max-turns 和 --seconds 可调整。计时不含模型预检、手动等待和事后独立评分。时间检查在请求与工具边界执行，单次模型请求超时最多 180 秒，不能保证整个进程精确在第 480 秒退出。
 - read_image 以压缩预览图发给当前 DeepSeek。sent_to_verified_model 表示携图请求已获响应，无法单独证明审美判断正确。C23 模拟看图故障，C24 模拟轻微建议，--no-vision 模拟不可用。text2img-drawer 固定模拟不可用，走离线素材或程序化底图。
 - 仅模拟通道 A。使用受限工具调用、工作区附件和本地登记，没有连接内网前端、企业生图服务或完整 DeerFlow 容器。真实部署的工具等待、系统提示、设备与视觉服务都可能改变结果。
+
+## T01、T02 真实专项回归
+
+使用 `tests/eval_v2/skill_trials.jsonl` 的四个虚构任务，保留原开发集与留出集不变。模型只收到用户文案、当前 Skill、宿主提示和工具反馈，`check` 与 `charts` 仅供事后验收。
+
+```bash
+python tests/run_deepseek_1017.py --aliyun --auto-confirm --case A01 --case D02 --case D04 --case D06
+python tests/check_skill_trials.py "<上一步 Run 目录>"
+```
+
+- A01 检查四条时间与议题、地点及活动时段。D02 检查两场相同时间的日期和地点。D04 检查五项原始精度及进度环弧长。D06 检查百分制横条及按人数计算的环图扇区。专项复核器只检查批次内实际运行的用例，缺少用例不能计为四项通过。完整批次应看到四行，分别核对 `status` 与 `passed`。
+- 复核器不调用模型，不修改原图。核验版本、双墙确认、看图回传、登记版本、PNG 与 JPG、最终 HTML 对应的可见字段和图元。图表断言读取真实元素，不采用 `metadata` 自报的数量。项目文字相对近似不透明底色的最低对比度需达到 4.5∶1，未覆盖复杂叠色与所有扇区标注。仍需逐张看成品，确认对比度、实际可读性及未被结构化规则覆盖的文案。
+- 测试宿主支持原生参数数组，兼容旧的 JSON 字符串。独立 `chart` 工具将结构化参数转给同一个 `canvas_tools.py chart`。保留会话内 SVG，模型只拿到 `embed`、类型、原因、数量和数据摘要。宿主自动装配本地字体、已取得的色板及引用的 SVG。额外记录参数类型、数量、受控状态码、工具名与耗时，禁止把密钥、原始消息或思考过程写入遥测。
+- 多轮测试按同一任务、模型版本、看图配置、选型方式和预算另开会话。每轮单独记录通过数，不拼接不同轮次的最好结果。旧版通用 `grade_eval.py` 仅用于原有 C 系列。
 
 ## 复查与比较
 
@@ -80,4 +156,4 @@ python tests/eval_v2/grade_eval.py grade "$run" --only-present --out "$run/evalu
 
 2026-12-17，工作树基线 f940741。C03 公网返回 deepseek-flash，按当日官方映射归入 1214。自动确认、关闭思考、真实预览回传。首张合格图 19.408 秒，登记完成 22.364 秒。共 10 次模型交互、13 次工具调用、1 次渲染。终稿 2160 × 3840。独立评分 1/1 通过，DOM 零错误、零警告。议程时间与内容四组均保留，但标题和主办方重复，后续需单独复核信息层级。单个用例无法推算内网 1017 或全量用例的时延分布。
 
-离线验证运行 `python tests/test_deepseek_1017_host.py`。11 个测试覆盖新机配置、SDK 请求、凭据隔离、版本校验、工具约束和真实浏览器两轮渲染。离线回放不算模型实测。
+离线验证运行 `python tests/test_deepseek_1017_host.py`。13 个测试覆盖新机配置、SDK 请求、凭据隔离、版本校验、工具约束和真实浏览器两轮渲染。离线回放不算模型实测。

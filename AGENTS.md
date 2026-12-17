@@ -1,6 +1,8 @@
 # AGENTS.md — 海报制作 Skill V4 开发与桌面智能体体验优化指南
 
-> **V4 分支接手说明（2026-12-17）**。本分支名为 `V4`，基于 `exp/v3-procedural@f940741`。在本分支工作时，以下旧文中 v2/v3 的默认提交和推送目标均以 `V4` 为准。保留历史分支和现有 v3 发行包。先读 `docs/HANDOFF.md` 顶部，再读 `docs/V4_IMPLEMENTATION_PLAN.md` 最后一节。当前进度为 T00 测试入口已跑通，下一步补测与复现 D01。未经验证不要标记 T01–T10 已完成。
+> V4 候选以 [离线验收记录](docs/V4_OFFLINE_VALIDATION.md) 为当前状态。保留 v3 安装名和历史包，候选测试包另存 workspace/v4。每个用户明确要求的六选一任务限一个隔离预览批次，记录实际尝试数与成本。选定后及自由画布每次请求均最多三次成稿渲染、两次成品读图。只登记与完成回执一致的版本。生产验收前不得宣称正式发布。
+
+> **V4 分支接手说明（2026-12-17）**。本分支名为 `V4`，基于 `exp/v3-procedural@f940741`。在本分支工作时，以下旧文中 v2/v3 的默认提交和推送目标均以 `V4` 为准。保留历史分支和现有 v3 发行包。先读 `docs/HANDOFF.md` 顶部，再读 `docs/V4_IMPLEMENTATION_PLAN.md` 最后一节。T00 测试入口已跑通，T01 两条通道已接入本地事实检查，T02 图表已通过本地专项测试，T01/T02 已做真实 1017 通道 A 回归，实测范围与下一步见交接文档。未经验证不要标记 T01–T10 已完成。
 >
 > 海报模型回归默认用 `tests/run_deepseek_1017.py` 直连阿里云 1017。缺失凭据或版本不匹配时停止该实测，禁止使用其他模型冒充。离线回放与模型实测分开记录。测试端点仅从环境或被忽略的本机配置读取。禁提交密钥、用户专属地址、工作区、虚拟环境和原始会话。下文为 v3 历史基线，继续遵守安全、运行时质量及分发规则。
 
@@ -116,7 +118,7 @@ python tests/test_fonts_verified.py
 3. **白名单（仅保留运行时必需文件）**：
    - `SKILL.md`
    - `references/`（全部参考规范与 `brief-example.json`）
-   - `scripts/` 中的运行时脚本：`canvas_tools.py`、`procedural_graphics.py`、`render_and_inspect.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
+   - `scripts/` 中的运行时脚本：`canvas_tools.py`、`procedural_graphics.py`、`render_and_inspect.py`、`canvas_facts.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
    - `assets/fonts/`、`assets/brands/`、`assets/css/`、`assets/pickers/`（`recipes_sheet.jpg` 与 `palettes_sheet.jpg`）
    - `assets/curated_heroes/manifest.json` 及 `assets/curated_heroes/01_*` ~ `08_*`（120 张离线底图 + 8 张 `heroes_sheet.jpg`）
 4. **必须剔除的非运行文件**：

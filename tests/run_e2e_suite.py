@@ -9,6 +9,7 @@ Tests:
   E2E-4: Phase-2 Pluggable Kernel B (Curated pre-baked hero + Simulated API outage auto-fallback to Kernel A)
 """
 import json
+import uuid
 import sys
 from pathlib import Path
 
@@ -34,7 +35,7 @@ def test_e2e_1_manifest_integrity():
 
 
 def test_e2e_2_branch_a_lifecycle():
-    sdir = ROOT / "workspace" / "e2e_demo_template"
+    sdir = ROOT / "workspace" / "e2e_demo_template" / uuid.uuid4().hex
     init_state = {
         "session_id": "e2e_demo_template",
         "scenario_id": "02_internal_recruitment",
