@@ -1,0 +1,5 @@
+# Development host only. No packages are added to the SkillHub archive.
+openai==1.109.1
+httpx==0.28.1
+Pillow==12.2.0
+playwright==1.58.0
