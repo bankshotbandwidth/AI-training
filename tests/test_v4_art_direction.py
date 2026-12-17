@@ -7,7 +7,7 @@ import unittest
 import run_deepseek_1017 as host
 from canvas_tools import CURATED_DIR, composition_options, hero_candidates, frame_plan
 from canvas_facts import from_prompt, validate, check_facts
-from render_and_inspect import browser_batch
+from render_and_inspect import DOM_INSPECTOR_JS, browser_batch
 
 LIB = json.loads((CURATED_DIR/'manifest.json').read_text(encoding='utf-8'))['heroes']
 
@@ -77,6 +77,34 @@ class ArtDirection(unittest.TestCase):
         plan=from_prompt("议程：09:00 开幕、10:00 答疑。")
         brief=host.design_brief(data,{},plan)
         self.assertEqual(brief["rows"][0],'<div data-fact-group="s1"><span>09:00</span><span>开幕</span></div>')
+
+    def test_event_copy_and_supply(self):
+        self.assertIn("插花工作坊",from_prompt("制作「春天」插花工作坊招募海报。")["required_text"])
+        self.assertNotIn("制作新书分享会",from_prompt("制作新书分享会「新书」")["required_text"])
+        self.assertIn("读书分享会",from_prompt("读书分享会「审美」")["required_text"])
+        with browser_batch() as browser:
+            page=browser.new_page()
+            page.set_content('<div class="poster-canvas" style="width:1080px;height:1440px;padding:80px">材料现场提供</div>')
+            for source,problem in [("材料包含纸张和笔。",True),("材料包含纸张和笔，材料现场提供。",False)]:
+                issues=check_facts(page,validate(from_prompt(source)),[])[1]
+                self.assertEqual("UNSOURCED_MATERIAL_SUPPLY" in {i['type'] for i in issues},problem)
+
+    def test_balance_feedback(self):
+        # Keep the same content, only change the empty track.
+        with browser_batch() as browser:
+            page = browser.new_page()
+            page.set_content("""
+                <main class="poster-canvas" style="width:800px;height:1200px;display:grid;
+                       grid-template-rows:150px 180px 1fr 150px;font:32px/44px sans-serif">
+                  <div>主题<br>活动<br>日期</div>
+                  <svg width="300" height="180"><rect width="300" height="180"/></svg>
+                  <div></div><div>主讲人<br>单位<br>地址</div>
+                </main>""")
+            report = page.evaluate(DOM_INSPECTOR_JS)
+            self.assertIn("网格", host.design_review(report))
+            self.assertIn("px", report["composition"]["balanceHint"])
+            page.locator("main").evaluate("e=>e.style.gridTemplateRows='150px 180px 40px 150px'")
+            self.assertNotIn("balanceHint", page.evaluate(DOM_INSPECTOR_JS)["composition"])
 
     def test_injected_styles_only(self):
         body='<main class="poster-canvas">原文</main>'

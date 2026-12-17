@@ -6,7 +6,7 @@ description: 企业海报制作，支持自由 HTML 画布、离线精确图表�
 
 # 企业办公海报
 
-全程离线，HTML 禁外链。只排用户的事实和标题，保留标点、姓名职务、时间地点、紧迫性、对象、费用、机构、数据和单位。长文提炼后确认。去掉无来源的口号、英文、角标、报告期、星期、职责、规则和口径。品牌 VI 须明确要求。二维码仅用原码或真实链接，用途只写一次。
+全程离线，HTML 禁外链。只排用户的事实和标题，保留活动类型、标点、姓名职务、时间地点、紧迫性、对象、费用、机构、数据和单位。长文提炼后确认。材料清单不代表现场提供。去掉无来源的口号、英文、角标、报告期、星期、职责、规则和口径。品牌 VI 须明确要求。二维码仅用原码或真实链接，用途只写一次。
 
 ## 自由画布 A
 
@@ -27,7 +27,7 @@ description: 企业海报制作，支持自由 HTML 画布、离线精确图表�
 ```bash
 python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" "<SESSION_DIR>/draft_v1.html" "<SESSION_DIR>/candidate_1.png" --scale 2 --jpg --facts "<SESSION_DIR>/facts.json" --stage 1 0
 ```
-核 facts、renderedText、issues，样式小修在原样式后追加覆盖，不重写正文。硬错一次合改，不删事实、不缩字、不改比例。每请求最多渲染 3 次、用 read_image 看成品 2 次。看焦点、对比、遮挡、裁切、空段和重复，轻微建议不重绘。读图不可用如实降级，未看不得称已检。硬检失败报缺项，禁止交付。通过即登记，独立脚本用 `python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" publish "<SESSION_DIR>/candidate_v1.json"`。按 delivery.json 对应版本交付 poster_final.png 和 poster_final_share.jpg，报真实 pngWidth × pngHeight 与一行微调建议。登记失败只补登记。
+核 facts、renderedText、issues，样式小修在原样式后追加覆盖，不重写正文。硬错一次合改，不删事实、不缩字、不改比例。每请求最多渲染 3 次、用 read_image 看成品 2 次。看焦点、对比、遮挡、裁切、空段和重复。若有 balanceHint，先查空的 1fr 行或自动外边距，余量交给主图，轻微建议不重绘。读图不可用如实降级，未看不得称已检。硬检失败报缺项，禁止交付。通过即登记，独立脚本用 `python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" publish "<SESSION_DIR>/candidate_v1.json"`。按 delivery.json 对应版本交付 poster_final.png 和 poster_final_share.jpg，报真实 pngWidth × pngHeight 与一行微调建议。登记失败只补登记。
 
 改稿从上次发布版递增 draft_vN.html，只改用户指定项，同步来源、色源和关联图表，保留原图原数。回滚恢复整版。预留至少25秒发布，240秒无稿停止探索，300秒简化，360秒只修必要项，420秒只查验或发布，480秒停止并报状态。
 

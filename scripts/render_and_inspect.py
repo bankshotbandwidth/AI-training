@@ -425,6 +425,26 @@ DOM_INSPECTOR_JS = """
      voidBand.start+voidBand.height>canvasRect.height*.71 && lines.length>=7)
     designWarnings.push({type:'ISOLATED_FOOTER',severity:'WARN',target:'.poster-canvas',...voidBand,
       detail:'末栏上方若无主体，约可回收'+Math.max(0,Math.round(voidBand.height-.1*canvasRect.height))+'px，分给主图和组距，勿移至底部。' });
+  // A large gap is a geometry signal, not a reason to reject sparse art.
+  // Identify the containing layout, without changing HTML or making a new render.
+  if (voidBand && canvasRect.height>canvasRect.width && voidBand.height>canvasRect.height*.18 &&
+      subjects.length && lines.length>=6) {
+    const y=canvasRect.top+voidBand.start+voidBand.height/2;
+    const boxes=[canvas,...canvas.querySelectorAll('section,div,main,article,footer')].map(el=>{
+      const s=css(el),r=el.getBoundingClientRect();
+      if(!['grid','flex'].includes(s.display)||r.width<canvasRect.width*.6||r.top>=y||r.bottom<=y)return null;
+      const inner=[...el.children].map(c=>c.getBoundingClientRect()).filter(t=>t.width&&t.height);
+      if(!inner.some(a=>a.bottom<=y)||!inner.some(a=>a.top>=y))return null;
+      return {height:r.height,box:el===canvas?'.poster-canvas':el.tagName.toLowerCase(),
+              display:s.display,alignment:s.justifyContent};
+    }).filter(Boolean).sort((a,b)=>a.height-b.height);
+    const box=boxes[0];
+    const recover=Math.round(voidBand.height-.1*canvasRect.height);
+    composition.balanceHint='内部空段约'+voidBand.height+'px，可回收约'+recover+'px。'+
+      (box&&box.display==='grid'?'检查网格是否有空的1fr行，合并空行并让图片承接余量。':
+       '检查自动外边距和两端分散，控制组距并放大主体。')+
+      '让上下外边距共同吸收余量，保留有意留白。';
+  }
   // Check rendered CSS instead of trusting a matching data-tone attribute.
   const paint={tone:canvas.dataset.tone || null,used:[],outside:[],verified:false};
   const locked=css(canvas).getPropertyValue('--palette-lock').trim()==='1';

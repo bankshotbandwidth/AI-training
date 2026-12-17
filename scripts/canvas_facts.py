@@ -23,6 +23,7 @@ _JOB_RULE = re.compile(r"岗位职责|工作职责|主要职责|任职要求|任
 _SESSION_CHOICE = re.compile(r"任选其一|二选一|(?:任选|仅选|限选|只选|只能参加|限报|限参加)(?:其中)?[一1]场")
 _CAPACITY_RULE = re.compile(r"(?:名额|席位|座位)(?:数量)?有限|额满(?:为止|即止|截止)|限报\d+人|仅限前\d+(?:人|名)")
 _PRIZE_RULE = re.compile(r"(?:材料包|物料包|礼品包|礼包)领取|领取(?:材料包|物料包|礼品包|礼包)|(?:现场|当场|凭票|扫码|签到|到场)(?:即可|可|直接)?(?:领奖|兑奖|领[取到]?(?:奖品|礼品))|先到先得|送完即止")
+_SUPPLY = re.compile(r"(?:材料|工具|物料)(?:包|费)?(?:由主办方|均|全部|可)?(?:现场|免费|统一|自行|需)?(?:提供|领取|发放|自备|自带)|(?:现场|免费|统一)(?:提供|发放)(?:全部|所有)?(?:材料|物料|工具)")
 _JOB_LIST = re.compile(r"(?:急招|诚聘|招聘[: ]|岗位:)\s*([^,。;:\n]{2,120}?)\s*(\d{1,2})\s*个(?:岗位|职位)")
 _KPI_PAIR = re.compile(r"(?:^|[。;、,:，\n])\s*([\u4e00-\u9fffA-Za-z][\u4e00-\u9fffA-Za-z0-9]{0,23})"
                        r"[ \t:]+([+\-−]?\d+(?:\.\d+)?%)")
@@ -200,6 +201,17 @@ def from_prompt(prompt, previous=None, attachments=()):
         facts.pop("no_added_period",None)
     elif not previous and re.search("月报|季报|年报|看板|图表|进度环",text):
         facts["no_added_period"]=True
+    # Names describe contents, never terms of supply. Keep event types
+    # explicitly attached to a quoted title in a call for participants.
+    if re.search(r"提供|发放|自带|自备|领取|自理|供应",text):
+        facts.pop("no_added_supply",None)
+    elif not previous and re.search(r"材料(?:包含|包|有|包括)|物料(?:包|有|包括)|工具清单",text):
+        facts["no_added_supply"]=True
+    if not previous and not facts.get("only_text") and not re.search("不写|省略|不要显示|无需写",text):
+        new.extend(re.findall(r"」\s*([一-龥]{0,8}(?:工作坊|分享会|训练营|研讨会|体验课))(?=招募|报名|招生)",text))
+        for label in re.findall(r"(?:^|[。;,])\s*([一-龥]{1,6}(?:分享会|研讨会|训练营))(?=「)",text):
+            if not re.search("请|制作|做|举办|参加|一场|关于|需要|设计一",label):
+                new.append(label)
     # Freeze explicit count series only in a requested bar chart. A number
     # elsewhere (or a correct axis title) cannot justify a wrong unit on a bar.
     if not previous:
@@ -327,7 +339,7 @@ def validate(facts):
         for k, v in progress.items()
     ):
         raise ValueError("INVALID_PROGRESS_VALUES")
-    for flag in ("no_added_period", "no_english_kicker", "allow_long", "no_added_weekday", "no_added_attribution", "no_added_mail_rule", "no_added_job_rule", "no_added_prize_rule", "no_added_team", "no_added_capacity", "no_added_session_choice"):
+    for flag in ("no_added_supply", "no_added_period", "no_english_kicker", "allow_long", "no_added_weekday", "no_added_attribution", "no_added_mail_rule", "no_added_job_rule", "no_added_prize_rule", "no_added_team", "no_added_capacity", "no_added_session_choice"):
         if flag in facts and type(facts[flag]) is not bool:
             raise ValueError("INVALID_FACTS")
     charts = facts.get("required_charts", {})
@@ -572,7 +584,7 @@ def check_facts(page, facts, bindings):
     progress = facts.get("progress_values", {})
     total += len(facts.get("color_locks",{})) + len(facts.get("asset_labels",{}))
     total += len(facts.get("bar_values",{}))+len(progress)+int(bool(facts.get("required_qr")))
-    if not total and not facts.get("no_added_period") and not facts.get("exclude_aspect_label") and not facts.get("no_added_capacity") and not facts.get("text_only_labels") and not facts.get("only_text"):
+    if not total and not facts.get("no_added_supply") and not facts.get("no_added_period") and not facts.get("exclude_aspect_label") and not facts.get("no_added_capacity") and not facts.get("text_only_labels") and not facts.get("only_text"):
         return {"status": "uncovered", "matched": 0, "required": 0}, []
     dom = page.evaluate(_VISIBLE,bool(facts.get("color_locks")))
     fragments = [compact(x) for x in dom["fragments"]]
@@ -597,6 +609,7 @@ def check_facts(page, facts, bindings):
     for flag, pattern, code in (("no_added_session_choice", _SESSION_CHOICE, "UNSOURCED_SESSION_CHOICE"),
                                 ("no_added_capacity", _CAPACITY_RULE, "UNSOURCED_CAPACITY"),
                                 ("no_added_team", _TEAM_HIRING, "UNSOURCED_TEAM"),
+                                ("no_added_supply", _SUPPLY, "UNSOURCED_MATERIAL_SUPPLY"),
                                 ("no_added_prize_rule", _PRIZE_RULE, "UNSOURCED_PRIZE_RULE"),
                                 ("no_added_mail_rule", _MAIL_RULE, "UNSOURCED_MAIL_RULE"),
                                 ("no_added_job_rule", _JOB_RULE, "UNSOURCED_JOB_RULE"),
@@ -604,6 +617,8 @@ def check_facts(page, facts, bindings):
                                 ("no_added_attribution", _ATTRIBUTION, "UNSOURCED_ATTRIBUTION")):
         if facts.get(flag) and any(pattern.search(value) for value in texts):
             fail(code, flag)
+            if code=="UNSOURCED_MATERIAL_SUPPLY":
+                issues[-1].update(detail="原文只给出材料名称，删除自行补写的提供、自备或发放方式。")
     if facts.get("required_qr") and facts["required_qr"] not in {_digest(d.encode()) for d in dom["qrPaths"]}:
         fail("QR_MISSING_OR_MISMATCH","[data-qr]")
     if facts.get("only_text"):

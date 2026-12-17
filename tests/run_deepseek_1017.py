@@ -492,6 +492,9 @@ def design_review(report):
         feedback.append("检查空侧是否刻意，拥挤时移动标题或照片")
     if "LOW_FRAME_FILL" in warnings:
         feedback.append("实物空边较宽，图框靠近原图比例并保持 contain")
+    hint=report.get("composition",{}).get("balanceHint")
+    if hint:
+        feedback=[hint]+[v for v in feedback if "空洞" not in v and "末栏" not in v]
     return "。".join(feedback[:2])
 
 
@@ -1027,6 +1030,8 @@ class Session:
                 data["usage"] += "动感标题试 --font-display。"
             if re.search(r"招聘|社招|校招|急招|诚聘",brief):
                 data["usage"] += "仅排原题、岗位、地点、投递及用户其他原文。图像与题名共享一条边，岗位与邮箱同列或同排，紧贴不散落。"
+            if self.facts.get("no_added_supply"):
+                data["usage"] += "只写材料名称，不推测提供、领取或自备方式。"
             if self.facts.get("no_added_period"):
                 data["usage"] += "原文无报告期间，禁止自补年月。"
             if self.explicit_color():
@@ -1036,7 +1041,7 @@ class Session:
             if self.facts.get("required_qr"):
                 data["usage"] += "网址码使用返回的embed，独占一个正方形，只标原用途。"
             if re.search("讲师|主讲|嘉宾",brief):
-                data["usage"] += "放大讲师到半幅，图旁紧接姓名职务，方照不拉长。题名靠图，底部时间地点占宽栏，码靠另一侧。"
+                data["usage"] += "方照建议宽约六成，姓名贴图；把主图设为弹性区，避免空的1fr行或两端分散。题名靠图，底部时间地点占宽栏，码靠另一侧。"
             labels = self.facts.get("asset_labels",{})
             if labels:
                 data["labels"] = labels
