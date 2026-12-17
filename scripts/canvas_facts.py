@@ -122,7 +122,9 @@ def from_prompt(prompt, previous=None, attachments=()):
         if org and not re.search("不写|不署名|不展示主办",text):
             new.append(org[1])
             facts["organizer"] = org[1]
-        for pattern in (r"参与对象:\s*([^,。;]{2,24})", r"(无需提前预约|无需预约)"):
+        for pattern in (r"参与对象:\s*([^,。;]{2,24})", r"(无需提前预约|无需预约)",
+                        r"(?:^|[,。;])面向([^,。;]{2,18})(?=[,。;]|$)",
+                        r"(?:^|[,。;])(免费参加|免费入场)(?=[,。;]|$)"):
             part = re.search(pattern,text)
             if part:
                 new.append(part[1])
@@ -193,6 +195,28 @@ def from_prompt(prompt, previous=None, attachments=()):
                 facts.setdefault("text_only_labels", []).extend(labels)
                 new.extend(labels)
 
+    # A reporting period is a business fact, even in a small decorative footer.
+    if re.search(r"20\d{2}年|\d{1,2}月|本月|当月|今日|当前日期|今年|上月",text):
+        facts.pop("no_added_period",None)
+    elif not previous and re.search("月报|季报|年报|看板|图表|进度环",text):
+        facts["no_added_period"]=True
+    # Freeze explicit count series only in a requested bar chart. A number
+    # elsewhere (or a correct axis title) cannot justify a wrong unit on a bar.
+    if not previous:
+        for clause in re.split(r"[。;\n]",text):
+            if not re.search("条形图|柱状图",clause) or re.search("不要|不用|取消|转换|换算",clause):
+                continue
+            counts = re.findall(r"(?:^|[、,:])\s*([一-龥A-Za-z][一-龥A-Za-z0-9]{0,16})\s+"
+                                r"(\d+(?:\.\d+)?)\s*(条|人|件|次|票|个|台|份|辆|万元|元)(?=[、, ]|$)",clause)
+            if len(counts)>=2 and len({u for _,_,u in counts})==1 and len({k for k,_,_ in counts})==len(counts):
+                facts["bar_values"]={k:v+u for k,v,u in counts}
+    elif facts.get("bar_values") and re.search(r"改为|修改|改成|删除|去掉|换算", text):
+        for label in facts["bar_values"]:
+            if label in text:
+                replacement = re.search(re.escape(label)+r"\s*(?:改为|改成|修改为)\s*(\d+(?:\.\d+)?)\s*(条|人|件|次|票|个|台|份|辆|万元|元)",text)
+                if not replacement:
+                    raise ValueError("FACT_CONFLICT")
+                facts["bar_values"][label]=replacement[1]+replacement[2]
     # Only bind an explicit progress-ring request with a fully parseable list.
     # Ambiguous prose and mixed charts still use the usual source checks.
     if not previous and "进度环" in text and not re.search("不要.*进度环|不用.*进度环|不使用.*进度环", text):
@@ -220,7 +244,7 @@ def from_prompt(prompt, previous=None, attachments=()):
             r"(?:不要|不写|忽略|省略|隐藏|不放|无需|只写|不展示|不用).{0,8}(?:职务|头衔|职称|身份|职业|姓名|职位)", text):
         for name, role in re.findall(
                 r"(?:主讲(?:嘉宾|人)?|讲师|分享人|演讲者)\s*:?\s*([一-龥·]{2,8})\s*\("
-                r"\s*([一-龥a-zA-Z0-9· ]{1,22}(?:师|教授|研究员|顾问|经理|总监|负责人|主任|博士|专家))\s*[,)]", text):
+                r"\s*((?:[一-龥a-zA-Z0-9· ]{1,22}师|[一-龥a-zA-Z0-9· ]{0,22}(?:编辑|教授|研究员|顾问|经理|总监|负责人|主任|博士|专家)))\s*[,)]", text):
             if not re.search("不要|不写|无需|可选|隐藏|省略|不展示", role):
                 new.extend([name,role])
     # Named titles, explicit contact addresses and verbatim numbered lists.
@@ -292,13 +316,18 @@ def validate(facts):
         raise ValueError("INVALID_QR_DIGEST")
     if "aspect" in facts and facts["aspect"] not in ASPECT_PRESETS:
         raise ValueError("INVALID_ASPECT")
+    bars = facts.get("bar_values", {})
+    if not isinstance(bars,dict) or any(not isinstance(k,str) or not compact(k) or
+            not isinstance(v,str) or not re.fullmatch(r"\d+(?:\.\d+)?(?:条|人|件|次|票|个|台|份|辆|万元|元)",v)
+            for k,v in bars.items()):
+        raise ValueError("INVALID_BAR_VALUES")
     progress = facts.get("progress_values", {})
     if not isinstance(progress, dict) or any(
         not isinstance(k, str) or not compact(k) or not isinstance(v, str) or not compact(v)
         for k, v in progress.items()
     ):
         raise ValueError("INVALID_PROGRESS_VALUES")
-    for flag in ("no_english_kicker", "allow_long", "no_added_weekday", "no_added_attribution", "no_added_mail_rule", "no_added_job_rule", "no_added_prize_rule", "no_added_team", "no_added_capacity", "no_added_session_choice"):
+    for flag in ("no_added_period", "no_english_kicker", "allow_long", "no_added_weekday", "no_added_attribution", "no_added_mail_rule", "no_added_job_rule", "no_added_prize_rule", "no_added_team", "no_added_capacity", "no_added_session_choice"):
         if flag in facts and type(facts[flag]) is not bool:
             raise ValueError("INVALID_FACTS")
     charts = facts.get("required_charts", {})
@@ -542,8 +571,8 @@ def check_facts(page, facts, bindings):
     total = len(groups) + len(required) + len(bindings) + len(superseded) + len(charts)
     progress = facts.get("progress_values", {})
     total += len(facts.get("color_locks",{})) + len(facts.get("asset_labels",{}))
-    total += len(progress)+int(bool(facts.get("required_qr")))
-    if not total and not facts.get("exclude_aspect_label") and not facts.get("no_added_capacity") and not facts.get("text_only_labels") and not facts.get("only_text"):
+    total += len(facts.get("bar_values",{}))+len(progress)+int(bool(facts.get("required_qr")))
+    if not total and not facts.get("no_added_period") and not facts.get("exclude_aspect_label") and not facts.get("no_added_capacity") and not facts.get("text_only_labels") and not facts.get("only_text"):
         return {"status": "uncovered", "matched": 0, "required": 0}, []
     dom = page.evaluate(_VISIBLE,bool(facts.get("color_locks")))
     fragments = [compact(x) for x in dom["fragments"]]
@@ -560,6 +589,9 @@ def check_facts(page, facts, bindings):
     # minus sign is still part of the displayed value.
     runs = dom["runs"]
     texts = [compact("".join(fragments[i] for i in ids)) for ids in runs]
+    if facts.get("no_added_period") and any(re.search(r"20\d{2}年(?:[01]?\d月|第?[一二三四1-4]季度)",v) for v in texts):
+        fail("UNSOURCED_REPORT_PERIOD","period")
+        issues[-1].update(detail="原文没有报告期间，删除自行补写的年月或季度。")
     if facts.get("no_english_kicker") and any(re.fullmatch(r"[A-Za-z]{3,32}",v) for v in texts):
         fail("UNSOURCED_ENGLISH_KICKER","no_english_kicker")
     for flag, pattern, code in (("no_added_session_choice", _SESSION_CHOICE, "UNSOURCED_SESSION_CHOICE"),
@@ -584,6 +616,11 @@ def check_facts(page, facts, bindings):
     for i, row in enumerate(dom["chartRows"]):
         if text_only.intersection(compact(v) for v in row):
             fail("UNSOURCED_CHART_DATA", f"chartRow[{i}]")
+    for i,(label,value) in enumerate(facts.get("bar_values",{}).items()):
+        matching=[[compact(t) for t in row] for row in dom["chartRows"] if compact(label) in [compact(t) for t in row]]
+        if len(matching)!=1 or compact(value) not in matching[0]:
+            fail("BAR_VALUE_MISMATCH",f"bar[{i}]")
+            issues[-1].update(required=label+" "+value, detail="图表每项按原文绑定标签、数值与单位。")
     rings = [[compact(t) for t in item] for item in dom["progress"]]
     for i, (label, value) in enumerate(progress.items()):
         if not any(compact(label) == "".join(item[1:]) and compact(value) == item[0] for item in rings):

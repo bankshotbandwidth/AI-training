@@ -72,7 +72,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "建筑",
+          "流线外墙"
+        ],
+        "medium": "render",
+        "family": "facade",
+        "focus_box": [
+          0.08,
+          0.23,
+          0.95,
+          0.75
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -235,7 +254,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "折纸",
+          "红白纸艺"
+        ],
+        "medium": "render",
+        "family": "origami",
+        "focus_box": [
+          0.28,
+          0.13,
+          0.79,
+          0.71
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -307,7 +345,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "跨海大桥",
+          "斜拉桥"
+        ],
+        "medium": "photo",
+        "family": "bridge",
+        "focus_box": [
+          0.22,
+          0.06,
+          0.86,
+          0.69
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -379,7 +436,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "百叶窗",
+          "光影",
+          "绿叶"
+        ],
+        "medium": "photo",
+        "family": "shade",
+        "focus_box": [
+          0.48,
+          0.0,
+          0.99,
+          0.58
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -451,7 +528,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃中庭",
+          "阶梯"
+        ],
+        "medium": "photo",
+        "family": "stairs",
+        "focus_box": [
+          0.24,
+          0.14,
+          0.8,
+          0.96
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -523,7 +619,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "红白纸艺",
+          "折面雕塑"
+        ],
+        "medium": "render",
+        "family": "origami",
+        "focus_box": [
+          0.54,
+          0.09,
+          0.89,
+          0.91
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -685,7 +800,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "流体",
+          "波浪"
+        ],
+        "medium": "render",
+        "family": "wave",
+        "focus_box": [
+          0.46,
+          0.15,
+          0.99,
+          0.81
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -757,7 +891,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "咖啡",
+          "笔记本",
+          "手冲壶"
+        ],
+        "medium": "photo",
+        "family": "desk",
+        "focus_box": [
+          0.02,
+          0.32,
+          0.81,
+          0.97
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -829,7 +983,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "光带",
+          "曲线"
+        ],
+        "medium": "render",
+        "family": "ribbon",
+        "focus_box": [
+          0.2,
+          0.0,
+          0.84,
+          0.74
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -901,7 +1074,25 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃阶梯"
+        ],
+        "medium": "render",
+        "family": "stairs",
+        "focus_box": [
+          0.27,
+          0.19,
+          0.94,
+          0.81
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -910,7 +1101,7 @@
       "file": "02_internal_recruitment/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "现代扁平颗粒插画上升阶梯",
+      "style_tag": "蓝橙立体积木与小纸飞机",
       "composition": {
         "source": [
           1920,
@@ -973,7 +1164,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "积木",
+          "小纸飞机"
+        ],
+        "medium": "render",
+        "family": "blocks",
+        "focus_box": [
+          0.0,
+          0.02,
+          1.0,
+          0.83
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1135,7 +1345,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "几何拼贴",
+          "圆形"
+        ],
+        "medium": "illustration",
+        "family": "geometry",
+        "focus_box": [
+          0.44,
+          0.0,
+          0.99,
+          0.88
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1207,7 +1436,25 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃积木"
+        ],
+        "medium": "render",
+        "family": "blocks",
+        "focus_box": [
+          0.17,
+          0.11,
+          0.89,
+          0.9
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1369,7 +1616,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "阶梯",
+          "太阳",
+          "城市"
+        ],
+        "medium": "illustration",
+        "family": "stairs",
+        "focus_box": [
+          0.09,
+          0.07,
+          0.94,
+          0.92
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1441,7 +1708,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "拱门",
+          "走廊"
+        ],
+        "medium": "photo",
+        "family": "arch",
+        "focus_box": [
+          0.23,
+          0.05,
+          0.84,
+          0.88
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1513,7 +1799,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "波纹",
+          "云朵"
+        ],
+        "medium": "render",
+        "family": "wave",
+        "focus_box": [
+          0.1,
+          0.23,
+          0.96,
+          0.81
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1674,7 +1979,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "穹顶",
+          "天窗",
+          "光影"
+        ],
+        "medium": "photo",
+        "family": "ceiling",
+        "focus_box": [
+          0.14,
+          0.0,
+          0.83,
+          0.84
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1746,7 +2071,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "艺术纸",
+          "窗影"
+        ],
+        "medium": "photo",
+        "family": "shade",
+        "focus_box": [
+          0.0,
+          0.0,
+          0.7,
+          0.7
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1818,7 +2162,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "对话框",
+          "纸张",
+          "几何"
+        ],
+        "medium": "render",
+        "family": "paper",
+        "focus_box": [
+          0.27,
+          0.1,
+          0.96,
+          0.94
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -1890,7 +2254,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "斜光",
+          "肌理"
+        ],
+        "medium": "render",
+        "family": "shade",
+        "focus_box": [
+          0.44,
+          0.0,
+          0.99,
+          0.57
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2052,7 +2435,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "百叶窗",
+          "光影"
+        ],
+        "medium": "photo",
+        "family": "shade",
+        "focus_box": [
+          0.17,
+          0.08,
+          0.99,
+          0.97
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2061,7 +2463,7 @@
       "file": "03_event_agenda/hero_08.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅米白商务峰会声波节点扁平插画",
+      "style_tag": "声波麦克风与对话框扁平插画",
       "composition": {
         "source": [
           1920,
@@ -2124,7 +2526,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "麦克风",
+          "声波",
+          "对话框"
+        ],
+        "medium": "illustration",
+        "family": "audio",
+        "focus_box": [
+          0.09,
+          0.09,
+          0.94,
+          0.87
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2196,7 +2618,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "磨砂玻璃",
+          "玻璃片"
+        ],
+        "medium": "render",
+        "family": "glass",
+        "focus_box": [
+          0.13,
+          0.08,
+          0.99,
+          0.94
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2268,7 +2709,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "大理石",
+          "桌子",
+          "石球"
+        ],
+        "medium": "photo",
+        "family": "stone",
+        "focus_box": [
+          0.26,
+          0.32,
+          0.81,
+          0.87
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2340,7 +2801,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "金线",
+          "流光",
+          "丝绸"
+        ],
+        "medium": "render",
+        "family": "ribbon",
+        "focus_box": [
+          0.0,
+          0.04,
+          0.99,
+          0.73
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2415,7 +2896,8 @@
         "reviewed": true,
         "subjects": [
           "山水",
-          "远山"
+          "远山",
+          "水墨"
         ],
         "medium": "ink",
         "family": "mountain",
@@ -2503,7 +2985,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "青绿",
+          "水墨",
+          "宣纸"
+        ],
+        "medium": "ink",
+        "family": "wash",
+        "focus_box": [
+          0.0,
+          0.01,
+          0.99,
+          0.71
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2575,7 +3077,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "红绸",
+          "金线",
+          "丝绸"
+        ],
+        "medium": "render",
+        "family": "ribbon",
+        "focus_box": [
+          0.0,
+          0.1,
+          1.0,
+          0.87
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2647,7 +3169,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "浮雕",
+          "金线",
+          "拱门"
+        ],
+        "medium": "render",
+        "family": "arch",
+        "focus_box": [
+          0.16,
+          0.02,
+          0.89,
+          0.76
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2719,7 +3261,28 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "云山",
+          "松树",
+          "水墨",
+          "远山"
+        ],
+        "medium": "ink",
+        "family": "mountain",
+        "focus_box": [
+          0.01,
+          0.21,
+          0.87,
+          0.98
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2791,7 +3354,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "丝绸",
+          "波浪"
+        ],
+        "medium": "photo",
+        "family": "silk",
+        "focus_box": [
+          0.03,
+          0.19,
+          0.98,
+          0.84
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2863,7 +3445,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "拱门",
+          "树影"
+        ],
+        "medium": "photo",
+        "family": "arch",
+        "focus_box": [
+          0.32,
+          0.08,
+          0.82,
+          0.98
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2935,7 +3536,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "折扇",
+          "纸扇",
+          "浮雕"
+        ],
+        "medium": "render",
+        "family": "fan",
+        "focus_box": [
+          0.06,
+          0.06,
+          0.98,
+          0.91
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -2944,7 +3565,7 @@
       "file": "04_invitation/hero_10.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "清雅浅青瓷釉面细金涟漪光影",
+      "style_tag": "浅青瓷盘与玻璃杯水波光影",
       "composition": {
         "source": [
           1920,
@@ -3007,7 +3628,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "水杯",
+          "涟漪"
+        ],
+        "medium": "photo",
+        "family": "water",
+        "focus_box": [
+          0.38,
+          0.17,
+          0.87,
+          0.88
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3079,7 +3719,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "书桌",
+          "咖啡",
+          "笔记本"
+        ],
+        "medium": "photo",
+        "family": "desk",
+        "focus_box": [
+          0.05,
+          0.04,
+          0.99,
+          0.79
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3151,7 +3811,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "书页",
+          "台阶",
+          "日出"
+        ],
+        "medium": "illustration",
+        "family": "books",
+        "focus_box": [
+          0.0,
+          0.13,
+          0.96,
+          0.81
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3223,7 +3903,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "折纸",
+          "几何纸张"
+        ],
+        "medium": "render",
+        "family": "origami",
+        "focus_box": [
+          0.21,
+          0.33,
+          0.94,
+          0.69
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3295,7 +3994,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "阶梯",
+          "几何",
+          "积木"
+        ],
+        "medium": "render",
+        "family": "stairs",
+        "focus_box": [
+          0.07,
+          0.08,
+          0.96,
+          0.93
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3367,7 +4086,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "几何",
+          "阶梯",
+          "像素"
+        ],
+        "medium": "illustration",
+        "family": "stairs",
+        "focus_box": [
+          0.0,
+          0.0,
+          1.0,
+          0.61
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3439,7 +4178,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "培训教室",
+          "桌椅",
+          "白板"
+        ],
+        "medium": "photo",
+        "family": "classroom",
+        "focus_box": [
+          0.07,
+          0.16,
+          0.92,
+          0.97
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3511,7 +4270,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "阶梯",
+          "玻璃",
+          "石球"
+        ],
+        "medium": "render",
+        "family": "stairs",
+        "focus_box": [
+          0.21,
+          0.13,
+          0.82,
+          0.89
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3583,7 +4362,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "书页",
+          "灯泡",
+          "图表"
+        ],
+        "medium": "illustration",
+        "family": "light",
+        "focus_box": [
+          0.11,
+          0.1,
+          0.9,
+          0.94
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3745,7 +4544,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "折纸",
+          "云朵",
+          "雪山"
+        ],
+        "medium": "render",
+        "family": "origami",
+        "focus_box": [
+          0.03,
+          0.18,
+          0.87,
+          0.76
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3907,7 +4726,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "液态金属",
+          "圆环"
+        ],
+        "medium": "render",
+        "family": "metal",
+        "focus_box": [
+          0.0,
+          0.17,
+          0.85,
+          0.84
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -3979,7 +4817,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "流体",
+          "曲面"
+        ],
+        "medium": "render",
+        "family": "wave",
+        "focus_box": [
+          0.14,
+          0.09,
+          0.99,
+          0.83
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4051,7 +4908,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃卡片",
+          "霓虹"
+        ],
+        "medium": "render",
+        "family": "card",
+        "focus_box": [
+          0.19,
+          0.06,
+          0.88,
+          0.94
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4123,7 +4999,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "光线",
+          "渐变"
+        ],
+        "medium": "render",
+        "family": "shade",
+        "focus_box": [
+          0.0,
+          0.07,
+          0.99,
+          0.38
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4195,7 +5090,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "流体",
+          "曲面",
+          "雕塑"
+        ],
+        "medium": "render",
+        "family": "wave",
+        "focus_box": [
+          0.16,
+          0.14,
+          0.88,
+          0.87
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4356,7 +5271,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "金属",
+          "玻璃圆环"
+        ],
+        "medium": "render",
+        "family": "metal",
+        "focus_box": [
+          0.25,
+          0.08,
+          0.84,
+          0.97
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4428,7 +5362,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "数据波浪",
+          "曲线"
+        ],
+        "medium": "illustration",
+        "family": "wave",
+        "focus_box": [
+          0.24,
+          0.15,
+          0.99,
+          0.89
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4437,7 +5390,7 @@
       "file": "06_product_launch/hero_10.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "晨曦浅蓝紫珍珠白丝滑全息光带",
+      "style_tag": "蓝紫城市办公桌全息光带",
       "composition": {
         "source": [
           1920,
@@ -4500,7 +5453,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "办公空间",
+          "城市",
+          "光带"
+        ],
+        "medium": "render",
+        "family": "desk",
+        "focus_box": [
+          0.05,
+          0.06,
+          0.94,
+          0.89
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4572,7 +5545,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "几何",
+          "太阳",
+          "波纹"
+        ],
+        "medium": "illustration",
+        "family": "geometry",
+        "focus_box": [
+          0.11,
+          0.02,
+          0.99,
+          0.48
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4735,7 +5728,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "建筑格栅",
+          "外墙"
+        ],
+        "medium": "photo",
+        "family": "facade",
+        "focus_box": [
+          0.02,
+          0.01,
+          0.78,
+          0.98
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4807,7 +5819,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "几何",
+          "红蓝色块"
+        ],
+        "medium": "illustration",
+        "family": "geometry",
+        "focus_box": [
+          0.52,
+          0.01,
+          0.99,
+          0.49
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4879,7 +5910,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "几何",
+          "折光"
+        ],
+        "medium": "render",
+        "family": "shade",
+        "focus_box": [
+          0.2,
+          0.0,
+          0.98,
+          0.81
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -4951,7 +6001,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "陶瓷",
+          "盾牌",
+          "水晶"
+        ],
+        "medium": "render",
+        "family": "shield",
+        "focus_box": [
+          0.23,
+          0.08,
+          0.57,
+          0.94
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5023,7 +6093,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "廊柱",
+          "长廊"
+        ],
+        "medium": "photo",
+        "family": "corridor",
+        "focus_box": [
+          0.07,
+          0.04,
+          0.91,
+          0.91
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5185,7 +6274,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "准星",
+          "几何",
+          "红蓝色块"
+        ],
+        "medium": "illustration",
+        "family": "geometry",
+        "focus_box": [
+          0.54,
+          0.01,
+          0.99,
+          0.99
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5257,7 +6366,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "蜂巢",
+          "六边形"
+        ],
+        "medium": "render",
+        "family": "glass",
+        "focus_box": [
+          0.03,
+          0.01,
+          0.77,
+          0.98
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5329,7 +6457,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "太阳",
+          "彩带",
+          "星星"
+        ],
+        "medium": "illustration",
+        "family": "ribbon",
+        "focus_box": [
+          0.09,
+          0.03,
+          0.96,
+          0.93
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5401,7 +6549,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "彩带",
+          "礼堂"
+        ],
+        "medium": "render",
+        "family": "ribbon",
+        "focus_box": [
+          0.17,
+          0.0,
+          0.97,
+          0.85
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5564,7 +6731,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "红绸",
+          "金线",
+          "丝绸"
+        ],
+        "medium": "render",
+        "family": "ribbon",
+        "focus_box": [
+          0.0,
+          0.02,
+          0.99,
+          0.98
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5636,7 +6823,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃",
+          "棱镜",
+          "绿植"
+        ],
+        "medium": "photo",
+        "family": "prism",
+        "focus_box": [
+          0.03,
+          0.12,
+          0.95,
+          0.78
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5708,7 +6915,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "草地",
+          "艺术装置",
+          "公园"
+        ],
+        "medium": "photo",
+        "family": "park",
+        "focus_box": [
+          0.05,
+          0.03,
+          0.94,
+          0.98
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5780,7 +7007,28 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "礼花",
+          "气球",
+          "人物",
+          "彩带"
+        ],
+        "medium": "illustration",
+        "family": "confetti",
+        "focus_box": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5789,7 +7037,7 @@
       "file": "08_event_recruitment/hero_08.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "浅奶白3D黏土奖杯跑道几何小球",
+      "style_tag": "柔彩黏土拱门跑道小球",
       "composition": {
         "source": [
           1920,
@@ -5852,7 +7100,28 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "黏土",
+          "跑道",
+          "拱门",
+          "小球"
+        ],
+        "medium": "render",
+        "family": "blocks",
+        "focus_box": [
+          0.04,
+          0.05,
+          0.98,
+          0.94
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5924,7 +7193,28 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "银杏",
+          "湖畔",
+          "秋日",
+          "人物"
+        ],
+        "medium": "illustration",
+        "family": "autumn",
+        "focus_box": [
+          0.01,
+          0.05,
+          0.82,
+          0.99
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -5996,7 +7286,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "棱镜",
+          "彩虹",
+          "光斑"
+        ],
+        "medium": "photo",
+        "family": "prism",
+        "focus_box": [
+          0.06,
+          0.17,
+          0.87,
+          0.98
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -6071,7 +7381,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "拱门",
+          "庭院",
+          "水池"
+        ],
+        "medium": "photo",
+        "family": "arch",
+        "focus_box": [
+          0.08,
+          0.11,
+          0.94,
+          0.83
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -6083,7 +7413,7 @@
       "label": "晨光罗盘洞石静物摄影",
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "晨光罗盘洞石静物摄影",
+      "style_tag": "蓝色玻璃柱与洞石静物摄影",
       "composition": {
         "source": [
           1280,
@@ -6146,7 +7476,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃柱",
+          "洞石",
+          "静物"
+        ],
+        "medium": "photo",
+        "family": "stone",
+        "focus_box": [
+          0.24,
+          0.36,
+          0.96,
+          0.9
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -6221,7 +7571,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "纸鹤",
+          "飞鸟"
+        ],
+        "medium": "illustration",
+        "family": "birds",
+        "focus_box": [
+          0.15,
+          0.12,
+          0.98,
+          0.69
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -6389,7 +7758,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃阶梯",
+          "晨光"
+        ],
+        "medium": "render",
+        "family": "stairs",
+        "focus_box": [
+          0.44,
+          0.16,
+          0.98,
+          0.86
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -6464,7 +7852,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "办公桌",
+          "花瓶",
+          "绿植"
+        ],
+        "medium": "photo",
+        "family": "desk",
+        "focus_box": [
+          0.07,
+          0.28,
+          0.81,
+          0.89
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -6539,7 +7947,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "石阶",
+          "海面",
+          "盆景"
+        ],
+        "medium": "render",
+        "family": "stairs",
+        "focus_box": [
+          0.08,
+          0.24,
+          0.94,
+          0.78
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -6614,7 +8042,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "彩带",
+          "曲线"
+        ],
+        "medium": "illustration",
+        "family": "ribbon",
+        "focus_box": [
+          0.04,
+          0.15,
+          0.96,
+          0.84
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -6783,7 +8230,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃长廊",
+          "光影"
+        ],
+        "medium": "photo",
+        "family": "corridor",
+        "focus_box": [
+          0.1,
+          0.07,
+          0.74,
+          0.95
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -6952,7 +8418,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "波浪",
+          "雕塑"
+        ],
+        "medium": "render",
+        "family": "wave",
+        "focus_box": [
+          0.0,
+          0.07,
+          0.77,
+          0.96
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -7027,7 +8512,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "会展中心",
+          "滨水建筑"
+        ],
+        "medium": "photo",
+        "family": "facade",
+        "focus_box": [
+          0.35,
+          0.07,
+          0.99,
+          0.91
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -7102,7 +8606,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "建筑模型",
+          "透明圆柱"
+        ],
+        "medium": "photo",
+        "family": "glass",
+        "focus_box": [
+          0.03,
+          0.03,
+          0.89,
+          0.91
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -7177,7 +8700,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "美术馆",
+          "柱廊"
+        ],
+        "medium": "photo",
+        "family": "corridor",
+        "focus_box": [
+          0.04,
+          0.37,
+          0.98,
+          0.95
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -7255,7 +8797,8 @@
         "reviewed": true,
         "subjects": [
           "山水",
-          "松树"
+          "松树",
+          "水墨"
         ],
         "medium": "ink",
         "family": "mountain",
@@ -7346,7 +8889,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "真丝",
+          "丝绸"
+        ],
+        "medium": "photo",
+        "family": "silk",
+        "focus_box": [
+          0.13,
+          0.21,
+          0.96,
+          0.83
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -7421,7 +8983,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "青瓷玉兰",
+          "花瓶",
+          "玉兰"
+        ],
+        "medium": "photo",
+        "family": "flower",
+        "focus_box": [
+          0.15,
+          0.01,
+          0.69,
+          0.96
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -7496,7 +9078,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "丝绒",
+          "丝带",
+          "金线"
+        ],
+        "medium": "render",
+        "family": "ribbon",
+        "focus_box": [
+          0.2,
+          0.02,
+          0.96,
+          0.93
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -7664,7 +9266,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "笔记本",
+          "钢笔",
+          "书桌"
+        ],
+        "medium": "photo",
+        "family": "desk",
+        "focus_box": [
+          0.06,
+          0.34,
+          0.79,
+          0.78
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -7926,7 +9548,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "黏土",
+          "积木",
+          "小球"
+        ],
+        "medium": "render",
+        "family": "blocks",
+        "focus_box": [
+          0.14,
+          0.17,
+          0.86,
+          0.8
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8001,7 +9643,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "咖啡",
+          "速写本",
+          "龟背竹"
+        ],
+        "medium": "photo",
+        "family": "desk",
+        "focus_box": [
+          0.06,
+          0.21,
+          0.96,
+          0.98
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8076,7 +9738,26 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "玻璃丝带",
+          "曲线"
+        ],
+        "medium": "render",
+        "family": "ribbon",
+        "focus_box": [
+          0.08,
+          0.04,
+          0.99,
+          0.84
+        ],
+        "quiet": [
+          "bottom"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8151,7 +9832,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "铝合金",
+          "金属",
+          "弧面"
+        ],
+        "medium": "photo",
+        "family": "metal",
+        "focus_box": [
+          0.14,
+          0.02,
+          0.93,
+          0.98
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8226,7 +9927,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "蓝色波浪",
+          "丝绸"
+        ],
+        "medium": "render",
+        "family": "wave",
+        "focus_box": [
+          0.21,
+          0.05,
+          0.99,
+          0.98
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8301,7 +10021,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "棱镜",
+          "彩虹",
+          "水晶"
+        ],
+        "medium": "photo",
+        "family": "prism",
+        "focus_box": [
+          0.23,
+          0.17,
+          0.86,
+          0.96
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -8406,7 +10146,7 @@
       "label": "纯白陶瓷深蓝水晶锁徽3D",
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "纯白陶瓷深蓝水晶锁徽3D",
+      "style_tag": "白色方框深蓝圆环雕塑",
       "composition": {
         "source": [
           1920,
@@ -8469,7 +10209,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "锁徽",
+          "方框",
+          "圆环"
+        ],
+        "medium": "render",
+        "family": "lock",
+        "focus_box": [
+          0.35,
+          0.16,
+          0.69,
+          0.76
+        ],
+        "quiet": [
+          "right"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8544,7 +10304,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "几何",
+          "网格"
+        ],
+        "medium": "illustration",
+        "family": "geometry",
+        "focus_box": [
+          0.0,
+          0.21,
+          0.97,
+          0.99
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -8619,7 +10398,26 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "柱廊",
+          "广场"
+        ],
+        "medium": "photo",
+        "family": "corridor",
+        "focus_box": [
+          0.0,
+          0.17,
+          0.99,
+          0.95
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8787,7 +10585,27 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "石球",
+          "立方体",
+          "平衡"
+        ],
+        "medium": "render",
+        "family": "stone",
+        "focus_box": [
+          0.34,
+          0.16,
+          0.67,
+          0.81
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -8955,7 +10773,27 @@
           ]
         },
         "confidence": "low",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "彩纸",
+          "太阳",
+          "几何"
+        ],
+        "medium": "illustration",
+        "family": "confetti",
+        "focus_box": [
+          0.12,
+          0.06,
+          0.95,
+          0.94
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "split",
+          "full"
+        ]
       }
     },
     {
@@ -9030,7 +10868,28 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "运动",
+          "球类",
+          "篮筐",
+          "黏土"
+        ],
+        "medium": "render",
+        "family": "balls",
+        "focus_box": [
+          0.31,
+          0.13,
+          0.96,
+          0.91
+        ],
+        "quiet": [
+          "left"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     },
     {
@@ -9198,7 +11057,28 @@
           ]
         },
         "confidence": "medium",
-        "reviewed": false
+        "reviewed": true,
+        "subjects": [
+          "骑行",
+          "跑步",
+          "湖畔",
+          "人物"
+        ],
+        "medium": "illustration",
+        "family": "cycling",
+        "focus_box": [
+          0.09,
+          0.38,
+          0.86,
+          0.93
+        ],
+        "quiet": [
+          "top"
+        ],
+        "frames": [
+          "header",
+          "full"
+        ]
       }
     }
   ],

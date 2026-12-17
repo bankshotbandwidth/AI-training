@@ -110,13 +110,22 @@ def audit(page,folder,files):
     mood=get_mood_palette(state['mood']) if state.get('mood') else None
     codes=[v['type'] for v in rep['designWarnings']]
     chart_colors=[]
+    # Test keys are outside the generator. These include raw units because a
+    # correct heading is insufficient evidence for an individual chart value.
+    expected = {'V10':[('甲组','36条'),('乙组','29条'),('丙组','18条')],
+                'D06':[('文学','30%'),('科普','20%'),('线上','30人'),('现场','20人')]}
+    for label,value in expected.get(k,[]):
+        matching=[row for row in dom['chartRows'] if compact(label) in [compact(a) for a in row]]
+        if len(matching)!=1 or not any(compact(v)==value for v in matching[0]):
+            missing.append(label+value)
+
     for chart in page.locator('[data-chart]').evaluate_all("els=>els.map(e=>e.dataset.chart)"):
         svg=folder/(chart+'.svg')
         if svg.is_file():
             chart_colors.append(chart_metadata(svg.read_text())['palette']['accent'])
     used_colors={c.upper() for c in rep.get('paint',{}).get('used',[])}
     result.update(accent_visible=bool(used_colors & {actual['accent'],actual['detail']}) or
-                  actual['accent'] in chart_colors,missing=missing,issues=[x['type'] for x in issues],visible=names,heroes=images,
+                  actual['accent'] in chart_colors,missing=missing,issues=sorted({x['type'] for x in issues}),visible=names,heroes=images,
         match=bool(set(images)&set(ACCEPT.get(k,[]))),uploads_ok=sum(x in names for x in uploads),
         ratio_leak=k=='V02' and '9:16' in text,recipe=state.get('recipe'),mood=state.get('mood'),
         mode=state.get('color_mode','legacy'),tone_path=tone.get('path'),

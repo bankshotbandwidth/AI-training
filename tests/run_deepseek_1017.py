@@ -293,8 +293,8 @@ TOOLS = [
                "description": '参数数组，例如 ["--get","05"]，无参数传 []。'}),
     tool("confirm_design", "展示两张已复制的选型墙并等待用户选择。", recommendation="推荐编号与简要理由"),
     tool("clarify", "信息太模糊时一次性追问，不能猜事实。", question="所需的关键信息"),
-    tool("submit_draft", "提交完整 HTML，自动保存、渲染、硬检。通过后自动调用 read_image，下一轮看图。", html="完整 HTML"),
-    tool("revise_draft", "一次提交全部局部修正。按顺序精确替换，全部成功后只渲染和复核一次。",
+    tool("submit_draft", "传静态 style 加 main 片段，不要 meta、link 或脚本。自动渲染、硬检。通过后自动调用 read_image，下一轮看图。", html="以 <style> 开头，仅 CSS 和可见画布"),
+    tool("revise_draft", "排版只传 css 覆盖。改文案用 edits 唯一替换。可一起传，统一重检。",
          edits={"type":"array", "minItems":1, "maxItems":12, "items":{
              "type":"object", "additionalProperties":False, "required":["old","new"],
              "properties":{"old":{"type":"string","minLength":1,"description":"草稿中唯一的原始片段"},
@@ -307,6 +307,10 @@ TOOLS = [
     tool("report_blocker", "最终看图仍有明确错误且已无法改稿，停止并报告未交付。", reason="简短说明"),
     tool("deliver", "登记当前已通过检查的成品，结束本轮。", note="简短交付说明及微调建议"),
 ]
+revision_schema = next(t["function"]["parameters"] for t in TOOLS if t["function"]["name"]=="revise_draft")
+revision_schema["properties"]["css"]={"type":"string","maxLength":4000,
+    "description":"只调布局请仅传 css，追加覆盖样式，如 .photo{height:620px}，省略 edits。"}
+revision_schema["required"]=[]
 SPECS = {t["function"]["name"]: t["function"]["parameters"]["required"] for t in TOOLS}
 
 # Keep the original atomic tools for replay and standalone callers. Live requests
@@ -315,20 +319,11 @@ SUBMISSIONS = {"submit_draft", "revise_draft"}
 LIVE_TOOLS = [t for t in TOOLS if t["function"]["name"] not in {"write_draft", "render_and_inspect","report_blocker"}]
 FINAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"deliver", "report_blocker"}]
 
-HOST = """你是内网桌面智能体，使用下附真实 Skill 制作海报。所有设计、选型和 HTML 由你决定。
-工具映射：脚本由同名工具代理，canvas 代理 canvas_tools.py，禁止通过 shell 操作。
-首次用 prepare_picker 拿双墙，直接 confirm_design 展示并推荐，不必自己读双墙。确认后只用 prepare_assets 传结构化选项，省略不需要的可选项，不拼命令。用户明确要求按附件直接仿作时免双墙，先 read_image 参考图与 palette 取色。极模糊时先 clarify。附件按给定相对路径访问。
-资源均使用工具给出的相对路径，不写绝对路径。不要外链或 JavaScript。宿主自动装配 font-css 和已取得的色板变量。排版前优先使用用户底图，或用 prepare assets、gen-hero 或 list-heroes 取无字底图并实际使用。
-日期地点、码旁文字和原文逐一核对；标题用 h1 与 br 主动分行。禁止透明、隐藏、移出画布补字。图表调用 chart 工具。把每张图返回的 embed 完整放入卡片，宿主自动注入图形、标题、数值和图例。
-进度环必须 type=kpi 一次传入全部指标。部分占比用百分制 bar，禁止进度环。仅当原文逐项给出人数时用 donut、mode=count、unit=人。纯文字列表不用图表。费用、报名门槛用原文，不作进度图。无量化数据绝不调用图表工具试探。
-上传的原码必须直接写 <img src="附件路径" style="object-fit:contain">，禁止传 qr、qrcode 或 data-qr。仅用户要求网址二维码时在 prepare_assets 传 qr，HTML 插入 <div data-qr></div>，外层正方形至少 168px，保留白边。
-禁止补写星期、数据来源、口径和页脚声明。招聘保留急招等紧迫性，标题只用机构和招聘类别，不在标题重复首岗，岗位列表只出现一次，不从岗位推断团队名、职责、资格或邮件格式。只有岗位名时别给岗位配缩写或标签。多场活动不推断内容相同，不补领奖方式、名额、场次选择或报名限制。费用、主办方、入口用途各写一次。不要给每个模块添标语。日期和长地址分行，地址用 text-wrap:balance。小标题与对应正文放一起。指定只写时禁止增添角标、英文或重复字样。标题逐字保留标点，特别是中点。图表标题只出现一次，外层有标题则 chart 省略 title。少量岗位、单组进度环或两张小图优先 3:4。平级岗位等权，不暗示优先。成组图表竖向排列，宽度至少 820px。照片上小字用不透明底和配对文字色。禁止手绘、重复图内文字。只有标题与图表时直接以原题开头，删去无来源的英文眉题。二维码旁写明原用途，勿印链接片段。给人像和标题各自留足区域，不用绝对定位把照片挤到标题上。人物留头顶空间，姓名不得遮脸。多图稿优先9:16，时间栏 flex-shrink:0，先留原码、文字与边距，再按图片比例分余量。实物同排，asset_labels 的 label 紧贴对应图，群码和报名费用分开。时间地点只写一次。不要为美化改写图表。色板和范本都用双墙两位编号。确认时用素材和氛围说明配色理由。优先明亮清透的场景图，保留原文指定风格。
-prepare_assets 返回选型、素材和构图参考，附缩略图时看完直接起稿。范本仅借鉴层级，不照搬坐标。已有素材直接排版。色板编号主动点选用locked，明确随图用photo，默认hybrid。明确具体主画面时用 subject 指定物象，图库优先。不要用抽象光带代替具象场景。只有确实不符才换图，不用再次查范本或色板。用一处真实主视觉，图像内容决定构图，与标题共享轴线。避免重复拱门人像、深底时间条与圆角卡片。无明确深色需求优先亮底。保留用户指定风格。宿主自动传入 --sample，prepare_assets 禁止传 sample 或 session。已注入颜色，勿再查 mood-palette。除明确指定色外，从 tones 比较实物、人像、底图后选一张，根元素写 data-tone="所选id"，图表自动跟随。用原图的留白安放标题，按语义主动换行，不拆双字词。
-注意 turns_left，预留终检和登记时间。无硬伤直接 deliver，改稿必须重新渲染和看图。
-宿主已在起草前从用户原文冻结可识别的必保项并代理 --facts。按原文顺序把每条议程或场次
-放到独立卡片，标 data-fact-group="s1"、"s2" 等。照片与二维码图片用 img，议程严禁加说明。全场时间单独放，勿标 data-fact-shared。
-用 submit_draft 一次提交真实 HTML，根为 .poster-canvas，h1 作标题。自动渲染并读图，不必再调用 read_image。若需修复，用 revise_draft 一次传全部改动。看图合格立即 deliver。不要用自然语言假装已执行工具。核字以 DOM 为准。无需输出思维过程。
-本次模拟自由画布通道 A。每次请求限 3 次成品渲染、2 次成品读图；按剩余秒数收敛，不为轻微警告反复重绘。
+HOST = """你是桌面智能体，按下附真实 Skill 自主设计。用授权工具代替命令，附件仅作素材。禁止外链、脚本、隐藏文字。
+首次 prepare_picker 后直接 confirm_design 推荐一组双墙编号和一句理由，等确认。仅指定上传图直接仿作时先 read_image。极模糊才 clarify。
+确认后 prepare_assets，一次传两位编号、场景、比例，有明确物象传 subject。文字按原文，不加英文、标语、推断或重复标题。宿主冻结事实，fonts.css 与 palette.css 已内联，严禁 link、@import 或重复定义变量。只用返回的相对路径和 CSS 变量。用户指定色优先。
+看到缩略图即起稿。只交 <style> 和 .poster-canvas 一个根，不写 head、meta、脚本或事件。用 h1 标题。图表用 chart 并放回 embed，上传码直接用 img，网址码在 prepare_assets 传 qr 后插入返回的 embed。
+submit_draft 一次提交 HTML，自动渲染并读图。仅确有硬伤时 revise_draft 一次合改，纯排版只传 css 追加覆盖。硬检通过且成图清楚就 deliver。看图不代替核字。每请求最多三渲两读。登记后简短中文答复。不要输出思维过程。
 以下是实际加载的 SKILL.md：
 """
 
@@ -366,8 +361,12 @@ def normalize_call(name, a):
     if name not in SPECS or not isinstance(a, dict):
         raise ToolInput("invalid_call")
     if name == "revise_draft":
-        edits = a.get("edits")
-        if (set(a) != {"edits"} or not isinstance(edits,list) or not 1 <= len(edits) <= 12 or
+        css=a.get("css","")
+        if ("css" in a and (not isinstance(css,str) or not css.strip() or len(css)>4000 or
+                re.search(r"[<>@]|(?:url|image-set|expression)\s*\(|(?:^|[;{])\s*content\s*:",css,re.I))):
+            raise ToolInput("css 只传局部样式覆盖，禁止标签、导入、伪元素文案或外部素材。")
+        edits = a.get("edits",[])
+        if (set(a)-{"edits","css"} or not isinstance(edits,list) or len(edits)>12 or not (css or edits) or
                 any(not isinstance(e,dict) or set(e) != {"old","new"} or
                     not all(isinstance(v,str) for v in e.values()) or not e["old"] for e in edits)):
             raise ToolInput("edits 需含 1–12 个 old 和 new 字符串对，old 不为空。")
@@ -413,6 +412,53 @@ def embed_qr(html, svg):
     if not svg or len(slot.findall(html))!=1:
         raise ToolInput('使用 prepare_assets 的 qr 字段或 qrcode 生成一次，再插入 <div data-qr></div>。')
     return slot.sub(lambda m: m[1]+svg+m[2],html)
+
+
+def design_brief(data,tones,facts):
+    """Keep geometry and real filenames together. Full materials stay on disk."""
+    brief={k:v for k,v in data.items() if k in {
+        "canvas","colors","color_mode","mood","embed","verbatim","labels","usage","fallback",
+        "subject_matches","preview_ids","unsampled","fallback_color","error"}}
+    keyed={r["path"]:r for r in data["heroes"]}
+    ideas={v["id"]:v["idea"] for v in data.get("directions",[])}
+    brief["tones"]=[]
+    for tone in tones.values():
+        path=tone["path"]
+        hero=keyed.get(path)
+        item={k:tone[k] for k in ("id","path","ratio","accent")}
+        if hero:
+            item.update({k:hero[k] for k in ("style","match","size") if k in hero})
+            if "position" in hero:
+                item["object-position"]=" ".join(f"{v:.0%}" for v in hero["position"])
+        if tone["id"] in ideas and (not hero or not brief.get("subject_matches") or hero.get("match")=="direct"):
+            item["idea"]=ideas[tone["id"]]
+        brief["tones"].append(item)
+    if not tones:
+        brief["heroes"]=data["heroes"]
+    if len(data.get("subject_matches",[]))==1:
+        brief["tones"]=[t for t in brief["tones"] if t["path"] in data["subject_matches"] or t["path"] in facts.get("required_assets",[])]
+    # Return only the parts that must stay paired. The model chooses the
+    # arrangement, order, scales and style, without retyping filenames or IDs.
+    groups=facts.get("required_groups",[])
+    if groups and len(groups)<=12 and all(g.get("exact") for g in groups):
+        from html import escape
+        brief["rows"]=['<div data-fact-group="'+escape(g["id"])+'">'+
+            ''.join('<span>'+escape(v)+'</span>' for v in g["keep"])+'</div>' for g in groups]
+        brief["usage"]+="按顺序复用rows，时间和内容放在同一个父元素内，属性仅标父元素。"
+    if brief.get("labels"):
+        from html import escape
+        brief["figures"]=[f'<figure data-asset-group="{escape(link["id"])}">'
+            f'<img src="{escape(path)}" style="object-fit:contain">'
+            f'<figcaption>{escape(link["label"])}</figcaption></figure>'
+            for path,link in brief.pop("labels").items()]
+    brief["start"]='<style>/* 自由排版 */</style><main class="poster-canvas"><h1>原题</h1>…</main>'
+    if facts.get("organizer"):
+        brief["usage"]+="主办方按原文仅一次。"
+    if facts.get("progress_values"):
+        brief["progress_values"]=facts["progress_values"]
+    if facts.get("bar_values"):
+        brief["bar_values"]=facts["bar_values"]
+    return brief
 
 
 def design_review(report):
@@ -477,7 +523,7 @@ def chart_unit_conflict(info, prompts):
         label=compact(row["label"])
         if not label:
             continue
-        matches=re.findall(re.escape(label)+r"[:为]?([+-]?\d+(?:\.\d+)?)(人|元|件|次|个|%)",source)
+        matches=re.findall(re.escape(label)+r"[:为]?([+-]?\d+(?:\.\d+)?)(人|元|件|次|个|条|票|台|份|辆|万元|%)",source)
         units={u for v,u in matches if Decimal(v)==Decimal(row["value"])}
         if units and "%" not in units:
             return True
@@ -487,12 +533,27 @@ def chart_unit_conflict(info, prompts):
 MEDIA_REFERENCE = re.compile(r"""(?P<prefix>\bsrc\s*=\s*|\burl\(\s*)(?P<q>["']?)(?P<value>[^"')<>]+?)(?P=q)(?=[\s)>/]|$)""", re.I)
 
 
+def drop_injected_refs(markup, names):
+    """Only discard redundant references to styles already injected by the host.
+    No paths are read, no external URLs or custom imports are resolved."""
+    for name in names:
+        href=r"(?:\./)?"+re.escape(name)
+        quoted=rf"""(?:"{href}"|'{href}')"""
+        attribute=rf"href\s*=\s*{quoted}"
+        rel=r"""rel\s*=\s*(?:"stylesheet"|'stylesheet')"""
+        markup=re.sub(rf"<link\s+(?:{attribute}\s+{rel}|{rel}\s+{attribute})\s*/?>","",markup)
+        rule=rf"@import\s+(?:url\(\s*(?:{quoted}|{href})\s*\)|{quoted})\s*;"
+        markup=re.sub(r"(<style\b[^>]*>)(.*?)(</style\s*>)",
+                      lambda m:m[1]+re.sub(rule,"",m[2])+m[3],markup,flags=re.S)
+    return markup
+
+
 def assemble(work, html, fonts, charts=None, selected=None):
     if not re.search(r"\bposter-canvas\b", html) or len(html) > 180_000:
         raise ToolInput("根元素必须含 class=poster-canvas，完整稿不超过 180000 字符。")
     if re.search(r"<\s*(?:script|iframe|frame|object|embed|base|link|form|video|audio)\b"
                  r"|http-equiv|@import|(?:file|javascript):|\b(?:srcset|on\w+)\s*=", html, re.I):
-        raise ToolInput("只保留静态 HTML 和 CSS，删除脚本、事件、表单、外链与导入。")
+        raise ToolInput("禁止脚本、事件、http-equiv、外链。用 revise_draft 删除对应标签或属性，不要再重写。")
     # A frequent model typo is a lone .h1 rule paired with a bare <h1>.
     # Only connect an otherwise orphaned class. Keep authored selectors intact.
     if (html.lower().count("<h1")==1 and re.search(r"(?i)<h1\s*>",html)
@@ -849,6 +910,11 @@ class Session:
                 if not re.fullmatch(r"sc0[1-8]_\d{2}",hero):
                     asset(self.work,hero)
             if args[0]=="assets":
+                if self.facts.get("aspect"):
+                    if "--aspect" in args:
+                        args[args.index("--aspect")+1]=self.facts["aspect"]
+                    else:
+                        args+=["--aspect",self.facts["aspect"]]
                 brief = "。".join(self.source_prompts+[self.confirmation])
                 picked = re.findall(r"(?:色板|配色|调色板)\s*(?:选|用|改为|为|编号|[:：])?\s*(0?[1-9]|1[0-2])(?!\d)",brief)
                 if picked and "--mood" in args:
@@ -909,6 +975,20 @@ class Session:
             args += ["--mood",self.palette]
         if cmd=="chart" and self.facts.get("color_locks",{}).get("accent"):
             args += ["--accent",self.facts["color_locks"]["accent"]]
+        if cmd=="chart" and self.facts.get("bar_values") and "--data" in args and "--type" in args:
+            bars=self.facts["bar_values"]
+            rows=json.loads(args[args.index("--data")+1])
+            if isinstance(rows,dict):
+                rows=rows["items"]
+            if args[args.index("--type")+1]=="bar" and rows and all(
+                    isinstance(r,dict) and isinstance(r.get("label"),str) and r["label"] in bars for r in rows):
+                units={re.sub(r"^[0-9.]+","",bars[r["label"]]) for r in rows}
+                if len(units)==1:
+                    unit=next(iter(units))
+                    if "--unit" not in args:
+                        args+=["--unit",unit]
+                    elif args[args.index("--unit")+1]!=unit:
+                        return {"error":"CHART_UNIT_MISMATCH","expected":bars}
         raw = run_cli(self.work, "canvas_tools.py", [cmd, *args], self.timeout(20))
         if cmd=="prepare":
             data=json.loads(raw)
@@ -925,47 +1005,48 @@ class Session:
                 self.set_palette(data["mood"],(self.work/"palette.css").read_text(encoding="utf-8"))
             self.tones = {t["id"]:t for t in data.get("tones",[])}
             self.current["tones"] = [{k:v for k,v in t.items() if k!="path"} for t in self.tones.values()]
-            if "recipe.html" in data["steps"]:
+            if "recipe.html" in data["steps"] and self.stats.get("source")!="api":
                 data["recipe"] = (self.work/"recipe.html").read_text(encoding="utf-8")
             if "qr.svg" in data["steps"]:
                 self.qr=(self.work/"qr.svg").read_text(encoding="utf-8")
-                data["embed"]='<div data-qr></div>'
+                data["embed"]='<div data-qr style="width:192px;height:192px;flex:none"></div>'
             aspect = self.facts.get("aspect", data["aspect"])
             width, height = ASPECT_PRESETS[aspect]
             data["canvas"] = dict(aspect=aspect, width=width, height=height,
                                   allow_long=self.facts.get("allow_long", False))
             data["verbatim"] = self.facts.get("required_text", [])
-            data["usage"] = ("题名只写一次，删除与题名相同的kicker和页脚。比例不入画。根写规定宽高、position:relative、border-box，"
-                             "用 --detail 或 --accent-text 标重点。优先用户照片，实物完整。")
+            data["usage"] = ("已注入画幅、relative、border-box、正文34px、h1 106px、--bg/--ink。只写差异CSS。正文用自然流，不要大量绝对定位。"
+                             "短稿放大主图或题字，色彩取变量，选图后根写data-tone。优先用疏密和字重分组，避免卡片和底栏。无眉题、口号、英文和重复落款。")
             if re.search("读书|手作|纸艺|水墨|诗|展览|装帧",brief):
-                data["usage"] += "人文题用 --font-art-serif 疏朗题字，少标签。"
+                data["usage"] += "用 --font-art-serif 疏朗题字。"
             elif re.search("图书|讲座|论坛|沙龙|议程",brief):
-                data["usage"] += "标题试 --font-serif，时间和议题沿双列对齐。"
+                data["usage"] += "试 --font-serif，时间和内容分列。"
             elif re.search("研发|技术|数据|目标|反馈",brief):
-                data["usage"] += "理性标题用粗 --font-sans，数字为焦点。"
+                data["usage"] += "理性标题用粗 --font-sans。"
             else:
                 data["usage"] += "动感标题试 --font-display。"
             if re.search(r"招聘|社招|校招|急招|诚聘",brief):
-                data["usage"] += "题名只写一次，删重复眉题、末尾口号和重复急招。比例只设画布，禁止印出。投递紧接岗位，空余给照片和行距。"
-            if re.search(r"讲师|主讲|嘉宾",brief):
-                data["usage"] += "头像只用一次，姓名贴图。时间地点放下方宽栏，码另留方框，避免缩进窄列。勿加讲座介绍。"
+                data["usage"] += "仅排原题、岗位、地点、投递及用户其他原文。图像与题名共享一条边，岗位与邮箱同列或同排，紧贴不散落。"
+            if self.facts.get("no_added_period"):
+                data["usage"] += "原文无报告期间，禁止自补年月。"
             if self.explicit_color():
                 data["usage"] += "按指定角色写色值，可省略 data-tone。"
             if data.get("subject_matches"):
-                data["usage"] += "主图选 subject_matches，真实地点未经核实只作示意。"
-            if self.facts.get("required_qr") and re.search("讲师|主讲",brief) and "报名" in brief:
-                data["usage"] += "讲师照和讲座内容左右分栏，底栏时间地点在左、报名码在右，仅写扫码报名，不印链接。"
-            if self.facts.get("asset_labels"):
-                data["labels"] = self.facts["asset_labels"]
-                data["usage"] += "每张图与原文label同组，容器标data-asset-group=对应id。群码不作报名码。"
-            if self.facts.get("progress_values") and re.search("条形图|柱状图|雷达图|圆环图",brief):
-                data["usage"] += "多图逐张调用chart，进度环一次传完整progress_values。每图embed各放一次，图表为主视觉，可不选底图，不写data-tone。"
-            elif self.facts.get("progress_values"):
-                data["usage"] += "禁止添加满分说明或100%脚注。仅排主标题和原样图表，把图表作为主视觉，宽约九成，标题区与图表区按高度约 1:2 分配，图表下沿留一成，不加英文、眉题、序号、指标列表、新图例或底部说明。原题只写一次。"
+                data["usage"] += "从 subject_matches 选主图，勿冒充指定地点实拍。"
+            if self.facts.get("required_qr"):
+                data["usage"] += "网址码使用返回的embed，独占一个正方形，只标原用途。"
+            if re.search("讲师|主讲|嘉宾",brief):
+                data["usage"] += "放大讲师到半幅，图旁紧接姓名职务，方照不拉长。题名靠图，底部时间地点占宽栏，码靠另一侧。"
+            labels = self.facts.get("asset_labels",{})
+            if labels:
+                data["labels"] = labels
+                data["usage"] += ('直接使用figures配对片段，自定样式。'
+                                  '实物同排contain，图框等比，图签贴图。码只标一次原用途，费用与对象在别处各写一次。')
+            if self.facts.get("progress_values"):
+                data["usage"] += ("多图分别调用chart，进度环一次传完整progress_values。每个embed只用一次。"
+                                  "仅标题和图表上下排，宽九成，余白均分。不加脚注、底图、重复图例或data-tone。")
             if len(self.facts.get("required_assets", [])) >= 3:
-                data["usage"] += "先扣除上下边距、全部文字和原码高度，剩余高度分配给照片，避免逐层累加。实物照片同行，接近原图宽高比并用 contain 展示，标签紧贴照片，容器按内容定高，不拉伸空卡片。人像独立，不能覆盖实物。限图高，信息栏禁止 flex 压缩。码直接引用原图，码旁只保留一个原文用途短语，报名不代表可领取物品，不要再加扫码副标题或操作说明。"
-            if len(self.facts.get("required_assets", [])) >= 3:
-                data["usage"] += f"可用画布高{height}px，图片连同说明总高尽量少于{int(.46*height)}px。按内容分配节奏，避免自动外边距把码孤立在底部。"
+                data["usage"] += f"先扣文字、边距、码，照片连图签合计高约{int(.44*height)}px以内，禁止重叠。"
             if self.stats.get("source")=="api" and not self.opts.no_vision and not self.draft:
                 self.preview_art(data)
             if self.facts.get("only_text"):
@@ -980,11 +1061,7 @@ class Session:
                                 fallback=data.get("fallback_color"),candidates=self.current["candidates"],
                                 recipe=args[args.index("--recipe")+1] if "--recipe" in args else None)
             if self.stats.get("source")=="api":
-                for key in ("steps","elapsedMs","recipe_info","type_hint"):
-                    data.pop(key,None)
-                data["heroes"]=[{k:h[k] for k in ("path","style","position","size","frame","match","slot_keep_pct")
-                                  if k in h} for h in data["heroes"]]
-                data["tones"]=[{k:t[k] for k in ("id","path","quiet","ratio","accent","busy")} for t in self.tones.values()]
+                data=design_brief(data,self.tones,self.facts)
             return data
         if cmd == "font-css":
             return self.load_fonts(raw)
@@ -1005,7 +1082,7 @@ class Session:
                 return {"error":"PARTIAL_SHARE_NEEDS_BAR", "detail":"部分占比请用 bar，保留原百分比，勿补足或画成独立进度环。"}
             if chart_unit_conflict(info,self.source_prompts):
                 return {"error":"CHART_UNIT_MISMATCH",
-                        "detail":"原文是绝对量，不可改成百分比。金额保留原文即可，人数构成用 donut、mode=count、unit=人。"}
+                        "detail":"原文是绝对量，unit 必须传原单位，不可改成百分比。金额保留原文即可，人数构成用 donut、mode=count、unit=人。"}
             progress = self.facts.get("progress_values")
             if progress and any(row["label"] in progress for row in info["source"]):
                 values = {row["label"]: row["value"] + info["unit"] for row in info["source"]}
@@ -1124,7 +1201,8 @@ class Session:
         if not self.fonts:
             self.canvas("font-css", [])
         selected = set()
-        draft_html = ("<style>" + self.palette_css + "</style>" if self.palette_css else "") + self.draft
+        injected=[k for k,v in (("fonts.css",self.fonts),("palette.css",self.palette_css)) if v]
+        draft_html = ("<style>" + self.palette_css + "</style>" if self.palette_css else "") + drop_injected_refs(self.draft,injected)
         if any(name in draft_html for name in self.references):
             raise ToolInput("参考图仅供观察，不得作为海报素材。")
         if self.facts.get("required_qr") or re.search(r"\sdata-qr(?=\s|=|>)",draft_html):
@@ -1231,7 +1309,14 @@ class Session:
     def preview_art(self, data):
         """Bundle a small first look with preparation, within the shared asset budget."""
         bound = self.facts.get("required_assets", [])
-        tones = sorted(self.tones.values(), key=lambda t: t["path"] not in bound)
+        direct = data.get("subject_matches",[])
+        tones = sorted(self.tones.values(), key=lambda t: (t["path"] not in bound,t["path"] not in direct))
+        if self.facts.get("progress_values") and not direct and not bound:
+            return
+        # Keep the remaining budget for deliberate changes. Don't preview
+        # irrelevant backgrounds beside a clear subject or an uploaded portrait.
+        if direct or any(t["path"] in bound for t in tones):
+            tones = [t for t in tones if t["path"] in bound or t["path"] in direct]
         previews = []
         for t in tones:
             if self.previews>=2:
@@ -1327,12 +1412,19 @@ class Session:
             raise ToolInput("成稿或终检次数已用完。当前稿正确则 deliver，有严重问题则报告阻塞。")
         if name == "revise_draft":
             markup = self.draft
-            for i, edit in enumerate(args["edits"], 1):
+            for i, edit in enumerate(args.get("edits",[]), 1):
                 if markup.count(edit["old"]) != 1:
                     raise ToolInput(f"第 {i} 处原文出现 {markup.count(edit['old'])} 次，全部未应用。无硬伤可直接交付原候选，需修正则扩大唯一上下文或 submit_draft 提交完整稿。")
                 markup = markup.replace(edit["old"], edit["new"], 1)
                 if len(markup) > 180_000:
                     raise ToolInput("草稿过长。")
+            if args.get("css"):
+                # Preserve the exact source and run the same full validation.
+                pos=markup.rfind("</style>")
+                if pos>=0:
+                    markup=markup[:pos]+"\n"+args["css"]+markup[pos:]
+                else:
+                    markup+="<style>"+args["css"]+"</style>"
         else:
             markup = args["html"]
         if not markup.strip() or len(markup) > 180_000:
@@ -1496,7 +1588,7 @@ class Session:
                 left = self.opts.max_turns - turn
                 content[0]["text"] += (
                     f"。当前版本已通过硬检。含本轮剩 {left} 轮，已看成品 {self.looks}/2 次。"
-                    "核对文字对比、漏项、裁切与重复主标题。")
+                    "核对文字对比、漏项、裁切。确需调布局时只传 revise_draft 的 css 属性。")
                 focus = design_review(self.candidate[2]) if self.candidate else ""
                 if focus and self.looks < 2 and self.renders < 3 and left >= 4 and self.budget() > 60:
                     content[0]["text"] += focus + "。仅当明显影响辨认、主体或事实才合并修一次。"

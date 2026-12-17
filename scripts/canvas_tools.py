@@ -406,18 +406,19 @@ _ALIASES = {
     "篮球赛":"篮球", "篮球比赛":"篮球", "图书室":"图书馆", "阅读室":"图书馆",
     "阅览室":"图书馆", "书籍":"书本", "演讲厅":"报告厅", "阶梯教室":"教室",
     "单车":"骑行", "自行车":"骑行", "草坪":"草地", "安全盾牌":"盾牌",
-    "办公楼":"建筑", "露营":"帐篷", "山峰":"远山", "大礼堂":"报告厅",
+    "办公楼":"建筑", "礼堂":"报告厅", "骑自行车":"骑行", "骑车":"骑行", "自行车赛":"骑行",
+    "手冲咖啡":"咖啡","麦克风话筒":"麦克风","话筒":"麦克风","书房":"书架","观众席":"报告厅", "露营":"帐篷", "山峰":"远山", "大礼堂":"报告厅",
 }
 _RELATED = {"书本":"书页", "图书馆":"书架", "篮球":"球类", "办公空间":"协作空间",
             "园区建筑":"玻璃幕墙", "纸张":"折纸", "教室":"报告厅"}
 
 
-def visual_terms(text):
+def visual_terms(text, vocabulary=()):
     """Only a short visual brief belongs here. Strip exclusions before looking for nouns."""
     blocked = []
     def exclude(m):
         for word in re.split("[、和或]", m[1]):
-            word = word.removesuffix("图").removesuffix("照片")
+            word = word.removeprefix("使用").removesuffix("插画").removesuffix("图").removesuffix("照片")
             if word:
                 blocked.append(_ALIASES.get(word,word))
         return ""
@@ -432,6 +433,7 @@ def visual_terms(text):
         nouns = set(_ALIASES) | set(_ALIASES.values()) | {
             "篮球场","图书馆","书架","骑行","报告厅","纸飞机","阶梯教室","园区建筑","折纸","玻璃幕墙",
             "书桌","野餐","旋转楼梯","会议厅","开放式办公空间","灯泡","会展中心","水墨","山水"}
+        nouns.update(vocabulary)
         word = next((n for n in sorted(nouns,key=lambda n:(-len(n),n)) if n in word),word)
     word = _ALIASES.get(word,word)
     return ("" if specific or len(word)<2 else word), blocked, medium
@@ -481,8 +483,9 @@ def fit_frame(meta, slot, tone_ok, zone=None):
 def hero_candidates(scenario, aspect, zone=None, tone=None, chosen=None, subject=None, *, frames=None, exclude=()):
     from canvas_facts import ASPECT_PRESETS
     rows = json.loads((CURATED_DIR/"manifest.json").read_text(encoding="utf-8"))["heroes"]
-    word, blocked, medium = visual_terms(subject)
-    blocked.extend(exclude)
+    vocabulary = {n for row in rows for n in row.get("composition",{}).get("subjects",[]) if len(n)>=2}
+    word, blocked, medium = visual_terms(subject,vocabulary)
+    blocked.extend(_ALIASES.get(b,b) for b in exclude if b)
     ranked = []
     for row in rows:
         meta = row.get("composition") or {}
@@ -494,7 +497,9 @@ def hero_candidates(scenario, aspect, zone=None, tone=None, chosen=None, subject
                 continue
         elif (medium and kind!=medium) or any(b in t for b in blocked for t in labels):
             continue
-        direct = bool(word and any(word in t for t in labels) and (not medium or kind==medium))
+        # A small background detail should not outrank the requested subject.
+        exact = word in meta.get("subjects",[])
+        direct = bool(word and (exact or word in tag) and (not medium or kind==medium))
         related = not direct and word in _RELATED and _RELATED[word] in tag
         if not (chosen or direct or related or row["scenario"]==scenario):
             continue
@@ -510,7 +515,7 @@ def hero_candidates(scenario, aspect, zone=None, tone=None, chosen=None, subject
         extra = {}
         if frames and meta.get("source"):
             quality,extra = max((fit_frame(meta,f,tone_ok,zone) for f in frames[:2]),key=lambda v:v[0])
-            score = .25*score + .75*(1-quality)
+            score = .15*score + .85*(1-quality)
             hint = meta.get("quiet",[hint])[0]
         rank = 0 if direct else 1 if related else 2
         item = dict(id=row["id"],file=row["file"],style=tag,tone=row["tone"],zone=hint,
@@ -519,7 +524,7 @@ def hero_candidates(scenario, aspect, zone=None, tone=None, chosen=None, subject
                     medium=kind or None, family=meta.get("family",row["id"]))
         item.update(position=[x,y])
         item.update(extra)
-        ranked.append(((rank,score,-keep,row["id"]),item))
+        ranked.append(((rank,score - (.12 if direct and exact else 0),-keep,row["id"]),item))
     ranked.sort(key=lambda pair:pair[0])
     best = []
     while ranked and len(best)<3:
@@ -543,7 +548,7 @@ def composition_options(tones, heroes, aspect, recipe=None):
     for tone in tones:
         hero = indexed.get(tone["path"], {})
         focus = hero.get("focus")
-        if focus and hero.get("confidence") != "low":
+        if focus and (hero.get("frame") or hero.get("confidence") != "low"):
             x, y = (focus[0]+focus[2])/2, (focus[1]+focus[3])/2
         else:
             x, y = tone["detail_xy"]
@@ -554,12 +559,27 @@ def composition_options(tones, heroes, aspect, recipe=None):
         # If the indicated strip contains the focal point, don't put type over it.
         covered = {"left":x<.36,"right":x>.64,"top":y<.36,"bottom":y>.64}[side]
         if hero.get("frame"):
+            # Check the quiet strip after cropping. A strip from the full image
+            # can disappear in its recommended frame or overlap the subject.
+            fw,fh = hero["size"]
+            ratio = fw / (fh*tone["ratio"])
+            sx,sy = min(1,ratio),min(1,1/ratio)
+            px,py = hero["position"]
+            l,t,r,b = focus or [x,y,x,y]
+            margins = {"left":(l-px*(1-sx))/sx, "right":1-(r-px*(1-sx))/sx,
+                       "top":(t-py*(1-sy))/sy, "bottom":1-(b-py*(1-sy))/sy}
             side = hero["zone"]
-            cue = {"split":"窄幅出血对开，文字沿图边排", "header":"保留全景，题字锚定"+side+"净区",
-                   "full":"主图铺满，在"+side+"净区题字"}[hero["frame"]]
-            cue += {"02":"，人物留头顶，姓名沿肩线", "05":"，时间列贯穿议程，日期与标题相接",
-                    "07":"，等权岗位接投递区，短稿放大主图", "08":"，关键日期并置，规则接咨询",
-                    "01":"，短题可低置，保留呼吸感"}.get(recipe,"")
+            room = margins.get(side,0)
+            names = dict(left="左",right="右",top="上",bottom="下")
+            cue = {"split":"图文对开", "header":"横向出血", "full":"全幅主图"}[hero["frame"]]
+            if room>=.28 and not tone["busy"]:
+                cue += f"，{names[side]}侧约{int(room*100)}%可试题字"
+            else:
+                cue += "，题字贴图外沿，不压主体"
+            if hero["slot_keep_pct"] < 60:
+                cue += "，优先按原图比例缩短图框或contain"
+            cue += {"02":"，姓名沿肩线", "05":"，时间列贯穿议程", "07":"，等权岗位紧接投递",
+                    "08":"，关键日期并置", "01":"，短题可低置"}.get(recipe,"")
         elif not hero:
             if tone["ratio"] < .88:
                 cue = "竖幅用人物视线带出标题，试全高侧栏或让肩线与文字基线相接，不切头顶"
@@ -632,8 +652,8 @@ def cmd_prepare(args):
             step(name,lambda:(PICKERS_DIR/name).read_bytes(),PICKERS_DIR/name)
         result.update(recipes=[[i["id"][:2],i["title"],i["aspect"]] for i in recipes],
                       palettes=[[p["id"][:2],p["name"].split(" · ")[0]] for p in list_mood_palettes()],
-                      color_guide="按指定色优先，其次按照片、材质、氛围选。纸张/肤色看暖米与青黛，"
-                                  "建筑/器物看银灰与冷白，庆祝看正红。科技、企业、数据不默认蓝色。无指定蓝色或明确蓝色素材时避免 02、05、11。"
+                      color_guide="按指定色优先。无指定时，让主图与点色相互呼应或互补，"
+                                  "人文可用纸色或绛红，建筑可用银蓝，运动可试撞色。"
                                   "没有色彩要求时选浅底与墨字，--detail 只点一处。")
     else:
         recipe = next((r for r in recipes if args.recipe in (r["id"],r["id"][:2])),None)
@@ -704,6 +724,19 @@ def cmd_prepare(args):
                 result["art_hint"] = "size为建议图框，position为0–1。根写入画图的data-tone，用变量。标题放净区，保留主体原色。"
             elif mode!="locked":
                 result["fallback_color"]="无可用图，保留色板"
+            # Defaults have zero specificity. Ordinary authored rules win.
+            # Do not hide overflow, truncate text or force a layout model.
+            from canvas_facts import ASPECT_PRESETS
+            w,h=ASPECT_PRESETS[aspect]
+            css += (f"\n:where(.poster-canvas){{width:{w}px;height:{h}px;position:relative;"
+                    "background:var(--bg);color:var(--ink);font-family:var(--font-sans);"
+                    "font-size:34px;line-height:1.35;letter-spacing:.04em}"
+                    ":where(.poster-canvas,.poster-canvas *){box-sizing:border-box}"
+                    ":where(.poster-canvas h1){font-size:106px;line-height:1.1;letter-spacing:0;text-wrap:balance}"
+                    ":where(.poster-canvas :is(h1,h2,h3,p,figure)){margin:0}"
+                    ":where(.poster-canvas img){display:block;object-fit:contain}")
+            if args.qr:
+                css += "\n:where([data-qr]){width:192px;aspect-ratio:1;flex:none} :where([data-qr])>svg{display:block;width:100%;height:auto}"
             step("palette.css", lambda:css, css)
         elif args.mood:
             step("palette.css",lambda:mood["css_vars"])

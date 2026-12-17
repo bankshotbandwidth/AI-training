@@ -41,7 +41,7 @@ class Catalog(unittest.TestCase):
         self.assertFalse(any('篮球' in r['style'] for r in hero_candidates(SCENES[7],'3:4',subject='不要篮球图')))
         self.assertFalse(any(r['match']=='direct' for r in hero_candidates(SCENES[2],'3:4',subject='篮球场集合的读书会')))
         self.assertEqual(hero_candidates(SCENES[4],'3:4',chosen='sc01_05',subject='篮球')[0]['id'],'sc01_05')
-        self.assertEqual(len([r for r in LIB if r['composition']['reviewed']]),24)
+        self.assertEqual(len([r for r in LIB if r['composition']['reviewed']]),120)
 
     def test_frames(self):
         f=fit_frame(dict(source=[1000,500],reviewed=True,focus_box=[.72,.2,.96,.8]),('split',500,500),True)[1]

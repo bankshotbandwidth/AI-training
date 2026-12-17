@@ -15,10 +15,10 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = ROOT/'workspace/round7'
+WORK = ROOT/'workspace/round8'
 OLD = WORK/'base'
 DATA = ROOT/'tests/eval_v2/visual_pairs.json'
-FROZEN = ROOT/'workspace/round6/frozen.json'
+FROZEN = ROOT/'tests/eval_v2/baseline_7c.json'
 HISTORY = 'C01 C03 C08 C09 D04 D06 R31 R32 R33 R34'.split()
 
 
@@ -31,9 +31,11 @@ def digest(p):
 
 
 def validate():
-    if digest(FROZEN) != '5eaa26a12f3dff06c460b8972e4423141663cc9f01a6bcd1287746ddaef083c9':
+    if digest(FROZEN) != '688b651ae7e17d3b7da339137c88a744dc7b2594fd596497f469e0f9fb65c96c':
         raise ValueError('Unknown baseline manifest')
     for name,expected in read(FROZEN).items():
+        if not (OLD/name).is_file():
+            raise ValueError("Missing local baseline. See docs/DEEPSEEK_1017_TESTING.md")
         if digest(OLD/name) != expected:
             raise ValueError('Baseline mismatch '+name)
 
@@ -44,8 +46,9 @@ def schedule(repeats, history):
             for version in ('AB' if (i+r)%2==0 else 'BA'):
                 yield (version, r, 'V%02d'%i)
     if history:
-        for k in HISTORY:
-            yield ('B',1,k)
+        for i,k in enumerate(HISTORY):
+            for version in ('BA' if i%2==0 else 'AB'):
+                yield (version,1,k)
 
 
 def worker(version):
@@ -83,7 +86,7 @@ def worker(version):
 def summarize(out):
     results={}
     for v in 'AB':
-        rows=[read(p) for p in sorted(out.glob(v+'/*/V*/telemetry.json'))]
+        rows=[read(p) for p in sorted(out.glob(v+'/*/*/telemetry.json'))]
         delivered=[a for a in rows if a.get('status')=='DELIVERED' and a.get('delivered')
                    and a.get('verified_turns')==a.get('turns') and a.get('source')=='api'
                    and a.get('returned_model')=='deepseek-v4.1-flash-1017']
@@ -94,9 +97,11 @@ def summarize(out):
                               first=statistics.median(a['first_candidate_ms'] for a in delivered),
                               renders=sum(a['renders'] for a in rows),turns=sum(a['turns'] for a in rows),
                               tokens=sum(a['prompt_tokens'] for a in rows),
+                              output_tokens=sum(a['completion_tokens'] for a in rows),
                               reads=sum(a['rounds'][0].get('vision_attempts',0) for a in rows))
     a,b=results.values()
-    results['time_gate']=bool(a['requests']==b['requests']==36 and b['delivered']>=a['delivered']>0 and b['median']<=1.05*a['median']
+    expected=len(read(out/'inputs.json')['tasks'])//2
+    results['time_gate']=bool(a['requests']==b['requests']==expected and b['delivered']>=a['delivered']>0 and b['median']<=1.05*a['median']
                               and b['p90']<=1.05*a['p90'] and b['first']<=a['first']+500)
     (out/'summary.json').write_text(json.dumps(results,indent=2))
     print(results)
@@ -131,7 +136,7 @@ def main():
     out.mkdir()
     print(out,flush=True)
     sources=read(FROZEN)
-    current={k:digest(ROOT/k) for k in sources}
+    current={k:digest(ROOT/k) for k in [*sources,'tests/eval_v2/visual_pairs.json','tests/run_visual_pairs.py']}
     (out/'inputs.json').write_text(json.dumps(dict(candidate=current,baseline=digest(FROZEN),tasks=tasks,
                                                 prompts=digest(DATA)),indent=2))
     processes={}
@@ -160,7 +165,8 @@ def main():
             child.stdin.close()
             child.wait()
         summarize(out)
-    if current!={k:digest(ROOT/k) for k in sources}:
+    validate()
+    if current!={k:digest(ROOT/k) for k in current}:
         raise SystemExit('Candidate changed during comparison')
 
 

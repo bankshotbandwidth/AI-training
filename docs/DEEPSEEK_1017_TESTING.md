@@ -1,5 +1,27 @@
 # T00 · 用 DeepSeek 回归海报自由画布
 
+## 第八轮 · 同期交错测试
+
+基准取本分支第七轮末版 a38b097。先从仓库根目录准备干净的基准目录，已有目录会由启动器逐文件核验。仅使用已批准的合成题和附件。下列命令需使用装好 DeerFlow 和海报运行依赖的同一 Python 环境。第一次运行前先按本文配置本地百炼地址。密钥通过隐藏输入或当前进程环境传入，禁止记录终端输入、进程环境或上传原始会话。
+
+```bash
+mkdir -p workspace/round8/base
+git archive a38b097 SKILL.md scripts assets references tests | tar -x -C workspace/round8/base
+python -B tests/run_visual_pairs.py --repeats 1 --history
+python -B tests/run_visual_pairs.py --repeats 1 --history --run
+```
+
+仅最后一条真实计费。macOS 可加 `--dialog`。一次包含 12 道构图题及 10 道历史题，每题两版共 44 次。两进程串行轮换，历史题也重新调用。重复次数只作用于 12 道构图题。原生入口、开发宿主和运行时一同参与比较。每轮先验版本，返回的每次模型调用也要核验。缺配置、版本不符或服务异常停止。模型耗尽轮次按失败留存。
+
+复制启动器打印的本地批次目录名，下面以 `$run` 表示。复核只读成图和原始回执，不再调用模型。
+
+```bash
+python -B tests/inspect_visual_pairs.py "$run"
+python -B tests/summarize_visual_pairs.py "$run"
+```
+
+`summary.json` 是运行器快速计时。`inspection.json` 含逐稿图像摘要比对、DOM、可见内容和 Token 复核结果，`visual-summary.json` 区分全部请求、双方都登记的配对及历史子集。保留失败样本。计时门槛通过不代表视觉或内容通过。原始测试目录禁止提交。第七轮使用第六轮本地快照，历史十图为跨批视觉参照，不能与第八轮累计为同一个分母。
+
 ## 第六轮可选 DeerFlow 入口
 
 在已安装 deerflow-harness 2.3.0-dev、langchain-openai、PyYAML 及海报运行依赖的隔离 Python 3.12 环境运行。可复用 PPT 测试项目的 DeerFlow 评测环境。按下文配置百炼，密钥使用隐藏输入，禁止写入命令行和报告。仅测获准上传的合成题。保留原 tests/run_deepseek_1017.py 轻量入口。
