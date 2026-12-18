@@ -179,7 +179,7 @@ Linux 或 macOS 将第二、三行的解释器改为 `.venv/bin/python`。受限
    ```powershell
    git -c http.proxy= -c https.proxy= push origin main
    ```
-8. **GitHub CDN 图片缓存坑**：覆盖 `examples/` 下同名 PNG 后需递增 `examples/README.md` 中的 `?raw=true&v=N` 破缓存（单图当前 `v=5`，合集图 `v=3`）。
+8. **成品示例仅本地保留**。根目录 `examples/` 已忽略，不随仓库推送。
 
 ### 3.2 用户审美偏好
 - 强烈偏好 **明亮、通透、现代、杂志编辑感、阳光建筑、陶瓷/玻璃静物、扁平插画、温润丝绸、新中式水墨**；
@@ -221,7 +221,7 @@ Linux 或 macOS 将第二、三行的解释器改为 `.venv/bin/python`。受限
 | `assets/curated_heroes/` | **120 张**离线无字底图（8 场景 × 15 风格，版本 `v2.4.0-bright-120`）+ 8 张 3×5 编号速览表 `heroes_sheet.jpg` + 质检全景墙 |
 | `assets/fonts/` | **8 套**离线免费商用字体（`NotoSansSC` 与 `NotoSerifSC` 已做 7,599 常用汉字 WOFF2 子集瘦身；含思源黑/宋、得意黑、Barlow Condensed、霞鹜文楷、马善政毛笔楷书、站酷庆科黄油体、汇文明朝体） |
 | `assets/brands/` | **7 大品牌**（`byd`、`denza`、`yangwang`、`fangchengbao`、`findreams`、`dynasty`、`ocean`）共 14 份浅/深双底色矢量 SVG Logo + WCAG 校准色板 |
-| `examples/` | **32 张**全高定成品海报（8 场景 × 4，已移除 8 张无图纯前端示例）+ `examples/README.md` |
+| `examples/` | 本机生成的成品预览，Git 忽略 |
 
 ---
 

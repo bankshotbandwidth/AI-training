@@ -489,3 +489,7 @@ tests/test_package_security.py 八项通过，覆盖两条原始告警、敏感�
 ## ISS-053 · 分发目录只保留最新 ZIP
 
 2026-12-18，关联 2a83639 后的本次提交。旧版打包预检依赖 v3 ZIP 中的成员名。将已核验的 188 项清单独立保存为 tests/v4_package_files.txt，tests/package_security.py 沿用原清单摘要。移除 dist 下的旧包，保留 V4 候选原文件。tests/test_package_security.py 新增不读取历史 ZIP 和篡改清单的回归验证，9 项通过。旧版保存在 Git 历史中。
+
+### ISS-054 · 示例图仅保留在本机
+
+2026-12-18，基于 86d1c92。根目录 examples 原先受 Git 跟踪，更新示例时会进入推送。此次仅从索引移除 35 个文件，.gitignore 新增 /examples/。同步移除作品集链接和缓存更新说明。提交前核对索引及忽略规则，历史提交保留。
