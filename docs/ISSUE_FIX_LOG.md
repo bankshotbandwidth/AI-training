@@ -493,3 +493,17 @@ tests/test_package_security.py 八项通过，覆盖两条原始告警、敏感�
 ### ISS-054 · 示例图仅保留在本机
 
 2026-12-18，基于 86d1c92。根目录 examples 原先受 Git 跟踪，更新示例时会进入推送。此次仅从索引移除 35 个文件，.gitignore 新增 /examples/。同步移除作品集链接和缓存更新说明。提交前核对索引及忽略规则，历史提交保留。
+
+## ISS-055 · 普通单稿受控排版
+
+- 发现与修订日期均为 2026-12-19。分类为选型、渲染与宿主协作。历史 8B 同题存档中普通稿走自由画布。原范本作为参考时不能保证使用范本结构，人物、图签和标题关系依赖模型。无法以此认定反馈截图的具体执行路径。
+- `SKILL.md`、`scripts/poster_layout.py` 及研发 Harness 改为普通稿提交业务字段，兼容时填 05、07 固定范本，其他组合模块，保留特殊构图入口。更新 `layout_archetypes.py` 和 `compose_blocks.py`，遇未知原型或超容量图库停止，防止替换和截断。调整照片栏宽、双图组、单图表垂直分布和横屏字号。恢复旧图表工具返回字段。
+- 验证与预防见[第九轮记录](V4_DS_ROUND9.md)。预填业务字段 12 题，真实 DeerFlow 主图离线回放 7 题。覆盖长标题、锁版、无效输入和原接口回归。不得将回放记作模型实调。
+- 关联提交为本条随附的 `feat(v4): route business fields through checked layouts and named exports`。
+
+## ISS-056 · 交付文件可检索且可核验
+
+- 发现与修订日期均为 2026-12-19。分类为发布与版本。候选工作文件使用流水号，旧回执没有面向用户的主题文件列表。宿主直接展示工作文件时难以检索。反馈中的实际下载行为仍缺原始日志。
+- `render_and_inspect.py`、`patch_poster.py` 和研发宿主共用具名发布。保留旧内部别名，增加两份标题、任务短码、版本和用途明确的文件。按回执 exports 核对来源摘要。修正首次与重复发布的像素数组类型不一致。
+- `test_v4_layout.py`、`test_v4_package.py` 和主图回放验证具名稿、版本冲突、摘要变化与干净包。已通过本地检查，企业宿主还需单独验证原名上传和附件白名单。
+- 关联提交为本条随附的 `feat(v4): route business fields through checked layouts and named exports`。

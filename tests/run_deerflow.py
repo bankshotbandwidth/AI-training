@@ -182,7 +182,7 @@ def assemble(session):
             "read_file 仅用于技能入口，读完后按阶段操作，切勿重复读取。仅使用当前提供的工具。"
             f"全会话最多 {session.opts.max_turns} 次模型请求。先用 deliver 登记，再根据回执简短中文答复。"
             "本环境没有文生图。prepare_assets 自动给图，优先直接采用。已有预览不重复 read_image，文字按原文不加英文。"
-            "用户可直接访问工作区的 poster_final.png 与 poster_final_share.jpg。"
+            "只展示本轮 deliver 回执 exports 的两份中文名附件。"
             + base.HOST.split("以下是实际加载")[0].replace("下附真实 Skill", "已注册 Skill"))
     config = dict(
         models=[dict(name=model, model=model, use="run_deerflow:PinnedModel", supports_thinking=True)],

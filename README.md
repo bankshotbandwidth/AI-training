@@ -1,6 +1,6 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
-> **2026-12-18 · V4 8C 候选**　[第八轮同题实测与离线回放](docs/V4_DS_ROUND8.md) · [第七轮基线](docs/V4_DS_ROUND7.md) · [隔离试用包](dist/byd-poster-maker-v4-candidate.zip)。最近一次完整 1017 测试为 8B，22 题均登记，平均每题 Token 降低 16.9%，完整答复中位数增加 0.52 秒。8C 增加事实检查和留白提示，完成离线验证，尚未重新实调。候选沿用 v3 安装名，请隔离试用。
+> **2026-12-19 · V4 第九轮候选**　[受控排版、验收记录与限制](docs/V4_DS_ROUND9.md) · [第八轮历史实测](docs/V4_DS_ROUND8.md) · [隔离试用包](dist/byd-poster-maker-v4-candidate.zip)。常规单稿由程序按素材、内容和画幅选择固定范本或模块，定制需求保留自由画布。对外只使用本次回执中的中文命名稿。沿用 v3 安装名，生产环境待验收。
 
 ## V4 开发分支 · 从这里接手
 

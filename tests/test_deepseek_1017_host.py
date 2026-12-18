@@ -278,6 +278,26 @@ class Checks(unittest.TestCase):
         self.assertEqual(result["actual_type"],"donut")
         self.assertEqual(len(s.chart_series),1)
 
+    def test_structured_and_special_requests(self):
+        s=h.Session(self.work,self.opts,h.cases()[0])
+        s.confirmed=True
+        s.selection=dict(recipe="07",aspect="9:16")
+        s.pending=[]
+        s.renders=s.looks=0
+        menus=lambda: {spec["function"]["name"] for spec in s.tool_menu()}
+        self.assertIn("submit_layout",menus())
+        self.assertFalse({"submit_draft","revise_draft","deliver"} & menus())
+        with self.assertRaisesRegex(h.ToolInput,"submit_layout"):
+            s.submit("submit_draft",dict(html="<main>skip</main>"))
+        s.confirmation="严格锁版"
+        with self.assertRaisesRegex(h.ToolInput,"LOCKED"):
+            s.submit("submit_layout",dict(title="活动公告"))
+        self.assertEqual(s.renders,0)
+        self.assertNotIn("submit_draft",menus())
+        s.confirmation="改用自由画布"
+        self.assertNotIn("submit_layout",menus())
+        self.assertIn("submit_draft",menus())
+
     def test_no_escape(self):
         s = h.Session(self.work, self.opts, h.cases()[0])
         for cmd, args in [("gen-hero", ["../bad.png"]), ("gen-hero", ["a.png","--aspect","99999x99999"]),

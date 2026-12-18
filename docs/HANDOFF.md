@@ -1,14 +1,12 @@
 # 项目交接文档（Handoff Guide）— `byd-poster-maker` 企业级海报制作 Skill
 
-## 当前接手点 · 第八轮 8C 候选
+## 当前接手点 · 第九轮受控排版
 
-dist 只保留最新的 V4 候选 ZIP。打包清单在 `tests/v4_package_files.txt`，旧包可从 Git 历史获取。每次打包先执行[仓库打包规范](../AGENTS.md#6-skillhub-每次打包前必须通过安全校验)。使用 `python -B tests/test_v4_package.py --candidate` 生成 V4 分发候选包。仅预检用 `--check-only`，不带参数生成测试包。三个入口共用安全预检，禁止手工覆盖候选包。
+先读[第九轮记录](V4_DS_ROUND9.md)、[部署说明](DEPLOYMENT_GUIDE.md)和 ISS-055、ISS-056。基线为 V4 的 05c5dad。历史 8B 的 1017 结果、8C 的离线回放见[第八轮](V4_DS_ROUND8.md)。历史结果不能代表本轮。保留失败样本和版本摘要。
 
-当前候选包已含 ISS-051 图片读取修订，校验摘要见[交付物](V4_DS_ROUND8.md#交付物)。请使用 dist 中的 V4 包进行内部复扫。
+常规单稿复用 scripts/poster_layout.py。独立入口使用冻结事实和业务简报，研发宿主在 prepare_assets 后开放 submit_layout，二者共用 compose。模板编号表示风格选择，05、07 仅在容量匹配时填范本。特殊构图才走自由画布。受控稿超容量须退回确认。所有通道按 delivery.json 的 exports 发布。生产接入还需核对工具授权、素材隔离、人工复核和外部登记。
 
-先读[同题实测与回放](V4_DS_ROUND8.md)、[第七轮基线](V4_DS_ROUND7.md)与 ISS-045 至 ISS-050。7C 为 a38b097，8B 为 cc64b10，8C 为当前离线候选。8A 交付率和速度退化，未采用。8B 的 22 道题全部登记，同期 7C 登记 21 道。新检查回看 8B 有三张内容缺陷。8C 新增活动类型、材料清单核对与空段提示，尚无对应新成图。
-
-后续按[同题命令](DEEPSEEK_1017_TESTING.md)重跑。保留失败样本，核对旧图时冻结对应版本的检查器，避免覆盖历史数据。研发宿主的精简工具回包、素材图预览、局部样式改稿和审图建议需在目标宿主适配。安装包见 dist/byd-poster-maker-v4-candidate.zip，沿用 v3 安装名。生产尚未验收。
+每次打包先执行[仓库打包规范](../AGENTS.md#6-skillhub-每次打包前必须通过安全校验)。用 `python -B tests/test_v4_package.py --candidate` 更新唯一 dist 候选。仅预检用 `--check-only`，不带参数生成测试包。旧包从 Git 历史取得。保留 v3 安装名，使用独立工作区试用。
 
 ## 第六轮 DeerFlow 主图和自由画布
 

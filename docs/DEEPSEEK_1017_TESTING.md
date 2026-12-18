@@ -1,4 +1,16 @@
-# T00 · 用 DeepSeek 回归海报自由画布
+# 用 DeepSeek 回归 V4 海报
+
+## 第九轮 · 业务字段与排版路由
+
+在同时具备海报依赖、DeerFlow 和已配置百炼端点的授权环境，从仓库根目录运行。第一个命令仅列计划，第二个离线执行主图，第三个会发起收费调用。仅允许已登记的合成题。密钥通过当前进程环境 POSTER_ALIYUN_API_KEY 提供，macOS 也可加 --dialog 隐藏输入，禁止写入仓库、终端日志或聊天记录。
+
+```bash
+python -B tests/run_layout_trials.py
+python -B tests/test_deerflow_poster.py
+python -B tests/run_layout_trials.py --run --cases V02 V03 V06 V08 V10 V12
+```
+
+复用 run_visual_pairs.py 当前版本 worker。先发最小探测，仅在模型回执核实后投递真实任务。输出在忽略的 workspace/round9 下，按 inputs.json 固定文件摘要。核对 telemetry 中每轮模型、来源、耗时、渲染数和本地回执，再目视成品。退出码不能单独证明每个任务交付成功。没有密钥、鉴权失败或版本不符须停止实调，不切换模型。测试历史见[第九轮](V4_DS_ROUND9.md)。
 
 ## 第八轮 · 同期交错测试
 
@@ -86,7 +98,7 @@ python tests/run_deepseek_1017.py --aliyun --auto-confirm --max-turns 45 --case 
 
 研发宿主优先代理 canvas prepare，分 picker、确认和 assets，老命令仍可用。记录匿名事件偏移、尝试、状态码、工具回包大小、输出量和每轮结果。延迟采用宿主同一单调时钟，用户等待取并集。未提供的队列、首字和资源数据为空。阶段保护为软限时，浏览器 55 秒、成品读图 30 秒，发布预留 25 秒。企业生图工具仍模拟不可用。--recover-registration 后接原会话目录，仅校验摘要并补本地登记，保留原超时和失败记录。
 
-本工具位于 tests，只在研发机或授权的测试环境运行，不进入 SkillHub 分发包。它从本地工作树读取当前 SKILL.md，让 DeepSeek 决定选型、文案、HTML、工具调用和修订，使用仓库已有素材、脚本与 Chromium 实际渲染。没有其他模型接管失败请求。
+本工具位于 tests，只在研发机或授权的测试环境运行，不进入 SkillHub 分发包。它从本地工作树读取当前 SKILL.md，让 DeepSeek 推荐选型、提交业务字段和调用工具，特殊构图可提交 HTML，使用仓库已有素材、脚本与 Chromium 实际渲染。没有其他模型接管失败请求。
 
 ## 运行阿里云 1017
 

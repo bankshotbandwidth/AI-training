@@ -18,6 +18,7 @@ references/recipes/11_social_square_1_1.html
 references/recipes/12_wechat_banner_235_1.html
 references/recipes/index.json
 scripts/canvas_tools.py
+scripts/poster_layout.py
 scripts/procedural_graphics.py
 scripts/render_and_inspect.py
 scripts/color_extractor.py

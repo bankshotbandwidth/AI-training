@@ -539,7 +539,9 @@ def render_archetype_to_html(brief: dict, archetype: str | None = None) -> str:
     norm["items"] = agenda_items(norm)
     if arch == "mega_number" and not has_mega_stat(norm):
         raise ValueError("MISSING_MEGA_STAT: select an archetype without a core number")
-    fn = RENDERERS.get(arch, _render_full_bleed_overlay)
+    if arch not in RENDERERS:
+        raise ValueError("UNKNOWN_ARCHETYPE")
+    fn = RENDERERS[arch]
     html_out = fn(norm)
     hp = str(norm.get("hero_path") or "").strip()
     if hp and not Path(hp).exists():

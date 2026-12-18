@@ -72,6 +72,20 @@ def smoke_test(root, sandbox):
     assert len(picker["recipes"])==len(picker["palettes"])==12
     assets=run("canvas_tools","prepare","assets","--session",session,"--recipe","05","--mood","11","--scenario","03_event_agenda")
     assert len(assets["heroes"])==3
+    controlled=sandbox/"controlled"
+    controlled.mkdir()
+    (controlled/"facts.json").write_text(json.dumps(dict(required_text=["图书室公告","暂停借阅"])))
+    (controlled/"brief.json").write_text(json.dumps(dict(recipe="08",mood="02",aspect="3:4",
+        title="图书室公告",items=["暂停借阅"])))
+    draft=run("poster_layout",controlled,"--stage","1","0")
+    assert draft["pass"] and draft["layout"]["route"]=="modules"
+    assert not (controlled/"delivery.json").exists()
+    receipt=run("render_and_inspect","publish",controlled/draft["record"])
+    assert len(receipt["exports"])==2
+    for item in receipt["exports"]:
+        assert item["path"].startswith("exports/海报_图书室公告_")
+        assert hashlib.sha256((controlled/item["path"]).read_bytes()).hexdigest()==item["sha256"]
+    print("Controlled layout and named exports passed")
     report=run("multi_variant",sandbox/"brief.json",session/"variants","--hero-rows","2","--scale","1")
     assert report["all_pass"] and report["selectable_count"]==6
     print("previews", report["elapsed_ms"],report["browser_launches"],report["selectable_count"])

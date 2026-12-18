@@ -280,7 +280,11 @@ DOM_INSPECTOR_JS = """
     if(last && run.top<last.bottom-run.px*.3)last.width+=run.right-run.left;
     else rows.push({width:run.right-run.left,top:run.top,bottom:run.bottom,px:run.px});
   }
+  const heading=[...titleGroups.keys()][0];
+  const exportTitle=(heading || [...lines].sort((a,b)=>b.px-a.px)[0]?.el)?.innerText || '';
   for(const [h,rows] of titleGroups){
+    if(canvas.hasAttribute('data-layout') && (rows.length>3 || rows.some(row=>row.px<75.9)))
+      issues.push({type:'TITLE_CAPACITY',severity:'ERROR',target:path(h),detail:'标题超出本结构的三行容量，保留原文换版。'});
     const end=rows.at(-1);
     if(rows.length>1 && end.width<end.px*1.32 && rows[0].width>2.2*rows[0].px &&
        css(h).writingMode==='horizontal-tb' && /[一-龥]$/.test(h.innerText.trim()))
@@ -820,7 +824,7 @@ DOM_INSPECTOR_JS = """
     canvasHeight: Math.round(canvasRect.height),
     scrollHeight: canvas.scrollHeight,
     trailingVoidRatio, largestGap, readability, designWarnings, colors, composition, paint,
-    renderedText,
+    renderedText, exportTitle:exportTitle.slice(0,120),
     issueCount: issues.length,
     errorCount,
     warnCount,
@@ -997,7 +1001,15 @@ def image_size(path, kind, *, root=None):
         return im.size
 
 
-def publish_revision(folder, task, rev, base, html, png, jpg, *, extra=None, deadline=None):
+def export_names(title, task, rev):
+    """Only the visible heading contributes user text. Never accept a destination path."""
+    topic = re.sub(r"[^\w\u3400-\u9fff-]+", "_", str(title)).strip("_-")[:36].rstrip("_-")
+    key = hashlib.sha256(str(task).encode()).hexdigest()[:8]
+    stem = f"海报_{topic or '未命名'}_{key}_v{rev:02d}"
+    return {"poster_final.png": stem+"_高清版.png", "poster_final_share.jpg": stem+"_群发版.jpg"}
+
+
+def publish_revision(folder, task, rev, base, html, png, jpg, *, extra=None, deadline=None, title=""):
     """Local receipt. Callers pass immutable, session-owned revision files."""
     marker = folder / "delivery.json"
     sources = {"poster_final.png": png, "poster_final_share.jpg": jpg, "poster.html": html}
@@ -1012,17 +1024,28 @@ def publish_revision(folder, task, rev, base, html, png, jpg, *, extra=None, dea
         previous = json.loads(marker.read_text(encoding="utf-8")) if marker.exists() else {}
         if any(file_digest(v)!=hashes[k] for k,v in sources.items()):
             raise ValueError("CANDIDATE_CHANGED")
+        out = folder / "exports"
+        if out.is_symlink() or (out.exists() and not out.is_dir()):
+            raise ValueError("INVALID_EXPORT_DIRECTORY")
+        names = export_names(title, task, rev)
+        exports = [{"path": "exports/"+n, "source": k, "sha256": hashes[k]} for k,n in names.items()]
+        if any((out/n).is_symlink() for n in names.values()):
+            raise ValueError("INVALID_EXPORT_FILE")
         if previous.get("task") == task and previous.get("revision") == rev and previous.get("sha256") == hashes:
-            if all((folder/k).is_file() and file_digest(folder/k) == digest for k,digest in hashes.items()):
+            if (all((folder/k).is_file() and file_digest(folder/k) == digest for k,digest in hashes.items())
+                    and ("exports" not in previous or (previous["exports"] == exports and
+                         all((out/n).is_file() and file_digest(out/n)==hashes[k] for k,n in names.items())))):
                 return previous
             raise ValueError("RECEIPT_MISMATCH")
         if previous.get("revision", 0) != base or rev <= base or previous.get("task", task) != task:
             raise ValueError("STALE_REVISION")
-        receipt = dict(task=task, revision=rev, base_revision=base, sha256=hashes, pixels=size,
+        out.mkdir(exist_ok=True)
+        receipt = dict(task=task, revision=rev, base_revision=base, sha256=hashes, pixels=list(size), exports=exports,
                        status="complete", files={k: v.relative_to(folder).as_posix() for k,v in sources.items()})
         temp_marker = Path(temp)/"delivery.json"
         temp_marker.write_text(json.dumps(receipt), encoding="utf-8")
         files = {folder/k:v for k,v in sources.items()}
+        files.update({out/n:sources[k] for k,n in names.items()})
         files.update(extra or {})
         files[marker] = temp_marker
         if deadline is not None and time.monotonic() >= deadline:
@@ -1228,7 +1251,9 @@ def stage_revision(folder, html, png, report, revision, base, previous):
         raise ValueError("FOREIGN_ASSET")
     state=dict(task=previous.get("task",uuid.uuid4().hex),revision=revision,base_revision=base,
                files=[p.relative_to(folder).as_posix() for p in paths],digests=[file_digest(p) for p in paths],
-               hard_pass=True,aspect=report.get("aspect"),pixels=[report["pngWidth"],report["pngHeight"]])
+               title=report.get("exportTitle",""), hard_pass=True,aspect=report.get("aspect"),pixels=[report["pngWidth"],report["pngHeight"]])
+    if "layout" in report:
+        state["layout"]=report["layout"]
     record=folder/f"candidate_v{revision}.json"
     with record.open("x", encoding="utf-8") as stream:
         json.dump(state,stream)
@@ -1246,7 +1271,7 @@ def promote(record):
     if [file_digest(p) for p in paths]!=state["digests"]:
         raise ValueError("CANDIDATE_CHANGED")
     return publish_revision(folder,state["task"],state["revision"],state["base_revision"],*paths,
-                            extra={folder/"poster_state.json":record})
+                            title=state.get("title",""), extra={folder/"poster_state.json":record})
 
 
 def main():

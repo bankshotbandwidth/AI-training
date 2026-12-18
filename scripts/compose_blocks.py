@@ -332,7 +332,9 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
         cols = 2 if len(valid) in (2, 4) else 3
         box_h = 220 if cols == 2 else 186
         cards = []
-        for it in valid[:6]:
+        if len(valid)>6:
+            raise ValueError("GALLERY_CAPACITY: split the images into multiple groups")
+        for it in valid:
             uri = Path(it["image_path"]).resolve().as_uri()
             fit = "cover" if str(it.get("fit", fit_default)).lower() == "cover" else "contain"
             img_pad = "0" if fit == "cover" else "12px"

@@ -92,6 +92,7 @@ def render_session(session_dir: Path, state: dict, scale: int = 2, auto_long: bo
     html.write_text(html_content, encoding="utf-8")
     aspect = state.get("aspect_ratio") or state.get("aspect") or ("9:16" if eng=="archetype" else None)
     report = render_poster(html, png, scale=scale, export_jpg=True, aspect=aspect,
+                           facts=state.get("facts"), asset_root=session_dir,
                            auto_long=eng_auto_long if auto_long is None else auto_long, agenda=agenda)
     (folder/"report.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
     if not report["pass"]:
@@ -105,10 +106,12 @@ def render_session(session_dir: Path, state: dict, scale: int = 2, auto_long: bo
     state.update(revision=rev, base_revision=base, hard_pass=True, publish_state="complete")
     snap = folder/"state.json"
     snap.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    publish_revision(session_dir, task, rev, base, html, png, folder/"poster_share.jpg",
+    receipt=publish_revision(session_dir, task, rev, base, html, png, folder/"poster_share.jpg",
+                     title=report.get("exportTitle",""),
                      extra={legacy:png, session_dir/"poster_state.json":snap,
                             snaps/f"state_v{rev}.json":snap, snaps/f"poster_v{rev}.html":html})
-    return dict(rev=rev, engine=eng, html=str(session_dir/"poster.html"), png=str(legacy), report=report)
+    return dict(rev=rev, engine=eng, html=str(session_dir/"poster.html"), png=str(legacy),
+                exports=receipt["exports"], report=report)
 
 
 def patch_text(session_dir: Path, updates: dict[str, str], scale: int = 2) -> dict:

@@ -8,7 +8,7 @@ import zipfile
 INSTALL = "byd-poster-maker-v3"
 MAX_BYTES = 100_000_000
 # Keep the reviewed set independent of any ZIP in dist.
-NAMES_SHA256 = "9058262fb95fc7a1bb2ce2f1755d6d90a4edcb40489f1b94c7676d607fc04a6d"
+NAMES_SHA256 = "d004836eab8ca5387f7c6766117127753b35cf35fc8e2fbb034885dd9d032295"
 CODE_RULES = {
     "OPEN_PATH": r"\bopen\s*\(\s*(?:\w+_)?path\s*[,)]",
     "BASE64_ENCODE": r"\bbase64\s*\.\s*b64encode\b",

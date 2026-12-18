@@ -1,6 +1,6 @@
 # AGENTS.md — 海报制作 Skill V4 开发与桌面智能体体验优化指南
 
-> V4 候选以[第八轮记录](docs/V4_DS_ROUND8.md)为当前状态，8B 已实调，8C 仅离线核验。沿用 v3 安装名，dist 只保留最新 V4 候选包，候选测试包另存 workspace/v4，推送时使用 dist/byd-poster-maker-v4-candidate.zip。每个用户明确要求的六选一任务限一个隔离预览批次，记录实际尝试数与成本。选定后及自由画布每次请求均最多三次成稿渲染、两次成品读图。只登记与完成回执一致的版本。生产验收前不得宣称正式发布。
+> V4 候选以[第九轮记录](docs/V4_DS_ROUND9.md)为当前状态。普通单稿提交业务字段，由 poster_layout 选择兼容的固定范本或模块组合。特殊需求才开放自由画布。沿用 v3 安装名，dist 只保留最新 V4 候选包，候选测试包另存 workspace/v4，推送时使用 dist/byd-poster-maker-v4-candidate.zip。每个用户明确要求的六选一任务限一个隔离预览批次，记录实际尝试数与成本。每次请求均最多三次成稿渲染、两次成品读图。只登记与本轮完成回执 exports 一致的文件。生产验收前不得宣称正式发布。
 
 > **V4 分支接手说明（2026-12-17）**。本分支名为 `V4`，基于 `exp/v3-procedural@f940741`。在本分支工作时，以下旧文中 v2/v3 的默认提交和推送目标均以 `V4` 为准。旧版从 Git 历史获取。先读 `docs/HANDOFF.md` 顶部，再读 `docs/V4_IMPLEMENTATION_PLAN.md` 最后一节。T00 测试入口已跑通，T01 两条通道已接入本地事实检查，T02 图表已通过本地专项测试，T01/T02 已做真实 1017 通道 A 回归，实测范围与下一步见交接文档。未经验证不要标记 T01–T10 已完成。
 >
@@ -129,7 +129,7 @@ python tests/test_fonts_verified.py
 3. **白名单（仅保留运行时必需文件）**：
    - `SKILL.md`
    - `references/`（全部参考规范与 `brief-example.json`）
-   - `scripts/` 中的运行时脚本：`canvas_tools.py`、`procedural_graphics.py`、`render_and_inspect.py`、`canvas_facts.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
+   - `scripts/` 中的运行时脚本：`canvas_tools.py`、`poster_layout.py`、`procedural_graphics.py`、`render_and_inspect.py`、`canvas_facts.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
    - `assets/fonts/`、`assets/brands/`、`assets/css/`、`assets/pickers/`（`recipes_sheet.jpg` 与 `palettes_sheet.jpg`）
    - `assets/curated_heroes/manifest.json` 及 `assets/curated_heroes/01_*` ~ `08_*`（120 张离线底图 + 8 张 `heroes_sheet.jpg`）
 4. **必须剔除的非运行文件**：

@@ -29,6 +29,7 @@ from canvas_facts import from_prompt, validate, ASPECT_PRESETS, compact, source_
 from render_and_inspect import publish_revision, file_digest
 from eval_v2.runtime import optional_fits, policy, union_ms
 from procedural_graphics import chart_metadata
+import poster_layout
 
 PUBLIC_HOST = "api.deepseek.com"
 ALIYUN_MODEL = "deepseek-v4.1-flash-1017"
@@ -258,7 +259,7 @@ def chart_tool():
               **{k: {"type": "string"} for k in ("unit", "title", "center_value", "mood")}}
     fields["title"]["description"] = "会印在图内。使用外层卡片标题时省略此字段。"
     return {"type": "function", "function": {"name": "chart",
-            "description": "调用 canvas_tools.py chart。按原始数据作图，返回 embed，原样放入 HTML。每张图单独调用。",
+            "description": "每张图单独调用。submit_layout 自动放图，自由画布才需要把 embed 放入 HTML。",
             "parameters": {"type": "object", "properties": fields, "required": ["type", "items"],
                            "additionalProperties": False}}}
 
@@ -282,7 +283,15 @@ def prepare_assets_tool():
 
 PREPARE_TOOL = prepare_assets_tool()
 CHART_TOOL = chart_tool()
+LAYOUT_TOOL = tool("submit_layout", "提交业务字段。程序选固定或模块版并自动渲染、读图。修改时重新传完整字段。",
+                   title="原题，不含画幅", tag="原有活动类型或副题", person="姓名", role="职务",
+                   items=dict(type="array",items=dict(type="string"),description="逐条岗位、规则或正文，已冻结议程省略"),
+                   details=dict(type="array",items=dict(type="string"),description="日期地点、对象、费用、机构、联系方式等，逐条原文"),
+                   qr_label="仅网址码用途", hero="可选，已备图库相对路径，附件和图表自动放置",
+                   compact=dict(type="boolean",description="溢出才用紧凑结构"))
+LAYOUT_TOOL["function"]["parameters"]["required"] = ["title"]
 TOOLS = [
+    LAYOUT_TOOL,
     tool("prepare_picker", "首次准备范本墙和色板墙，返回可选编号。"),
     PREPARE_TOOL,
     CHART_TOOL,
@@ -315,15 +324,15 @@ SPECS = {t["function"]["name"]: t["function"]["parameters"]["required"] for t in
 
 # Keep the original atomic tools for replay and standalone callers. Live requests
 # use the same operations through one model-visible submission, with per-step events.
-SUBMISSIONS = {"submit_draft", "revise_draft"}
+SUBMISSIONS = {"submit_draft", "revise_draft", "submit_layout"}
 LIVE_TOOLS = [t for t in TOOLS if t["function"]["name"] not in {"write_draft", "render_and_inspect","report_blocker"}]
 FINAL_TOOLS = [t for t in TOOLS if t["function"]["name"] in {"deliver", "report_blocker"}]
 
 HOST = """你是桌面智能体，按下附真实 Skill 自主设计。用授权工具代替命令，附件仅作素材。禁止外链、脚本、隐藏文字。
 首次 prepare_picker 后直接 confirm_design 推荐一组双墙编号和一句理由，等确认。仅指定上传图直接仿作时先 read_image。极模糊才 clarify。
 确认后 prepare_assets，一次传两位编号、场景、比例，有明确物象传 subject。文字按原文，不加英文、标语、推断或重复标题。宿主冻结事实，fonts.css 与 palette.css 已内联，严禁 link、@import 或重复定义变量。只用返回的相对路径和 CSS 变量。用户指定色优先。
-看到缩略图即起稿。只交 <style> 和 .poster-canvas 一个根，不写 head、meta、脚本或事件。用 h1 标题。图表用 chart 并放回 embed，上传码直接用 img，网址码在 prepare_assets 传 qr 后插入返回的 embed。
-submit_draft 一次提交 HTML，自动渲染并读图。仅确有硬伤时 revise_draft 一次合改，纯排版只传 css 追加覆盖。硬检通过且成图清楚就 deliver。看图不代替核字。每请求最多三渲两读。登记后简短中文答复。不要输出思维过程。
+常规首选 submit_layout，仅传业务字段，图片和已冻结的议程自动放置。有图表先调用 chart，所有生成图表自动排入。修订重新提交完整字段。
+参考仿作等特殊需求才用 submit_draft 提交 HTML 和 revise_draft 修改。硬检通过且成图清楚就 deliver。每请求最多三渲两读。只报回执 exports 内的两个文件。
 以下是实际加载的 SKILL.md：
 """
 
@@ -360,6 +369,11 @@ class ToolInput(ValueError):
 def normalize_call(name, a):
     if name not in SPECS or not isinstance(a, dict):
         raise ToolInput("invalid_call")
+    if name == "submit_layout":
+        try:
+            return name, poster_layout.validate_brief(a)
+        except poster_layout.LayoutError as exc:
+            raise ToolInput(str(exc)) from exc
     if name == "revise_draft":
         css=a.get("css","")
         if ("css" in a and (not isinstance(css,str) or not css.strip() or len(css)>4000 or
@@ -688,7 +702,7 @@ def register(work, deadline=None):
     state = work/f"state_v{rev}.json"
     return publish_revision(work,plan["task"],rev,plan["base_revision"],*files,
                             extra={work/"poster.png":files[1], work/"poster_state.json":state},
-                            deadline=deadline)
+                            title=plan.get("title",""), deadline=deadline)
 
 
 class CanvasTone(HTMLParser):
@@ -718,6 +732,7 @@ class Session:
         self.task = uuid.uuid4().hex
         self.current = {}
         self.selection = {}
+        self.layout_heroes = []
         self.tones = {}
         self.previewed = set()
         self.generated = {}
@@ -1007,6 +1022,7 @@ class Session:
             if data["mood"]:
                 self.set_palette(data["mood"],(self.work/"palette.css").read_text(encoding="utf-8"))
             self.tones = {t["id"]:t for t in data.get("tones",[])}
+            self.layout_heroes = data.get("heroes",[])
             self.current["tones"] = [{k:v for k,v in t.items() if k!="path"} for t in self.tones.values()]
             if "recipe.html" in data["steps"] and self.stats.get("source")!="api":
                 data["recipe"] = (self.work/"recipe.html").read_text(encoding="utf-8")
@@ -1067,6 +1083,12 @@ class Session:
                                 recipe=args[args.index("--recipe")+1] if "--recipe" in args else None)
             if self.stats.get("source")=="api":
                 data=design_brief(data,self.tones,self.facts)
+                if self.controlled():
+                    for key in ("start","embed","figures","rows"):
+                        data.pop(key,None)
+                    data["usage"]=("submit_layout 传原题、类型和业务文字。时间地点等放 details，岗位放 items。"
+                                   "不要复述下列自动排入的议程、附件图签或已生成的图表。仅网址码传 qr_label。")
+                    data["automatic"]={k:self.facts.get(k) for k in ("required_groups","required_assets","asset_labels")}
             return data
         if cmd == "font-css":
             return self.load_fonts(raw)
@@ -1102,13 +1124,16 @@ class Session:
             series = (info["unit"], tuple(row["label"] for row in info["source"]))
             self.chart_series.setdefault(series, []).append(key)
             (self.work / (key + ".svg")).write_text(raw, encoding="utf-8")
-            return {"embed": f'<div data-chart="{key}"></div>', "title": info["title"],
+            result = {"embed": f'<div data-chart="{key}"></div>', "title": info["title"],
                     "precision_restored": restored,
                     "usage": ("图内已印标题，外层禁止重复。" if info["title"] else "") +
                              "原样插入 embed，含全部标签与数值，杜绝第二组图例、数字或指标清单。独占一行，自然高度。若底部留白，整体居中或放大主图，不能再加文字填空。",
                     **{k: info[k] for k in (
                 "requested_type", "actual_type", "fallback_reason", "input_count", "rendered_count",
                 "unit", "mode", "source")}}
+            if self.controlled():
+                result["usage"]="图表已绑定，接着提交其余图表或 submit_layout。无需重写指标或图例。"
+            return result
         if cmd=="qrcode":
             self.qr=raw
             return {"embed":'<div data-qr></div>'}
@@ -1242,7 +1267,7 @@ class Session:
             checks["aspect"] = self.selection.get("aspect","3:4" if re.search(r"height:\s*1440px",html) else "9:16")
         checks.setdefault("allow_long",False)
         save(source, checks)
-        state = dict(task=self.task, revision=self.rev, base_revision=self.base, route="canvas",
+        state = dict(task=self.task, revision=self.rev, base_revision=self.base, route=self.stats["route"],
                      draft=draft.name, last_good_revision=self.base or None, selection=self.selection,
                      aspect=checks["aspect"], allow_long=checks["allow_long"], publish_state="draft",
                      assets={f.name:file_digest(f) for f in self.work.iterdir() if f.is_file() and
@@ -1342,6 +1367,12 @@ class Session:
             data["preview_budget"] = f"已给 {previews}，勿重复请求，另可预览 {3-self.previews} 张素材。"
 
 
+    def controlled(self):
+        return bool(self.selection.get("recipe") and not self.references and not self.rollback
+                    and not self.facts.get("allow_long")
+                    and not re.search(r"自由画布|仿作|自由排版|自定义布局|品牌\s*VI|多位讲师|多位嘉宾|自带底图",
+                                      " ".join([*self.source_prompts,self.confirmation]), re.I))
+
     def tool_menu(self):
         """Keep the normal canvas open after confirmation, including direct-reference edits."""
         if self.final_review():
@@ -1351,8 +1382,14 @@ class Session:
             return [t for t in LIVE_TOOLS if t["function"]["name"] in
                     ("clarify", "confirm_design" if walls else "prepare_picker")]
         hidden = {"prepare_picker","confirm_design"}
+        if self.controlled():
+            hidden.update(("submit_draft","revise_draft"))
+        elif not self.controlled():
+            hidden.add("submit_layout")
         if not self.draft:
-            hidden.update(("revise_draft","deliver"))
+            hidden.add("revise_draft")
+        if not self.candidate:
+            hidden.add("deliver")
         return [t for t in LIVE_TOOLS if t["function"]["name"] not in hidden]
 
     def final_review(self):
@@ -1415,7 +1452,23 @@ class Session:
             raise ToolInput("先查看本次终检结果。")
         if self.renders >= 3 or self.looks >= 2:
             raise ToolInput("成稿或终检次数已用完。当前稿正确则 deliver，有严重问题则报告阻塞。")
-        if name == "revise_draft":
+        if self.controlled() and name!="submit_layout":
+            raise ToolInput("普通稿仅允许 submit_layout，改用自由画布须用户明确确认。")
+        if name == "submit_layout":
+            if not self.controlled():
+                raise ToolInput("需要先选型、确认并完成 prepare_assets。")
+            chart_keys=[keys[-1] for keys in self.chart_series.values()]
+            if not chart_keys and self.base and self.facts.get("required_charts") is None:
+                chart_keys=self.selection.get("chart_keys",[])
+            try:
+                markup,plan = poster_layout.compose(self.work,args,self.facts,recipe=self.selection["recipe"],
+                    aspect=self.selection["aspect"],heroes=self.layout_heroes,tones=self.tones.values(),
+                    charts=chart_keys,qr=bool(self.qr),
+                    lock=bool(re.search("严格套版|严格按范本|锁定版式|锁版|禁止换版",
+                                        " ".join([*self.source_prompts,self.confirmation]))))
+            except poster_layout.LayoutError as exc:
+                raise ToolInput(str(exc)) from exc
+        elif name == "revise_draft":
             markup = self.draft
             for i, edit in enumerate(args.get("edits",[]), 1):
                 if markup.count(edit["old"]) != 1:
@@ -1454,12 +1507,22 @@ class Session:
 
         if not self.rollback:
             self.resolve_tone(markup)
+            if name=="submit_layout":
+                self.stats["route"]=plan["route"]
+                self.current["layout"]=plan
+                self.selection.update(layout=plan,brief=args,chart_keys=chart_keys)
+            else:
+                self.stats["route"]="canvas"
+                for key in ("layout","brief","chart_keys"):
+                    self.selection.pop(key,None)
         saved = step("write_draft", {"old":"", "html":markup})
         if not saved.get("saved"):
             return saved
         report = step("render_and_inspect", {})
         if self.candidate and report.get("pass"):
             report["review"] = step("read_image", {"name":"poster_final.png"})
+        if name=="submit_layout":
+            report["layout"]=plan
         return report
 
     def invoke(self, name, a):
@@ -1537,9 +1600,9 @@ class Session:
             self.current["registration"]="failed"
             self.current["registration_start_ms"]=round((started-self.start)*1000)
             save(self.work/"registration.json",dict(task=self.task, revision=self.rev,base_revision=self.base,
-                 hard_pass=result["pass"],digests=[file_digest(f) for f in (draft,png,jpg)]))
+                 title=result.get("exportTitle",""),hard_pass=result["pass"],digests=[file_digest(f) for f in (draft,png,jpg)]))
             try:
-                register(self.work,clock()+self.budget())
+                receipt=register(self.work,clock()+self.budget())
             except (ValueError,OSError) as exc:
                 raise Stop("REGISTRATION_FAILED") from exc
             self.base=self.rev
@@ -1556,7 +1619,7 @@ class Session:
             self.current.update(delivered=True, revision=self.rev, pngWidth=result["pngWidth"],
                                 pngHeight=result["pngHeight"], registration="simulated_local")
             print("PNG", self.work/"poster_final.png", result["pngWidth"], result["pngHeight"])
-            return {"registered": True}
+            return {"registered": True, "exports":[e["path"] for e in receipt["exports"]]}
         raise ValueError
 
     def freeze(self, prompt):
@@ -1593,7 +1656,9 @@ class Session:
                 left = self.opts.max_turns - turn
                 content[0]["text"] += (
                     f"。当前版本已通过硬检。含本轮剩 {left} 轮，已看成品 {self.looks}/2 次。"
-                    "核对文字对比、漏项、裁切。确需调布局时只传 revise_draft 的 css 属性。")
+                    "核对文字对比、漏项、裁切。")
+                content[0]["text"] += ("确需修改时用 submit_layout 重交完整字段。"
+                    if self.controlled() else "确需调布局时只传 revise_draft 的 css 属性。")
                 focus = design_review(self.candidate[2]) if self.candidate else ""
                 if focus and self.looks < 2 and self.renders < 3 and left >= 4 and self.budget() > 60:
                     content[0]["text"] += focus + "。仅当明显影响辨认、主体或事实才合并修一次。"
@@ -1781,6 +1846,7 @@ class Session:
             self.draft,self.palette_css,self.palette=orig["draft"],orig["css"],orig["palette"]
             self.charts,self.generated,self.qr=orig["charts"].copy(),orig["generated"].copy(),orig["qr"]
             self.selection=orig["selection"].copy()
+            self.stats["route"]=self.selection.get("layout",{}).get("route","canvas")
             self.tones=orig["tones"]
             for key,value in orig["images"].items():
                 (self.work/key).write_bytes(value)

@@ -1,11 +1,64 @@
 """Optional offline lead-graph exercise. No model keys or network needed."""
 import logging
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
 import run_deerflow as driver
 import run_deepseek_1017 as base
+from test_v4_layout import CASES
+
+
+class LayoutProbe:
+    """Scripted field extraction only. The graph, assets, inspection and publish are real."""
+    model = base.ALIYUN_MODEL
+
+    def __init__(self, n):
+        recipe, aspect, subject, fields = CASES[n-1]
+        data = dict(fields)
+        assets = dict(recipe=recipe, aspect=aspect, mood="09" if n==12 else "02",
+                      scenario="01_external_recruitment" if recipe=="07" else "03_event_agenda")
+        if subject:
+            assets.update(subject=subject)
+        if "qr" in data:
+            assets.update(qr=data.pop("qr"))
+        self.actions = [("read_file",dict(path=driver.ENTRY)), ("prepare_picker",{}),
+                        ("confirm_design",dict(recommendation=recipe)), ("prepare_assets",assets)]
+        if n==10:
+            self.actions.extend([("chart",dict(type=kind,unit=unit,
+                items=[dict(label=k,value=v) for k,v in items])) for kind,unit,items in [
+                    ("bar","条",[("甲组","36"),("乙组","29"),("丙组","18")]),
+                    ("kpi","%",[("处理率","83.5"),("满意率","95.0")])]])
+        self.actions.extend([("submit_layout",data),("deliver",dict(note="离线回放"))])
+
+    def chat(self, messages, tools, timeout):
+        if not self.actions:
+            return dict(role="assistant",content="回放结束"), {}
+        name,params = self.actions.pop(0)
+        offered = {t["function"]["name"] for t in tools}
+        assert name in offered, (name,offered,str(messages[-1]["content"])[:380])
+        if name=="submit_layout":
+            assert not {"submit_draft","revise_draft"} & offered
+        return dict(role="assistant",content="",tool_calls=[dict(type="function",
+            id=f"step{len(self.actions)}",function=dict(name=name,arguments=base.dump(params)))]), {}
+
+
+def replay(folder,n):
+    source = base.ROOT/"tests/eval_v2/visual_pairs.json"
+    _,prompt,*files = json.loads(source.read_text(encoding="utf-8"))[n-1]
+    case = dict(case_id=f"V{n:02}",split="dev",turns=[prompt],fixtures=files)
+    session = driver.GraphSession(folder,base.options(["--case","C01","--auto-confirm"]),case)
+    status = session.execute(LayoutProbe(n))
+    assert status=="DELIVERED",status
+    assert session.stats["source"]=="offline_replay"
+    assert session.stats["route"]==("fixed" if n in (1,2,8) else "modules")
+    receipt = json.loads((folder/"delivery.json").read_text())
+    assert len(receipt["exports"])==2
+    for f in receipt["exports"]:
+        assert CASES[n-1][3]["title"] in f["path"]
+        assert base.file_digest(folder/f["path"])==f["sha256"]
+    return session.stats
 
 
 class Probe:
@@ -32,6 +85,12 @@ class Probe:
 
 
 class NativeHost(unittest.TestCase):
+    def test_business_fields_to_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in (2,3,4,6,8,10,12):
+                with self.subTest(n=n):
+                    replay(Path(tmp)/f"V{n:02}",n)
+
     def test_graph_discovery_and_rejected_tool(self):
         for _ in range(2):
             with tempfile.TemporaryDirectory() as tmp:
