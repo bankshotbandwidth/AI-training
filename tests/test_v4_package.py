@@ -1,36 +1,65 @@
-"""Build an offline candidate from the existing release allowlist. No overwrite of dist."""
-from pathlib import Path
-import tempfile
-import hashlib, json, re, sys, subprocess, zipfile
+"""Build and smoke-test the V4 offline package. Only --candidate updates dist."""
+import argparse
+import hashlib
+import json
 import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+from package_security import INSTALL, PackageError, preflight, verify_archive
+
+
+def build(root, *, candidate=False, check_only=False):
+    if not __debug__:
+        raise PackageError("Python optimization disables smoke checks. Run without -O.")
+    checked = preflight(root)
+    print("Security preflight passed:", len(checked), "files", flush=True)
+    if check_only:
+        return
+    work = root / "workspace/v4"
+    work.mkdir(parents=True, exist_ok=True)
+    out = (root / "dist/byd-poster-maker-v4-candidate.zip" if candidate
+           else work / "byd-poster-maker-v4-offline-test.zip")
+    if out.is_symlink() or out.parent.resolve() != out.parent:
+        raise PackageError("INVALID_OUTPUT")
+    with tempfile.TemporaryDirectory(dir=out.parent) as staging:
+        archive = Path(staging) / out.name
+        with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED) as dest:
+            for name, data in checked.items():
+                dest.writestr(name, data)
+        verify_archive(archive, checked)
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        with tempfile.TemporaryDirectory(dir=work, prefix="clean 离线 ") as temp:
+            sandbox = Path(temp)
+            with zipfile.ZipFile(archive) as z:
+                z.extractall(sandbox / "final clean")
+            smoke_test(root, sandbox)
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
+            raise PackageError("ARCHIVE_CHANGED")
+        archive.replace(out)
+    print("Verified", out.name, out.stat().st_size, "bytes", len(checked), "files", digest)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-only", action="store_true", help="scan sources without writing a ZIP")
+    mode.add_argument("--candidate", action="store_true", help="replace the V4 candidate after all checks")
+    args = parser.parse_args()
+    try:
+        build(Path(__file__).resolve().parents[1], candidate=args.candidate, check_only=args.check_only)
+    except PackageError as error:
+        sys.exit(f"Packaging blocked: {error}")
+
+
+def smoke_test(root, sandbox):
+    clean = sandbox / "final clean" / INSTALL
+    session = sandbox / "final session"
     env={k:v for k,v in os.environ.items() if not any(s in k.upper() for s in ("API_KEY","SECRET","TOKEN","ALIYUN"))}
     env.update(PYTHONUTF8="1",PYTHONDONTWRITEBYTECODE="1")
-    root = Path.cwd()
-    work = root / "workspace/v4"
-    work.mkdir(parents=True,exist_ok=True)
-    sandbox = Path(tempfile.mkdtemp(dir=work,prefix="clean 离线 "))
-    out = work / "byd-poster-maker-v4-offline-test.zip"
-    clean = sandbox / "final clean" / "byd-poster-maker-v3"
-    session = sandbox / "final session"
-    with zipfile.ZipFile("dist/byd-poster-maker-v3.zip") as src, zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as dest:
-        for file in src.namelist()+["byd-poster-maker-v3/scripts/canvas_facts.py"]:
-            rel = Path(file).relative_to("byd-poster-maker-v3")
-            assert not rel.is_absolute() and ".." not in rel.parts
-            assert rel.parts[0] in ("assets", "references", "SKILL.md", "scripts")
-            data=rel.read_bytes()
-            if rel.suffix==".py":
-                assert not re.search(rb'base64\.b64encode|\bopen\s*\(\s*(?:\w+_)?path\s*[,)]|\^\s*0x5412',data), str(rel)
-            if rel.suffix in (".py",".md",".json"):
-                assert not re.search(rb'sk-ws-|maas\.aliyuncs|/Users/|POSTER_ALIYUN',data), str(rel)
-            if file.endswith("SKILL.md"):
-                assert len(data)<7500 and b'license: Proprietary' in data
-            dest.writestr(file, data)
-    assert out.stat().st_size<100000000
-    with zipfile.ZipFile(out) as z:
-        print("zip",out.stat().st_size,len(z.namelist()),hashlib.sha256(out.read_bytes()).hexdigest())
-        assert z.testzip() is None
-        z.extractall(clean.parent)
     assert all((clean/"assets"/"pickers"/f).is_file() for f in ("recipes_sheet.jpg","palettes_sheet.jpg"))
     def run(script,*args):
         res=subprocess.run([sys.executable, "scripts/"+script+".py", *args], cwd=clean,env=env, capture_output=True, text=True,encoding="utf-8")

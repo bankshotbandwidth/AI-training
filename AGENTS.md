@@ -109,12 +109,23 @@ python tests/test_fonts_verified.py
 
 ---
 
-## 6. SkillHub 分发包打包规范（每次推送 GitHub 同步更新）
+## 6. SkillHub 每次打包前必须通过安全校验
 
-为方便研发同学从 GitHub 拉取后直接上传至内部 **SkillHub**，每次涉及运行时文件（`SKILL.md`、`references/`、`scripts/`、`assets/`）的改动准备推送 GitHub 时，**必须同步重新生成精简版 Skill 压缩包 `dist/byd-poster-maker-v2.zip` 并一并提交推送**（仅修改 `docs/`、`tests/`、`AGENTS.md` 等非运行时文件时可按需跳过）。
+**测试包、候选包、重打包一律执行。** 从仓库根目录运行下列入口。禁止手工压缩、直接复制旧测试包至 dist、使用优化模式跳过断言或通过改名掩盖不受控的文件读取。每次构建自动重做预检，之前通过的记录不能替代本次检查。
 
-1. **体积硬红线**：压缩包必须严格 **`< 100 MB`**（内部 SkillHub 上传上限 100 MB，亦满足 GitHub 单文件上限；按白名单打包实测约 **54~58 MB**）。
-2. **包内目录结构**：压缩包顶层包含 `byd-poster-maker-v2/` 目录（解压即用，`byd-poster-maker-v2/SKILL.md` 位于首层）。
+| 用途 | 命令 |
+|---|---|
+| 仅检查待入包文件，不写 ZIP | `python -B tests/test_v4_package.py --check-only` |
+| 完整检查并生成 workspace/v4 测试包 | `python -B tests/test_v4_package.py` |
+| 完整检查并更新 dist/byd-poster-maker-v4-candidate.zip | `python -B tests/test_v4_package.py --candidate` |
+| 修改打包规则后执行安全回归 | `python -B tests/test_package_security.py` |
+
+涉及 SKILL.md、references、scripts 或 assets 的运行时变动，推送前必须用 `--candidate` 生成并提交对应候选包。仅改测试或文档时可保留已验证的同内容包。保留历史 v3 包，安装目录沿用 `byd-poster-maker-v3/`。
+
+1. **打开输出 ZIP 之前**，由 `tests/package_security.py` 核对白名单、全部源文件和入口。名单取自历史 v3 包并增加 canvas_facts.py，校验已评审的文件名集合摘要。增删成员时先逐条审查差异，再同步第 6 节和 `NAMES_SHA256`。缺文件、越界路径、符号链接、硬链接或集合异常必须停止。
+   - 全部运行时 Python 脚本检查 `open(path)`、`open(*_path)`（含 Pillow 调用、空白和额外参数）、`base64.b64encode` 与裸 `^ 0x5412`。涉及读取时核实来源，限制在获准目录，校验文件身份、类型及图片编码，按只读流解码。禁止读取凭据和敏感系统文件。
+   - Python、Markdown、JSON、HTML、CSS、SVG 统一扫描密钥和私钥特征、私有配置、用户目录、敏感路径及外链资源引用。SKILL.md 必须小于 7500 字节，头部含 `license: Proprietary`。二进制字体和图片按白名单与字节一致性检查。敏感信息还需人工复核，不能把本地检查等同于内部平台验收。
+2. **失败即停止**。命中时按文件、行号和规则定位，禁止回显匹配到的凭据。不得发布、提交或推送失败的包。修复后从头重跑。收到新的 SkillHub 告警时必须先复现，补充检查器和回归样例，同步本节与问题日志。
 3. **白名单（仅保留运行时必需文件）**：
    - `SKILL.md`
    - `references/`（全部参考规范与 `brief-example.json`）
@@ -126,20 +137,16 @@ python tests/test_fonts_verified.py
    - 运行时临时目录：`workspace/`、`output/`、`outputs/`、`templates/`、`assets/ai_heroes/`、`assets/qrcodes/`
    - 底图质检墙与草稿：`assets/curated_heroes/00_curated_heroes_*_wall.*`、`assets/curated_heroes/remaining_27_prompts.json`
    - 维护脚本与缓存：`scripts/rebuild_*.py`、`scripts/finalize_library.py`、`scripts/inline_templates.py`、`scripts/render_library.py`、`scripts/build_hero_sheets.py`，以及所有 `__pycache__/`、`*.pyc`、`.DS_Store`、`Thumbs.db`
-5. **打包后必检项**：
-   - 校验 `dist/byd-poster-maker-v2.zip` 体积严格 `< 100 MB`；
-   - 校验关键入口存在（`byd-poster-maker-v2/SKILL.md`、`byd-poster-maker-v2/scripts/canvas_tools.py`、`byd-poster-maker-v2/scripts/render_and_inspect.py`、`byd-poster-maker-v2/assets/curated_heroes/manifest.json`）且不含 `examples/`、`template_library/`、`outputs/`、`workspace/`、`__pycache__/`；
-   - 校验包内所有 `.py` 文件 **0 命中** `open(path)`、`open(*_path)`、`base64.b64encode`、`^ 0x5412`；
-   - 在推送后的回复中一并报告压缩包路径与实际体积（MB）。
+5. **压缩和复检**。只压缩预检通过的字节快照。先写同目录临时 ZIP，严格小于 100,000,000 字节。重新打开，核对成员名称、数量、CRC、逐文件内容和静态规则，再干净解压测试出图、选版、改稿、登记与失败保护。通过后复核 ZIP 摘要，原子替换目标。失败保留原包。记录文件名、字节数、成员数、SHA-256 和测试结果。
 
 ---
 
 ## 7. Git 提交流程与高频推送规范
 
-本阶段需要反复迭代并同步至 `https://github.com/bankshotbandwidth/AI-training`（当前 v2 主分支 **`origin/exp/v2-canvas`**），请严格遵守：
+本阶段需要反复迭代并同步至 `https://github.com/bankshotbandwidth/AI-training`（当前分支 **`origin/V4`**），请严格遵守：
 
 1. **精确暂存（严禁盲目 `git add .` / `git add -A`）**：
-   - 先运行 `git status -s` 检查变更列表，**逐文件或按明确目录路径 `git add`**（涉及运行时改动时含同步重打的 `dist/byd-poster-maker-v2.zip`）。
+   - 先运行 `git status -s` 检查变更列表，**逐文件或按明确目录路径 `git add`**（涉及运行时改动时含同步重打的 `dist/byd-poster-maker-v4-candidate.zip`）。
    - **切勿误提交**本地临时调试脚本（如 `tests/run_v2_visual_showcase.py`）、运行时目录（`workspace/`、`output/`、`outputs/`）或其他无关本地文件。
 2. **Conventional Commits 提交信息**：
    - 格式：`<type>(<scope>): <简明描述>`，例如：
@@ -150,8 +157,8 @@ python tests/test_fonts_verified.py
 3. **Windows 本机代理绕过（必用）**：
    - 本机全局 Git 配置了失效代理 `http://127.0.0.1:7890`，**所有远端 Git 操作（`push` / `pull` / `fetch`）必须显式清空代理参数**：
      ```powershell
-     git -c http.proxy= -c https.proxy= pull --rebase origin exp/v2-canvas
-     git -c http.proxy= -c https.proxy= push origin exp/v2-canvas
+     git -c http.proxy= -c https.proxy= pull --rebase origin V4
+     git -c http.proxy= -c https.proxy= push origin V4
      ```
    - 推送完成后，核对 `git status -s` 与最新 commit hash，并在回复中明确告知用户已推送的 commit 与验证结果。
 4. **问题追踪与复盘强制记录（每次修复必更新）**：
