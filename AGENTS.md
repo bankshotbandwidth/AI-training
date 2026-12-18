@@ -1,8 +1,8 @@
 # AGENTS.md — 海报制作 Skill V4 开发与桌面智能体体验优化指南
 
-> V4 候选以[第八轮记录](docs/V4_DS_ROUND8.md)为当前状态，8B 已实调，8C 仅离线核验。保留 v3 安装名和历史包，候选测试包另存 workspace/v4，推送时使用 dist/byd-poster-maker-v4-candidate.zip。每个用户明确要求的六选一任务限一个隔离预览批次，记录实际尝试数与成本。选定后及自由画布每次请求均最多三次成稿渲染、两次成品读图。只登记与完成回执一致的版本。生产验收前不得宣称正式发布。
+> V4 候选以[第八轮记录](docs/V4_DS_ROUND8.md)为当前状态，8B 已实调，8C 仅离线核验。沿用 v3 安装名，dist 只保留最新 V4 候选包，候选测试包另存 workspace/v4，推送时使用 dist/byd-poster-maker-v4-candidate.zip。每个用户明确要求的六选一任务限一个隔离预览批次，记录实际尝试数与成本。选定后及自由画布每次请求均最多三次成稿渲染、两次成品读图。只登记与完成回执一致的版本。生产验收前不得宣称正式发布。
 
-> **V4 分支接手说明（2026-12-17）**。本分支名为 `V4`，基于 `exp/v3-procedural@f940741`。在本分支工作时，以下旧文中 v2/v3 的默认提交和推送目标均以 `V4` 为准。保留历史分支和现有 v3 发行包。先读 `docs/HANDOFF.md` 顶部，再读 `docs/V4_IMPLEMENTATION_PLAN.md` 最后一节。T00 测试入口已跑通，T01 两条通道已接入本地事实检查，T02 图表已通过本地专项测试，T01/T02 已做真实 1017 通道 A 回归，实测范围与下一步见交接文档。未经验证不要标记 T01–T10 已完成。
+> **V4 分支接手说明（2026-12-17）**。本分支名为 `V4`，基于 `exp/v3-procedural@f940741`。在本分支工作时，以下旧文中 v2/v3 的默认提交和推送目标均以 `V4` 为准。旧版从 Git 历史获取。先读 `docs/HANDOFF.md` 顶部，再读 `docs/V4_IMPLEMENTATION_PLAN.md` 最后一节。T00 测试入口已跑通，T01 两条通道已接入本地事实检查，T02 图表已通过本地专项测试，T01/T02 已做真实 1017 通道 A 回归，实测范围与下一步见交接文档。未经验证不要标记 T01–T10 已完成。
 >
 > 海报模型回归默认用 `tests/run_deepseek_1017.py` 直连阿里云 1017。缺失凭据或版本不匹配时停止该实测，禁止使用其他模型冒充。离线回放与模型实测分开记录。测试端点仅从环境或被忽略的本机配置读取。禁提交密钥、用户专属地址、工作区、虚拟环境和原始会话。下文为 v3 历史基线，继续遵守安全、运行时质量及分发规则。
 
@@ -45,7 +45,7 @@ v2 双通道执行链路：
 | `docs/ISSUE_FIX_LOG.md` | 问题追踪与复盘日志（按 `ISS-001` 递增记录现象、根因、修复方案、验证与预防措施） |
 | `docs/HANDOFF.md` & `docs/DEPLOYMENT_GUIDE.md` | 基线交接、内网部署集成与排障清单 |
 | `tests/test_v3_procedural.py` & `tests/test_v2_canvas_tools.py` | v3 离线程序化图表/底图测试、v2 原子工具与自由画布 E2E 回归测试 |
-| `dist/byd-poster-maker-v3.zip` | 面向内部 SkillHub 的白名单精简分发包（`< 100 MB`） |
+| `dist/byd-poster-maker-v4-candidate.zip` | 面向内部 SkillHub 的白名单精简分发包（`< 100 MB`） |
 
 ---
 
@@ -120,9 +120,9 @@ python tests/test_fonts_verified.py
 | 完整检查并更新 dist/byd-poster-maker-v4-candidate.zip | `python -B tests/test_v4_package.py --candidate` |
 | 修改打包规则后执行安全回归 | `python -B tests/test_package_security.py` |
 
-涉及 SKILL.md、references、scripts 或 assets 的运行时变动，推送前必须用 `--candidate` 生成并提交对应候选包。仅改测试或文档时可保留已验证的同内容包。保留历史 v3 包，安装目录沿用 `byd-poster-maker-v3/`。
+涉及 SKILL.md、references、scripts 或 assets 的运行时变动，推送前必须用 `--candidate` 生成并提交对应候选包。仅改测试或文档时可保留已验证的同内容包。dist 只保留最新的一个 ZIP，测试包放在 workspace/v4，旧版从 Git 历史获取。安装目录沿用 `byd-poster-maker-v3/`。
 
-1. **打开输出 ZIP 之前**，由 `tests/package_security.py` 核对白名单、全部源文件和入口。名单取自历史 v3 包并增加 canvas_facts.py，校验已评审的文件名集合摘要。增删成员时先逐条审查差异，再同步第 6 节和 `NAMES_SHA256`。缺文件、越界路径、符号链接、硬链接或集合异常必须停止。
+1. **打开输出 ZIP 之前**，由 `tests/package_security.py` 核对白名单、全部源文件和入口。白名单独立存放在 `tests/v4_package_files.txt`，每行一个仓库相对路径，校验已评审的文件名集合摘要。打包不依赖任何已有 ZIP。增删成员时先逐条审查差异，再同步第 6 节和 `NAMES_SHA256`。缺文件、越界路径、符号链接、硬链接或集合异常必须停止。
    - 全部运行时 Python 脚本检查 `open(path)`、`open(*_path)`（含 Pillow 调用、空白和额外参数）、`base64.b64encode` 与裸 `^ 0x5412`。涉及读取时核实来源，限制在获准目录，校验文件身份、类型及图片编码，按只读流解码。禁止读取凭据和敏感系统文件。
    - Python、Markdown、JSON、HTML、CSS、SVG 统一扫描密钥和私钥特征、私有配置、用户目录、敏感路径及外链资源引用。SKILL.md 必须小于 7500 字节，头部含 `license: Proprietary`。二进制字体和图片按白名单与字节一致性检查。敏感信息还需人工复核，不能把本地检查等同于内部平台验收。
 2. **失败即停止**。命中时按文件、行号和规则定位，禁止回显匹配到的凭据。不得发布、提交或推送失败的包。修复后从头重跑。收到新的 SkillHub 告警时必须先复现，补充检查器和回归样例，同步本节与问题日志。

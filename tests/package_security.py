@@ -7,7 +7,7 @@ import zipfile
 
 INSTALL = "byd-poster-maker-v3"
 MAX_BYTES = 100_000_000
-# Pin the reviewed set of archive names, not the contents of the historical package.
+# Keep the reviewed set independent of any ZIP in dist.
 NAMES_SHA256 = "9058262fb95fc7a1bb2ce2f1755d6d90a4edcb40489f1b94c7676d607fc04a6d"
 CODE_RULES = {
     "OPEN_PATH": r"\bopen\s*\(\s*(?:\w+_)?path\s*[,)]",
@@ -28,8 +28,10 @@ class PackageError(ValueError):
 
 
 def allowlist(root):
-    with zipfile.ZipFile(root / "dist/byd-poster-maker-v3.zip") as baseline:
-        names = baseline.namelist() + [f"{INSTALL}/scripts/canvas_facts.py"]
+    manifest = root / "tests/v4_package_files.txt"
+    if manifest.resolve() != manifest.absolute() or not manifest.is_file():
+        raise PackageError("INVALID_ALLOWLIST")
+    names = [f"{INSTALL}/{entry}" for entry in manifest.read_text(encoding="utf-8").splitlines()]
     digest = hashlib.sha256("\n".join(sorted(names)).encode()).hexdigest()
     if digest != NAMES_SHA256 or len(names) != len(set(names)) or any("\n" in n for n in names):
         raise PackageError("ALLOWLIST_CHANGED")

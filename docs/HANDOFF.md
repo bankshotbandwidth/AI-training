@@ -2,7 +2,7 @@
 
 ## 当前接手点 · 第八轮 8C 候选
 
-每次打包先执行[仓库打包规范](../AGENTS.md#6-skillhub-每次打包前必须通过安全校验)。使用 `python -B tests/test_v4_package.py --candidate` 生成 V4 分发候选包。仅预检用 `--check-only`，不带参数生成测试包。三个入口共用安全预检，禁止手工覆盖候选包。
+dist 只保留最新的 V4 候选 ZIP。打包清单在 `tests/v4_package_files.txt`，旧包可从 Git 历史获取。每次打包先执行[仓库打包规范](../AGENTS.md#6-skillhub-每次打包前必须通过安全校验)。使用 `python -B tests/test_v4_package.py --candidate` 生成 V4 分发候选包。仅预检用 `--check-only`，不带参数生成测试包。三个入口共用安全预检，禁止手工覆盖候选包。
 
 当前候选包已含 ISS-051 图片读取修订，校验摘要见[交付物](V4_DS_ROUND8.md#交付物)。请使用 dist 中的 V4 包进行内部复扫。
 

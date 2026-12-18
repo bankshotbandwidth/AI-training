@@ -485,3 +485,7 @@ scripts/color_extractor.py 提供只读图片流，核验普通文件、链接�
 2026-12-18 发现并修复，关联 c371601 之后的本条提交。原脚本打开输出 ZIP 后边扫描边写，后续失败可能截断旧包，Python 优化模式还可禁用断言。AGENTS.md 第 6 节规定所有测试和候选构建统一走 tests/test_v4_package.py。tests/package_security.py 先核实白名单及全部源文件，按已检查的字节快照生成临时包，再做按成员复检、解压验收和摘要核对。只在成功时原子替换。新增 SkillHub 告警必须同步规则与负例。
 
 tests/test_package_security.py 八项通过，覆盖两条原始告警、敏感文本脱敏、入口、链接、篡改、失败保留旧包和优化模式。完整离线构建与解压验收通过。当前 dist 候选的 188 个成员按新规则复检通过，运行时与原包未改。内部扫描独立执行。
+
+## ISS-053 · 分发目录只保留最新 ZIP
+
+2026-12-18，关联 2a83639 后的本次提交。旧版打包预检依赖 v3 ZIP 中的成员名。将已核验的 188 项清单独立保存为 tests/v4_package_files.txt，tests/package_security.py 沿用原清单摘要。移除 dist 下的旧包，保留 V4 候选原文件。tests/test_package_security.py 新增不读取历史 ZIP 和篡改清单的回归验证，9 项通过。旧版保存在 Git 历史中。

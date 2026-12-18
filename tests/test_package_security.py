@@ -24,6 +24,16 @@ class SecurityTests(unittest.TestCase):
         self.target = self.root / "dist/byd-poster-maker-v4-candidate.zip"
         self.target.write_bytes(b"previous")
 
+    def test_allowlist_without_release_archives(self):
+        manifest = self.root / "tests/v4_package_files.txt"
+        manifest.parent.mkdir()
+        manifest.write_bytes(Path(__file__).with_name(manifest.name).read_bytes())
+        with patch.object(zipfile, "ZipFile", side_effect=AssertionError("ZIP dependency")):
+            self.assertIn(guard.INSTALL + "/scripts/canvas_facts.py", guard.allowlist(self.root))
+            manifest.write_text("SKILL.md\n", encoding="utf-8")
+            with self.assertRaisesRegex(guard.PackageError, "ALLOWLIST_CHANGED"):
+                guard.allowlist(self.root)
+
     def test_both_upload_findings_and_legacy_rules(self):
         for sample, code in [
             ("with Image.open(path) as im:", "OPEN_PATH"),

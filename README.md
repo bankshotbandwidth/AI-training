@@ -4,7 +4,7 @@
 
 ## V4 开发分支 · 从这里接手
 
-基于 `exp/v3-procedural@f940741`，当前已接通阿里云 DeepSeek V4.1 Flash 1017。T01 已接入自由画布的来源核对和通道 B 的议程检查。T02 已接入四类图表的数值和项目核对。可离线运行 `python tests/test_v4_canvas_facts.py`、`python tests/test_v4_agenda.py` 和 `python tests/test_v4_charts.py`。已在研发宿主完成 1017 四场景实调与定向复测，批次结果见交接文档。内网环境和稳定性仍待验收。仓内 v3 发行包未变。
+基于 `exp/v3-procedural@f940741`，当前已接通阿里云 DeepSeek V4.1 Flash 1017。T01 已接入自由画布的来源核对和通道 B 的议程检查。T02 已接入四类图表的数值和项目核对。可离线运行 `python tests/test_v4_canvas_facts.py`、`python tests/test_v4_agenda.py` 和 `python tests/test_v4_charts.py`。已在研发宿主完成 1017 四场景实调与定向复测，批次结果见交接文档。内网环境和稳定性仍待验收。dist 只保留最新候选包，旧版可从 Git 历史获取。
 
 1. [交接进度与首次运行](docs/HANDOFF.md) · [1017 调用与排错](docs/DEEPSEEK_1017_TESTING.md)
 2. [v3 架构与视觉诊断](docs/V3_ARCHITECTURE_VISUAL_REVIEW.html)（拉取后用浏览器打开，图片已内嵌）
