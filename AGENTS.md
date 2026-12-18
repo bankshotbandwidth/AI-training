@@ -102,7 +102,7 @@ python tests/test_fonts_verified.py
 ```
 
 - **核查 `SKILL.md` 规范**：确认无 `{{TOOL_`，确认工具名为 `multimodal_understanding` 与 `text2img-drawer`。
-- **更新成品示例图时**：若覆盖了 `examples/` 下同名 PNG，需同步递增 `examples/README.md` 中的 `?raw=true&v=N` 参数以破除 GitHub CDN 缓存。
+- **本地示例目录**：仓库根目录的 `examples/` 仅在本机保留，禁止强制添加、提交或推送。每次推送前执行 `git ls-files -- examples/`，输出应为空。
 
 ---
 

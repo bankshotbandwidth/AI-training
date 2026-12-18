@@ -88,3 +88,7 @@
 #### 5. 预防措施
 - 坚持“强物理裁判 + Less Structure”原则：将客观正确性固化在 `render_and_inspect.py`，不为个别业务 case 堆砌死板 JSON 槽位；
 - 后续探索性架构演进在独立分支 `exp/v2-canvas` 以独立 Skill 名称 `byd-poster-maker-v2` 并行灰度，保障 `main` 稳定基线不受冲击。
+
+### ISS-003 · 示例图仅保留在本机
+
+2026-12-18，基于 5e5cbc6。根目录 examples 原先受 Git 跟踪，更新示例时会进入推送。此次仅从索引移除 35 个文件，.gitignore 新增 /examples/。同步移除作品集链接和缓存更新说明。提交前核对索引及忽略规则，历史提交保留。
