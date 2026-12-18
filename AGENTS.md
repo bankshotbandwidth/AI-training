@@ -81,7 +81,7 @@ v2 双通道执行链路：
 6. **默认必配无字底图**：淘汰无配图纯白板硬排版，默认从 120 张离线无字底图池匹配（或 `text2img-drawer` 生成无文字底图），底图与内容区须自然融合。
 7. **审美基调约束**：坚持明亮、通透、现代杂志编辑感、阳光建筑、陶瓷/玻璃静物、扁平插画、温润丝绸、新中式水墨风格；避免暗黑赛博风、顶部硬切小图配大片死白。
 8. **字体路由逻辑冻结**：除非用户显式要求，**不要修改** `font_loader.py` 与底层字体自动选择路由规则，也不要给 `patch_poster.py` 增加 `--font` 参数。
-9. **SkillHub 静态安全扫描红线**：所有运行时 `.py` 脚本严禁出现 `base64.b64encode`、`open(*_path)` 命名（如 `open(img_path)` / `open(png_path)`）与裸 `^ 0x5412`；`SKILL.md` frontmatter 必须包含 `license: Proprietary`。
+9. **SkillHub 静态安全扫描红线**：所有运行时 `.py` 脚本严禁出现 `base64.b64encode`、`open(path)` 和 `open(*_path)` 命名（如 `open(img_path)` / `open(png_path)`）与裸 `^ 0x5412`；`SKILL.md` frontmatter 必须包含 `license: Proprietary`。
 10. **安全与隐私红线**：严禁将任何 API Key、Token、内网私有地址、员工域账号、未脱敏真实业务数据或员工隐私信息写入代码、文档或提交至 GitHub。
 
 ---
@@ -129,7 +129,7 @@ python tests/test_fonts_verified.py
 5. **打包后必检项**：
    - 校验 `dist/byd-poster-maker-v2.zip` 体积严格 `< 100 MB`；
    - 校验关键入口存在（`byd-poster-maker-v2/SKILL.md`、`byd-poster-maker-v2/scripts/canvas_tools.py`、`byd-poster-maker-v2/scripts/render_and_inspect.py`、`byd-poster-maker-v2/assets/curated_heroes/manifest.json`）且不含 `examples/`、`template_library/`、`outputs/`、`workspace/`、`__pycache__/`；
-   - 校验包内所有 `.py` 文件 **0 命中** `open(*_path)`、`base64.b64encode`、`^ 0x5412`；
+   - 校验包内所有 `.py` 文件 **0 命中** `open(path)`、`open(*_path)`、`base64.b64encode`、`^ 0x5412`；
    - 在推送后的回复中一并报告压缩包路径与实际体积（MB）。
 
 ---

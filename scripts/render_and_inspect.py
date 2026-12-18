@@ -24,8 +24,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 if __package__:
+    from .color_extractor import checked_raster
     from .canvas_facts import ASPECT_PRESETS, bind_assets, check_facts, read_facts, validate
 else:
+    from color_extractor import checked_raster
     from canvas_facts import ASPECT_PRESETS, bind_assets, check_facts, read_facts, validate
 
 BROWSER_CANDIDATES = [
@@ -989,11 +991,8 @@ def file_digest(path):
     return h.hexdigest()
 
 
-def image_size(path, kind):
-    from PIL import Image
-    with Image.open(path) as im:
-        if im.format != kind:
-            raise ValueError("INVALID_FORMAT")
+def image_size(path, kind, *, root=None):
+    with checked_raster(path, expected=kind, root=root) as im:
         im.load()
         return im.size
 
@@ -1005,8 +1004,8 @@ def publish_revision(folder, task, rev, base, html, png, jpg, *, extra=None, dea
     for file in sources.values():
         if not file.resolve().is_relative_to(folder.resolve()):
             raise ValueError("FOREIGN_ASSET")
-    size = image_size(png, "PNG")
-    if size != image_size(jpg, "JPEG"):
+    size = image_size(png, "PNG", root=folder)
+    if size != image_size(jpg, "JPEG", root=folder):
         raise ValueError("SIZE_MISMATCH")
     hashes = {k: file_digest(v) for k,v in sources.items()}
     with session_lock(folder), tempfile.TemporaryDirectory(dir=folder) as temp:
@@ -1190,7 +1189,7 @@ def render_poster(html_path: Path, out_png: Path, scale: float = 2, auto_long: b
             advance("screenshot")
             target = Path(temp)/out_png.name
             canvas.screenshot(path=str(target), type="png", timeout=30000)
-            pw, ph = image_size(target,"PNG")
+            pw, ph = image_size(target,"PNG",root=temp)
             sample_contrast(report,target,scale)
             target_w,target_h = (fixed[0],h if long_allowed else fixed[1]) if fixed else (w,h)
             if abs(pw-target_w*scale)>1 or abs(ph-target_h*scale)>1:
@@ -1200,7 +1199,7 @@ def render_poster(html_path: Path, out_png: Path, scale: float = 2, auto_long: b
             if export_jpg:
                 advance("jpg")
                 jpg,_,_,size = _export_share_jpg(target,quality=jpg_quality)
-                if not jpg or image_size(Path(jpg),"JPEG") != (pw, ph):
+                if not jpg or image_size(Path(jpg),"JPEG",root=temp) != (pw, ph):
                     error("JPG_VALIDATION_FAILED","Check JPEG encoder and dimensions")
                 else:
                     dest=out_png.with_name(out_png.stem+"_share.jpg")

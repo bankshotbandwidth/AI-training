@@ -705,10 +705,10 @@ def cmd_prepare(args):
             sources = [h["path"] for h in result["heroes"]] + args.sample
             for index, name in enumerate(dict.fromkeys(sources), 1):
                 try:
-                    source = (folder/name).resolve()
-                    if Path(name).is_absolute() or not source.is_relative_to(folder) or not source.is_file():
+                    source = folder/name
+                    if Path(name).anchor or ".." in Path(name).parts:
                         raise ValueError("invalid source")
-                    art = sample_art(source, mood["dark"])
+                    art = sample_art(source, mood["dark"], root=folder)
                 except (ValueError, OSError, RuntimeError):
                     result.setdefault("unsampled", []).append(index)
                     continue

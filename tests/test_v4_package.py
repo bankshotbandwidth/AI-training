@@ -20,7 +20,7 @@ def main():
             assert rel.parts[0] in ("assets", "references", "SKILL.md", "scripts")
             data=rel.read_bytes()
             if rel.suffix==".py":
-                assert not re.search(rb'base64\.b64encode|\bopen\(\w+_path\)|\^\s*0x5412',data), str(rel)
+                assert not re.search(rb'base64\.b64encode|\bopen\s*\(\s*(?:\w+_)?path\s*[,)]|\^\s*0x5412',data), str(rel)
             if rel.suffix in (".py",".md",".json"):
                 assert not re.search(rb'sk-ws-|maas\.aliyuncs|/Users/|POSTER_ALIYUN',data), str(rel)
             if file.endswith("SKILL.md"):

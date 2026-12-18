@@ -63,4 +63,7 @@
 
 ## 交付物
 
-8C 候选包为 [dist/byd-poster-maker-v4-candidate.zip](../dist/byd-poster-maker-v4-candidate.zip)，56,904,054 字节，188 个文件，逐项核对工作树通过。SHA-256 为 `ebcb27d8171c07ce57bbfeec655dc6065d64504f95a931f21403477fb8bc491e`。安装名沿用 v3，隔离试用，历史发行包未改。研发宿主及测试不在安装包内。8B 本地对照包 SHA-256 为 `dd29dbe5cd46928c408c4b39faeeb0ec2d849be603049f0db71c9b0c4d4d29d1`。交互成图页、逐题 CSV 和会话原始资料仅本地保留。
+8C 初始候选包（提交 58aff3c）为 56,904,054 字节，188 个文件，逐项核对工作树通过。SHA-256 为 `ebcb27d8171c07ce57bbfeec655dc6065d64504f95a931f21403477fb8bc491e`。安装名沿用 v3，隔离试用，历史发行包未改。研发宿主及测试不在安装包内。8B 本地对照包 SHA-256 为 `dd29dbe5cd46928c408c4b39faeeb0ec2d849be603049f0db71c9b0c4d4d29d1`。交互成图页、逐题 CSV 和会话原始资料仅本地保留。
+
+
+2026-12-18 后续修订（ISS-051）。[当前 8C 安全修订包](../dist/byd-poster-maker-v4-candidate.zip) 为 56,904,605 字节，SHA-256 为 `e9a4d9f2ce35d3586f005cc817f6d62fd689c5c4c20be0ae6bbaffef7bc43cef`。只调整图片读取校验。已做本地静态检查和解压回归，待内部平台复扫。

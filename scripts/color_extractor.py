@@ -8,6 +8,9 @@ accent, accent2, border) so typography and cards naturally harmonize with the ar
 """
 import argparse
 import colorsys
+from contextlib import contextmanager
+import os
+import stat
 import json
 from pathlib import Path
 from typing import Any
@@ -331,11 +334,40 @@ def recommend_mood_for_palette(pal: dict[str, Any], scenario: str | None = None)
     return best
 
 
-def sample_art(path: Path, dark: bool = False) -> dict[str, Any]:
+_RASTER_TYPES = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".webp": "WEBP", ".gif": "GIF"}
+
+
+@contextmanager
+def checked_raster(file: Path, *, expected=None, root=None):
+    """Decode only regular raster files. Session callers supply the trusted directory."""
+    from PIL import Image, UnidentifiedImageError
+
+    file = Path(file)
+    kind = _RASTER_TYPES.get(file.suffix.lower())
+    if not kind or (expected is not None and kind != expected):
+        raise ValueError("INVALID_FORMAT")
+    if root is not None and not file.resolve(strict=True).is_relative_to(Path(root).resolve(strict=True)):
+        raise ValueError("FOREIGN_ASSET")
+    metadata = file.lstat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink > 1:
+        raise ValueError("INVALID_IMAGE_FILE")
+    with file.open("rb") as stream:
+        # Verify the opened object before Pillow reads any bytes.
+        if not os.path.samestat(metadata, os.fstat(stream.fileno())):
+            raise ValueError("IMAGE_CHANGED")
+        try:
+            decoded = Image.open(stream, formats=(kind,))
+        except UnidentifiedImageError as exc:
+            raise ValueError("INVALID_FORMAT") from exc
+        with decoded:
+            yield decoded
+
+
+def sample_art(path: Path, dark: bool = False, *, root=None) -> dict[str, Any]:
     """Sample visible pixels. Quiet bands are composition hints, never a text guarantee."""
     from PIL import Image, ImageFilter, ImageOps, ImageStat
 
-    with Image.open(path) as src:
+    with checked_raster(path, root=root) as src:
         if src.width * src.height > 40_000_000:
             raise ValueError("image too large")
         src.draft("RGB", (144, 144))

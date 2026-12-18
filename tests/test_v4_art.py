@@ -3,9 +3,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image, ImageColor
 import run_deepseek_1017 as host
+from render_and_inspect import image_size
 from color_extractor import sample_art, paired_colors, _contrast_ratio
 
 
@@ -43,6 +45,42 @@ class Art(unittest.TestCase):
         Image.new("RGBA",(72,72)).save(self.photo)
         with self.assertRaises(ValueError):
             sample_art(self.photo)
+
+    def test_image_read_boundaries(self):
+        self.assertEqual(image_size(self.photo, "PNG", root=self.work), (96, 72))
+        outside = self.root/"outside.png"
+        outside.write_bytes(self.photo.read_bytes())
+        wrong = self.work/"not_an_image.txt"
+        wrong.write_bytes(self.photo.read_bytes())
+        for file in (outside, wrong, self.work/"folder.png"):
+            if file.name == "folder.png":
+                file.mkdir()
+            with self.subTest(file=file.name), patch.object(Path, "open", side_effect=AssertionError):
+                with self.assertRaises(ValueError):
+                    sample_art(file, root=self.work)
+                with self.assertRaises(ValueError):
+                    image_size(file, "PNG", root=self.work)
+        disguised = self.work/"wrong.jpg"
+        disguised.write_bytes(self.photo.read_bytes())
+        with self.assertRaisesRegex(ValueError, "INVALID_FORMAT"):
+            sample_art(disguised, root=self.work)
+        with self.assertRaisesRegex(ValueError, "INVALID_FORMAT"):
+            image_size(disguised, "JPEG", root=self.work)
+        with self.assertRaisesRegex(ValueError, "INVALID_FORMAT"):
+            image_size(self.photo, "JPEG", root=self.work)
+
+    def test_sample_links(self):
+        link = self.work/"link.png"
+        try:
+            link.symlink_to(self.photo)
+        except (OSError, NotImplementedError):
+            self.skipTest("filesystem does not support symlinks")
+        with self.assertRaisesRegex(ValueError, "INVALID_IMAGE_FILE"):
+            sample_art(link, root=self.work)
+        alias = self.work/"copy.png"
+        alias.hardlink_to(self.photo)
+        with self.assertRaisesRegex(ValueError, "INVALID_IMAGE_FILE"):
+            image_size(alias, "PNG", root=self.work)
 
     def test_outside_and_cache(self):
         outside = self.root/"other.png"
