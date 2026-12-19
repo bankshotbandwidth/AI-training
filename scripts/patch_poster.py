@@ -11,6 +11,7 @@ Ensures that when users ask for small edits ("改个时间", "换比亚迪红", 
 the active engine, archetype, theme, and locked hero image NEVER drift or revert.
 """
 import argparse
+import uuid
 import copy
 import json
 import re
@@ -20,8 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_template import render_state_to_html
 from compose_blocks import compose_blocks_to_html
-from layout_archetypes import render_archetype_to_html
-from render_and_inspect import render_poster
+from layout_archetypes import agenda_items, render_archetype_to_html
+from render_and_inspect import publish_revision, render_poster
 from brand_vi import get_brand_palette, list_available_brands
 
 THEME_PRESETS = {
@@ -66,44 +67,51 @@ def _render_html_by_engine(state: dict) -> tuple[str, bool]:
     """Dispatch HTML generation to the active engine and return (html_str, auto_long)."""
     eng = _detect_engine(state)
     if eng == "archetype":
-        # Safety guard: if an archetype brief has >4 items, warn via stdout so callers know
-        items = state.get("items") or []
-        if len(items) > 4:
-            print(f"[WARN] archetype '{state.get('archetype')}' received {len(items)} items (>4); consider engine='compose' with auto_long=True to avoid truncation.", file=sys.stderr)
         return render_archetype_to_html(state, archetype=state.get("archetype")), False
     if eng == "compose":
         return compose_blocks_to_html(state), bool(state.get("auto_long", False))
     return render_state_to_html(state), True
 
 
-def render_session(session_dir: Path, state: dict, scale: int = 2, auto_long: bool | None = None) -> dict:
+def render_session(session_dir: Path, state: dict, scale: int = 2, auto_long: bool | None = None, *, restore=None) -> dict:
     session_dir.mkdir(parents=True, exist_ok=True)
+    state = copy.deepcopy(state)
     history = state.setdefault("render_history", [])
-    rev = len(history) + 1
-
-    # Save revision snapshot for rollback
-    snap_dir = session_dir / "snapshots"
-    snap_dir.mkdir(exist_ok=True)
-    (snap_dir / f"state_v{rev}.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    html_path = session_dir / "poster.html"
-    png_path = session_dir / f"poster_v{rev}.png"
-
-    html_content, eng_auto_long = _render_html_by_engine(state)
-    html_path.write_text(html_content, encoding="utf-8")
-
-    eff_auto_long = eng_auto_long if auto_long is None else auto_long
-    report = render_poster(html_path, png_path, scale=scale, auto_long=eff_auto_long)
-    history.append({
-        "rev": rev,
-        "engine": _detect_engine(state),
-        "png": png_path.name,
-        "pass": report["pass"],
-        "errorCount": report["errorCount"],
-        "warnCount": report["warnCount"],
-    })
-    (session_dir / "poster_state.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"rev": rev, "engine": _detect_engine(state), "html": str(html_path), "png": str(png_path), "report": report}
+    base = len(history)
+    rev = base + 1
+    eng = _detect_engine(state)
+    agenda = agenda_items(state) if eng == "archetype" else None
+    if restore:
+        html_content = restore.read_text(encoding="utf-8")
+        eng_auto_long = state.get("auto_long", eng == "template")
+    else:
+        html_content, eng_auto_long = _render_html_by_engine(state)
+    folder = session_dir / "revisions" / uuid.uuid4().hex
+    folder.mkdir(parents=True)
+    html, png = folder/"poster.html", folder/"poster.png"
+    html.write_text(html_content, encoding="utf-8")
+    aspect = state.get("aspect_ratio") or state.get("aspect") or ("9:16" if eng=="archetype" else None)
+    report = render_poster(html, png, scale=scale, export_jpg=True, aspect=aspect,
+                           facts=state.get("facts"), asset_root=session_dir,
+                           auto_long=eng_auto_long if auto_long is None else auto_long, agenda=agenda)
+    (folder/"report.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    if not report["pass"]:
+        return dict(rev=rev, engine=eng, html=str(html), png=None, report=report)
+    snaps = session_dir/"snapshots"
+    snaps.mkdir(exist_ok=True)
+    legacy = session_dir/f"poster_v{rev}.png"
+    history.append(dict(rev=rev, engine=eng, png=legacy.name, **{"pass":True},
+                        errorCount=report["errorCount"], warnCount=report["warnCount"]))
+    task = state.setdefault("task_id", uuid.uuid4().hex)
+    state.update(revision=rev, base_revision=base, hard_pass=True, publish_state="complete")
+    snap = folder/"state.json"
+    snap.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    receipt=publish_revision(session_dir, task, rev, base, html, png, folder/"poster_share.jpg",
+                     title=report.get("exportTitle",""),
+                     extra={legacy:png, session_dir/"poster_state.json":snap,
+                            snaps/f"state_v{rev}.json":snap, snaps/f"poster_v{rev}.html":html})
+    return dict(rev=rev, engine=eng, html=str(session_dir/"poster.html"), png=str(legacy),
+                exports=receipt["exports"], report=report)
 
 
 def patch_text(session_dir: Path, updates: dict[str, str], scale: int = 2) -> dict:
@@ -213,7 +221,8 @@ def rollback_session(session_dir: Path, target_rev: int | None = None, scale: in
     snap_path = session_dir / "snapshots" / f"state_v{rev}.json"
     restored = json.loads(snap_path.read_text(encoding="utf-8"))
     restored["render_history"] = hist
-    return render_session(session_dir, restored, scale=scale)
+    saved = session_dir/"snapshots"/f"poster_v{rev}.html"
+    return render_session(session_dir, restored, scale=scale, restore=saved if saved.exists() else None)
 
 
 def main():

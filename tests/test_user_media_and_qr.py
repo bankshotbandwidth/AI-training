@@ -5,6 +5,7 @@ Test Suite for User-Uploaded Media Gallery (prize/product/event photos)
 and User-Uploaded Ready-Made QR Code Images across both `compose_blocks` and `layout_archetypes`.
 """
 import sys
+import uuid
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -97,7 +98,7 @@ def run_tests():
     print(f"[PASS] UM-1: compose_blocks media_gallery (3 prize photos) + uploaded QR image -> {rep1['canvasWidth']}x{rep1['canvasHeight']} | 0 Error / 0 Warning")
 
     # 2. Layout Archetype (diagonal_kinetic) + uploaded QR image via patch_poster
-    sdir = OUT / "arch_qr_img_session"
+    sdir = OUT / "arch_qr_img_session" / uuid.uuid4().hex
     brief = {
         "engine": "archetype",
         "archetype": "diagonal_kinetic",

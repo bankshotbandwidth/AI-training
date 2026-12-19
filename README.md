@@ -1,5 +1,19 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
+> **[v4.0.0-rc.2 · V4 第九轮候选](https://github.com/bankshotbandwidth/AI-training/releases/tag/v4.0.0-rc.2)**　[受控排版、验收记录与限制](docs/V4_DS_ROUND9.md) · [第八轮历史实测](docs/V4_DS_ROUND8.md) · [隔离试用包](https://github.com/bankshotbandwidth/AI-training/releases/download/v4.0.0-rc.2/byd-poster-maker-v4-candidate.zip)。常规单稿由程序按素材、内容和画幅选择固定范本或模块，定制需求保留自由画布。对外只使用本次回执中的中文命名稿。沿用 v3 安装名，生产环境待验收。
+
+## 主线开发与历史版本
+
+统一在 `main` 集成，按附注 Tag 和 GitHub Release 发布。[版本索引与校验值](CHANGELOG.md) · [全部 Release](https://github.com/bankshotbandwidth/AI-training/releases) · [发布规则](AGENTS.md#7-版本管理与每次发布必做项)。请下载 Release 的 Skill ZIP，勿安装自动生成的源码压缩包。
+
+基于 `exp/v3-procedural@f940741`，当前已接通阿里云 DeepSeek V4.1 Flash 1017。T01 已接入自由画布的来源核对和通道 B 的议程检查。T02 已接入四类图表的数值和项目核对。可离线运行 `python tests/test_v4_canvas_facts.py`、`python tests/test_v4_agenda.py` 和 `python tests/test_v4_charts.py`。已在研发宿主完成 1017 四场景实调与定向复测，批次结果见交接文档。内网环境和稳定性仍待验收。dist 只保留最新候选包，旧版可从版本索引追溯。
+
+1. [交接进度与首次运行](docs/HANDOFF.md) · [1017 调用与排错](docs/DEEPSEEK_1017_TESTING.md)
+2. [v3 架构与视觉诊断](docs/V3_ARCHITECTURE_VISUAL_REVIEW.html)（拉取后用浏览器打开，图片已内嵌）
+3. [v4 改造落地方案与验收标准](docs/V4_IMPLEMENTATION_PLAN.md)
+
+在仓库根目录运行 `python tests/setup_v4.py` 安装开发依赖并执行离线验证。需要 Python 3.10+。下文保留 v3 使用与部署资料。
+
 > **新手同事与部署同学推荐先看**：
 > - **内部部署与集成清单（上线要改哪几处）**：[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
 > - **在线通俗图文讲解版（含 Mermaid 全流程图）**：[docs/SKILL_GUIDE.md](docs/SKILL_GUIDE.md)

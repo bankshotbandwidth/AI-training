@@ -24,13 +24,12 @@ from make_qrcode import generate_qr_svg
 from color_extractor import extract_palette_from_image
 from brand_vi import get_brand_palette, render_brand_mark_html
 
-ASPECT_DIMS = {
-    "9:16": (1080, 1920, False),
-    "3:4": (1080, 1440, False),
-    "16:9": (1920, 1080, True),
-    "1:1": (1080, 1080, False),
-    "2.35:1": (1800, 766, True),
-}
+if __package__:
+    from .canvas_facts import ASPECT_PRESETS
+else:
+    from canvas_facts import ASPECT_PRESETS
+
+ASPECT_DIMS = {k:(w,h,w>h) for k,(w,h) in ASPECT_PRESETS.items()}
 
 THEMES = {
     "byd_swiss_red": {
@@ -333,7 +332,9 @@ def render_block(blk: dict, t: dict, is_landscape: bool, compact: bool) -> str:
         cols = 2 if len(valid) in (2, 4) else 3
         box_h = 220 if cols == 2 else 186
         cards = []
-        for it in valid[:6]:
+        if len(valid)>6:
+            raise ValueError("GALLERY_CAPACITY: split the images into multiple groups")
+        for it in valid:
             uri = Path(it["image_path"]).resolve().as_uri()
             fit = "cover" if str(it.get("fit", fit_default)).lower() == "cover" else "contain"
             img_pad = "0" if fit == "cover" else "12px"

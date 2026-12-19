@@ -1,5 +1,83 @@
 # 企业内部部署与集成指南（Deployment Guide）
 
+## V4 候选接入
+
+保留 v3 安装名，先在隔离环境安装候选包，防止覆盖现有版本。开发版双墙、色源、事实校验、图框和发布回执都已在本机验证。未经过企业生产队列、内网模型、Linux 资源上限和文件服务验收。
+
+### 第九轮推荐接法
+
+1. 宿主隔离会话、保管附件、冻结原文和事实、确认选型，保留用户明确的颜色与比例。不给模型文件系统的任意读取权。两张选型墙中仅 05 和 07 有受控固定范本，其余为构图参考。先取得对调整布局的同意。
+2. 有工具代理时按研发示例将普通单稿限制在 prepare_assets、chart、submit_layout、复核与交付。submit_layout 只接收 title、tag、items、person、role、details、hero、qr_label 和 compact，必填 title。选型、素材路径集合、事实和图表由宿主传给 compose。特殊需求才允许自由画布，不能在失败后默认放开 HTML。
+3. 只有脚本执行能力时，在隔离目录按 SKILL.md 写入 facts.json 和 brief.json。运行 `python3 scripts/poster_layout.py session --stage 1 0`，按返回的 record 在复核后执行 `python3 scripts/render_and_inspect.py publish session/candidate_v1.json`。事实也可来自 facts.txt 的保守提取，JSON 优先。保留原始附件、简报与会话内字体和图片引用，不把 HTML 单独作为可移植文件发送。仅靠提示词无法强制宿主的工具权限。
+4. 逐条核对原文、数值、活动类型、照片对应、焦点裁切和留白。合并纠错，每请求上限三渲两读。没有可用读图工具时如实记录，照片不明、内容超载、严格锁版不匹配或硬检失败都应退回确认。不得自动删项、改事实或改成自由画布。默认保留整张原照，透明原图可单独适配。
+5. 只对外登记本轮完成回执 exports 中的 PNG 与 JPG，核对 task、revision、status、相对路径、sha256 和 source。再次读取回执确认版本未变。宿主自行提供文件链接、原名保留、存储和上传重试。安装包不包含研发 Harness、企业鉴权或文件服务。
+
+## V4 自由画布及历史选版接口
+
+第六轮新增的 DeerFlow 主图仅用于研发评估。生产集成需自行接入内部权限、消息与文件登记。可选 prepare assets --subject 按具体物象优先挑选底图。选中 data-tone 时把工具生成的 palette.css 原样装入同一 HTML，传回 DOM 报告的 paint、TONE_OVERRIDE 与 ISOLATED_FOOTER，允许模型自主重排。指定颜色或自配色省略 data-tone。脚本不强制套用样式或改写用户颜色。
+
+第五轮自由画布的 directions、type_hint 和 DOM composition 供模型参考。保留用户指定画幅与自由 HTML，透传原始 issues（包括 overflowPx、repair）。素材缩略图合并发送、分阶段工具菜单及末次决策预算实现在研发宿主，安装包不包含宿主。接入时遵守素材权限和原有读图预算，不允许只凭 DOM 回执冒充多模态终检。参见[1017 回归说明](DEEPSEEK_1017_TESTING.md)。
+
+先 `canvas_tools.py prepare picker --session session`，展示两墙等确认，再 `canvas_tools.py prepare assets --session session --recipe 05 --mood 02 --scenario 03_event_agenda --aspect 9:16`。允许覆盖为会话内的用户图或指定图库 ID。--zone 用 left、right、top 或 bottom。资源失败核对 steps，不复用出错项的历史文件。只按用户实际网址传 --qr。模板、CSS 与 SVG 均在会话目录，宿主或模型负责组装，同一份源码与成品记录版本和资产摘要。
+
+独立脚本使用下方 --stage 示例。每次请求独立会话，修改沿用原会话。两个整数为新版本与已发布基版，首次基版为 0。每次尝试用新文件名。先核对本轮报告并看候选，再执行 publish，无需重复截图。--aspect 和 facts.aspect 必须一致。固定画幅保持原高，明确允许扩高时在竖稿 facts 设 allow_long 为 true。错误稿保留草稿和报告，不进入登记。designWarnings、readability、contrast 用于合并复核。
+
+同一会话的发布使用文件锁。内部别名和快照仅供后续改稿。多文件替换期间摘要不一致时暂停读取。重复发布核对回执和具名文件，过期基版拒绝覆盖。外部登记以任务、版本和摘要去重，失败时仅补上传或登记。研发宿主只做本地登记。
+
+
+
+> **V4 开发分支提示**。仓内 v3 包仍是历史基线。测试新版通道 B 时，为每次选版使用独立输出目录。仅展示 `variants_report.json` 中的 `variants`，按 `selectable_count` 报告实际数量。使用所选项的 `brief_path` 初始化改稿会话。没有可选稿时说明原因并确认下一步。渲染未通过时禁止登记失败稿。下文保留历史部署资料。
+
+## V4 开发版 · 自由画布 T01
+
+把 `canvas_facts.py` 和 `render_and_inspect.py` 放在同一脚本目录。会话目录内单独存放来源文件。排版前从用户输入或已确认摘要生成清单，按需填写字段，无需完整 brief。短文本可直接传 `--facts brief.txt`。自动提取只识别部分明确格式，例如中文月日、时间区间、百分比、部分带单位数字、带「」的标题和结构化议程。超过 800 字符的文本不自动提取正文。需要核对长文、准确的必显图片或复杂关系时，使用确认过的 JSON。
+
+```json
+{
+  "required_text": ["周末读书会"],
+  "required_groups": [
+    {"id": "s1", "keep": ["12月8日", "18:00–19:30", "场地甲"]},
+    {"id": "s2", "keep": ["12月9日", "18:00–19:30", "场地乙"]}
+  ],
+  "required_assets": ["签到码.png"]
+}
+```
+
+每行或卡片可标 `data-fact-group="s1"`，共享时间标题显式标 `data-fact-shared="s1 s2"`。固定议程可在对应组设置 `"exact": true`，该行只允许声明的片段和分隔符。重复豁免不免除事实检查。图片路径相对清单目录，必显图片使用加载成功且有可见面积的 `img`。不检查只用于借鉴的参考图、CSS 背景或其他无关附件。1017 测试宿主为抠图记录原图到派生图的摘要映射，评测器使用原始测试素材独立重做抠图。外部宿主应由可信工具提供映射，禁止从候选 HTML 提取许可。
+
+```bash
+python scripts/render_and_inspect.py "session/draft_v1.html" "session/candidate_1.png" --scale 2 --jpg --facts "session/facts.json" --stage 1 0
+# 完成候选复核或记录真实看图故障后
+python scripts/render_and_inspect.py publish "session/candidate_v1.json"
+```
+
+检查退出码和本轮 `pass` 后再登记。带 `--facts` 时，检查失败保留旧 PNG 和 JPG。未传清单或无可核对项时 `facts.status` 为 `uncovered`，物理检查结果另计。`FACT_MISSING` 指向独立文本，`FACT_GROUP_MISMATCH` 指向分组，`FACT_SUPERSEDED` 表示已替换值仍存在。`REQUIRED_ASSET_MISSING` 对应缺源文件，`REQUIRED_ASSET_NOT_VISIBLE` 对应未检出符合要求的可见图片。图片按引用或内联内容摘要核对，可见性使用布局矩形、裁切和遮挡采样，复杂蒙版需另做视觉核验。
+
+### 真实回归后的接入约定
+
+- 同一卡片的序号、日期放独立块，负号与数值可在同一行的不同 span 内。短原文含日期且没有星期时，检查常见中文星期写法。原文有百分比但未声明来源时，检查常见的来源及统计口径声明。错误分别为 `UNSOURCED_WEEKDAY` 和 `UNSOURCED_ATTRIBUTION`。规则只覆盖明确格式，不能替代最终对照。
+- 明确要求进度环、全组均为可分辨的标签与百分比且值在 0 至 100 之间时，短文本可提取 `progress_values`。结构化来源可直接传标签到百分比原文的映射。检查器核对环内数值及对应标签，错配报告 `PROGRESS_MISMATCH`。
+- 研发宿主把图表保存为会话资产。外部宿主若启用相同功能，应按会话解析 `<div data-chart="chart_1"></div>`，装配工具原始 SVG，并在核对清单写入 `"required_charts":{"chart_1":5}` 等可信计数。不要把任意模型路径当成图表文件。缺失、隐藏或重用同一引用会失败。图表容器推荐设置 `width:100%` 和 `min-width:0`，避免弹性布局将图表宽度压至 300px。画布宽度达到 1000px 时，声明的图表项目文字经变换后低于 13px 报 `CHART_TEXT_TOO_SMALL`。直接 CLI 仍可使用 SVG 标准输出。研发宿主代码不在发行包内，实际内网需单独接入。
+
+## V4 开发版 · 图表 T02
+
+`chart` 的 `--data` 接受内联 JSON、文件路径或包含 `items` 数组的 JSON 对象。每项需提供有限数值 `value`，可带 `id`、`label`、`sub`、正数 `max` 和十六进制 `color`。省略 ID 时从 1 顺序编号。保留来源精度时可传十进制字符串，百分号通过 `--unit` 设置。
+
+假设 `items.json` 内容为 `[{"label":"线上报名","value":30},{"label":"现场报名","value":20}]`。按来源选择以下一种调用。
+
+```bash
+python scripts/canvas_tools.py chart --type donut --data items.json --mode share -o shares.svg
+python scripts/canvas_tools.py chart --type donut --data items.json --mode count --unit 人 -o counts.svg
+```
+
+- 默认单位为 %，环图按占比处理。合计以十进制原值精确判断，等于 100 才画整环。合计不足（含 99.99）改用百分制横条，返回 `INCOMPLETE_SHARE`。超过 100 或出现负扇区时拒绝生成。
+- 计数才按总量归一，总量须为正。显式 `--mode count` 可省略单位，非百分比单位也可自动识别为计数。图例保留原值，扇区衍生百分比最多保留两位小数，恰好居中时取偶。放不下或舍入后会误显示为满额的百分比省略。
+- KPI 根据文字宽度分行。空间不足时转横条，原因分别为 `KPI_SPACE`、`LEGEND_SPACE` 或 `RADAR_SPACE`。KPI 或雷达超出量程时返回 `OUTSIDE_SCALE`，改用共用零轴的横条，保留正负号和超额数值。
+- 不传 `-o` 时标准输出仍为 SVG。传入时文件写入 SVG，标准输出返回 JSON。读取 `requested_type`、`actual_type`、`fallback_reason`，并核对 `input_count` 与 `rendered_count`。兼容字段 `type` 和 `items` 反映实际结果。输入错误以退出码 2、标准错误中的 `INVALID_CHART_DATA` 和具体位置返回，不覆盖旧图。
+- SVG 的 `metadata` 含相同摘要、`source` 和 `palette`，可用 `chart_metadata(svg)` 读取。源数据随 SVG 分发，按原始业务数据管理。同页多图逐次调用生成，避免复制同一段含 ID 的 SVG。
+
+---
+
 > **本文档面向谁？**
 > 负责把 `byd-poster-maker`（办公海报制作 Skill）集成到公司内部桌面智能体客户端、并在纯内网环境部署上线的研发/运维/中台同学。
 >

@@ -3,26 +3,23 @@
 """
 Multi-Variant Automatic Poster Generator & Side-by-Side Picker (3-Up Default / 6-Up Full Mode).
 Given a single poster brief JSON:
-  - Automatically renders 3 (default) or 6 (`--count 6`) genuinely distinct composition archetypes
-    with offline auto-palette & quiet-zone saliency detection.
-  - When `diverse_heroes=True` (default) and `scenario_id` is present, automatically pairs each
-    variant with a DIFFERENT bright/high-craft hero from the scenario's 10-hero pool so users
-    see both layout AND visual style diversity in a single round, labeled with hero `#01~#10`.
-  - Runs 5D DOM + Chinese orphan-wrap inspection on each and stitches them into `variants_picker.png`.
+  - Render preferred layouts, then replace failed options where possible.
+  - Save the actual brief for each qualified option. Only qualified options
+    appear in variants_picker.png. Rejected attempts remain in the report.
 """
 import argparse
-import copy
 import html as html_lib
 import json
 import re
 import sys
+import time
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from font_loader import get_local_font_css
-from layout_archetypes import render_archetype_to_html, ARCHETYPES
-from render_and_inspect import render_poster
+from layout_archetypes import ARCHETYPES, agenda_items, has_mega_stat, render_archetype_to_html
+from render_and_inspect import render_poster, browser_batch
 
 CURATED_DIR = Path(__file__).resolve().parents[1] / "assets" / "curated_heroes"
 FONTS_DIR = Path(__file__).resolve().parents[1] / "assets" / "fonts"
@@ -83,7 +80,7 @@ def _render_picker_via_html(
     hdr: int,
     lbl_h: int,
     W: int,
-    H: int,
+    H: int, browser=None,
 ) -> None:
     """Cross-platform HTML/Playwright fallback when no OS CJK TTF/TTC is available for Pillow."""
     cards = []
@@ -114,7 +111,9 @@ body {{ width:{W}px; background:#F4F6F9; font-family:var(--font-sans); -webkit-f
 </div></body></html>"""
     html_path = picker_path.with_suffix(".html")
     html_path.write_text(picker_html, encoding="utf-8")
-    render_poster(html_path, picker_path, scale=1, auto_long=False)
+    rep = render_poster(html_path, picker_path, scale=1, auto_long=False, browser=browser)
+    if not rep.get("pass"):
+        raise ValueError("PICKER_FAILED")
 
 SCENARIO_DEFAULT_TRIOS = {
     "01_external_recruitment": ["full_bleed_overlay", "editorial_magazine", "mega_number"],
@@ -188,7 +187,7 @@ def generate_three_variants(
     count: int = 3,
     diverse_heroes: bool = True,
     hero_rows: int = 0,
-    scale: int = 2,
+    scale: int = 1,
 ) -> dict:
     if brief.get("blocks") and not brief.get("items") and not brief.get("list_items"):
         raise ValueError(
@@ -196,51 +195,116 @@ def generate_three_variants(
             "Detected compose-style 'blocks'; use patch_poster.py init directly with engine='compose'."
         )
     out_dir.mkdir(parents=True, exist_ok=True)
+    started = time.perf_counter()
+    agenda = agenda_items(brief)
     sc_id = brief.get("scenario_id") or brief.get("scenario") or ""
+    default = ["full_bleed_overlay", "editorial_magazine", "mega_number"]
+    preferred = SCENARIO_DEFAULT_TRIOS.get(sc_id, default)
+    choices = archetypes or [*preferred, *ARCHETYPES]
+    order = list(dict.fromkeys(a for a in choices if a in ARCHETYPES))
+    if "mega_number" in order and not has_mega_stat(brief):
+        order.remove("mega_number")
 
-    if hero_rows >= 2:
-        # Matrix mode: pick `hero_rows` (2 or 3) best-fit heroes, each rendered in 3 best-fit archetypes
-        trio = [a for a in (archetypes or SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])) if a in ARCHETYPES][:3]
-        row_heroes = _pick_diverse_heroes(brief, min(3, hero_rows))
-        pairs = [(arch, hp) for hp in row_heroes for arch in trio]
-    else:
-        count = 6 if count >= 6 else max(1, min(6, count))
-        if archetypes:
-            chosen = [a for a in archetypes if a in ARCHETYPES][:count]
-        elif count == 6:
-            trio = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])
-            chosen = list(trio) + [a for a in ARCHETYPES if a not in trio]
-            chosen = chosen[:6]
-        else:
-            chosen = SCENARIO_DEFAULT_TRIOS.get(sc_id, ["full_bleed_overlay", "editorial_magazine", "mega_number"])[:count]
-        hero_list = _pick_diverse_heroes(brief, len(chosen)) if diverse_heroes else [brief.get("hero_path") or ""] * len(chosen)
-        pairs = list(zip(chosen, hero_list))
+    rows = min(3, hero_rows) if hero_rows >= 2 else 1
+    per_row = 3 if rows > 1 else max(1, min(6, count))
+    requested = rows * per_row
+    base = brief.get("hero_path") or ""
+    heroes = _pick_diverse_heroes(brief, requested) if diverse_heroes else [base]
+    variants, rejected = [], []
+    first_candidate_ms = first_valid_ms = None
+    seen = set()
 
-    variants = []
-    for idx, (arch, hp) in enumerate(pairs, 1):
-        v_brief = copy.deepcopy(brief)
-        if hp:
-            v_brief["hero_path"] = hp
-        html_path = out_dir / f"variant_{idx}_{arch}.html"
-        png_path = out_dir / f"variant_{idx}_{arch}.png"
-        html_str = render_archetype_to_html(v_brief, archetype=arch)
-        html_path.write_text(html_str, encoding="utf-8")
-        rep = render_poster(html_path, png_path, scale=scale, auto_long=True)
-        h_tag = _hero_num_from_path(hp)
-        variants.append({
-            "index": idx,
+    def elapsed():
+        return round((time.perf_counter() - started) * 1000)
+
+    def attempt(arch, hp):
+        nonlocal first_candidate_ms, first_valid_ms
+        if (arch, hp) in seen:
+            return False
+        seen.add((arch, hp))
+        attempt_id = len(seen)
+        v_brief = dict(brief, engine="archetype", archetype=arch, hero_path=hp)
+        stem = out_dir / f"variant_{attempt_id}_{arch}"
+        html_path, png_path = stem.with_suffix(".html"), stem.with_suffix(".png")
+        html_path.write_text(render_archetype_to_html(v_brief), encoding="utf-8")
+        rep = render_poster(html_path, png_path, scale=scale, auto_long=False, agenda=agenda, browser=engine, aspect="9:16")
+        if first_candidate_ms is None:
+            first_candidate_ms = elapsed()
+        check = rep.get("agenda", {})
+        candidate = {
+            "attempt": attempt_id, "candidate_id": stem.name, "stage_ms": rep.get("stageMs"),
             "archetype": arch,
             "label": ARCH_LABELS.get(arch, arch),
             "hero_path": hp,
-            "hero_tag": h_tag,
+            "hero_tag": _hero_num_from_path(hp),
             "html_path": str(html_path),
             "png_path": str(png_path),
-            "pass": rep.get("pass", False),
+            "pass": bool(rep.get("pass") and check.get("pass") and png_path.is_file()),
+            "agenda": check,
+            "elapsed_ms": rep.get("elapsedMs"),
             "errorCount": rep.get("errorCount", 0),
             "warnCount": rep.get("warnCount", 0),
-            "issues": rep.get("issues", []),
-        })
+            "issues": rep.get("issues", []), "designWarnings": rep.get("designWarnings",[]),
+        }
+        if not candidate["pass"]:
+            candidate["reason"] = rep.get("reason") or next(
+                (i["type"] for i in candidate["issues"] if i["severity"] == "ERROR"), "RENDER_FAILED")
+            rejected.append(candidate)
+            return False
+        if first_valid_ms is None:
+            first_valid_ms = elapsed()
+        brief_path = stem.with_suffix(".json")
+        brief_path.write_text(json.dumps(v_brief, ensure_ascii=False, indent=2), encoding="utf-8")
+        candidate.update(index=len(variants) + 1, brief_path=str(brief_path))
+        variants.append(candidate)
+        return True
 
+    with browser_batch() as engine:
+        # Keep the preferred matrix intact when possible. Never repeat a layout/hero pair.
+        for row in range(rows):
+            filled = 0
+            for arch in order:
+                hp = heroes[(row if rows > 1 else filled) % len(heroes)]
+                if attempt(arch, hp):
+                    filled += 1
+                if filled == per_row:
+                    break
+        if variants and len(variants) < requested and diverse_heroes and not archetypes:
+            # If a layout was ineligible, reuse a proven layout with a different hero.
+            used = {v["hero_path"] for v in variants}
+            backups = sorted(heroes, key=lambda h: h in used)
+            for arch in dict.fromkeys(v["archetype"] for v in variants):
+                hp = next((h for h in backups if (arch, h) not in seen), None)
+                if hp is not None:
+                    attempt(arch, hp)
+                if len(variants) == requested:
+                    break
+
+        picker_path = _make_picker(variants, out_dir, engine) if variants else None
+    complete = len(variants) == requested
+    summary = {
+        "picker_path": str(picker_path) if picker_path else None,
+        "requested_count": requested,
+        "selectable_count": len(variants),
+        "count_met": complete,
+        "all_pass": complete and all(v["pass"] for v in variants),
+        "content_pass": bool(variants) and all(v["agenda"]["pass"] for v in variants),
+        "preview_batches": 1, "route": "archetype", "cohort": "selection",
+        "preview_count": len(seen), "scale": scale, "browser_launches": 1,
+        "render_count": len(seen),
+        "first_candidate_ms": first_candidate_ms,
+        "first_valid_ms": first_valid_ms,
+        "elapsed_ms": elapsed(),
+        "variants": variants,
+        "rejected": rejected,
+    }
+    if not complete:
+        summary["fallback"] = variants[0]["brief_path"] if variants else "USE_CANVAS"
+    (out_dir / "variants_report.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    return summary
+
+
+def _make_picker(variants: list[dict], out_dir: Path, browser=None) -> Path:
     # Stitch 1x3 or 2x3 numbered picker card
     cols = 3
     rows = (len(variants) + cols - 1) // cols
@@ -250,6 +314,9 @@ def generate_three_variants(
     H = hdr + rows * (th + lbl_h) + gap * max(0, rows - 1) + pad
     title_txt = f"{len(variants)} 套构图方案速览（回复 1~{len(variants)} 选用，或指定『方案 X + 底图 #Y』自由混搭）"
     sub_txt = "想看更多背景？回复『看底图』查看本场景全部 15 款离线底图" + ("；回复『看全部6版式』展开全量构图" if len(variants) == 3 else "")
+    if len(variants) < 3:
+        title_txt = f"{len(variants)} 套可选方案"
+        sub_txt = "按下方编号选用，或改用自由画布。"
     picker_path = out_dir / "variants_picker.png"
 
     fh = _load_cjk_pil_font(26, bold=True)
@@ -266,7 +333,8 @@ def generate_three_variants(
             r, c = divmod(i, cols)
             x = pad + c * (tw + gap)
             y = hdr + r * (th + lbl_h + gap)
-            img = Image.open(v["png_path"]).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
+            src_img = v["png_path"]
+            img = Image.open(src_img).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
             canvas.paste(img, (x, y))
             ht = f"（底图 {v['hero_tag']}）" if v["hero_tag"] else ""
             badge_txt = f"方案 {v['index']} · {v['label']}{ht}"
@@ -274,15 +342,9 @@ def generate_three_variants(
 
         canvas.save(picker_path, optimize=True)
     else:
-        _render_picker_via_html(variants, picker_path, title_txt, sub_txt, cols, tw, th, pad, gap, hdr, lbl_h, W, H)
+        _render_picker_via_html(variants, picker_path, title_txt, sub_txt, cols, tw, th, pad, gap, hdr, lbl_h, W, H, browser)
 
-    summary = {
-        "picker_path": str(picker_path),
-        "all_pass": all(v["pass"] and v["warnCount"] == 0 for v in variants),
-        "variants": variants,
-    }
-    (out_dir / "variants_report.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    return summary
+    return picker_path
 
 
 def main():
@@ -293,7 +355,7 @@ def main():
     parser.add_argument("--count", type=int, default=3, help="Number of variants (3 default, or 6 for full grid)")
     parser.add_argument("--hero-rows", type=int, default=0, help="Matrix mode: 2 or 3 heroes x 3 archetypes each (e.g. --hero-rows 2 => 2x3 grid)")
     parser.add_argument("--same-hero", action="store_true", help="Use the same hero image for all variants instead of diverse pairing")
-    parser.add_argument("--scale", type=int, default=2)
+    parser.add_argument("--scale", type=int, default=1)
     args = parser.parse_args()
 
     brief = json.loads(args.brief_json.read_text(encoding="utf-8"))
@@ -308,6 +370,8 @@ def main():
         scale=args.scale,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if not summary["variants"]:
+        sys.exit(2)
 
 
 if __name__ == "__main__":

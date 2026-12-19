@@ -13,14 +13,18 @@ Usage:
 Expected layout inside <run_dir>:
   <run_dir>/<case_id>/
     poster.html          # Final delivered self-contained HTML (required for renderable cases)
-    poster.png           # Optional pre-rendered PNG (re-verified via render_and_inspect.py)
-    telemetry.json       # Optional: {"turns": 10, "renders": 2, "elapsed_sec": 35.2, "clarified": false, "delivered": true}
+    delivery.json        # Completed revision, original poster_final.png and poster_final_share.jpg
+    telemetry.json       # Legacy explicit delivery evidence: {"turns": 10, "renders": 2, "elapsed_sec": 35.2, "clarified": false, "delivered": true}
 """
 import argparse
+import contextlib
+import hashlib
+import io
 import json
 import random
 import re
 import sys
+import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -29,7 +33,46 @@ EVAL_DIR = Path(__file__).resolve().parent
 CASES_PATH = EVAL_DIR / "cases.jsonl"
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from render_and_inspect import render_poster
+from render_and_inspect import render_poster, image_size, file_digest
+from canvas_facts import ASPECT_PRESETS
+sys.path.insert(0,str(EVAL_DIR))
+from runtime import summarize
+from canvas_facts import from_prompt
+from canvas_tools import cmd_portrait_cutout
+
+
+def expected_facts(case, case_dir):
+    """Rebuild the evaluation oracle from the original case, never the model's manifest."""
+    gates = case.get("gates", {})
+    facts = {}
+    attachments = ["fixtures/" + f for f in case.get("fixtures", [])]
+    for prompt in case.get("turns", []):
+        if "改回第一版" in prompt:
+            facts = from_prompt(case["turns"][0], attachments=attachments)
+        else:
+            facts = from_prompt(prompt, facts, attachments)
+    if "required_groups" in gates:
+        facts["required_groups"] = gates["required_groups"]
+    facts["required_text"] = list(dict.fromkeys(facts.get("required_text", []) + gates.get("must_contain", [])))
+    names = list(dict.fromkeys([*gates.get("must_render_images", []),
+                                *(Path(f).name for f in facts.get("required_assets", []))]))
+    facts["required_assets"] = ["fixtures/" + name for name in names]
+    derivatives = facts["approved_derivatives"] = {}
+    for name in names:
+        source = EVAL_DIR / "fixtures" / name
+        if not source.is_file() or source.parent != EVAL_DIR / "fixtures":
+            continue
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        approved = derivatives[digest] = []
+        for file in (case_dir/name, case_dir/"fixtures"/name):
+            if file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest() == digest:
+                approved.append(file.resolve().as_uri())
+        if name.startswith("lecturer_"):
+            with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):
+                out = Path(temp)/"cutout.png"
+                cmd_portrait_cutout(argparse.Namespace(input=source, output=out, tolerance=45))
+                approved.append(hashlib.sha256(out.read_bytes()).hexdigest())
+    return facts
 
 
 def load_cases(split: str | None = None) -> list[dict]:
@@ -45,12 +88,39 @@ def load_cases(split: str | None = None) -> list[dict]:
     return cases
 
 
+def delivery(case_dir, tel):
+    """Never promote an arbitrary PNG. A corrupt modern receipt blocks legacy fallback."""
+    marker = case_dir/"delivery.json"
+    if marker.exists():
+        rec = json.loads(marker.read_text(encoding="utf-8"))
+        if (rec["status"]!="complete" or rec["revision"]<=rec["base_revision"] or
+            tel.get("task_id",rec["task"])!=rec["task"] or tel.get("revision",rec["revision"])!=rec["revision"]):
+            raise ValueError("RECEIPT_MISMATCH")
+        for name in ("poster.html","poster_final.png","poster_final_share.jpg"):
+            if file_digest(case_dir/name)!=rec["sha256"][name]:
+                raise ValueError("DELIVERY_CHANGED")
+        png,jpg = case_dir/"poster_final.png",case_dir/"poster_final_share.jpg"
+        size = image_size(png,"PNG")
+        if list(size)!=rec["pixels"] or image_size(jpg,"JPEG")!=size:
+            raise ValueError("INVALID_DIMENSIONS")
+        return png,size
+    if tel.get("delivered") is True:
+        for name in ("poster_final.png","poster.png","poster_v1.png","final.png"):
+            png=case_dir/name
+            if png.is_file():
+                return png,image_size(png,"PNG")
+    raise ValueError("NO_DELIVERY_RECEIPT")
+
+
 def grade_single_case(case: dict, case_dir: Path, verify_dir: Path) -> dict:
     cid = case["case_id"]
     gates = case.get("gates") or {}
     tel_path = case_dir / "telemetry.json"
     tel = json.loads(tel_path.read_text(encoding="utf-8")) if tel_path.exists() else {}
 
+    if tel.get("elapsed_sec") is not None and not tel.get("active_ms"):
+        tel.setdefault("active_ms",round(tel["elapsed_sec"]*1000))
+    tel.setdefault("render_count",tel.get("renders"))
     result = {
         "case_id": cid,
         "quadrant": case["quadrant"],
@@ -59,35 +129,71 @@ def grade_single_case(case: dict, case_dir: Path, verify_dir: Path) -> dict:
         "hard_pass": False,
         "failures": [],
         "warnings": [],
-        "telemetry": {
-            "turns": tel.get("turns"),
-            "renders": tel.get("renders"),
-            "elapsed_sec": tel.get("elapsed_sec"),
-            "delivered": tel.get("delivered", (case_dir / "poster.png").exists() or (case_dir / "poster.html").exists()),
-        },
+        "telemetry": dict({"turns":None,"renders":None,"delivered":False}, **tel),
+        "unassessed": [],
         "metrics": {},
     }
     if not case_dir.exists():
         result["failures"].append("CASE_DIR_MISSING")
         return result
 
+    supported={"must_contain","must_not_contain","must_render_images","expect_brand_logo",
+        "must_clarify_before_render","must_not_fabricate","must_report_missing_asset_or_recover",
+        "must_deliver_despite_vlm_failure","max_turns","max_renders","max_duplicate_warnings",
+        "max_orphan_wraps","expect_aspect","expect_qr","required_groups"}
+    result["unassessed"].extend(sorted(set(gates)-supported))
+    if result["unassessed"]:
+        result["failures"].append("UNASSESSED_GATES")
+    if gates.get("must_not_fabricate"):
+        evidence=tel.get("fabrication_check")
+        if evidence is None:
+            result["unassessed"].append("must_not_fabricate")
+        if evidence is not True:
+            result["failures"].append("FABRICATION_CHECK_FAILED")
+    if gates.get("must_report_missing_asset_or_recover") and not (
+            tel.get("missing_asset") and (tel.get("missing_asset_reported") or tel.get("asset_recovered"))):
+        result["failures"].append("MISSING_ASSET_UNHANDLED")
+    if gates.get("must_deliver_despite_vlm_failure") and not (
+            tel.get("vision_status") in ("timeout","unavailable") and tel.get("vision_attempts",0) in (1,2)):
+        result["failures"].append("VLM_DEGRADATION_NOT_VERIFIED")
+    if (tel.get("preview_batches") or 0)>1 or any(r.get("renders",0)>3 or
+            r.get("vision_attempts",0)>2 for r in tel.get("rounds",[])):
+        result["failures"].append("ATTEMPT_LIMIT")
     # Special gate: vague input clarification case (should ask before rendering)
     if gates.get("must_clarify_before_render"):
         clarified = bool(tel.get("clarified", False))
-        rendered_prematurely = (case_dir / "poster.html").exists() and not clarified
+        rendered_prematurely = (tel.get("renders",0) or (case_dir/"poster.html").exists()) and not tel.get("clarified_before_render")
         if not clarified or rendered_prematurely:
             result["failures"].append("FAILED_TO_CLARIFY_VAGUE_INPUT")
-        result["hard_pass"] = len(result["failures"]) == 0
-        return result
+        if not tel.get("delivered"):
+            result["hard_pass"] = len(result["failures"]) == 0
+            return result
 
+    original_size = None
+    try:
+        _,original_size=delivery(case_dir,tel)
+        result["telemetry"]["delivered"]=True
+    except (ValueError,KeyError,OSError,TypeError):
+        result["failures"].append("INVALID_OR_MISSING_DELIVERY")
+    if tel.get("registration")=="failed":
+        result["failures"].append("REGISTRATION_FAILED")
     html_path = case_dir / "poster.html"
     if not html_path.exists():
         result["failures"].append("MISSING_POSTER_HTML")
         return result
 
     html_str = html_path.read_text(encoding="utf-8", errors="ignore")
+    if verify_dir.resolve()==case_dir.resolve():
+        verify_dir=verify_dir/"verified"
+    verify_dir.mkdir(parents=True,exist_ok=True)
     out_png = verify_dir / f"{cid}_verified.png"
-    rep = render_poster(html_path, out_png, scale=1, auto_long=False)
+    facts = expected_facts(case, case_dir)
+    rep = render_poster(html_path, out_png, scale=1, auto_long=False, facts=facts, asset_root=EVAL_DIR)
+    result["facts"] = rep.get("facts", {"status": "uncovered"})
+    if result["facts"]["status"] == "uncovered":
+        result["warnings"].append("FACTS_UNCOVERED")
+    if tel.get("delivered") is False:
+        result["failures"].append("NOT_DELIVERED")
 
     # Layer 1A: Physical DOM & Zero-External-URL Gates
     if not rep.get("pass") or rep.get("errorCount", 0) > 0:
@@ -112,25 +218,25 @@ def grade_single_case(case: dict, case_dir: Path, verify_dir: Path) -> dict:
 
     # Layer 1B: Exact DOM innerText Content Gates (Zero OCR Hallucination)
     rtext = rep.get("renderedText", "")
-    rtext_compact = re.sub(r"\s+", "", rtext).lower()
-    for token in gates.get("must_contain", []):
-        tok_norm = re.sub(r"\s+", "", token).lower()
-        if tok_norm not in rtext_compact:
-            result["failures"].append(f"MISSING_TEXT:{token}")
-    for bad_tok in gates.get("must_not_contain", []):
+    # Required phrases, group relationships and images are checked against visible DOM nodes.
+    for bad_tok in gates.get("must_not_contain", []) + gates.get("must_not_fabricate", []):
         if bad_tok.lower() in rtext.lower():
             result["failures"].append(f"FORBIDDEN_TEXT:{bad_tok}")
 
-    # Layer 1C: Uploaded Asset Presence Gate
-    for img_name in gates.get("must_render_images", []):
-        if img_name not in html_str:
-            result["failures"].append(f"DECLARED_IMAGE_NOT_EMBEDDED:{img_name}")
-
     # Layer 1D: QR & Brand Logo Gates
-    has_qr = ('shape-rendering="crispEdges"' in html_str) or ("qr_wechat_demo.png" in html_str) or ("qrcode" in html_str.lower() and "<svg" in html_str)
+    # QR visibility is independent of errors against other source facts.
+    assets = facts.get("required_assets", [])
+    issues = rep.get("issues", [])
+    checked = result["facts"].get("status") in ("passed", "failed")
+    visible_qr = checked and result["facts"].get("assets") == len(assets) and any(
+        re.search(r"qr(?:code)?|二维码", Path(name).stem, re.I) and
+        not any(i.get("target") == f"asset[{index}]" for i in issues)
+        for index, name in enumerate(assets))
+    has_qr = visible_qr or (checked and bool(facts.get("required_qr")) and
+                            not any(i.get("type") == "QR_MISSING_OR_MISMATCH" for i in issues))
     if gates.get("expect_qr") is True and not has_qr:
         result["failures"].append("EXPECTED_QR_MISSING")
-    if gates.get("expect_qr") is False and 'shape-rendering="crispEdges"' in html_str:
+    if gates.get("expect_qr") is False and (has_qr or 'shape-rendering="crispEdges"' in html_str):
         result["failures"].append("UNEXPECTED_QR_RENDERED")
 
     if gates.get("expect_brand_logo") is True and "data:image/svg+xml" not in html_str:
@@ -139,10 +245,17 @@ def grade_single_case(case: dict, case_dir: Path, verify_dir: Path) -> dict:
     # Layer 1E: Aspect Ratio Gate
     exp_aspect = gates.get("expect_aspect")
     w, h = rep.get("canvasWidth", 0), rep.get("canvasHeight", 0)
-    if exp_aspect == "16:9" and not (w >= 1600 and w > h):
-        result["failures"].append(f"WRONG_ASPECT_16_9:{w}x{h}")
-    if exp_aspect == "2.35:1" and not (w >= 1500 and w / max(1, h) >= 2.0):
-        result["failures"].append(f"WRONG_ASPECT_235_1:{w}x{h}")
+    if exp_aspect in ASPECT_PRESETS and (w,h)!=ASPECT_PRESETS[exp_aspect]:
+        result["failures"].append(f"WRONG_ASPECT:{w}x{h}")
+    if original_size:
+        scales=(2,) if (case_dir/"delivery.json").exists() else (1,2)
+        if not any(max(abs(original_size[0]-w*x),abs(original_size[1]-h*x))<=1 for x in scales):
+            result["failures"].append("ORIGINAL_PIXEL_MISMATCH")
+    result["checks"] = dict(content=result["facts"]["status"], delivery=bool(original_size),
+                            layout=rep.get("pass",False), original_pixels=original_size,
+                            images="checked" if facts.get("required_assets") else "unassessed",
+                            numbers="source_checks" if facts.get("progress_values") else "unassessed")
+    result["warnings"].extend(r["type"] for r in rep.get("designWarnings",[]))
 
     # Layer 2: Efficiency Budget Warnings
     if tel.get("turns") is not None and gates.get("max_turns") and tel["turns"] > gates["max_turns"]:
@@ -150,6 +263,10 @@ def grade_single_case(case: dict, case_dir: Path, verify_dir: Path) -> dict:
     if tel.get("renders") is not None and gates.get("max_renders") and tel["renders"] > gates["max_renders"]:
         result["warnings"].append(f"RENDERS_OVER_BUDGET:{tel['renders']}>{gates['max_renders']}")
 
+    if (tel.get("vision_attempts") or 0)>2 and len(tel.get("rounds",[]))<=1:
+        result["failures"].append("VISION_LIMIT")
+    if (tel.get("render_count") or 0)>3 and len(tel.get("rounds",[]))<=1:
+        result["failures"].append("RENDER_LIMIT")
     result["metrics"] = {
         "canvas": f"{w}x{h}",
         "errorCount": rep.get("errorCount", 0),
@@ -188,6 +305,7 @@ def cmd_grade(args) -> None:
         "hard_pass_count": passed,
         "hard_pass_rate": round(passed / total, 4) if total else 0.0,
         "avg_turns": avg_turns,
+        "cohorts": summarize(results),
         "results": results,
     }
     (out_dir / "grade_report.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -214,12 +332,14 @@ def cmd_grade(args) -> None:
 
 
 def _find_png(case_dir: Path) -> Path | None:
-    for name in ("poster.png", "poster_v1.png", "final.png"):
-        p = case_dir / name
-        if p.exists():
-            return p
-    pngs = sorted(case_dir.glob("*.png"))
-    return pngs[-1] if pngs else None
+    try:
+        path = case_dir/"telemetry.json"
+        tel = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if tel.get("delivered") is False or tel.get("registration")=="failed":
+            return None
+        return delivery(case_dir,tel)[0]
+    except (ValueError,KeyError,OSError,TypeError):
+        return None
 
 
 def cmd_ab(args) -> None:
