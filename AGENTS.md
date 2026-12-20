@@ -6,6 +6,8 @@
 >
 > 接手先读 `docs/HANDOFF.md`、`CHANGELOG.md` 和 `docs/V4_IMPLEMENTATION_PLAN.md` 的最新记录。按实测范围报告，未经验证不要标记 T01–T10 已完成。
 >
+> 员工自然语言全流程回归见 [测试说明](docs/EMPLOYEE_1017.md)。使用 tests/run_employee_1017.py 逐案跑，tests/audit_employee.py 事后核对。审图意见、原始会话、候选和发布文件只留 workspace。
+>
 > 新入口真实选款和字段测试按 tests/test_scene_1017.py --live 运行指定合成题，沿用 tests/run_deepseek_1017.py 的版本探测和响应校验。将候选逐张看图，发现问题按原文改动并重排，区分模型、离线回放和目视结果，不将本地通过当作内网验收。
 >
 > 海报模型回归默认用 `tests/run_deepseek_1017.py` 直连阿里云 1017。缺失凭据或版本不匹配时停止该实测，禁止使用其他模型冒充。离线回放与模型实测分开记录。测试端点仅从环境或被忽略的本机配置读取。禁提交密钥、用户专属地址、工作区、虚拟环境和原始会话。

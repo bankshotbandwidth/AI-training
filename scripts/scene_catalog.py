@@ -24,6 +24,7 @@ def ranked(b):
     for key in ('internal','social','gradjobs','faculty','rewards'):
         if key==text or any(word in text for word in DESIGNS[key]['keywords']):
             return [key]
+    if 'jobs' not in types and any(k in text for k in ('讲师','主讲人','双人分享')):return ['faculty']
     if 'jobs' in types:
         if any(w in text for w in ('校园招聘','校招','秋招','春招','实习生')):return ['gradjobs']
         raise ValueError('CHOOSE_RECRUITMENT_TYPE')

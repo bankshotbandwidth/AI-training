@@ -21,6 +21,11 @@ def validate_contacts(b):
     if not {'department','contact','phone'}.intersection(b):return
     if ROUTES.get(b['template'])!='jobs':raise ValueError('HIRING_FIELDS_ONLY')
     if b.get('department') and b.get('tag')==b['department']:b.pop('tag')
+    if b['template']=='internal' and b.get('department'):
+        dept=b['department']
+        if b['title'] in (dept+'内部招聘',dept+' 内部招聘',dept+' · 内部招聘'):
+            b['title']='内部招聘'
+        if b.get('tag')==b['title']:b.pop('tag')
     if 'phone' in b:
         value=b['phone']
         digits=re.sub(r'[ +()（）.-]', '', value)
@@ -69,11 +74,12 @@ def normalize_lists(b, clean, *, paginating=False):
     for i,row in enumerate(records):
         if kind=='jobs' and isinstance(row,str):
             records[i]=row={'title':row}
-        extras={'speakers':{'image'},'prizes':{'image','generate','generated'},'jobs':set()}[kind]
+        extras={'speakers':{'image','fit'},'prizes':{'image','generate','generated'},'jobs':set()}[kind]
         if not isinstance(row,dict) or next(iter(fields)) not in row or set(row)-fields.keys()-extras:
             raise ValueError('BAD_ITEM_FIELDS')
         for field,limit in fields.items():
             if field in row:row[field]=clean(row[field],limit)
+        if 'fit' in row and (row['fit']!='contain' or not row.get('image')):raise ValueError('BAD_ITEM_FIELDS')
         if 'image' in row:filename(row['image'])
         if 'generate' in row:
             if 'image' in row:raise ValueError('AMBIGUOUS_PRIZE')
@@ -86,6 +92,11 @@ def normalize_lists(b, clean, *, paginating=False):
             raise ValueError('PENDING_PRIZE_IMAGES')
     if kind=='jobs':
         b['details']=bind_job_notes(records,b['details'],clean)
+        common=records[0].get('place')
+        if (common and len(records)>1 and all(r.get('place')==common for r in records)
+                and b.get('place') in (common,'工作地 '+common,'工作地'+common)):
+            b['place']='工作地 '+common if not common.startswith('工作地') else common
+            for r in records:r.pop('place')
     if kind=='jobs' and not paginating and len(records)>page_limit(b):
         raise ValueError('SPLIT_PAGES')
 
@@ -139,3 +150,46 @@ def fingerprints(folder,b):
             im.load()
             if 'A' in im.getbands() and im.getchannel('A').getbbox() is None:raise ValueError('EMPTY_ATTACHMENT')
     return hashes
+
+def lecture_design(folder,b,d):
+    """Use the stage only for one short talk and a portrait-like supplied image."""
+    if (b['template']!='faculty' or b['mode']!='ready' or b['aspect']!='3:4' or
+            len(b['speakers'])!=1 or b['rows'] or b['details'] or
+            any(b.get(k) for k in ('cover_image','qr_image','qr','brand','number')) or
+            not re.fullmatch(r'[一-鿿]{3,8}', b['title']) or len(b.get('tag',''))>12 or
+            any(len(b.get(k,''))>18 for k in ('date','place'))):
+        return d
+    person=b['speakers'][0]
+    if not person.get('image') or person.get('fit') or person.get('topic') or len(person['name'])>6 or len(person.get('role',''))>14:
+        return d
+    with checked_raster(folder/filename(person['image']),root=folder) as im:
+        if im.getexif().get(274,1)!=1 or not .66<=im.width/im.height<=1.08:
+            return d
+    return dict(d,art=d['lecture_art'],lecture=True)
+
+def check_request(folder,b):
+    """Compare names against user text, never the model's order or a face guess."""
+    file=folder/'request.txt'
+    raw=checked_bytes(file,65536).decode('utf-8-sig') if file.exists() else ''
+    people=b.get('speakers',[])
+    if len(people)>1:
+        names=[p['name'] for p in people]
+        photos=[p['image'] for p in people if p.get('image')]
+        clauses=re.split(r'[。；;！!?？\n]',raw)
+        for person in people:
+            if not person.get('image'):continue
+            image=person['image']
+            name=person['name']
+            stem=image.rsplit('.',1)[0]
+            owners={n for n in names if stem==n}
+            for clause in clauses:
+                if image not in clause:continue
+                mentioned=[n for n in names if n in clause]
+                if (len(mentioned)!=1 or sum(f in clause for f in photos)!=1 or
+                        re.search(r'不是|别用|不要|误用|取消|不配|不用|不确定',clause)):
+                    raise ValueError('CONFIRM_SPEAKER_PHOTOS')
+                owners.update(mentioned)
+            if owners!={name} or names.count(name)!=1:
+                raise ValueError('CONFIRM_SPEAKER_PHOTOS')
+    if raw and b.get('tag') and re.sub(r'\s+','',b['tag']) not in re.sub(r'\s+','',raw):
+        raise ValueError('UNCONFIRMED_TAG')

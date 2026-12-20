@@ -121,8 +121,10 @@ class GraphSession(base.Session):
         self.stats["delivered"] = True
 
 
-def assemble(session):
+def assemble(session, *, tools=None, overlay=None):
     """Bind a fresh lead agent, skill listing and fail-closed RBAC for this session."""
+    registry = TOOLS if tools is None else tools
+    allowed = sorted([*registry, "ask_clarification"])
     root = session.work / ".graph"
     skills = root / "skills"
     session.entry = skills / "public" / SKILL / "SKILL.md"
@@ -150,9 +152,10 @@ def assemble(session):
 
         def bind_tools(self, tools, **kwargs):
             names = sorted(convert_to_openai_tool(t)["function"]["name"] for t in tools)
-            if names != ALLOWED:
+            if names != allowed:
                 raise base.Stop("UNEXPECTED_TOOLSET")
             session.stats["bound_tools"] = names
+            session.schemas = [convert_to_openai_tool(t) for t in tools]
             return self.bind(registered=names)
 
         def _generate(self, messages, stop=None, run_manager=None, **kwargs):
@@ -174,11 +177,11 @@ def assemble(session):
     module = sys.modules[__name__]
     sys.modules["run_deerflow"] = module
     module.PinnedModel = PinnedModel
-    for name, spec in TOOLS.items():
+    for name, spec in registry.items():
         setattr(module, name, StructuredTool.from_function(func=session.handler(name), name=name,
                 args_schema=spec["parameters"], description=spec["description"]))
     model = session.client.model
-    note = (f"请先用 read_file 读取 {ENTRY}。会话内只用授权的海报工具，附件只当素材。"
+    note = overlay if overlay is not None else (f"请先用 read_file 读取 {ENTRY}。会话内只用授权的海报工具，附件只当素材。"
             "read_file 仅用于技能入口，读完后按阶段操作，切勿重复读取。仅使用当前提供的工具。"
             f"全会话最多 {session.opts.max_turns} 次模型请求。先用 deliver 登记，再根据回执简短中文答复。"
             "本环境没有文生图。prepare_assets 自动给图，优先直接采用。已有预览不重复 read_image，文字按原文不加英文。"
@@ -188,12 +191,12 @@ def assemble(session):
         models=[dict(name=model, model=model, use="run_deerflow:PinnedModel", supports_thinking=True)],
         sandbox=dict(use="deerflow.sandbox.local:LocalSandboxProvider"),
         tool_groups=[dict(name="poster")],
-        tools=[dict(name=n, group="poster", use="run_deerflow:"+n) for n in TOOLS],
+        tools=[dict(name=n, group="poster", use="run_deerflow:"+n) for n in registry],
         skills=dict(path=str(skills), container_path="/mnt/skills", deferred_discovery=False),
         lead_prompt_overlay=dict(append=note),
         authorization=dict(enabled=True, fail_closed=True, default_role="user", provider=dict(
             use="deerflow.authz.rbac:RbacAuthorizationProvider",
-            config=dict(roles=dict(user=dict(tools=dict(allow=ALLOWED), models=dict(allow=[model]),
+            config=dict(roles=dict(user=dict(tools=dict(allow=allowed), models=dict(allow=[model]),
                                              skills=dict(allow=[SKILL])))))),
         **{k: dict(enabled=False) for k in ("memory", "summarization", "title", "tool_search",
                                             "task_continuity", "read_before_write", "tool_output")})

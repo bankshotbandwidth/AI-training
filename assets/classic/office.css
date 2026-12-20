@@ -294,3 +294,24 @@
 .rewards.side.spread.banner .when,.rewards.side.spread.banner .caption .primary{font-size:38px}
 .rewards.side.spread.banner .caption .label{font-size:30px}
 .rewards.side.spread.no-foot header{grid-column:1/-1}
+
+/* Single speaker. Keep the uploaded portrait as a bound image and fade the backdrop only at the edges. */
+main.faculty.lecture{--paper:#392b24;--ink:#fff7e8;--face:var(--font-brush);display:block;position:relative;padding:0}
+.lecture .auditorium,.faculty.lecture .list,.faculty.lecture .list article.picture{position:absolute;inset:0;display:block}
+.lecture .auditorium{background-position:center;background-size:cover}
+.lecture .auditorium:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1f120c99,#3a211325 65%,transparent)}
+.faculty.lecture .list .picture .pic{position:absolute;inset:0;overflow:hidden}
+.faculty.lecture .list .picture .pic img{position:absolute;inset:34px 0 auto auto;width:880px;height:1406px;object-fit:cover;object-position:24% 40%;mask-image:linear-gradient(90deg,transparent 0%,#0002 22%,#000 48%),linear-gradient(153deg,transparent 12%,#000 23%),linear-gradient(transparent 0%,#000 12%);mask-composite:intersect}
+.lecture .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#160f0bf5,#1d140f94 22%,transparent 43%)}
+.faculty.lecture header{position:absolute;top:70px;left:64px}
+.lecture .tag{color:var(--ink);text-shadow:0 2px 4px #261b16}
+.lecture .tag i{background:#e5c697}
+.lecture .signature{display:none}
+.faculty.lecture h1{position:absolute;top:280px;left:-8px;font-weight:400;line-height:1.15;letter-spacing:-.05em;transform:rotate(-5deg);transform-origin:top left;text-shadow:0 2px 26px #160f0b66}
+.lecture h1 span+span{margin-top:8px}
+.lecture h1 em{font-style:normal;font-size:.54em;margin-right:.32em}
+.faculty.lecture .picture .caption{position:absolute;left:72px;right:65px;bottom:260px;flex-flow:row wrap;align-items:baseline;gap:12px 32px}
+.faculty.lecture .caption .primary{font:750 77px/1.2 var(--font-serif)}
+.faculty.lecture .role{font-size:42px;font-weight:500;color:inherit;letter-spacing:.065em}
+.faculty.lecture footer{position:absolute;left:72px;right:72px;bottom:82px;border-top:2px solid #ead4bba8;padding-top:35px}
+.faculty.lecture .when{font-size:42px;line-height:1.3;gap:10px 30px}

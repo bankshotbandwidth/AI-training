@@ -5,6 +5,8 @@
 将 [main 候选](../dist/byd-poster-maker-v4-candidate.zip) 单独解压到测试技能目录。沿用 `byd-poster-maker-v3/`，勿与旧安装合并。依赖 Python 3.10+、Pillow、Playwright、本机 Chromium 系浏览器和单任务可写目录。仅加载根 SKILL.md，按需加载 references。保留 scripts 相对 assets 的路径。
 
 - 传输字段用 UTF-8 JSON。按原文独立冻结 facts.json，附件在本地按用途分配。只向模型提供授权内容。固定命令调用方式见 [新入口](SCENE_DESIGN.md)。旧的 submit_layout、submit_draft 不会自动转换成新字段。
+- 多位讲师的照片优先用准确姓名作文件名。其他文件名需由宿主在独立任务目录放入只读 request.txt，UTF-8，最多 64 KiB，只含用户原话。明确姓名和文件名需在同一句，每人一句，不能依赖附件顺序。确认后保留本次有效对应，排除已被纠正的旧配对，不往原话里加入模型的猜测。分册中的原话按同等访问控制与任务一起清理。禁止把原话或照片写入分发包。
+- 新版 publish 命令除原回执外返回 delivery_paths，按传入的会话路径展开。宿主转换为用户可访问路径并对照 exports 校验，尤其是分页和改稿。磁盘回执仍保留相对路径。不要暴露宿主真实路径。实测过程见[员工回归](EMPLOYEE_1017.md)。
 - 候选检查通过也需要按原始需求复核。宿主提供 read_image 和能理解图像的审阅者时，返回实际预览供看图改稿。纯文本 1017 加读图工具本身不能证明有视觉审核能力。没有视觉能力时明示仅程序检查。外部登记以当前任务 delivery.json 的 exports 和 SHA-256 为准。
 - 默认离线使用内置图片。选用动态主图时，宿主独立配置 text2img-drawer，按 [换图约定](../references/wan.md) 保存 PNG 和可信回执。授权、请求次数和来源由宿主管理，禁止把接口凭据放在 Skill 内。
 - 内网模型、SkillHub 和文件服务需另做验收。回退时使用 v4.0.0-rc.2 的原包和对应宿主，恢复原会话，保留新会话与回执。

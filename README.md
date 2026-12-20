@@ -2,7 +2,7 @@
 
 ## 当前主线 · 成品模板和动态主视觉
 
-[安装候选包](dist/byd-poster-maker-v4-candidate.zip) · [设计判断与实测](docs/SCENE_DESIGN.md) · [场景选款](references/classics.md) · [内招、讲师和奖品](references/office.md)
+[安装候选包](dist/byd-poster-maker-v4-candidate.zip) · [员工原话全流程实测](docs/EMPLOYEE_1017.md) · [设计判断与实测](docs/SCENE_DESIGN.md) · [场景选款](references/classics.md) · [内招、讲师和奖品](references/office.md)
 
 入口沿用 `byd-poster-maker-v3`。新增内容已经集成进同一套海报 Skill。模型从原话中提取事实，选成品款并生成业务 JSON。内置图片、用户图片和经过确认的无字主图都由本地排版程序加字。需要改时间、电话或某张图片时，从上次发布的状态开始。
 

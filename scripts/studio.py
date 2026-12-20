@@ -31,7 +31,10 @@ def normalize(spec,*,paginating=False):
     b=deepcopy(spec)
     if not isinstance(b,dict) or set(b)-FIELDS or "title" not in b: raise ValueError("INVALID_FIELDS")
     for k in TEXT:
-        if k in b:b[k]=clean(b[k],CAP[k])
+        if k!='title' and b.get(k) in ('',None):
+            b.pop(k,None)
+        elif k in b:
+            b[k]=clean(b[k],CAP[k])
     for key,cap in (("rows",6),("details",7)):
         if not isinstance(b.setdefault(key,[]),list) or len(b[key])>cap:raise ValueError("OVER_CAPACITY")
     for r in b["rows"]:
@@ -43,6 +46,7 @@ def normalize(spec,*,paginating=False):
     design=pick(b)
     b["template"]=design["id"]
     if b["template"]=="internal":b["edition"]=design["edition"]
+    if b.get('tag') and compact(b['tag']) in compact(b['title']):b.pop('tag')
     office.validate_contacts(b)
     if b.get('palette','original')!='original' and (b['mode'],b['template'],b.get('palette'))!=('dynamic','court','night'):
         raise ValueError("INVALID_PALETTE")
@@ -73,9 +77,25 @@ def source_facts(b):
     office.add_facts(f,b)
     return f
 
+def group_matches(fields, row, prize):
+    # Accept label-first prize notes, or an extra field separated by a visible
+    # divider. Never compare a bag of words across rows, or merge numeric tokens.
+    if fields==row or (prize and len(row)==2 and fields==row[::-1]):
+        return True
+    if len(fields)!=len(row)+1:
+        return False
+    for i,cell in enumerate(row):
+        if fields[:i]!=row[:i] or fields[i+2:]!=row[i+1:]:continue
+        if any(cell==fields[i]+sep+fields[i+1] for sep in ('·','｜','|','、')):
+            return True
+        if re.fullmatch(r'.+日',fields[i]) and re.fullmatch(r'\d{1,2}:\d{2}',fields[i+1]) and cell==fields[i]+fields[i+1]:
+            return True
+    return False
+
 def frozen(b,source):
     f=source_facts(b)
-    if not source:return f
+    if source is None:return f
+    validate(deepcopy(source))
     if source.get("aspect",b["aspect"])!=b["aspect"]:raise ValueError("ASPECT_CONFLICT")
     if source.get('required_qr',f.get('required_qr'))!=f.get('required_qr'):raise ValueError('QR_MISMATCH')
     if source.get('allow_long'):raise ValueError("FIXED_ASPECT_ONLY")
@@ -83,11 +103,16 @@ def frozen(b,source):
     if source.get('only_text'):f["only_text"]=source["only_text"]
     for text in source.get("required_text",[]):
         if text not in f['required_text']:f['required_text'].append(text)
-    remaining=[list(map(compact,group["keep"])) for group in f["required_groups"]]
+    remaining=[(list(map(compact,g["keep"])), 'prizes' in b and g['id'].startswith('item'))
+               for g in f["required_groups"]]
     for g in source.get('required_groups',[]):
         fields=list(map(compact,g['keep']))
-        if fields not in remaining:raise ValueError("ROW_SOURCE_CONFLICT")
-        remaining.remove(fields)
+        for i,(row,prize) in enumerate(remaining):
+            if group_matches(fields,row,prize):
+                remaining.pop(i)
+                break
+        else:
+            raise ValueError("ROW_SOURCE_CONFLICT")
     for name,link in source.get('asset_labels',{}).items():
         bound=f.setdefault('asset_labels',{}).setdefault(name,link)
         if (compact(bound['label']),bound['kind'])!=(compact(link['label']),link['kind']):
@@ -95,7 +120,8 @@ def frozen(b,source):
     return validate({**source,**f})
 
 def materials(folder,b):
-    d=pick(b)
+    office.check_request(folder,b)
+    d=office.lecture_design(folder,b,pick(b))
     if b.get('cover_image'):
         art=folder/office.filename(b['cover_image'])
     elif b['mode']=='ready':
@@ -149,6 +175,7 @@ def stage(folder,spec,*,source=None,base=None,browser=None,scale=2):
     return r
 
 def patch(folder,delta,base,source=None,browser=None):
+    if not (folder/'poster_state.json').is_file():raise ValueError('NO_PUBLISHED_REVISION')
     state=read_json(folder/'poster_state.json')
     if state['revision']!=base:raise ValueError('STALE_REVISION')
     b=deepcopy(state['layout']['brief'])
@@ -214,11 +241,20 @@ def main():
     if args.action=="pages":
         from office_pages import stage_pages
         return stage_pages(folder,args.limit)
-    if args.action=="publish":return publish(folder,args.record)
+    if args.action=="publish":
+        receipt=publish(folder,args.record)
+        # Expand against the caller's session path, never persist a machine path.
+        paths=[(args.session/item['path']).as_posix() for item in receipt['exports']]
+        return dict(receipt,delivery_paths=paths)
     source=read_json(folder/'facts.json') if (folder/'facts.json').exists() else None
     if args.action=='patch':
+        if not (folder/'poster_state.json').is_file():raise ValueError('NO_PUBLISHED_REVISION')
         r=patch(folder,read_json(folder/'patch.json'),args.base,source)
     else:
+        if (args.action=='render' and not (folder/'delivery.json').exists() and
+                (folder/'patch.json').is_file() and (folder/'brief.json').is_file() and
+                (folder/'patch.json').stat().st_mtime_ns>(folder/'brief.json').stat().st_mtime_ns):
+            raise ValueError('NO_PUBLISHED_REVISION')
         b=read_json(folder/'brief.json')
         if args.action=='fallback':
             if b.get("mode")!="dynamic":raise ValueError("DYNAMIC_ONLY")
@@ -228,11 +264,35 @@ def main():
         if args.action=='fallback':r['fallback']="使用模板预置图"
     return {k:r[k] for k in ('pass','preview','record','reason','failedStage','exception','facts','issues','readability','designWarnings','pngWidth','pngHeight','fallback') if k in r}
 
+HINTS={
+    'CONFIRM_SPEAKER_PHOTOS':'先询问用户每张照片对应谁。不可按顺序推断或擅改文件名。每人一句明确确认，由宿主保存原话后再试。',
+    'UNCONFIRMED_TAG':'用户原话中未找到 tag。不要补标签，检查 brief.json 与 facts.json，保留原有活动名与所有业务信息。',
+    'NO_PUBLISHED_REVISION':'尚无发布回执。修改 brief.json 和 facts.json 后重新 render，不能 patch 候选。',
+    'REFRESH_SOURCE_FACTS':'同步更新本次事实表，保留未改的必保项。',
+    'ROW_SOURCE_CONFLICT':'对照原话检查 facts.json。每个 keep 对应 rows 中同一整行，字段同列同序。清单随姓名/奖品名/岗位名分组，见 fields.md。不能漏项或串行。',
+    'INVALID_FIELDS':'brief 须有 title。不要放 facts 字段。可选键见 fields.md 和 office.md，删除未定义的键。',
+    'BAD_TEXT_OR_CAPACITY':'文案一律非空字符串。检查 title 最长20字，number 最长10字，空字段省略，rows 每列最长45字。',
+    'BAD_ITEM_FIELDS':'对照 office.md 的示例。speakers 用 name/role/topic/image，prizes 用 name/label/image，jobs 用 title/count/place/note。',
+    'ROW_NEEDS_TWO_OR_THREE_FIELDS':'每个 rows 行用两到三个非空字符串，日期和时间可写在同一列。同步事实表。',
+    'PAGE_TEXT_CONFLICT':'核对 facts.json 中 unmatched 指向的 required_text 下标，从 0 起。部门、内部招聘、联系人姓名分别单列，不能拼成长标题或加字段标签。对照原文保留每项，有漏项就补 brief，再用 pages。',
+    'NEED_PER_PAGE_FACTS':'有额外核对要求，须按页保留事实表，分别 render。',
+    'SPLIT_PAGES':'核对清单总数并按 office.md 分页，限定一张时先征询用户。禁止截断。',
+    'INVALID_INPUT_OR_FILE':'确认 brief.json 已写入、JSON 合法、图片文件名与目录一致，字段契约见 fields.md。',
+    'UNSUPPORTED_REQUIRED_MEDIA':'required_assets 只放本次实际使用的附件文件名，不填预览图或内置主图。'
+}
+
+def error_report(err):
+    code=str(err) if re.fullmatch("[A-Z_]+",str(err)) else "INVALID_INPUT_OR_FILE"
+    result={"pass":False,"reason":code}
+    if code in HINTS:result['hint']=HINTS[code]
+    if code=='PAGE_TEXT_CONFLICT':result['unmatched']=getattr(err,'unmatched',[])
+    return result
+
 if __name__=="__main__":
     try:
         result=main()
         print(json.dumps(result,ensure_ascii=False))
         if isinstance(result,dict) and result.get("pass") is False:sys.exit(2)
     except (TypeError,ValueError,KeyError,IndexError,OSError,AttributeError,DecompressionBombError) as err:
-        print(json.dumps({"pass":False,"reason":str(err) if re.fullmatch("[A-Z_]+",str(err)) else "INVALID_INPUT_OR_FILE"}))
+        print(json.dumps(error_report(err),ensure_ascii=False))
         sys.exit(2)

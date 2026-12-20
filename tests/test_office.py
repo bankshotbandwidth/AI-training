@@ -22,6 +22,26 @@ def receipt(folder,job,n):
     return data
 
 class Input(unittest.TestCase):
+    def test_frozen_page_assignment(self):
+        from office_pages import distribute
+        spec=normalize(dict(title='产品部内部招聘',department='产品部',
+                            jobs=['项目专员','工程师','运营专员']),paginating=True)
+        self.assertEqual(spec['title'],'内部招聘')
+        plans=list(partition(spec,2))
+        src={'required_text':['产品部','运营专员','工程师','项目专员']}
+        pages=distribute(spec,plans,src)
+        self.assertIn('产品部',pages[1]['required_text'])
+        self.assertNotIn('工程师',pages[1]['required_text'])
+        self.assertIn('运营专员',pages[1]['required_text'])
+        from studio import error_report
+        with self.assertRaises(ValueError) as problem:
+            distribute(spec,plans,dict(required_text=['产品部内部招聘','项目专员','未提供的岗位']))
+        self.assertEqual(error_report(problem.exception)['unmatched'],[0,2])
+        for extra,code in [({'required_text':['漏掉的岗位']},'PAGE_TEXT_CONFLICT'),
+                           ({'only_text':['岗位']},'NEED_PER_PAGE_FACTS'),
+                           ({'required_assets':['missing.jpg']},'UNSUPPORTED_REQUIRED_MEDIA')]:
+            with self.assertRaisesRegex(ValueError,code):distribute(spec,plans,extra)
+
     def test_recruitment(self):
         for text,key in [('内部招聘','internal'),('内部转岗','internal'),('内招','internal'),('社会招聘','social'),('社招','social'),('校园招聘','gradjobs')]:
             self.assertEqual(normalize(dict(title=text,jobs=['研发工程师']))['template'],key)
@@ -73,6 +93,25 @@ class Input(unittest.TestCase):
         b=normalize(dict(b,jobs=['技术员'+str(i) for i in range(13)]),paginating=True)
         for _,_,doc in partition(b):
             self.assertEqual([doc[k] for k in ('department','phone','contact')],[b[k] for k in ('department','phone','contact')])
+
+    def test_check_request(self):
+        from office import check_request
+        b=normalize(dict(title='分享会',speakers=[dict(name='任澄',image='a.jpg'),dict(name='柳尧',image='b.jpg')]))
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for words in ['', '任澄、柳尧，照片是a.jpg、b.jpg。', '任澄用b.jpg；柳尧用a.jpg。', '任澄不用a.jpg；柳尧用b.jpg。']:
+                (root/'request.txt').write_text(words,encoding='utf8')
+                with self.assertRaisesRegex(ValueError,'CONFIRM_SPEAKER_PHOTOS'):
+                    check_request(root,b)
+            (root/'request.txt').write_text('研发夜校。任澄用a.jpg；柳尧用b.jpg。',encoding='utf8')
+            check_request(root,dict(b,tag='研发夜校'))
+            with self.assertRaisesRegex(ValueError,'UNCONFIRMED_TAG'):
+                check_request(root,dict(b,tag='新编课名'))
+            (root/'request.txt').unlink()
+            check_request(root,dict(b,speakers=[dict(name='任澄',image='任澄.jpg'),dict(name='柳尧',image='柳尧.jpg')]))
+        shared=normalize(dict(title='内部招聘',place='深圳',jobs=[dict(title=t,place='深圳') for t in ['质检员','文员']]))
+        self.assertEqual(shared['place'],'工作地 深圳')
+        self.assertEqual(shared['jobs'],[dict(title='质检员'),dict(title='文员')])
 
     def test_sources(self):
         spec=normalize(dict(title='课程',speakers=[dict(name='陶老师',image='a.png'),dict(name='张老师',image='b.png')]))
@@ -206,10 +245,28 @@ class Render(unittest.TestCase):
                 self.assertEqual(result['facts']['assets'],1)
         (folder/'soft.png').symlink_to(folder/'主讲人.png')
         with self.assertRaises(ValueError):stage(folder,dict(spec,cover_image='soft.png'),browser=self.browser)
+    def test_lecture_owned_portrait(self):
+        for filename in ['lecturer_square_office.jpg','lecturer_portrait_studio.jpg']:
+            fixture=ROOT/'tests/eval_v2/fixtures'/filename
+            shutil.copyfile(fixture,self.root/filename)
+            speaker=dict(name='林桐',role='培训师',image=filename)
+            b=dict(title='发言的艺术',speakers=[speaker],date='9月16日 15:00',place='星海厅')
+            result=stage(self.root,b,browser=self.browser)
+            self.assertTrue(result['pass'],result['issues'])
+            self.assertEqual(result['layout']['art'],'sc03_06')
+            self.assertEqual(result['layout']['attachments'][filename],hashlib.sha256(fixture.read_bytes()).hexdigest())
+            publish(self.root,result['record'])
+            speaker['fit']='contain'
+            full=stage(self.root,b,browser=self.browser,scale=1)
+            self.assertTrue(full['pass'],full['issues'])
+            self.assertEqual(full['composition']['frames'][0]['keep'],1)
+            self.assertNotEqual(full['layout']['art'],'sc03_06')
+
     def test_jobs_pages(self):
         folder=self.root
         b=dict(title='内部招聘',tag='技术中心',jobs=['岗位'+str(i+1) for i in range(13)],date='8 月 2 日截止')
         save(folder/'brief.json',b)
+        save(folder/'facts.json',{'required_text':['技术中心',*b['jobs']]})
         with self.assertRaisesRegex(ValueError,'SPLIT_PAGES'):normalize(b)
         result=stage_pages(folder,browser=self.browser)
         self.assertTrue(result['pass'],result)
@@ -218,6 +275,7 @@ class Render(unittest.TestCase):
         for page in result['pages']:
             target=folder/page['session']
             publish(target,page['record'])
+            self.assertTrue((target/'facts.json').is_file())
             jobs.extend(read_json(target/'brief.json')['jobs'])
             self.assertEqual(read_json(target/'brief.json')['date'],b['date'])
         self.assertEqual([x['title'] for x in jobs],b['jobs'])

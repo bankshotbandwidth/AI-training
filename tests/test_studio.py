@@ -75,6 +75,23 @@ class Routing(unittest.TestCase):
         f=frozen(b,None)
         b["rows"][0][0]="09:00"
         with self.assertRaises(ValueError):frozen(b,f)
+    def test_group_scope(self):
+        def facts(*row):return dict(required_groups=[dict(id='g1',keep=list(row),exact=True)])
+        b=normalize(dict(template='day',title='篮球赛',rows=[
+            ['5月1日','10:00','初赛 · 东区'],['5月2日','14:00','复赛 · 西区']]))
+        frozen(b,facts('5月1日','10:00','初赛','东区'))
+        for wrong in [('5月1日','14:00','初赛','东区'),('5月1日','10:00','东区','初赛')]:
+            with self.assertRaisesRegex(ValueError,'ROW_SOURCE_CONFLICT'):frozen(b,facts(*wrong))
+        rewards=normalize(dict(title='抽奖',prizes=[dict(name='水杯',label='一等奖'),dict(name='杯套',label='二等奖')]))
+        frozen(rewards,facts('一等奖','水杯'))
+        with self.assertRaisesRegex(ValueError,'ROW_SOURCE_CONFLICT'):frozen(rewards,facts('二等奖','水杯'))
+        with self.assertRaisesRegex(ValueError,'INVALID_FACT_GROUP'):
+            frozen(rewards,dict(required_groups=[{'keep':['水杯']}]))
+        self.assertNotIn('tag',normalize(dict(template='day',title='篮球赛',tag='')))
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError,'NO_PUBLISHED_REVISION'):
+                patch(Path(tmp),{'tag':None},1)
+
     def test_no_fake_art(self):
         b=normalize(dict(DESIGNS['court']['sample'],mode="dynamic",hero='ai_hero_'+'b'*20+'_1.png'))
         with tempfile.TemporaryDirectory() as tmp:

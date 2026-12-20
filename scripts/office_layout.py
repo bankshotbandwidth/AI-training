@@ -61,6 +61,16 @@ def job_height(b,n,lines):
         if b.get('brand'):height-=52
     return max(floor,height)
 
+def lecture_heading(title):
+    pivot=len(title)//2
+    small=len(title)%2 and title[pivot] in "的与和在"
+    left,right=title[:pivot],title[pivot+int(small):]
+    mid='<em>'+title[pivot]+'</em>' if small else ''
+    a=min(220,430//len(left))
+    b=min(206,(354 if small else 431)//len(right))
+    return (f'<h1><span style="font-size:{a}px">{left}</span>'
+            f'<span style="font-size:{b}px">{mid}{right}</span></h1>')
+
 def compose_office(b,d,image,qr,footer,heading):
     key=d['id']
     kind=ROUTES[key]
@@ -104,7 +114,9 @@ def compose_office(b,d,image,qr,footer,heading):
     if wide and simple_photos and key=='faculty' and n==1:
         classes.append('profile')
         zone,cap=948,165
-    if key=='faculty' and not show_cover and n==1 and not wide and w!=h and not qr and not b.get('number') and not b['rows'] and not b['details'] and 3<=len(b['title'])<=10 and len(tag_text)<=10:
+    if d.get('lecture'):
+        classes.append('lecture')
+    elif key=='faculty' and not show_cover and n==1 and not wide and w!=h and not qr and not b.get('number') and not b['rows'] and not b['details'] and 3<=len(b['title'])<=10 and len(tag_text)<=10:
         classes.append('vertical')
         cap=min(165 if shape=='portrait' else 192,int((910 if shape=='portrait' else 1240)/len(b['title'])))
         zone=2000
@@ -113,10 +125,12 @@ def compose_office(b,d,image,qr,footer,heading):
         if wide and simple_photos:
             classes.append('spread')
             zone,cap=1050,146 if shape=='land' else 114
-    title=heading(b,key,zone,cap)
+    title=lecture_heading(b['title']) if d.get('lecture') else heading(b,key,zone,cap)
     hero='<figure><img class="art" alt="" src="'+escape(image)+'"></figure>' if show_cover else ''
     mark='<i class="signature"></i>' if width_of(b["title"])<=4 else ""
     banner='<header><div class="mast">'+mark+tag+title+division+number+'</div>'+hero+'</header>'
+    if d.get('lecture'):
+        banner='<div class="auditorium" style="background-image:url('+escape(image)+')"></div>'+banner
     parts=[]
     for i,(ident,vals,name) in enumerate(groups(b)):
         pic='<div class="pic"><img alt="" src="'+escape(name)+'"></div>' if name else ''
