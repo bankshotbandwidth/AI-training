@@ -1,0 +1,36 @@
+{
+  "id": "snow",
+  "series": "vertical_oriental",
+  "scene": "冬季节气",
+  "name": "冬季节气 · 层峦远岫",
+  "order": 16,
+  "keywords": [
+    "冬季节气",
+    "立冬",
+    "小雪",
+    "大雪",
+    "冬至",
+    "小寒",
+    "大寒"
+  ],
+  "art": "sc04_11",
+  "style": "雪后远山水墨，淡赭石点缀，山岚明净",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "brush",
+  "focus": "50% 50%",
+  "ink": "#233c3d",
+  "paper": "#f6f5ee",
+  "accent": "#9b3320",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "冬至",
+    "tag": "节气",
+    "details": [
+      "山河入静，向暖而生"
+    ],
+    "template": "snow",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

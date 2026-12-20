@@ -1,0 +1,37 @@
+{
+  "id": "spring",
+  "series": "vertical_oriental",
+  "scene": "春节",
+  "name": "春节 · 锦鲤贺岁",
+  "order": 11,
+  "keywords": [
+    "春节",
+    "新春",
+    "过年",
+    "除夕",
+    "拜年",
+    "贺岁",
+    "新年"
+  ],
+  "art": "spring.png",
+  "style": "朱砂红剪纸浮雕，烫金双鲤与牡丹祥云，深红底色",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "brush",
+  "focus": "45% 50%",
+  "ink": "#ffeab6",
+  "paper": "#850e15",
+  "accent": "#fbd688",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "年年有余",
+    "tag": "新春",
+    "date": "正月初一",
+    "details": [
+      "愿新岁安康，万事顺意"
+    ],
+    "template": "spring",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

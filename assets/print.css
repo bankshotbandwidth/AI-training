@@ -1,0 +1,33 @@
+*{margin:0;padding:0;box-sizing:border-box}
+.poster-canvas{position:relative;width:var(--w);height:var(--h);isolation:isolate;overflow:hidden;background:#f8f6ee;color:var(--ink);font-family:var(--font-sans);font-weight:550;line-height:1.26}
+figure,figure:after,header,footer,.number,.brand,.tag{position:absolute}
+figure{inset:0;overflow:hidden;z-index:-2}
+figure:after{content:'';inset:0}
+.art{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+header{left:6%;right:6%;top:6%;display:flex;flex-direction:column;align-items:flex-start;gap:25px}
+h1{font-weight:900;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+h1 span{display:block;white-space:pre}
+.tag,.number,.brand{position:relative}
+.tag{letter-spacing:.12em;font-size:34px;font-weight:700}
+.number{font:700 108px/.98 var(--font-numeric)}
+footer{bottom:5%;left:6%;right:6%;display:flex;gap:22px;align-items:center}
+.info{display:flex;flex-direction:column;gap:18px;min-width:0;flex:1}
+.brand img{display:block;height:50px;max-width:250px;object-fit:contain}
+.when,.entry{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;font-size:41px;font-weight:750}
+.when{justify-content:space-between;line-height:1.28}
+.when div,.entry div,p{overflow-wrap:anywhere;max-width:100%;text-wrap:pretty;white-space:pre-wrap}
+.entry{font-size:36px;border-top:2px solid currentColor;padding:14px 0;font-weight:540}
+.entry div:first-child{font-weight:800}.entry div:last-child{flex:1;min-width:4em}
+p{font-size:37px;line-height:1.4}
+.qr{flex:0 0 174px;background:white;padding:10px;color:#131715;font-size:25px;text-align:center;font-weight:700}
+.qr img,.qr svg{width:154px;height:154px;object-fit:contain;display:block}
+.dense .entry{padding:10px 0}.dense .info{gap:12px}.dense p{font-size:36px;line-height:1.32}
+.wide header{right:52%;left:5%;top:8%}.wide footer{left:5%;right:52%;bottom:7%}
+.wide .when,.square .when{font-size:37px}
+.wide .entry{font-size:34px;padding:9px 0}.wide p{font-size:32px}
+.wide .info{gap:13px}.wide header,.square header{gap:16px}
+.wide .tag,.square .tag{font-size:30px}
+.wide .number,.square .number{font-size:78px}
+.square footer{bottom:4%}
+.square .entry{padding:9px 0}
+.square .info{gap:12px}

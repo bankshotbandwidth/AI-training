@@ -1,0 +1,48 @@
+.fair{background:#fcefcb;color:#272446}
+.fair figure{bottom:19%}
+.fair .art{object-position:47% 45%}
+.fair figure:after{background:radial-gradient(ellipse at 50% 40%,#fff9ead9 7%,transparent 61%)}
+.fair header{align-items:center;top:17%;transform:rotate(-3deg)}
+.fair .tag{background:#28265c;color:#ffe672;border-radius:80px;padding:14px 45px;letter-spacing:.17em}
+.fair h1{color:var(--accent);font-family:var(--font-playful);letter-spacing:.015em;text-shadow:5px 5px 0 #fff3c4,9px 9px 0 #252453;font-weight:700}
+.fair footer{background:#fff6db;left:5%;right:5%;border:5px solid #222955;border-radius:32px;bottom:5%;padding:40px;box-shadow:10px 12px 0 #242450}
+.fair .entry{border-top:3px dashed #27254688}
+.fair .entry div:first-child,.fair .when div:first-child{color:#b02347}
+.fair .when{font-size:42px}
+.fair .entry div:last-child{text-align:right}
+.fair p{font-weight:550}
+.fair.dense header{top:11%}
+.fair.dense footer{padding:28px 34px}
+.fair.square header{top:12%}
+.fair.square footer{padding:27px 32px}
+.fair.wide header{left:4%;right:55%;top:34%}
+.fair.wide footer{right:4%;left:48%;top:50%;bottom:auto;transform:translateY(-50%);padding:40px}
+.fair.wide figure{inset:0}
+.fair.wide.dense footer{padding:23px}
+.fair.wide.dense p{font-size:30px}
+
+.fair.portrait:not(.dense) header,.fair.tall:not(.dense) header{top:24%;gap:38px}
+.fair:not(.wide):not(.dense) h1{transform:scaleX(1.17)}
+.fair:not(.wide):not(.dense) .tag{font-size:40px}
+.fair.wide h1{background:#fff4ddeb;border-radius:22px;padding:16px 27px}
+.fair.tall figure{bottom:25%;top:5%;background:#fffcf1}
+.fair.tall .art{object-fit:contain}
+.fair.tall figure:after{background:linear-gradient(#fcefcb,transparent 27%,transparent 75%,#fcefcb)}
+.fair.tall:not(.dense) header{top:28%;gap:44px}
+.fair.tall .tag{font-size:41px}
+.fair.tall footer{bottom:8%}
+.fair.dense.square header{top:6%}
+.fair.dense.square h1 span{font-size:105px !important}
+.fair.dense.tall header{top:17%}
+.fair.dense.tall figure{bottom:34%}
+.fair.tall.dense footer{bottom:5%}
+.fair.wide.dense h1 span{font-size:111px !important}
+.fair.wide.dense h1{padding:16px 22px}
+.fair.tall figure{top:25%;bottom:34%;background:#fffcf1;transform:rotate(-3deg) scale(1.05)}
+.fair.tall.dense figure{top:27%;bottom:43%}
+.fair.tall .art{object-fit:cover}
+.fair.tall figure:after{background:none}
+.fair.tall:not(.dense) header,.fair.tall.dense header{top:5.5%}
+.fair.tall:not(.dense) footer{bottom:6%;padding:56px 42px}
+.fair.tall:not(.dense) .info{gap:28px}
+.fair.tall.dense footer{bottom:6%}

@@ -1,0 +1,37 @@
+{
+  "id": "invite",
+  "series": "ceremonial_center",
+  "scene": "高管邀请函",
+  "name": "高管邀请函 · 玉润光庭",
+  "order": 26,
+  "keywords": [
+    "高管邀请函",
+    "高管邀请",
+    "嘉宾邀请",
+    "商务邀请函",
+    "邀请函",
+    "高管会"
+  ],
+  "art": "sc04_15",
+  "style": "竹影穿过中式园林月洞门，灰墙与柔和自然光",
+  "space": "中轴构图，主体完整居中，留出四周边缘以便裁切",
+  "face": "serif",
+  "focus": "50% 56%",
+  "ink": "#2c382e",
+  "paper": "#f9f7ee",
+  "accent": "#5d6740",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "春季战略会议",
+    "tag": "高管邀请函",
+    "date": "3 月 18 日　09:30",
+    "place": "听雨轩",
+    "details": [
+      "敬邀莅临"
+    ],
+    "template": "invite",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

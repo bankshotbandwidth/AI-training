@@ -1,0 +1,12 @@
+.launch{background:#131518;color:#fafafa}
+.launch figure{inset:19% 0 12%}
+.launch figure:after{background:linear-gradient(#131518,transparent 30%,transparent 70%,#131518)}
+.launch .tag{border:2px solid #a1aab2;border-radius:50px;color:var(--accent);padding:9px 32px;font-size:31px}
+.launch h1{font-weight:500;letter-spacing:-.03em}
+.launch .pulse{height:12px;width:120px;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 11px)}
+.launch .when{color:var(--accent);font-family:var(--font-display);font-size:49px}
+.launch p{font-weight:400;letter-spacing:.08em}
+.launch.wide figure{inset:0 0 0 43%}
+.launch.wide figure:after{background:linear-gradient(90deg,#131518,transparent 32%)}
+.launch.wide header{top:15%}
+.launch.wide footer{bottom:12%}

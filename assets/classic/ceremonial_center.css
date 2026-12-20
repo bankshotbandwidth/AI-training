@@ -1,0 +1,32 @@
+.f6{padding:77px 84px;text-align:center;gap:31px;font-family:var(--font-serif)}
+.f6:before,.f6:after{content:'';position:absolute;inset:31px;border:2.5px solid var(--accent);opacity:.87}
+.f6:after{inset:42px;border-width:1px;opacity:.61}
+.f6 figure{order:-1;border-radius:5px}
+.f6 header{gap:14px;align-items:center}
+.f6 h1{font-weight:760;letter-spacing:.045em}
+.f6 .tag{font-size:30px;letter-spacing:.28em;font-weight:640}
+.f6 footer{align-self:center;max-width:100%}
+.f6 .when{border-top:1.5px solid var(--accent);padding:20px 30px 0;justify-content:center;gap:18px 48px;font-size:35px;letter-spacing:.045em}
+.f6 p{font-size:36px;letter-spacing:.12em}
+.f6 .number{font-size:47px!important;letter-spacing:.1em}
+.f6 .entry{justify-content:center}
+.f6 .entry div:last-child{flex:none}
+.f6.square{padding:73px 82px;gap:21px}
+.f6.square h1{font-size:101px!important}
+.f6.wide{padding:80px 101px;grid-template-rows:1fr auto 1fr;grid-template-columns:1fr 1fr}
+.f6.wide header{grid-row:2}
+.f6.wide footer{align-self:start;justify-self:center;margin-top:9px}
+.f6.wide .when{font-size:32px;gap:14px 30px;padding:22px 8px 0}
+.f6.banner{padding:71px 83px}
+.f6.banner .when{font-size:30px}
+.f6.banner h1{font-size:93px!important}
+.k-invite figure{border-radius:48% 48% 5px 5px/30% 30% 5px 5px}
+.k-dinner:before{inset:28px;border-width:4px}
+.k-dinner h1{letter-spacing:.052em}
+.k-honor h1{font-weight:810}
+.k-anniv header{gap:16px}
+.k-anniv .number{order:-1;font-weight:670}
+.k-anniv .tag{order:1}
+.k-anniv figure{background:#e2cbb1}
+.k-anniv figure:after{background:linear-gradient(0deg,#efe5d9c9,transparent 24%)}
+.k-anniv:not(.wide) .art{height:119%;object-position:50% 30%}

@@ -1,0 +1,36 @@
+{
+  "id": "count",
+  "series": "mega_number",
+  "scene": "倒计时",
+  "name": "倒计时 · 启程时刻",
+  "order": 18,
+  "keywords": [
+    "倒计时",
+    "倒数",
+    "开幕在即",
+    "还剩"
+  ],
+  "art": "sc06_03",
+  "style": "蓝色光带划过蓝白星球地平线，光线通透，极简现代科技摄影",
+  "space": "光弧从左下划向右上，中间区域为亮部",
+  "face": "sans",
+  "focus": "50% 50%",
+  "ink": "#0e2e55",
+  "paper": "#ebf1f9",
+  "accent": "#123dba",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "距离开幕",
+    "tag": "创新周倒计时",
+    "date": "9 月 18 日　09:30",
+    "place": "国际会议中心",
+    "details": [
+      "主会场　09:00 开始入场"
+    ],
+    "number": "03 天",
+    "template": "count",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

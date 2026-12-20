@@ -1,0 +1,37 @@
+{
+  "id": "duanwu",
+  "series": "vertical_oriental",
+  "scene": "端午",
+  "name": "端午 · 碧水竞渡",
+  "order": 9,
+  "keywords": [
+    "端午",
+    "端午节",
+    "龙舟",
+    "龙舟赛",
+    "香囊",
+    "粽香"
+  ],
+  "art": "dragon.png",
+  "style": "青绿矿物色工笔画，朱红点睛的龙舟破浪，远山与浅色宣纸",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "brush",
+  "focus": "59% 53%",
+  "ink": "#103e34",
+  "paper": "#faf2dc",
+  "accent": "#8e271d",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "龙舟竞渡",
+    "tag": "端午",
+    "date": "农历五月初五",
+    "place": "南湖水岸",
+    "details": [
+      "香囊手作　·　投壶体验　·　龙舟观赛"
+    ],
+    "template": "duanwu",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

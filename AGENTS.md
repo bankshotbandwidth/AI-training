@@ -1,10 +1,12 @@
 # AGENTS.md — 海报制作 Skill V4 开发与桌面智能体体验优化指南
 
-> V4 候选以[第九轮记录](docs/V4_DS_ROUND9.md)为当前状态。普通单稿提交业务字段，由 poster_layout 选择兼容的固定范本或模块组合。特殊需求才开放自由画布。沿用 v3 安装名，dist 只保留最新 V4 候选包，候选测试包另存 workspace/v4，推送时使用 dist/byd-poster-maker-v4-candidate.zip。每个用户明确要求的六选一任务限一个隔离预览批次，记录实际尝试数与成本。每次请求均最多三次成稿渲染、两次成品读图。只登记与本轮完成回执 exports 一致的文件。生产验收前不得宣称正式发布。
+> 当前 main 开发候选见[场景设计与实测](docs/SCENE_DESIGN.md)。单一 Skill 入口，按成品模板 ready 或动态主视觉 dynamic 制作。设计取舍和看图返工规则在 references/classics.md，内招六款等输入规则在 references/office.md。先核原文和附件，再用 scripts/studio.py 暂存、看图、发布、改稿。不要自动退回自由画布。第九轮及更早的 CLI 保留给既有集成和回归。沿用 v3 安装名，dist 只保留最新 V4 候选包，候选测试包另存 workspace/v4，推送时使用 dist/byd-poster-maker-v4-candidate.zip。每个用户明确要求的六选一任务限一个隔离预览批次，记录实际尝试数与成本。每次请求均最多三次成稿渲染、两次成品读图。只登记与本轮完成回执 exports 一致的文件。生产验收前不得宣称正式发布。
 
 > **版本规则**　唯一长期开发与发布主线为 `main`。每次对外发布必须有附注 Tag、[版本说明](CHANGELOG.md)和对应 GitHub Release，详见第 7 节。旧的 `V4`、`exp/v2-canvas`、`exp/v3-procedural` 只作历史参考。旧文中的默认分支和推送命令以本节与第 7 节为准。
 >
 > 接手先读 `docs/HANDOFF.md`、`CHANGELOG.md` 和 `docs/V4_IMPLEMENTATION_PLAN.md` 的最新记录。按实测范围报告，未经验证不要标记 T01–T10 已完成。
+>
+> 新入口真实选款和字段测试按 tests/test_scene_1017.py --live 运行指定合成题，沿用 tests/run_deepseek_1017.py 的版本探测和响应校验。将候选逐张看图，发现问题按原文改动并重排，区分模型、离线回放和目视结果，不将本地通过当作内网验收。
 >
 > 海报模型回归默认用 `tests/run_deepseek_1017.py` 直连阿里云 1017。缺失凭据或版本不匹配时停止该实测，禁止使用其他模型冒充。离线回放与模型实测分开记录。测试端点仅从环境或被忽略的本机配置读取。禁提交密钥、用户专属地址、工作区、虚拟环境和原始会话。
 
@@ -17,7 +19,7 @@
 - **服务对象**：全集团各事业部及子品牌（王朝、海洋、腾势、方程豹、仰望、弗迪、研究院、职能部门等）的通用中台能力
 - **目标宿主**：公司内部桌面智能体（参考/基于 **DeerFlow** 架构，运行于 Linux/Docker 容器或桌面沙箱，具备多轮会话工作区、工具调用与前端 Markdown 渲染能力；主力轻量模型如 `DeepSeek-V2.5-Flash`，生图支持 `text2img-drawer`）
 - **GitHub 仓库**　`https://github.com/bankshotbandwidth/AI-training`，默认分支 `main`。
-- **当前目标**　优先保证受控排版、事实核对、具名交付和离线兼容性。特殊需求保留自由画布。以下旧版能力说明供维护和回归参考。
+- **当前目标**　优先保证受控排版、事实核对、具名交付和离线兼容性。以下旧版自由画布等能力说明供维护和回归参考。
 
 ---
 
@@ -97,6 +99,11 @@ python tests/test_step2_archetypes_and_variants.py
 python tests/test_patch_multi_engine.py
 python tests/run_e2e_suite.py
 
+# 成品模式、原图绑定和模拟换图
+python tests/test_studio.py
+python tests/test_office.py
+python tests/test_dynamic.py
+
 # 按改动范围补充回归
 python tests/test_brand_vi_optin.py
 python tests/test_user_media_and_qr.py
@@ -127,6 +134,8 @@ python tests/test_fonts_verified.py
 2. **失败即停止**。命中时按文件、行号和规则定位，禁止回显匹配到的凭据。不得发布、提交或推送失败的包。修复后从头重跑。收到新的 SkillHub 告警时必须先复现，补充检查器和回归样例，同步本节与问题日志。
 3. **白名单（仅保留运行时必需文件）**：
    - `SKILL.md`
+   - 新增运行依赖 `scripts/studio.py`、`scene_catalog.py`、`classic.py`、`editions.py`、`office.py`、`office_layout.py`、`office_pages.py`、`recruiting.py`、`wan_asset.py`、`prize_art.py`。
+   - 仅按逐文件清单纳入 `assets/classic/`、`assets/editions/`、`assets/print.css`、`assets/plates/`、`assets/preview/collection.jpg`，以及 references 中的 classics、fields、office、wan。新 CSS 禁外部或动态资源，旧版带内联纹理的 poster-craft.css 锁定已审查内容摘要。逐张验证 PNG、JPEG 编码及尺寸。当前清单 329 项。干净解压还需运行 studio 内招双图、改号、旧稿完整性及重复发布检查。
    - `references/`（全部参考规范与 `brief-example.json`）
    - `scripts/` 中的运行时脚本：`canvas_tools.py`、`poster_layout.py`、`procedural_graphics.py`、`render_and_inspect.py`、`canvas_facts.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
    - `assets/fonts/`、`assets/brands/`、`assets/css/`、`assets/pickers/`（`recipes_sheet.jpg` 与 `palettes_sheet.jpg`）

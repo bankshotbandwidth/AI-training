@@ -1,0 +1,36 @@
+{
+  "id": "leaves",
+  "series": "vertical_oriental",
+  "scene": "秋季节气",
+  "name": "秋季节气 · 金色湖岸",
+  "order": 15,
+  "keywords": [
+    "秋季节气",
+    "立秋",
+    "处暑",
+    "白露",
+    "秋分",
+    "寒露",
+    "霜降"
+  ],
+  "art": "sc08_09",
+  "style": "清晨湖畔杏黄树林与湖面日光，水彩插画",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "serif",
+  "focus": "36% 50%",
+  "ink": "#4f301d",
+  "paper": "#fbf3df",
+  "accent": "#873518",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "秋分",
+    "tag": "节气",
+    "details": [
+      "一半秋光，一半清风"
+    ],
+    "template": "leaves",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

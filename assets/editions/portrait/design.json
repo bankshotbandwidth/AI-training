@@ -1,0 +1,38 @@
+{
+  "id": "portrait",
+  "series": "full_bleed_overlay",
+  "scene": "人物宣传",
+  "name": "人物宣传 · 一线人物志",
+  "order": 4,
+  "keywords": [
+    "人物宣传",
+    "人物专访",
+    "人物志",
+    "工匠故事",
+    "员工风采",
+    "人物海报",
+    "设计师访谈"
+  ],
+  "art": "portrait.png",
+  "style": "暖棕色工作室里的成年设计师纪实肖像，低饱和自然侧光，胶片质感",
+  "space": "脸部在画面右侧四成高度，左上留出深色墙面",
+  "face": "serif",
+  "focus": "64% 42%",
+  "ink": "#fff9eb",
+  "paper": "#2b1c16",
+  "accent": "#f1cf94",
+  "cut": "",
+  "limit": 520,
+  "sample": {
+    "title": "陈禾",
+    "tag": "一线人物志",
+    "date": "人物专访",
+    "place": "工业设计师",
+    "details": [
+      "把手感藏在每一处弧度里"
+    ],
+    "template": "portrait",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

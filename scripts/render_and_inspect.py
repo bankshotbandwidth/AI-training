@@ -519,7 +519,12 @@ DOM_INSPECTOR_JS = """
       const raw = node.nodeValue || '';
       const trimmed = raw.trim();
       if (trimmed.length < 4) continue;
-      // Group characters by rendered line top coordinate
+      // A rotated single fragment has different per-glyph y coordinates but is one line.
+      const fragment = document.createRange();
+      fragment.selectNodeContents(node);
+      if (fragment.getClientRects().length === 1) continue;
+      // In vertical text a line is a column, so group by horizontal center.
+      const vertical = style.writingMode.startsWith("vertical");
       const lines = [];
       for (let i = 0; i < raw.length; i++) {
         if (/\\s/.test(raw[i])) continue;
@@ -528,7 +533,8 @@ DOM_INSPECTOR_JS = """
         range.setEnd(node, i + 1);
         const rects = range.getClientRects();
         if (!rects.length) continue;
-        const top = Math.round(rects[0].top / 6) * 6;
+        const axis = vertical ? rects[0].left + rects[0].width/2 : rects[0].top;
+        const top = Math.round(axis / 6) * 6;
         let lineObj = lines.find(l => Math.abs(l.top - top) <= 8);
         if (!lineObj) {
           lineObj = { top, chars: '' };

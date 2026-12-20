@@ -1,0 +1,41 @@
+.court{background:#090909;color:#fff3d4}
+.court figure{bottom:9%}
+.court .art{object-position:80% 8%}
+.court figure:after{background:linear-gradient(0deg,#090909 0%,transparent 19%),linear-gradient(110deg,#05050744 24%,transparent 58%)}
+.court header{top:5%;left:6%;gap:24px}
+.court .tag{font:750 35px/1.15 var(--font-sans);letter-spacing:.15em;display:flex;align-items:center;gap:17px}
+.court .tag:before,.stripes{content:'';width:85px;height:27px;background:repeating-linear-gradient(115deg,var(--accent) 0 12px,transparent 12px 19px)}
+.court h1{font-family:var(--font-display);letter-spacing:-.058em;line-height:1.02;transform:rotate(-6deg);transform-origin:left bottom;margin-top:46px}
+.court h1 span:last-child{color:var(--accent)}
+.court .number{font-size:157px;letter-spacing:-.05em;transform:skewX(-11deg);margin-left:2px;font-style:italic}
+.stripes{display:none}
+.court footer{bottom:0;right:0;left:0;background:#090909ef;border-top:8px solid var(--accent);padding:32px 5.5% 42px}
+.court .when{justify-content:start;gap:30px;align-items:center;font-weight:850;font-size:43px}
+.court .when div:first-child{color:var(--accent)}
+.court .when div+div{border-left:3px solid;padding-left:30px}
+.court.pair .groups{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.court .entry{align-items:center;border-top:2px solid #fff6df66;gap:18px;padding:12px 0 0}
+.court .entry div:first-child{font:700 62px/1.1 var(--font-numeric);color:var(--accent)}
+.court .entry div:last-child{font-size:36px}
+.court.tall header{top:6%}
+.court.tall figure{top:9%;bottom:11%}
+.court.tall figure:after{background:linear-gradient(#090909 0%,transparent 10%,transparent 80%,#090909 100%)}
+.court.tall .number{font-size:205px}
+.court.wide figure{inset:0 0 0 41%}
+.court.wide .art{object-position:76% 12%}
+.court.wide figure:after{background:linear-gradient(90deg,#090909,transparent 35%)}
+.court.wide header{top:5%;gap:10px;left:5%}
+.court.wide h1,.court.square h1{margin-top:28px}
+.court.wide footer{right:49%;left:0;padding:24px 2% 38px 5%;border-width:5px}
+.court.wide .number{font-size:109px;position:absolute;left:67%;bottom:0}
+.court.wide .entry div:first-child{font-size:52px}
+.court.wide .entry div:last-child{font-size:32px}
+.court.square header{left:4%;top:5%;gap:16px}
+.court.square .number{font-size:120px}
+.court.square figure{bottom:13%;left:10%}
+.court.square figure:after{background:linear-gradient(90deg,#090909,transparent 55%),linear-gradient(0deg,#090909,transparent 16%)}
+.court.square footer{padding:22px 5% 32px}
+.court.wide h1{margin-top:64px}
+@media (max-height:850px){.court.wide h1{margin-top:47px}}
+.court.wide .number{left:72%}
+.court.wide.unnumbered header{top:10%}

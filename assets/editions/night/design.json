@@ -1,0 +1,45 @@
+{
+  "id": "night",
+  "series": "full_bleed_overlay",
+  "scene": "运动摄影",
+  "name": "运动摄影 · 蓝调夜场",
+  "order": 2,
+  "keywords": [
+    "运动摄影",
+    "夜场篮球",
+    "夜场上篮",
+    "篮球摄影",
+    "女篮",
+    "运动写真"
+  ],
+  "art": "night.png",
+  "style": "夜场运动摄影，成年运动员持球上篮，靛蓝霓虹逆光",
+  "space": "人物靠右，脸在右中，球在右上，左半幅留足深黑色",
+  "face": "display",
+  "focus": "75% 23%",
+  "ink": "#fffaf2",
+  "paper": "#081221",
+  "accent": "#ffaf69",
+  "cut": "篮球赛",
+  "limit": 540,
+  "sample": {
+    "title": "春季职工篮球赛",
+    "tag": "春季运动会",
+    "date": "5 月 16 日",
+    "place": "东区篮球场",
+    "rows": [
+      [
+        "08:30",
+        "参赛队签到"
+      ],
+      [
+        "09:00",
+        "小组赛开赛"
+      ]
+    ],
+    "number": "3V3",
+    "template": "night",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

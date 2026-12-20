@@ -1,5 +1,15 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
+## 当前主线 · 成品模板和动态主视觉
+
+[安装候选包](dist/byd-poster-maker-v4-candidate.zip) · [设计判断与实测](docs/SCENE_DESIGN.md) · [场景选款](references/classics.md) · [内招、讲师和奖品](references/office.md)
+
+入口沿用 `byd-poster-maker-v3`。新增内容已经集成进同一套海报 Skill。模型从原话中提取事实，选成品款并生成业务 JSON。内置图片、用户图片和经过确认的无字主图都由本地排版程序加字。需要改时间、电话或某张图片时，从上次发布的状态开始。
+
+![内招的三种摄影和三种杂志版](assets/editions/internal/editions.jpg)
+
+## 历史候选和兼容工具
+
 > **[v4.0.0-rc.2 · V4 第九轮候选](https://github.com/bankshotbandwidth/AI-training/releases/tag/v4.0.0-rc.2)**　[受控排版、验收记录与限制](docs/V4_DS_ROUND9.md) · [第八轮历史实测](docs/V4_DS_ROUND8.md) · [隔离试用包](https://github.com/bankshotbandwidth/AI-training/releases/download/v4.0.0-rc.2/byd-poster-maker-v4-candidate.zip)。常规单稿由程序按素材、内容和画幅选择固定范本或模块，定制需求保留自由画布。对外只使用本次回执中的中文命名稿。沿用 v3 安装名，生产环境待验收。
 
 ## 主线开发与历史版本

@@ -1,0 +1,20 @@
+.safe{background:#daeaf7;color:#123062}
+.safe figure{inset:21% 0 18%}
+.safe figure:after{background:linear-gradient(#daeaf7,transparent 20%,transparent 70%,#daeaf7)}
+.safe header{align-items:center}
+.safe h1{font-weight:900;letter-spacing:.01em}
+.safe .tag{background:var(--accent);color:white;padding:10px 34px;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+.safe .corners{position:absolute;top:30%;bottom:35%;left:12%;right:12%;background:linear-gradient(var(--accent),var(--accent)) left top/40px 5px no-repeat,linear-gradient(var(--accent),var(--accent)) left top/5px 40px no-repeat,linear-gradient(var(--accent),var(--accent)) right bottom/40px 5px no-repeat,linear-gradient(var(--accent),var(--accent)) right bottom/5px 40px no-repeat}
+.safe .entry{padding:15px 28px;border:none;align-items:center;background:#fff;border-radius:0 22px 0 22px}
+.safe .entry+.entry{margin-top:10px}
+.safe .entry div:first-child{font:700 43px var(--font-numeric);color:var(--accent)}
+.safe .when{color:#102c5d}
+.safe.wide figure{inset:0 0 0 45%}
+.safe.wide figure:after{background:linear-gradient(90deg,#daeaf7,transparent 26%)}
+.safe.wide .corners{inset:15% 7% 15% 54%}
+.safe.wide header{align-items:flex-start}
+.safe.square .entry{padding:8px 21px}
+.safe.square figure{inset:22% 0 26%}
+.safe.square .corners{top:25%}
+.safe.portrait figure{bottom:24%}
+.safe.wide .art{object-position:73% center}

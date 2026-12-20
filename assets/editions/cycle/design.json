@@ -1,0 +1,36 @@
+{
+  "id": "cycle",
+  "series": "diagonal_kinetic",
+  "scene": "骑行",
+  "name": "骑行 · 湖畔远行",
+  "order": 24,
+  "keywords": [
+    "骑行",
+    "骑游",
+    "自行车",
+    "骑行计划"
+  ],
+  "art": "sc08_15",
+  "style": "湖畔骑行者，珊瑚橙与孔雀绿，复古旅行插画",
+  "space": "主体在中间偏左，自行车车轮完整，底部留出斜切空间",
+  "face": "display",
+  "focus": "36% 54%",
+  "ink": "#183730",
+  "paper": "#fff8ea",
+  "accent": "#a54122",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "一起出发",
+    "tag": "春日骑行计划",
+    "date": "5 月 9 日　08:30",
+    "place": "西门广场集合",
+    "details": [
+      "自备头盔及自行车"
+    ],
+    "number": "18 KM",
+    "template": "cycle",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

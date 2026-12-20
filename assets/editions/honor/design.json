@@ -1,0 +1,36 @@
+{
+  "id": "honor",
+  "series": "ceremonial_center",
+  "scene": "荣誉表彰",
+  "name": "荣誉表彰 · 金缎礼赞",
+  "order": 27,
+  "keywords": [
+    "荣誉表彰",
+    "表彰",
+    "荣誉盛典",
+    "颁奖",
+    "表彰大会"
+  ],
+  "art": "sc04_07",
+  "style": "香槟金丝绸起伏的微距摄影，柔暖金色边光",
+  "space": "中轴构图，主体完整居中，留出四周边缘以便裁切",
+  "face": "serif",
+  "focus": "50% 50%",
+  "ink": "#362616",
+  "paper": "#faf6ec",
+  "accent": "#865d26",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "年度荣誉盛典",
+    "tag": "员工表彰大会",
+    "date": "12 月 26 日　18:30",
+    "place": "中心礼堂",
+    "details": [
+      "18:00 开始入场"
+    ],
+    "template": "honor",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

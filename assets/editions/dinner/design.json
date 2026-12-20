@@ -1,0 +1,36 @@
+{
+  "id": "dinner",
+  "series": "ceremonial_center",
+  "scene": "商务晚宴",
+  "name": "商务晚宴 · 绛红请柬",
+  "order": 28,
+  "keywords": [
+    "商务晚宴",
+    "答谢宴",
+    "晚宴",
+    "年会晚宴",
+    "宴请"
+  ],
+  "art": "sc04_14",
+  "style": "酒红天鹅绒缎带与金色丝线，暖金灯光，极简庆典",
+  "space": "中轴构图，主体完整居中，留出四周边缘以便裁切",
+  "face": "serif",
+  "focus": "50% 50%",
+  "ink": "#fee8b7",
+  "paper": "#390d17",
+  "accent": "#e7bc7b",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "岁末答谢晚宴",
+    "tag": "合作伙伴之夜",
+    "date": "12 月 20 日　18:00",
+    "place": "云锦厅",
+    "details": [
+      "恭候光临"
+    ],
+    "template": "dinner",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

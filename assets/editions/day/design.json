@@ -1,0 +1,43 @@
+{
+  "id": "day",
+  "series": "diagonal_kinetic",
+  "scene": "篮球赛",
+  "name": "篮球赛 · 春日球场",
+  "order": 22,
+  "keywords": [
+    "篮球赛",
+    "篮球比赛",
+    "篮球",
+    "篮球联赛"
+  ],
+  "art": "sc08_11",
+  "style": "午后户外红绿篮球场摄影，绿树成荫，清透蓝天",
+  "space": "俯拍，篮球场集中在画面中央，篮架清晰，底部留出斜切空间",
+  "face": "display",
+  "focus": "53% 55%",
+  "ink": "#19261d",
+  "paper": "#f7f7f1",
+  "accent": "#31674e",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "春季职工篮球赛",
+    "tag": "春季运动会",
+    "date": "5 月 16 日",
+    "place": "东区篮球场",
+    "rows": [
+      [
+        "08:30",
+        "参赛队签到"
+      ],
+      [
+        "09:00",
+        "小组赛开赛"
+      ]
+    ],
+    "number": "3V3",
+    "template": "day",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

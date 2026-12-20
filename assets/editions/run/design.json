@@ -1,0 +1,46 @@
+{
+  "id": "run",
+  "series": "diagonal_kinetic",
+  "scene": "马拉松",
+  "name": "马拉松 · 滨海晨跑",
+  "order": 25,
+  "keywords": [
+    "马拉松",
+    "跑步",
+    "半马",
+    "全马",
+    "园区跑",
+    "长跑",
+    "健康跑"
+  ],
+  "art": "marathon.png",
+  "style": "成年跑者迎着日出从海滨城市跑过，橘红与青蓝，追焦运动摄影",
+  "space": "两位跑者在画面中央，头部在上沿以下四分之一处",
+  "face": "display",
+  "focus": "49% 46%",
+  "ink": "#1c2339",
+  "paper": "#fff5e8",
+  "accent": "#b4321b",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "向海奔跑",
+    "tag": "滨海马拉松",
+    "date": "11 月 2 日",
+    "place": "滨海广场",
+    "rows": [
+      [
+        "06:00",
+        "起点集结"
+      ],
+      [
+        "07:00",
+        "鸣枪开跑"
+      ]
+    ],
+    "number": "42.195 KM",
+    "template": "run",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

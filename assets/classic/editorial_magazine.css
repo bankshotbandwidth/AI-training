@@ -1,0 +1,31 @@
+.f2 header{padding:24px 0 13px;border-top:5px solid currentColor;border-bottom:1px solid #402b191f}
+.f2 figure{border-radius:6px}
+.f2 .entry{border-top:2px solid currentColor;padding-top:14px;display:grid;grid-template-columns:1fr;gap:6px}
+.f2 .entry>div:first-child{font:730 42px/1.1 var(--font-numeric),var(--font-sans);color:var(--accent);letter-spacing:.035em}
+.f2 .entry>div:nth-child(2){font-size:40px;font-weight:760}
+.f2 .entry>div:nth-child(3){font-size:31px;font-weight:550}
+.f2 .when{border-top:3px solid var(--accent);padding-top:21px}
+.f2.wide figure{border-radius:0}
+.f2.square header,.f2.banner header{padding-block:17px 7px}
+.f2.square .entry>div,.f2.banner .entry>div{font-size:32px}
+.f2 .number{position:absolute;top:21px;right:0}
+.k-tech .art{object-position:center top}
+.k-salon h1{letter-spacing:.009em;font-weight:779}
+.k-salon .entry{border-width:1px}
+.k-salon p{font-family:var(--font-serif)}
+.k-lesson .tag{border-left:15px solid;padding-left:20px}
+.k-lesson .entry>div:first-child{font:720 31px/1.28 var(--font-sans)}
+.k-lesson h1{font-weight:800}
+.k-design .art{object-position:81% 52%}
+.k-design header{border-top-color:var(--accent);border-top-width:12px}
+.k-design h1{letter-spacing:-.05em}
+.k-design .entry{display:flex;align-items:center;gap:23px}
+.k-design .entry>div:first-child{font-size:78px}
+.k-design.banner .entry>div:first-child{font-size:52px}
+.f2.wide{grid-template-rows:1fr auto 1fr!important}
+.f2.wide header{align-self:end}
+.f2.wide footer{grid-row:2!important;align-self:start!important}
+.f2.wide header{margin-top:42px}
+.f2.wide:not(.banner) footer{padding-top:25px}
+.f2.pair.with-qr:not(.wide) .groups{grid-template-columns:1fr 1fr;gap:24px}
+.f2.pair.with-qr .entry>div:nth-child(2){font-size:36px}

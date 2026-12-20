@@ -1,0 +1,37 @@
+{
+  "id": "moon",
+  "series": "vertical_oriental",
+  "scene": "中秋",
+  "name": "中秋 · 桂影玉兔",
+  "order": 10,
+  "keywords": [
+    "中秋",
+    "中秋节",
+    "赏月",
+    "望月",
+    "月圆",
+    "团圆夜"
+  ],
+  "art": "moon.png",
+  "style": "深孔雀蓝绢本工笔画，金色满月与桂树、白兔和黛色山峦，深色夜空",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "serif",
+  "focus": "41% 47%",
+  "ink": "#fff3cb",
+  "paper": "#062e3c",
+  "accent": "#f5cf85",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "月满人间",
+    "tag": "中秋",
+    "date": "农历八月十五　19:00",
+    "place": "湖心草坪",
+    "details": [
+      "赏月　·　猜灯谜　·　品月饼"
+    ],
+    "template": "moon",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

@@ -1,0 +1,37 @@
+.f5:not(.wide){padding:0 58px 51px;gap:25px}
+.f5:not(.wide) figure{order:-1;margin-inline:-58px;clip-path:polygon(0 0,100% 0,100% 85%,0 100%)}
+.f5 header{position:relative;gap:10px}
+.f5:not(.wide) .number{position:absolute;right:60px;bottom:8px;transform:rotate(-4deg);padding:12px 29px 15px;color:#fff;background:var(--accent);border-radius:7px;box-shadow:0 10px 23px #142a2228;line-height:.98;letter-spacing:.025em}
+.f5:not(.wide) .art{object-position:var(--focus)}
+.f5 .entry{align-items:baseline;gap:22px;border-top:5px solid var(--accent);border-radius:7px;background:#fff;padding:18px 20px}
+.f5 .entry div:first-child{font:700 50px/1.08 var(--font-numeric),var(--font-sans);color:var(--accent)}
+.f5 .when{padding:22px 26px;border-radius:8px;border-left:8px solid var(--accent);background:#111715;color:#fff}
+.f5.square{gap:18px;padding-bottom:35px}
+.f5.square .entry{padding:12px 16px}
+.f5.square .entry div:first-child{font-size:45px}
+.f5.square .when{padding:17px 24px}
+.f5.square .number{font-size:56px!important}
+.f5.wide{padding:0;grid-template-columns:46fr 54fr;column-gap:0;grid-template-rows:1fr auto auto}
+.f5.wide header,.f5.wide footer{margin:0 0 0 72px}
+.f5.wide header{align-self:center;grid-row:1}
+.f5.wide .number{grid-column:1;grid-row:2;justify-self:start;transform:rotate(-4deg);margin:0 0 38px 72px;padding:8px 22px 13px;border-radius:6px;color:#fff;background:var(--accent)}
+.f5.wide footer{padding-bottom:57px}
+.f5.wide figure{clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+.f5.wide .entry{padding:12px 15px;gap:18px;font-size:30px}
+.f5.wide .entry div:first-child{font-size:43px}
+.f5.wide .when{font-size:32px}
+.f5.banner footer{padding-bottom:40px}
+.f5.banner .number{font-size:62px!important}
+.k-day:not(.wide) figure:after{background:linear-gradient(180deg,#1324131a,transparent,#1a261321)}
+.k-cycle .when{background:#164a42}
+.k-cycle p{font-size:36px}
+.k-football .art{object-position:center 12%!important}
+.k-football .number{background:#164331}
+.k-football .when{background:#103b2d;border-left-color:#cce749}
+.k-football h1{font-weight:900}
+.k-football.wide .art{object-position:center 8%!important}
+.k-run .when{background:#162534}
+.k-run:not(.wide) .art{object-position:50% 39%}
+.slash{order:-1;position:relative;flex:1;display:flex;flex-direction:column;min-height:215px;margin-inline:-58px}
+.f5:not(.wide) .slash figure{margin:0}
+.f5:not(.wide) .slash .number{bottom:0}

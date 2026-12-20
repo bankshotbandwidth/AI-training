@@ -1,6 +1,15 @@
 # 企业内部部署与集成指南（Deployment Guide）
 
-## V4 候选接入
+## 主线场景候选接入
+
+将 [main 候选](../dist/byd-poster-maker-v4-candidate.zip) 单独解压到测试技能目录。沿用 `byd-poster-maker-v3/`，勿与旧安装合并。依赖 Python 3.10+、Pillow、Playwright、本机 Chromium 系浏览器和单任务可写目录。仅加载根 SKILL.md，按需加载 references。保留 scripts 相对 assets 的路径。
+
+- 传输字段用 UTF-8 JSON。按原文独立冻结 facts.json，附件在本地按用途分配。只向模型提供授权内容。固定命令调用方式见 [新入口](SCENE_DESIGN.md)。旧的 submit_layout、submit_draft 不会自动转换成新字段。
+- 候选检查通过也需要按原始需求复核。宿主提供 read_image 和能理解图像的审阅者时，返回实际预览供看图改稿。纯文本 1017 加读图工具本身不能证明有视觉审核能力。没有视觉能力时明示仅程序检查。外部登记以当前任务 delivery.json 的 exports 和 SHA-256 为准。
+- 默认离线使用内置图片。选用动态主图时，宿主独立配置 text2img-drawer，按 [换图约定](../references/wan.md) 保存 PNG 和可信回执。授权、请求次数和来源由宿主管理，禁止把接口凭据放在 Skill 内。
+- 内网模型、SkillHub 和文件服务需另做验收。回退时使用 v4.0.0-rc.2 的原包和对应宿主，恢复原会话，保留新会话与回执。
+
+## 第九轮及更早版本的接入记录
 
 保留 v3 安装名，先在隔离环境安装候选包，防止覆盖现有版本。开发版双墙、色源、事实校验、图框和发布回执都已在本机验证。未经过企业生产队列、内网模型、Linux 资源上限和文件服务验收。
 

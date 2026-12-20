@@ -1,0 +1,88 @@
+.f3{padding:72px 77px}
+.f3 figure{position:absolute;inset:0 0 7%;z-index:0}
+.f3 figure:after{background:linear-gradient(180deg,transparent 62%,var(--paper) 98%)}
+.f3 header{display:flex;align-self:flex-end;flex-direction:row;align-items:flex-start;gap:23px;max-width:80%;padding:12px 6px}
+.f3 h1{writing-mode:vertical-rl;letter-spacing:.08em;font-weight:760;line-height:1.22}
+.f3 .tag{writing-mode:vertical-rl;letter-spacing:.15em;font-size:31px;line-height:1.16;padding:14px 6px 8px;background:#a03624;color:#fff6df;border:4px double #fff5dc;outline:2px solid #a03624;margin-top:11px;font-family:var(--font-serif)}
+.f3 .number{font:630 46px/1 var(--font-numeric);position:absolute;left:-150px;top:0}
+.f3 footer{margin-top:auto;font-family:var(--font-serif)}
+.f3 .when{border-top:1px solid currentColor;padding-top:20px;font-weight:700}
+.f3 p{font:500 44px/1.3 var(--font-kai);letter-spacing:.075em}
+.f3.square{padding:50px 57px}
+.f3.square figure{bottom:9%}
+.f3.square p{font-size:38px}
+.f3.square .when{padding-top:14px}
+.f3.wide{padding:76px 120px}
+.f3.wide footer{position:absolute;left:6%;bottom:7%;width:51%}
+.f3.wide figure{inset:0 22% 0 0}
+.f3.wide figure:after{background:linear-gradient(270deg,var(--paper),transparent 22%),linear-gradient(0deg,var(--paper) 0%,transparent 40%)}
+.f3.banner{padding:50px 96px}
+.f3.banner footer{bottom:6%;left:5.4%}
+.f3.banner p{font-size:35px}
+.k-duanwu figure{bottom:6%}
+.k-duanwu figure:after{background:linear-gradient(0deg,#103930 0%,transparent 20%)}
+.k-duanwu{background:#103930}
+.k-duanwu footer{color:#fff3d7}
+.k-duanwu:not(.wide) figure{inset:0}
+.k-duanwu:not(.wide) h1{writing-mode:horizontal-tb;letter-spacing:.04em;line-height:1.07}
+.k-duanwu:not(.wide) header{align-self:flex-start;align-items:center;flex-direction:column;gap:13px}
+.k-duanwu:not(.wide) .tag{writing-mode:horizontal-tb;align-self:flex-start;padding:6px 12px;letter-spacing:.2em}
+.k-duanwu:not(.wide) figure:after{background:linear-gradient(0deg,#062f28 2%,transparent 32%)}
+.k-duanwu.square .art{object-position:center 18%}
+.k-duanwu.wide{background:#f8efd3}
+.k-duanwu.wide figure:after{background:linear-gradient(270deg,#f8efd3,transparent 21%),linear-gradient(0deg,#092f27 0%,transparent 41%)}
+.k-duanwu.wide .art{object-position:50% 62%}
+:is(.k-moon,.k-spring) .tag{color:#fff4cc;background:#91271d;outline-color:#ffdfa3;border-color:#ffdfa3}
+:is(.k-moon,.k-spring).wide figure{width:64%}
+:is(.k-moon,.k-spring).wide figure:after{background:linear-gradient(270deg,var(--paper),transparent 22%),linear-gradient(0deg,var(--paper),transparent 32%)}
+:is(.k-moon,.k-spring).wide .art{object-position:44% 56%}
+:is(.k-moon,.k-spring).wide footer{width:60%}
+.k-moon:not(.wide) figure{bottom:4%}
+.k-moon:not(.wide) figure:after{background:linear-gradient(0deg,#062e3c,transparent 18%)}
+.k-moon.tall .art{object-position:18% 50%}
+.k-moon.square .art{object-position:40% 53%}
+.k-spring:not(.wide) figure{inset:0}
+.k-spring:not(.wide) figure:after{background:linear-gradient(0deg,#740914 1%,transparent 28%),linear-gradient(270deg,#81091470 0%,transparent 27%)}
+.k-spring.tall .art{object-position:70% 50%}
+.k-spring h1,.k-duanwu h1,.k-snow h1{font-weight:480}
+.k-magnolia:not(.wide) figure:after,.k-leaves:not(.wide) figure:after{background:linear-gradient(180deg,transparent 60%,var(--paper) 99%),linear-gradient(270deg,var(--paper),transparent 45%)}
+.k-leaves .art{object-position:39% 55%}
+.k-gather:not(.wide) figure:after,.k-snow:not(.wide) figure:after{background:radial-gradient(ellipse 29% 63% at 86% 15%,#fffbf1bc 0%,transparent 97%),linear-gradient(0deg,var(--paper) 1%,transparent 28%)}
+.k-lotus.tall .art{object-position:27% 50%}
+.k-lotus.square .art{object-position:40% 59%}
+.k-lotus.wide .art{object-position:50% 66%}
+.k-duanwu:is(.tall,.portrait) header{flex-flow:row;align-items:start;gap:22px}
+.k-duanwu:is(.tall,.portrait) header h1{writing-mode:vertical-rl;font-size:120px!important;line-height:1.16}
+.k-duanwu:is(.tall,.portrait) .tag{writing-mode:vertical-rl;padding:12px 6px}
+.k-duanwu.tall header h1{font-size:143px!important}
+.k-duanwu.square header{gap:7px}
+.k-duanwu.square header h1{font-size:121px!important}
+.k-spring.square .art{object-position:50% 9%}
+.k-spring.square figure:after{background:linear-gradient(0deg,#790b11 0%,transparent 37%)}
+.k-spring.square footer{padding-bottom:0}
+.k-moon.wide figure,.k-spring.wide figure{width:51%}
+.k-moon.wide .art{object-position:43% 52%}
+.k-moon.wide footer,.k-spring.wide footer{left:auto;right:7%;width:43%;text-align:right}
+.k-moon.wide footer .when,.k-spring.wide footer .when{justify-content:flex-end;gap:32px}
+.k-spring.banner .art{object-position:50% 18%}
+.k-moon.banner .art{object-position:50% 41%}
+.k-lotus.banner .art{object-position:50% 54%}
+.k-moon.tall .art{object-position:4% 38%}
+.k-moon.square .art{object-position:42% 58%}
+.k-gather.tall header h1{font-size:125px!important}
+.f3.wide .art{object-position:var(--focus)}
+.k-magnolia.wide footer,.k-lotus.wide footer,.k-leaves.wide footer,.k-snow.wide footer,.k-gather.wide footer{left:auto;right:6%;width:46%;text-align:right}
+.k-gather.wide footer .when{justify-content:flex-end;gap:21px}
+.k-magnolia.wide figure,.k-leaves.wide figure,.k-snow.wide figure,.k-gather.wide figure,.k-lotus.wide figure{width:69%}
+.k-magnolia.wide figure:after,.k-leaves.wide figure:after,.k-snow.wide figure:after,.k-gather.wide figure:after,.k-lotus.wide figure:after{background:linear-gradient(270deg,var(--paper),transparent 27%),linear-gradient(0deg,var(--paper),transparent 22%)}
+.k-moon.banner figure{width:44%}
+.k-moon.banner .art{object-position:48% 43%}
+.k-spring.banner figure{width:47%}
+.k-spring.banner .art{object-position:center 8%}
+.k-spring.square .art{object-position:center top}
+.k-moon.wide header,.k-spring.wide header{margin-right:5%}
+.k-moon.wide footer,.k-spring.wide footer{right:11%}
+.k-moon.banner footer,.k-spring.banner footer{bottom:10%}
+.k-moon.banner header h1,.k-spring.banner header h1{font-size:98px!important}
+.k-moon.banner figure:after,.k-spring.banner figure:after{background:linear-gradient(270deg,var(--paper),transparent 17%),linear-gradient(0deg,#0002,transparent 18%)}
+.k-duanwu.tall .art{object-position:69% 65%}

@@ -1,0 +1,46 @@
+{
+  "id": "hack",
+  "series": "mega_number",
+  "scene": "黑客松",
+  "name": "黑客松 · 极昼挑战",
+  "order": 20,
+  "keywords": [
+    "黑客松",
+    "黑客马拉松",
+    "hackathon",
+    "编程挑战赛"
+  ],
+  "art": "sc06_07",
+  "style": "冷银半透明玻璃模型和淡紫色光束，工业极简",
+  "space": "结构清晰，中心聚集，横向构图",
+  "face": "display",
+  "focus": "50% 50%",
+  "ink": "#182245",
+  "paper": "#f3f5fa",
+  "accent": "#40579d",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "创意黑客松",
+    "tag": "开发者挑战赛",
+    "date": "10 月 18 日",
+    "place": "创新实验室",
+    "rows": [
+      [
+        "赛道一",
+        "智能办公"
+      ],
+      [
+        "赛道二",
+        "低碳出行"
+      ]
+    ],
+    "details": [
+      "每队 3 至 5 人"
+    ],
+    "number": "48H",
+    "template": "hack",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

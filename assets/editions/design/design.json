@@ -1,0 +1,42 @@
+{
+  "id": "design",
+  "series": "editorial_magazine",
+  "scene": "设计分享",
+  "name": "设计分享 · 形态实验室",
+  "order": 8,
+  "keywords": [
+    "设计分享",
+    "设计分享会",
+    "设计沙龙",
+    "设计交流"
+  ],
+  "art": "sc01_07",
+  "style": "白色画廊空间里的朱红与米白折纸雕塑，几何构成主义静物，长阴影",
+  "space": "几何雕塑在正中央，完整留出顶部尖角和底部阴影",
+  "face": "sans",
+  "focus": "50% 50%",
+  "ink": "#27241f",
+  "paper": "#faf9f5",
+  "accent": "#b32d17",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "折叠的秩序",
+    "tag": "设计分享会",
+    "date": "8 月 16 日　15:00",
+    "place": "材料实验室",
+    "rows": [
+      [
+        "01",
+        "纸的结构"
+      ],
+      [
+        "02",
+        "模型推演"
+      ]
+    ],
+    "template": "design",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

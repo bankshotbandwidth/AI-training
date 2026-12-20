@@ -56,6 +56,15 @@ class SecurityTests(unittest.TestCase):
             self.assertIn(":2 ", str(caught.exception))
             self.assertNotIn(sample, str(caught.exception))
 
+    def test_static_style_and_image_validation(self):
+        with self.assertRaises(guard.PackageError):
+            guard.scan(guard.INSTALL + '/assets/classic/bad.css', b'p{background:url(unsafe)}')
+        with self.assertRaises(guard.PackageError):
+            guard.scan(guard.INSTALL + '/assets/css/poster-craft.css', b'@import "remote";')
+        for ext in ('png','jpg'):
+            with self.assertRaises(guard.PackageError):
+                guard.scan(guard.INSTALL + '/assets/bad.'+ext,b'unsupported')
+
     def test_entry(self):
         for data in (b"---\nname: demo\n---\nlicense: Proprietary",
                      b"---\nlicense: Proprietary\n---\n" + b"x" * 7500):

@@ -1,0 +1,46 @@
+{
+  "id": "salon",
+  "series": "editorial_magazine",
+  "scene": "读书会",
+  "name": "读书会 · 纸页午后",
+  "order": 7,
+  "keywords": [
+    "读书会",
+    "阅读分享",
+    "阅读沙龙",
+    "共读",
+    "书友会"
+  ],
+  "art": "sc05_15",
+  "style": "太阳透过树叶落在打开的书页与咖啡杯上，质朴静物摄影",
+  "space": "书页集中在中下部，咖啡杯在左，柔和的光影",
+  "face": "serif",
+  "focus": "50% 64%",
+  "ink": "#1b3026",
+  "paper": "#f9f6ee",
+  "accent": "#39624c",
+  "cut": "一本书",
+  "limit": 0,
+  "sample": {
+    "title": "如何读懂一本书",
+    "tag": "午后读书会",
+    "date": "4 月 13 日",
+    "place": "二楼报告厅",
+    "rows": [
+      [
+        "14:00",
+        "选书与精读"
+      ],
+      [
+        "14:40",
+        "交换阅读笔记"
+      ]
+    ],
+    "details": [
+      "主讲　何平"
+    ],
+    "template": "salon",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

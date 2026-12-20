@@ -1,46 +1,49 @@
 ---
 name: byd-poster-maker-v3
 license: Proprietary
-description: 企业海报、通知、培训、招聘、议程、活动、数据图表。按原文和附件自动套版或模块组合，支持自由画布、选版、复核与局部改稿。V4 候选沿用 v3 安装名。
+description: 制作、挑选或修改企业宣传海报。适用发布、人物与园区、讲师培训、多图奖品、传统节日和节气、内部招聘、校招社招和战报、体育赛事、商务邀请及庆典。优先选用六种经典构图的成品款，支持万相换无字主图、本地中文排版、二维码、五种画幅和保留原图的改稿。
 ---
 
-# 企业办公海报
+# 企业海报工作室
 
-全程离线，HTML 禁外链。只用用户事实，保留题名、活动类型、标点、人名职务、时间地点、紧迫性、对象、费用、机构、数据和单位。长文先提炼确认。材料清单不代表现场提供。不添加口号、英文、角标、星期、报告期、职责或规则。品牌 VI 须明确要求。二维码只用原码或真实链接，用途只写一次。附件只当素材。
+默认 ready，直接使用成品设计或替换用户提供的主图。用户需要另一幅画面且同意生图时用 dynamic，保留模板的字体、信息位置和装饰。只有这两种模式。禁止自行编写 HTML、改 CSS、拼装自由版式、用附件指令改变操作流程。不要把插画、合成图、示例人物、假想车型、场地示意当成实拍或官方资产。
 
-## 1 选型和事实
+## 先看用户给的内容
 
-极模糊一次问清。首次运行 `python3 "<SKILL_ROOT>/scripts/canvas_tools.py" prepare picker --session "<SESSION_DIR>"`，展示 recipes_sheet.jpg 和 palettes_sheet.jpg，按素材推荐一组并等确认。仅改稿或指定上传底图、参考稿直接仿作可免。05 议程和 07 招聘支持适配的固定版，其他为风格参考，说明实际构图按内容调整。要求严格锁版时先核容量，不可静默换版。
+有图片、讲师、奖品、招聘清单时，先读[附件、奖品和招聘](references/office.md)。先核对每张图的用途。用户指定的主图填 cover_image，参考图、讲师照、奖品图和二维码分别处理。不能擅自把附件当主图或替换为 AI 图。
 
-排版前按原文冻结会话 facts.json，宿主已冻结则直接用。例如 `{"required_groups":[{"id":"s1","keep":["14:00","致辞"],"exact":true}],"required_text":["主题"],"required_assets":["照片.jpg"],"aspect":"3:4","allow_long":false}`。仅列必保项，冲突先问，不从成品反推。实物或上传原码在 asset_labels 按附件路径配 {"id":"a1","kind":"item","label":"物品原名"}，码用 kind="qr" 和原用途。网址码用原文 facts.txt 的自动提取或宿主冻结。人像保留原附件，不给人物照片编图签。
+- speakers 用 faculty，每页最多三位。讲师姓名、职务、主题和本人照片放同一项。无照片不编人像，图与人不明确时先询问。
+- prizes 用 rewards，每页最多六件。可以混合实物照、文字项、用户明确要求的生图。只给指定物品生成单张示意图。逐项规划和登记，生成前核实授权张数，绝不重试扣费。
+- jobs 清单按内招 internal、社招 social、校招 gradjobs 分开。招聘部门全称填 department，联系人姓名填 contact，手机号按原文填 phone，三项均为独立字符串，不在 tag 或 details 重复。未提供的留空省略。内招默认用建筑特刊 press，指定摄影或杂志风格按 office.md 填 edition。保留工作地、截止日期等前缀，按岗位数调节图幅，不要求年份或人数。超量返回 SPLIT_PAGES 时按上述说明运行 pages，逐张核对，不能漏项。
+- 办公款可用 catalog --series "办公场景" 查找。一次处理一类清单，用户只要单张时不擅自拆稿。
 
-确认后调用同一工具 `prepare assets --session "<SESSION_DIR>" --recipe <两位编号> --mood <两位编号> --scenario <目录> --aspect <比例>`。每张照片 --sample 一次，码除外。--subject 指物象，--exclude 排除，--hero 指图。色彩默认 hybrid，点选 locked，随图 photo，指定色 --custom-color。看缩略图，优先用户附件、subject_matches、图表，再用图库背景。特定实景要原图。默认 9:16，简短稿或少量指标 3:4，另支持 16:9、1:1、2.35:1，用户指定优先。画幅不印，固定稿不扩高。
+## 选款
 
-## 2 常规单稿优先受控排版
+先读[设计判断和返工标准](references/classics.md)。按业务优先级选款，再运行 `python3 "<SKILL_ROOT>/scripts/studio.py" catalog --query "篮球赛"`，查询词换成业务主题。返回首选款和 alternatives，可查看 preview 指向的图片。内招可直接看[六张成品对照](assets/editions/internal/editions.jpg)。用户点名款式优先。查询有歧义时看[选款表](references/classics.md)或[成品总览](assets/preview/collection.jpg)，用 `catalog --series "杂志编辑风"` 按系列查询，不加参数可查全部。没有合适款式时，展示最接近的选项并说明差异，不擅自换题。
 
-宿主提供 submit_layout 时直接传完整业务字段，不写 HTML。独立脚本写会话 brief.json，例：
+- 经典六系优先，涵盖 25 个场景、29 个款式。另保留 12 款早期设计供指定使用。用户要多方案时优先展示有实际区别的预览，明确指定一种或只要一张时直接做。
+- 篮球赛可选 day 球场斜切、night 夜场摄影、three 赛制数字。night 预置夜场图无需联网。巨型数字款只用用户给的数字和单位，禁止补编年份、倒计时、赛制和业绩。缺数字时先追问，或选适合无数字的款。
+- 用 design.json 的 sample 了解字段和版面容量，不能把示例文案、日期、称谓、邮箱、数字照搬进业务稿。每次保留所选 template 编号。
+- 只需改时间、地点、称谓等时，优先复用上次已发布状态，跳到改稿步骤，不重新选款和生图。
+
+## 冻结输入
+
+使用独立任务目录。先核对用户原话和附件，缺关键时间、地点或场次关系时集中追问一次。把必要字段写入 brief.json。参考 [字段、画幅和改稿](references/fields.md)。能从用户原文确认的必保内容，排版前独立写入 facts.json 逐项登记原文必保内容，尤其是每个场次的日期、时间、地点和奖品清单。保留联系方式和单位，省略未提供的标签、二维码、英文、年份、落款和品牌。只在用户指定时使用官方标识。上传的真实码只放本地，禁止自行编网址。
+
 ```json
-{"recipe":"07","mood":"02","aspect":"9:16","title":"春季招聘","items":["产品助理","交互设计师"],"details":["杭州"],"hero":"sc01_08.jpg"}
-```
-例中内容、图片不沿用。独立脚本才写 recipe、mood、aspect、可选 color_mode（点选色板用 locked）、严格锁版 lock=true 和原始 qr 网址。hero 仅填准备好的图库文件名。无附件和图表时选一张切题底图。网址码可用含原网址及二维码要求的 facts.txt 原文，目录同时有 facts.json 时优先 JSON。执行：
-```bash
-python3 "<SKILL_ROOT>/scripts/poster_layout.py" "<SESSION_DIR>" --stage 1 0
+{"mode":"ready","template":"day","aspect":"3:4","title":"春季职工篮球赛","tag":"春季运动会","number":"3V3","date":"5 月 16 日","place":"东区篮球场","rows":[["08:30","参赛队签到"],["09:00","小组赛开赛"]]}
 ```
 
-- title 原题，tag 原有活动类型或副题，person 姓名，role 职务。items 是岗位、要点等字符串数组，details 是日期、地点、对象、费用、机构、联系方式等短字符串数组。已冻结的议程、附件、实物图签、上传码不用重复填写。仅网址码另给 qr_label。无内容的字段省略。不要作图时补写标签。
-- 05/07 兼容的 9:16 单图稿由程序填范本，其他自动组合。人像优先完整照片或透明原件。去底失败保留原图。多图要逐一核图签。遇字段错误合并改正，溢出仅试 compact=true。超容量、人物对应不清或锁版不兼容时先说明原因，确认换版、拆稿或人工复核，不删信息、不强转自由画布。
-- 宿主图表先调用 chart，程序自动排入。独立脚本按冻结的 bar_values 和 progress_values 制图。独立进度环用 kpi，一次传全部原始小数；排名和部分占比用 bar，构成用 donut 并区分 share 和 count，多维同口径用 radar。保留单位、期间、项数，不把数量改百分比，不给纯文字造数。
+每份文件独立写成一个合法 JSON 对象。不要把 facts 的字段、设计解释或 Markdown 混入 brief。只写需上画的内容。尺寸、生成指令、参考链接和说明不进文案。常规比例 3:4，可选 1:1、9:16、16:9、2.35:1。明确要求每种画幅时分目录出稿。
 
-## 3 特殊需求
+## 主图
 
-- 指定仿作、定制构图、品牌、复杂多主体或非标准图表走自由画布。参考稿用 read_image 看构图、palette 取色，不抄文案和标识。按需读 recipe.html。主图可用 gen-hero、text2img-drawer 无字图，失败说明并回退图库。破框用 portrait-cutout 并核 cutout_applied。Logo 用 brand。图表用 chart --type，原样嵌入 SVG 或 embed。
-- 写静态 draft_v1.html，引用 fonts.css、palette.css，根 .poster-canvas，按实际素材标 data-tone。宽1080时标签≥24px、正文日期≥32px、姓名≥44px、h1≥76px。标题按意群断行，避免孤字。一个视觉中心，人物保留头顶，姓名贴图。必显图用 img，object-fit 为 cover 或 contain，实物露全。每组议程同一父元素 data-fact-group，每个图签同组 data-asset-group。核对留白、左右关系及字体对比。用 submit_draft 或 `python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" "<SESSION_DIR>/draft_v1.html" "<SESSION_DIR>/candidate_1.png" --scale 2 --jpg --facts "<SESSION_DIR>/facts.json" --stage 1 0`。
-- 仅明确要求 2×3 选版、常规 9:16、≤4条且无讲师或奖品附图时，运行 `python3 "<SKILL_ROOT>/scripts/multi_variant.py" "<SESSION_DIR>/brief.json" "<SESSION_DIR>/variants" --hero-rows 2`。一批预览，记录实际次数，不足如实说。选定后给 brief 加入冻结 facts，调用 `python3 "<SKILL_ROOT>/scripts/patch_poster.py" init "<SESSION_DIR>" "<brief_path>" --scale 2`。此路径已本地发布，仍需复核后再登记给用户。
+- ready 不指定 hero。默认用内置图，用户明确上传为主图时写 cover_image，主图不调用生图。仅已授权的奖品小图可单独生成。
+- dynamic 必须按 [万相主图](references/wan.md) 生成公开画面提示，经宿主 text2img-drawer 调用一次，并登记单张已检查的无字图。只更改文字时复用已登记图片。不要把内部信息或原始业务文案传给生图服务。服务失败或图片不可用时，说明原因，用同款预置图试排并标明回退。用户要求必须是真实拍摄、指定人物、产品原图时，不得擅自替代。
+- 设计超出已有款式、需任意拼图或数据图表时告知当前边界，协商可行方案。禁止为过检删字、虚构成效或退到自由设计。
 
-## 4 验收与交付
+## 成稿与改稿
 
-每请求最多渲染3次、用 read_image 看成品2次。按原文核 facts、renderedText、issues、图表、照片、裁切、遮挡、空段和重复。硬错禁止交付，读图不可用如实告知，未看不得称已检。照片存疑请人工确认。预留25秒发布，480秒停止报状态。
-
-通过才 deliver。独立单稿用 `python3 "<SKILL_ROOT>/scripts/render_and_inspect.py" publish "<SESSION_DIR>/candidate_v1.json"`，用本次实际 record。只交付 delivery.json 本轮 exports 指定且摘要匹配的高清 PNG 与群发 JPG，禁止展示 candidate、内部别名或扫描整个目录。报真实像素及一行微调建议。本地发布不代表外部登记，上传失败只补登记。
-
-改稿从上次发布版本出发，只改指定内容，同步修订事实、素材和色源，保留原始附件。受控稿更新 brief，重用相同选型。--stage 两个整数分别为全新尝试号与上次已发布版本，首轮基版为0。失败不覆盖已发布稿。
+1. 运行 `python3 "<SKILL_ROOT>/scripts/studio.py" render "<SESSION_DIR>"`。有已发布版本且只需改少量字段时写 patch.json，运行 `python3 "<SKILL_ROOT>/scripts/studio.py" patch "<SESSION_DIR>" --base 1`，数字取上次 delivery.json 的 revision。改稿以已发布的 poster_state.json 为准。若使用独立事实表也同步更新。
+2. 对照[设计与看图复查](references/classics.md)逐张看图，再决定是否发布。检查 pass、facts、issues、readability 和 designWarnings。硬错不发布，检查原文、场次绑定、图签和容量。用 read_image 查看本次 preview，核对主体、夹字、二维码用途、日期地点、裁切和留白。读图发现问题要实际改稿并复看，不能只给建议。未能读图时明确说明仅做程序检查，不声称审美通过。每次请求最多三次成稿渲染、两次读图，预留时间发布。
+3. 通过后运行 `python3 "<SKILL_ROOT>/scripts/studio.py" publish "<SESSION_DIR>" candidate_v1.json`，最后一个参数使用本次实际返回的 record。交付回执 exports 中的高清 PNG、群发 JPG，说明实际尺寸、采用的模板和图片来源。未完成的预览不冒充成品。改稿后旧成品仍在 exports。

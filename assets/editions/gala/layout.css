@@ -1,0 +1,17 @@
+.gala{background:#340007;color:#ffebbb;font-family:var(--font-serif)}
+.gala figure:after{background:linear-gradient(#32000833,#29000883 40%,transparent 73%,#2a0005da)}
+.gala:before{content:"";position:absolute;inset:2.5%;border:2px solid #f6da9588;outline:1px solid #d1b47777;outline-offset:8px;pointer-events:none}
+.gala header{align-items:center;text-align:center;top:16%;gap:38px;text-shadow:0 3px 22px #210000}
+.gala .crown{font-size:37px;display:flex;align-items:center;gap:18px;font-family:var(--font-serif)}
+.crown:before,.crown:after{content:"";height:2px;width:155px;background:linear-gradient(90deg,transparent,#f0d299)}
+.crown:after{transform:scaleX(-1)}
+.gala .tag{letter-spacing:.45em;padding-left:.45em;font-weight:500}
+.gala h1{font-weight:650;letter-spacing:.01em}
+.gala footer{bottom:9%;text-shadow:0 2px 16px #2b0000}
+.gala .when{justify-content:center;gap:36px;font-size:42px}
+.gala p{text-align:center;font-size:36px}
+.gala.wide header{left:6%;right:6%;top:13%;gap:21px}
+.gala.wide footer{left:8%;right:8%;bottom:11%}
+.gala.wide figure{inset:0}
+.gala.wide figure:after{background:linear-gradient(90deg,#21000022,#340000ae,#21000033)}
+.gala.square header{top:12%;gap:25px}

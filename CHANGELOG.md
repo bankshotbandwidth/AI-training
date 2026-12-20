@@ -2,6 +2,13 @@
 
 主线为 `main`。请从对应 [GitHub Release](https://github.com/bankshotbandwidth/AI-training/releases) 下载单独上传的 Skill ZIP，校验 SHA-256 后隔离安装。GitHub 自动生成的 Source code 归档包含开发文件，不能直接导入 SkillHub。版本号、研发轮次和安装目录分别管理。
 
+## 未发布 · 场景成品候选
+
+- 基于 main 的 `3502d44` 集成六系成品、办公室附件和内招六款，保留原 CLI。沿用安装目录 `byd-poster-maker-v3/`。新会话按 [部署说明](docs/DEPLOYMENT_GUIDE.md) 接入，旧稿留在原宿主，回退目标为 v4.0.0-rc.2。
+- 调小内招主标题，优化部门分行、图片裁切、岗位说明归属及联系方式。新增五种画幅适配、内置图或上传图、受控动态换图、清单分页及局部改稿检查。
+- [验证边界与结果](docs/SCENE_DESIGN.md)。最终 15 道 1017 合成题已逐图复核。企业宿主、SkillHub 和新付费生图未验。本次为普通集成提交，未发布新版本。
+- 候选 `dist/byd-poster-maker-v4-candidate.zip`，89,979,161 字节，329 项，SHA-256 `6d78709f2a3efed7273859d17dd2e72299bd317cf759dd3751050eacae95f203`。
+
 ## 版本索引
 
 | 版本与说明 | 定位 | 归档依据 |

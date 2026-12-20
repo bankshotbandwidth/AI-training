@@ -1,0 +1,20 @@
+.tea{background:#f7f3ea;color:#262d26;font-family:var(--font-kai)}
+.tea figure{top:26%;bottom:13%}
+.tea figure:after{background:linear-gradient(#f7f3ea,transparent 27%,transparent 58%,#f7f3ea)}
+.tea .sun{position:absolute;top:38%;left:19%;width:125px;height:125px;background:#b83a20;border-radius:100%;mix-blend-mode:multiply}
+.tea header{top:7%;align-items:flex-end;right:11%;gap:21px}
+.tea .tag{letter-spacing:.16em;font-weight:500;writing-mode:vertical-rl;color:#90321e;position:absolute;right:185px;top:60px;border-top:4px solid #90321e;padding-top:24px}
+.tea h1{writing-mode:vertical-rl;font-family:var(--font-art-serif);letter-spacing:.06em;line-height:1.05;font-weight:400}
+.tea footer{left:10%;right:10%;bottom:8%}
+.tea footer .when{font-weight:550;padding-top:25px;border-top:2px solid;color:#493b2d}
+.tea p{color:var(--accent);letter-spacing:.14em}
+.tea.square h1,.tea.wide h1{writing-mode:horizontal-tb;letter-spacing:0}
+.tea.square .tag,.tea.wide .tag{writing-mode:horizontal-tb;position:static;padding:0;border:0}
+.tea.square footer{bottom:5%}
+.tea.square header{align-items:center}
+.tea.wide figure{inset:0 0 0 40%}
+.tea.wide figure:after{background:linear-gradient(90deg,#f7f3ea,transparent 34%)}
+.tea.wide header{align-items:flex-start;left:7%;top:16%}
+.tea.wide footer{left:7%;right:53%;bottom:14%}
+.tea.wide .sun{left:70%;top:17%}
+.tea:not(.wide):not(.square) h1{letter-spacing:.035em;max-height:65%;writing-mode:vertical-rl}

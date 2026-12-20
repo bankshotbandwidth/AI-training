@@ -1,0 +1,37 @@
+{
+  "id": "gather",
+  "series": "vertical_oriental",
+  "scene": "茶会",
+  "name": "茶会 · 留白山水",
+  "order": 12,
+  "keywords": [
+    "茶会",
+    "茶叙",
+    "茶席",
+    "品茗",
+    "茶道",
+    "雅集"
+  ],
+  "art": "sc04_06",
+  "style": "墨色远山、河流、小舟与春日薄雾，淡米白纸面",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "serif",
+  "focus": "66% 50%",
+  "ink": "#253427",
+  "paper": "#f7f5f0",
+  "accent": "#932f1a",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "山间茶叙",
+    "tag": "雅集",
+    "date": "4 月 20 日　下午三时",
+    "place": "竹影茶室",
+    "details": [
+      "敬请莅临"
+    ],
+    "template": "gather",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

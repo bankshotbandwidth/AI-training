@@ -1,0 +1,38 @@
+{
+  "id": "lotus",
+  "series": "vertical_oriental",
+  "scene": "传统节气",
+  "name": "传统节气 · 夏荷",
+  "order": 13,
+  "keywords": [
+    "传统节气",
+    "节气",
+    "二十四节气",
+    "夏至",
+    "立夏",
+    "小满",
+    "芒种",
+    "小暑",
+    "大暑"
+  ],
+  "art": "season.png",
+  "style": "青绿矿物色荷叶、露珠、粉色莲花和蜻蜓，淡雅宣纸纹理",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "art-serif",
+  "focus": "48% 55%",
+  "ink": "#164038",
+  "paper": "#f5f3e7",
+  "accent": "#a52927",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "夏至",
+    "tag": "节气",
+    "details": [
+      "风过荷塘，昼长如诗"
+    ],
+    "template": "lotus",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

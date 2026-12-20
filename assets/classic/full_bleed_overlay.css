@@ -1,0 +1,64 @@
+.f1{justify-content:space-between;padding:6% 5.6%;padding-block:68px 56px}
+.f1 figure{position:absolute;inset:0;z-index:0}
+.f1 figure:after{background:linear-gradient(0deg,rgba(9,17,26,.56),transparent 34%)}
+.f1 footer{margin-top:auto;padding:30px 35px;background:#0c121cc7;backdrop-filter:blur(16px);border:1px solid #ffffff45;border-radius:19px;color:#fff}
+.f1 .entry{border-left:5px solid var(--accent);padding-left:18px;align-items:baseline}
+.f1 .entry div:first-child{font:700 50px/1 var(--font-numeric)}
+.f1 .groups+.when{border-top:1.5px solid #ffffff65;padding-top:16px}
+.f1 header{gap:23px}
+.f1 .number{color:var(--ink);font-style:italic}
+.f1.square{padding:45px}
+.f1.square footer{padding:19px 28px}
+.f1.wide{padding:80px 90px}
+.f1.wide footer,.f1.wide header{width:46%}
+.f1.wide .entry div:first-child{font-size:41px}
+.f1.wide .entry{font-size:32px;gap:15px}
+.f1.wide figure{left:36%}
+.f1.wide figure:after{background:linear-gradient(90deg,var(--paper),transparent 33%)}
+.f1.banner{padding-block:54px}
+.k-motor:not(.wide) header{align-items:center;padding-top:5%}
+.k-motor h1{letter-spacing:.09em;font-weight:780}
+.k-motor .tag{letter-spacing:.28em;font-weight:580}
+.k-motor:not(.wide) footer{background:none;backdrop-filter:none;border:none;border-radius:0;padding:0}
+.k-motor .when{border-top:1px solid #ffffff8a;padding-top:16px}
+.k-motor.tall figure{top:10%;background:#d3dfe9}
+.k-motor.tall figure:after{background:linear-gradient(180deg,#d3dfe9,transparent 18%,transparent 77%,#0a2643b0)}
+.k-motor.tall{background:#d3dfe9}
+.k-motor.square header{padding-top:1%}
+.k-motor.square .art{object-position:50% 63%}
+.k-motor.wide figure{left:41%}
+.k-motor.wide .art{object-position:50% 70%}
+.k-motor.wide figure:after{background:linear-gradient(90deg,var(--paper),transparent 18%)}
+.k-motor.wide footer{background:transparent;color:var(--ink);padding:0;border-radius:0}
+.k-motor.wide .when{border-color:#456c84}
+.k-night header{display:grid;grid-template-columns:auto 1fr;gap:17px 32px;align-items:center;align-self:start}
+.k-night h1{grid-column:1/-1;grid-row:2;line-height:1.08}
+.k-night .number{grid-area:1/2;font:700 43px/1 var(--font-numeric);letter-spacing:.06em;color:var(--accent);border-left:2px solid;padding-left:25px}
+.k-night.tall .art{object-position:84% 40%}
+.k-night.square .art{object-position:60% 7%}
+.k-night.wide figure{left:47%}
+.k-night.wide .art{object-position:70% 5%}
+.k-night.banner .art{object-position:70% 10%}
+.k-campus:not(.wide) figure:after{background:linear-gradient(180deg,#fcfcf2d9,transparent 47%,#0e1f1952)}
+.k-campus h1{letter-spacing:.045em}
+.k-campus footer{background:#14291fee}
+.k-campus .entry{border-color:#dad798}
+.k-portrait header{margin-top:8%}
+.k-portrait .tag{border-top:3px solid;padding-top:18px}
+.k-portrait h1{font-weight:660}
+.k-portrait footer{background:#211611ac;border-radius:0;border:0;border-top:2px solid #e5bc87}
+.k-portrait p{font:600 46px/1.36 var(--font-serif);color:#fff3df}
+.k-portrait.wide .art{object-position:67% 35%}
+.k-portrait.square header{margin-top:1%}
+.k-night .number{font-size:42px!important}
+.k-portrait h1{letter-spacing:.1em}
+.k-night.banner figure{left:53%}
+.k-night.banner .art{object-position:68% 16%}
+.f1.wide{justify-content:center;gap:58px}
+.f1.wide footer{margin:0}
+.f1.wide header{margin-top:0}
+.f1.wide .entry{gap:12px}
+.k-motor.tall .art{object-position:62% 52%}
+.k-motor.wide figure{left:44%}
+.k-motor.wide figure:after{background:linear-gradient(90deg,var(--paper),transparent 15%)}
+.k-motor.wide.with-brand footer{background:#152b44;color:white;padding:24px}

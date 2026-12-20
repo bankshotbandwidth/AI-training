@@ -1,0 +1,37 @@
+{
+  "id": "anniv",
+  "series": "ceremonial_center",
+  "scene": "周年庆",
+  "name": "周年庆 · 时光回廊",
+  "order": 29,
+  "keywords": [
+    "周年庆",
+    "周年纪念",
+    "周年",
+    "司庆",
+    "周年庆典"
+  ],
+  "art": "sc04_05",
+  "style": "暖金色拱廊建筑，层叠的几何光影",
+  "space": "中轴构图，主体完整居中，留出四周边缘以便裁切",
+  "face": "serif",
+  "focus": "50% 50%",
+  "ink": "#392818",
+  "paper": "#f8f2e7",
+  "accent": "#82552b",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "一路同行",
+    "tag": "周年庆典",
+    "date": "10 月 8 日　15:00",
+    "place": "中央礼堂",
+    "details": [
+      "时光展览　／　纪念仪式"
+    ],
+    "number": "20 周年",
+    "template": "anniv",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

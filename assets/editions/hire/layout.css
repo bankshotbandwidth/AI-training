@@ -1,0 +1,24 @@
+.hire{background:#edf5fc;color:#0c2f64}
+.hire figure{top:19%;bottom:15%}
+.hire .art{object-position:58% 55%}
+.hire figure:after{background:linear-gradient(#edf5fc,transparent 35%,transparent 66%,#edf5fc)}
+.hire h1{letter-spacing:-.055em;font-weight:950}
+.hire .number{order:-1;font-size:150px;letter-spacing:-.04em;color:var(--accent)}
+.hire .tag{position:absolute;left:328px;top:74px;font-size:32px}
+.hire.unnumbered .tag{position:relative;left:0;top:0}
+.hire .arrow{position:absolute;right:0;top:15px;width:94px;height:94px;border:19px solid #ff7628;border-width:19px 19px 0 0}
+.hire .arrow:after{content:"";position:absolute;top:24px;left:-24px;width:124px;height:18px;transform:rotate(-45deg);background:#ff7628}
+.hire footer{left:0;right:0;bottom:0;padding:36px 6% 50px;color:white;background:#123c99;clip-path:polygon(0 7%,100% 0,100% 100%,0 100%);padding-top:58px}
+.hire .groups{display:flex;gap:22px;flex-wrap:wrap}
+.hire .entry{flex:1 0 auto;gap:14px;border-color:#80a4eb}
+.hire .entry div:first-child{color:#ffcd81;font-family:var(--font-numeric)}
+.hire p{font-size:36px;font-weight:600}
+.hire.square .tag{top:55px;left:252px}
+.hire.square .number{font-size:110px}
+.hire.square footer{padding:44px 5% 28px}
+.hire.wide figure{inset:0 0 0 36%}
+.hire.wide figure:after{background:linear-gradient(90deg,#edf5fc,transparent 45%)}
+.hire.wide footer{right:43%;clip-path:polygon(0 0,93% 0,100% 100%,0 100%);padding:32px 6% 37px 5%}
+.hire.wide .tag{top:64px;left:300px}
+.hire.wide .number{font-size:124px}
+.hire.unnumbered .tag{top:0;left:0}

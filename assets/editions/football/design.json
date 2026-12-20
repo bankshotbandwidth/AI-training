@@ -1,0 +1,44 @@
+{
+  "id": "football",
+  "series": "diagonal_kinetic",
+  "scene": "足球赛",
+  "name": "足球赛 · 凌空一击",
+  "order": 23,
+  "keywords": [
+    "足球赛",
+    "足球联赛",
+    "足球",
+    "足球比赛",
+    "绿茵赛"
+  ],
+  "art": "football.png",
+  "style": "松绿球衣足球运动员凌空抽射，青柠黄、松绿和米白丝网印刷",
+  "space": "身体、头部和足球都在中间三分之二区域，脚和球远离边缘",
+  "face": "display",
+  "focus": "50% 45%",
+  "ink": "#102d21",
+  "paper": "#f6f6e9",
+  "accent": "#175437",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "绿茵争锋",
+    "tag": "职工足球联赛",
+    "date": "6 月 8 日",
+    "place": "南区足球场",
+    "rows": [
+      [
+        "15:30",
+        "球队检录"
+      ],
+      [
+        "16:00",
+        "揭幕战"
+      ]
+    ],
+    "number": "7V7",
+    "template": "football",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

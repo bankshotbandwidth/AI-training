@@ -1,0 +1,20 @@
+.dragon{background:#f9e5bf;color:#11483b}
+.dragon figure{background:#f9e7ca}
+.dragon header{left:7%;top:9%;gap:24px}
+.dragon h1{font-family:var(--font-brush);letter-spacing:-.045em;font-weight:400}
+.dragon .seal .tag{font:500 38px/1 var(--font-kai);padding:9px 18px;color:#fff3d9;background:var(--accent);border-radius:5px;outline:2px solid var(--accent);outline-offset:5px}
+.dragon .number{font-size:70px;color:var(--accent)}
+.dragon footer{color:#fff2ce;font-family:var(--font-serif);text-shadow:0 1px 6px #0b352c}
+.dragon .when{font-size:44px;letter-spacing:.06em;padding-bottom:20px;border-bottom:2px solid #eedaae99}
+.dragon p{letter-spacing:.07em}
+.dragon figure:after{background:linear-gradient(0deg,#00382ff5 0%,#00382fd9 13%,transparent 29%)}
+.dragon.square header{top:5%;left:6%;gap:16px}
+.dragon.square .art{object-position:50% 13%}
+.dragon.square figure:after{background:linear-gradient(0deg,#00382f 0%,#00382fe3 14%,transparent 29%)}
+.dragon.tall .art{object-position:68% 42%}
+.dragon.wide figure{left:36%}
+.dragon.wide figure:after{background:linear-gradient(90deg,#f9e5bf 0%,transparent 46%)}
+.dragon.wide .art{object-position:60% 58%}
+.dragon.wide header{top:14%}
+.dragon.wide footer{color:#12483d;text-shadow:none;bottom:14%}
+.dragon.wide .when{border-color:#926b3e}

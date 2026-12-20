@@ -65,6 +65,24 @@ def smoke_test(root, sandbox):
         res=subprocess.run([sys.executable, "scripts/"+script+".py", *args], cwd=clean,env=env, capture_output=True, text=True,encoding="utf-8")
         assert res.returncode==0, (res.stderr[:500],res.stdout[:300])
         return json.loads(res.stdout)
+    office=sandbox/"内部招聘"
+    office.mkdir()
+    example=json.loads((clean/"assets/editions/internal/design.json").read_text())["sample"]
+    example.update(edition="blue",phone="000 0000 0000",qr="https://example.org/jobs",qr_label="扫码报名")
+    (office/"brief.json").write_text(json.dumps(example))
+    new=run("studio","render",office)
+    assert new["pass"] and not (office/"delivery.json").exists()
+    first=run("studio","publish",office,new["record"])
+    assert first==run("studio","publish",office,new["record"])
+    (office/"patch.json").write_text(json.dumps(dict(phone="000 0000 0001")))
+    edited=run("studio","patch",office,"--base","1")
+    assert edited["pass"]
+    second=run("studio","publish",office,edited["record"])
+    assert second["revision"]==2 and len(second["exports"])==2
+    for receipt in (first,second):
+        for item in receipt["exports"]:
+            assert hashlib.sha256((office/item["path"]).read_bytes()).hexdigest()==item["sha256"]
+    print("Internal hiring render, patch, publish and verified exports passed")
     brief=json.loads((root/"references/brief-example.json").read_text(encoding="utf-8"))["archetype_example"]
     brief["items"].append(dict(time="11:00",title="合影留念",desc="在起点集合拍摄集体照"))
     (sandbox/"brief.json").write_text(json.dumps(brief),encoding="utf-8")

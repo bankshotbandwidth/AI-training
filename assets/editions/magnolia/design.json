@@ -1,0 +1,36 @@
+{
+  "id": "magnolia",
+  "series": "vertical_oriental",
+  "scene": "春季节气",
+  "name": "春季节气 · 玉兰初绽",
+  "order": 14,
+  "keywords": [
+    "春季节气",
+    "春分",
+    "立春",
+    "雨水",
+    "清明",
+    "惊蛰",
+    "谷雨"
+  ],
+  "art": "sc04_13",
+  "style": "浅色暖墙下的白玉兰花枝静物，阳光投影",
+  "space": "画面中心偏左是主体，右上方三分之一留空供竖题，下沿自然过渡到背景底色",
+  "face": "art-serif",
+  "focus": "40% 50%",
+  "ink": "#352b20",
+  "paper": "#f7f0e6",
+  "accent": "#94321b",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "春分",
+    "tag": "节气",
+    "details": [
+      "玉兰初绽，春光正好"
+    ],
+    "template": "magnolia",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}

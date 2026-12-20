@@ -8,7 +8,7 @@ import zipfile
 INSTALL = "byd-poster-maker-v3"
 MAX_BYTES = 100_000_000
 # Keep the reviewed set independent of any ZIP in dist.
-NAMES_SHA256 = "d004836eab8ca5387f7c6766117127753b35cf35fc8e2fbb034885dd9d032295"
+NAMES_SHA256 = "4a48d6d3f43dd916d9890c1860f68d055a94ffc0e534c8a075cdc5aa298f04e3"
 CODE_RULES = {
     "OPEN_PATH": r"\bopen\s*\(\s*(?:\w+_)?path\s*[,)]",
     "BASE64_ENCODE": r"\bbase64\s*\.\s*b64encode\b",
@@ -19,6 +19,7 @@ TEXT_RULES = {
                   r"""\b(?:api[_-]?key|access[_-]?token|password|secret)["']?\s*[:=]\s*["'][^"'\s]{6,}""",
     "PRIVATE_CONFIG": r"maas\.aliyuncs|POSTER_ALIYUN|@byd\.|/Users/|/home/|[A-Z]:[\\/]+Users[\\/]",
     "SENSITIVE_FILE": r"(?:^|[/\\])\.(?:ssh|aws|gnupg)[/\\]|/etc/(?:shadow|passwd)\b",
+    "REMOTE_IMPORT": r"""@import\s+["']?https?:""",
     "REMOTE_ASSET": r"""(?:\b(?:src|href|action)\s*=\s*|\burl\(\s*|@import\s+)["']?(?:https?:)?//""",
 }
 
@@ -40,7 +41,18 @@ def allowlist(root):
 
 def scan(name, data):
     suffix = Path(name).suffix.lower()
-    if suffix in {".jpg", ".ttf", ".woff2"}:
+    if suffix == ".png" or suffix == ".jpg":
+        from PIL import Image
+        from io import BytesIO
+        try:
+            with Image.open(BytesIO(data),formats=("PNG" if suffix==".png" else "JPEG",)) as img:
+                if getattr(img,"is_animated",False) or img.width*img.height>16777216:
+                    raise PackageError("INVALID_IMAGE")
+                img.verify()
+        except (OSError,ValueError,SyntaxError) as exc:
+            raise PackageError("INVALID_IMAGE") from exc
+        return
+    if suffix in {".ttf", ".woff2"}:
         return
     if suffix not in {".py", ".md", ".json", ".html", ".css", ".svg"}:
         raise PackageError(f"{name} UNSUPPORTED_TYPE")
@@ -54,6 +66,13 @@ def scan(name, data):
                 r"(?m)^license:[ \t]*Proprietary[ \t]*\r?$", header[1]):
             raise PackageError(f"{name} ENTRY_SIZE_OR_LICENSE")
     rules = TEXT_RULES | CODE_RULES if suffix == ".py" else TEXT_RULES
+    # The audited legacy SVG texture includes an internal url(%23noise) filter.
+    # New or modified styles must be self-contained, without any URL references.
+    if suffix==".css" and name==f"{INSTALL}/assets/css/poster-craft.css":
+        if hashlib.sha256(data).hexdigest() != "f6d9f018c86dab6a6573c6ac3c26314e177ecde4b68f7a67e09b18f69c131c9b":
+            raise PackageError(f"{name} LEGACY_STYLE_CHANGED")
+    elif suffix==".css":
+        rules=rules | {"NONSTATIC_STYLE": r'@import|url\s*\(|expression\s*\('}
     for code, pattern in rules.items():
         hit = re.search(pattern, text, re.I | re.M)
         if hit:

@@ -1,0 +1,26 @@
+.ride{background:#fbf2d7;color:#133f36}
+.ride figure{top:23%;bottom:11%;clip-path:polygon(0 10%,100% 0,100% 90%,0% 100%)}
+.ride .trail{position:absolute;left:-4%;top:calc(26% + 34px);width:108%;height:9px;transform:rotate(-5deg);background:#124637}
+.ride header{top:5%;transform:rotate(-5deg)}
+.ride h1{color:var(--accent);font-family:var(--font-display);letter-spacing:-.045em}
+.ride .tag{letter-spacing:.2em;display:inline-block}
+.ride .number{position:absolute;right:0;bottom:0;font-size:81px;width:211px;height:211px;background:#f9ca5d;border:4px solid #154438;border-radius:50%;display:grid;place-items:center;transform:rotate(15deg);letter-spacing:-.03em}
+.ride .when{font:700 44px/1.1 var(--font-display)}
+.ride p{font-size:36px}
+.ride footer{bottom:3.3%}
+.ride.tall .trail{top:28%}
+.ride.tall figure{top:22%}
+.ride.square .number{width:184px;height:184px;font-size:68px}
+.ride.square header{top:4%}
+.ride.square footer{bottom:3%}
+.ride.square .when{font-size:37px}
+.ride.wide figure{inset:0 0 0 42%;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+.ride.wide .trail{top:0;bottom:0;height:120%;width:6px;left:46%;transform:rotate(9deg)}
+.ride.wide header{top:15%;transform:rotate(-4deg)}
+.ride.wide footer{bottom:10%}
+.ride.wide .number{position:relative;width:auto;height:auto;transform:none;padding:5px 29px;background:#fdc955;border:none;border-radius:66px}
+.ride.wide footer{right:56%}
+.ride.wide .when{font-size:37px;justify-content:flex-start;gap:30px}
+.ride.square figure{bottom:15%}
+.ride.tall .art{object-position:32% center}
+.ride.portrait figure{bottom:13%}

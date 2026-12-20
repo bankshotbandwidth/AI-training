@@ -1,0 +1,14 @@
+.read{background:#f8ead6;color:#22372f;font-family:var(--font-kai)}
+.read figure{inset:19% 6% 20% 31%;border-radius:48% 48% 0 0;border:4px solid #a9412f;outline:2px solid #ab4836;outline-offset:11px}
+.read header{top:9%;left:7%}
+.read .tag{font-size:40px;letter-spacing:.22em;color:#a33521}
+.read h1{font-family:var(--font-serif);font-weight:800;text-shadow:4px 3px #fff6e4;line-height:1.18}
+.read h1 span{background:#f8ead6eb;width:max-content;padding-right:17px}
+.read .bookmark{width:76px;height:183px;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%);background:#ac3523;position:absolute;right:13%;top:0}
+.read footer{border-left:10px solid var(--accent);padding-left:33px}
+.read .when{font-size:44px}
+.read p{color:#983223;font-size:39px}
+.read.square figure{inset:15% 6% 23% 36%}
+.read.wide header{top:18%;left:8%}
+.read.wide figure{inset:7% 8% 7% 55%;border-radius:50% 50% 0 0}
+.read.wide footer{left:8%;bottom:12%}

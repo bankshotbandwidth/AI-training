@@ -1,0 +1,51 @@
+{
+  "id": "intern",
+  "series": "mega_number",
+  "scene": "校园招聘",
+  "name": "校园招聘 · 晨光阶梯",
+  "order": 17,
+  "keywords": [
+    "校园招聘",
+    "校招",
+    "实习生招募",
+    "春季实习",
+    "秋招"
+  ],
+  "art": "sc01_08",
+  "style": "蓝白剪纸阶梯通向橘色朝阳，纸艺风格",
+  "space": "中心保留阶梯，太阳在右上方，横向构图",
+  "face": "display",
+  "focus": "62% 42%",
+  "ink": "#172b44",
+  "paper": "#f4f7fa",
+  "accent": "#14478e",
+  "cut": "",
+  "limit": 0,
+  "sample": {
+    "title": "校园招聘",
+    "tag": "研发中心",
+    "date": "深圳 · 杭州",
+    "place": "春季实习",
+    "rows": [
+      [
+        "01",
+        "交互设计师"
+      ],
+      [
+        "02",
+        "产品助理"
+      ],
+      [
+        "03",
+        "算法工程师"
+      ]
+    ],
+    "details": [
+      "投递　join@example.org"
+    ],
+    "number": "2027",
+    "template": "intern",
+    "aspect": "3:4",
+    "mode": "ready"
+  }
+}
