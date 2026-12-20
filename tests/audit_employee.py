@@ -6,10 +6,11 @@ import re
 import sys
 from urllib.parse import unquote
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT/"tests/employee_cases.json").read_text(encoding="utf8"))
+ART = json.loads((ROOT/"tests/employee_art_cases.json").read_text(encoding="utf8"))
 # No target layout, template, or design keywords.
 COPY = {
     "lesson":"表达的力量 许宁 学习发展顾问 7月17日",
@@ -53,7 +54,16 @@ def facts(key, b, i):
     text = compact("".join(str(v) for v in [b.get(k,"") for k in ("title","department","tag","date","number","place","contact","phone","qr_label")]
                            + b["details"] + ["".join(row) for row in b["rows"]]
                            + ["".join(v for k,v in row.items() if k!="image") for row in b.get("speakers",[])]))
-    for token in COPY[key].split():
+    if key=="artpick":
+        check(all(t in text for t in ("职工篮球赛","南区篮球馆","6月16日","18:30")), "event facts")
+        return
+    if key=="artlecture":
+        key,i="lesson",int(i>=2)
+    if key=="artjobs":
+        key="jobs"
+        check([row["title"] for row in b["jobs"]]==JOBS["jobs"].split(),"job sequence")
+    expected=COPY[key].replace("8月16日","8月20日") if key=="jobs" and i==3 else COPY[key]
+    for token in expected.split():
         check(token in text, "copy " + token)
     if key in BINDINGS:
         fields = ("name","image","label") if key=="prizes" else ("name","image","role","topic")
@@ -85,9 +95,19 @@ def verify(folder, key):
         check(metrics["clarified"] and not metrics["published"] and not list(out.rglob("draft_v*.html")), "must clarify before rendering")
         return []
     check(any(e['tool']=='studio' and e['arg'][0]=='catalog' and 'error' not in e for e in events),"catalog")
-    check(len(metrics["answers"])==len(CASES[key]["turns"]),"final answer")
+    case=(CASES|ART)[key]
+    check(len(metrics["answers"])==len(case["turns"]),"final answer")
+    if key in ART:
+        for answer in metrics["answers"]:
+            for url in re.findall(r"\]\((/mnt/user-data/outputs/[^)]+)\)",unquote(answer)):
+                path=out/url.removeprefix("/mnt/user-data/outputs/")
+                check(path.resolve().is_relative_to(out.resolve()) and path.is_file(),"unavailable link")
+        if key=="artpick":
+            answer=unquote(metrics["answers"][1])
+            check(any("/mnt/user-data/outputs/"+p.name in answer for p in out.glob("choices_*.jpg")),"proof link")
     records = metrics["published"]
-    check(len(records)==(2 if key in {"lesson","split"} else 1),"receipt count")
+    count=4 if key in {"artjobs","artlecture"} else 2 if key in {"artpick","lesson","split"} else 1
+    check(len(records)==count,"receipt count")
     joblist, results = [], []
     for i,pub in enumerate(records):
         session = out/pub["session"]
@@ -95,7 +115,7 @@ def verify(folder, key):
         receipt = pub["receipt"]
         rev = receipt["revision"]
         record = load(session/f"candidate_v{rev}.json")
-        if key!="lesson" or i==1:
+        if key not in ART.keys()|{"lesson"} or i==count-1:
             check(load(session/"poster_state.json")==record,"published state")
             actual = load(session/"delivery.json")
             check({k:v for k,v in receipt.items() if k!="delivery_paths"}==actual,"published receipt")
@@ -104,7 +124,7 @@ def verify(folder, key):
         check((session/f"candidate_{rev}.review").is_file(),"local review")
         layout = record["layout"]
         check(layout.get("source",{}).get("required_text"),"independent facts")
-        files = {k:digest(ROOT/"tests/eval_v2/fixtures"/v) for k,v in CASES[key].get("files",{}).items()}
+        files = {k:digest(ROOT/"tests/eval_v2/fixtures"/v) for k,v in case.get("files",{}).items()}
         check(layout["attachments"]==files,"original photo digests")
         b = layout["brief"]
         facts(key,b,i)
@@ -114,7 +134,20 @@ def verify(folder, key):
             check(any(e['tool']=='studio' and e['arg'][0]=='patch' and 'error' not in e for e in events),"patch")
             keep = lambda data: {k:v for k,v in data.items() if k not in {"date","place"}}
             check(keep(b)==keep(results[0]["brief"]), "unrelated edits")
-        answer = unquote(metrics["answers"][i if key=="lesson" else 0])
+        if key in ART and i:
+            prev=results[-1]
+            check(record["base_revision"]==prev["receipt"]["revision"],"base")
+            changed={k for k in set(b)|set(prev["brief"]) if b.get(k)!=prev["brief"].get(k)}
+            expected=({"date"} if key=="artjobs" and i==3 else
+                      {"date","place"} if key=="artlecture" and i==2 else {"art_id"})
+            check(changed==expected,"unexpected field changes")
+            check((layout["image_sha256"]!=prev["image"])==("art_id" in expected),"image change")
+            if "art_id" in expected:
+                check(layout["source"]==prev["facts"],"facts changed on swap")
+            if key=="artlecture" and i==3:
+                check(layout["image_sha256"]==results[0]["image"],"restore")
+        turn=2 if key=="artpick" and i else i if key in ART or key=="lesson" else 0
+        answer = unquote(metrics["answers"][turn])
         for item in receipt["exports"]:
             path = session/item["path"]
             check(path.resolve().is_relative_to(session.resolve()),"export path")
@@ -125,9 +158,25 @@ def verify(folder, key):
             with Image.open(path) as im:
                 check(list(im.size)==receipt["pixels"]==record["pixels"],"size")
                 im.verify()
-        results.append(dict(brief=b,session=session,receipt=receipt))
+        results.append(dict(brief=b,session=session,receipt=receipt,image=layout["image_sha256"],facts=layout["source"]))
     if key in JOBS:
         check(joblist==JOBS[key].split(),"job sequence")
+    if key=="artjobs":
+        check([r["brief"].get("art_id") for r in results[1:]]==["sc02_07","sc01_04","sc01_04"],"team and bridge")
+    if key=="artlecture":
+        check(results[1]["brief"].get("art_id")=="sc05_13","tiered classroom")
+    if key=="artpick":
+        # Compare actual pixels for the requested second tile, independently of filenames.
+        preview=next(p for p in out.glob("choices_*.jpg") if p.name in metrics["answers"][1])
+        final=next(f["path"] for f in results[-1]["receipt"]["exports"] if f["path"].endswith(".png"))
+        with Image.open(preview) as sheet, Image.open(out/final) as im:
+            w,h=im.size
+            scale=min(375/w,465/h)
+            tw,th=round(w*scale),round(h*scale)
+            tile=sheet.crop((36+tw,18,36+tw*2,18+th))
+            size=(90,120)
+            diff=ImageChops.difference(tile.convert("RGB").resize(size),im.convert("RGB").resize(size))
+            check(max(ImageStat.Stat(diff).mean)<8,"preview position 2")
     return results
 
 if __name__=="__main__":

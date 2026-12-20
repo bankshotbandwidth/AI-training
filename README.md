@@ -1,5 +1,13 @@
 # Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
 
+## v4.0.0-rc.3 · 同一个排版，换一张图
+
+[GitHub 预发布](https://github.com/bankshotbandwidth/AI-training/releases/tag/v4.0.0-rc.3) · [下载本版安装包](https://github.com/bankshotbandwidth/AI-training/releases/download/v4.0.0-rc.3/byd-poster-maker-v4-candidate.zip) · [效果与实测](docs/ART_LIBRARY.md) · [如何挑图和恢复](references/art.md)
+
+同事可以直接说“图片换成团队讨论，文字和报名码保留”，也能先拿到一张对照图，选中编号后再出高清稿。每行用同一款海报，左边是模板原图，右边是两种替代方案。
+
+![内招、篮球和中秋的原图与备选](docs/art-comparison.jpg)
+
 ## 当前主线 · 成品模板和动态主视觉
 
 [安装候选包](dist/byd-poster-maker-v4-candidate.zip) · [员工原话全流程实测](docs/EMPLOYEE_1017.md) · [设计判断与实测](docs/SCENE_DESIGN.md) · [场景选款](references/classics.md) · [内招、讲师和奖品](references/office.md)

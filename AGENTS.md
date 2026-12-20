@@ -103,6 +103,7 @@ python tests/run_e2e_suite.py
 
 # 成品模式、原图绑定和模拟换图
 python tests/test_studio.py
+python tests/test_art_library.py
 python tests/test_office.py
 python tests/test_dynamic.py
 
@@ -136,8 +137,8 @@ python tests/test_fonts_verified.py
 2. **失败即停止**。命中时按文件、行号和规则定位，禁止回显匹配到的凭据。不得发布、提交或推送失败的包。修复后从头重跑。收到新的 SkillHub 告警时必须先复现，补充检查器和回归样例，同步本节与问题日志。
 3. **白名单（仅保留运行时必需文件）**：
    - `SKILL.md`
-   - 新增运行依赖 `scripts/studio.py`、`scene_catalog.py`、`classic.py`、`editions.py`、`office.py`、`office_layout.py`、`office_pages.py`、`recruiting.py`、`wan_asset.py`、`prize_art.py`。
-   - 仅按逐文件清单纳入 `assets/classic/`、`assets/editions/`、`assets/print.css`、`assets/plates/`、`assets/preview/collection.jpg`，以及 references 中的 classics、fields、office、wan。新 CSS 禁外部或动态资源，旧版带内联纹理的 poster-craft.css 锁定已审查内容摘要。逐张验证 PNG、JPEG 编码及尺寸。当前清单 329 项。干净解压还需运行 studio 内招双图、改号、旧稿完整性及重复发布检查。
+   - 新增运行依赖 `scripts/studio.py`、`art_library.py`、`scene_catalog.py`、`classic.py`、`editions.py`、`office.py`、`office_layout.py`、`office_pages.py`、`recruiting.py`、`wan_asset.py`、`prize_art.py`。
+   - 仅按逐文件清单纳入 `assets/classic/`、`assets/editions/`、`assets/print.css`、`assets/plates/`、`assets/preview/collection.jpg`，以及 references 中的 classics、fields、office、wan、art。新 CSS 禁外部或动态资源，旧版带内联纹理的 poster-craft.css 锁定已审查内容摘要。逐张验证 PNG、JPEG 编码及尺寸。新增 assets/curated_heroes/pairings.json、assets/classic/replacement.css 和 19 张静态 SVG。逐图核对 SVG 标签、属性和本地渐变引用。当前清单 352 项。干净解压还需运行 studio 内招双图、改号、检索换图、旧稿完整性及重复发布检查。
    - `references/`（全部参考规范与 `brief-example.json`）
    - `scripts/` 中的运行时脚本：`canvas_tools.py`、`poster_layout.py`、`procedural_graphics.py`、`render_and_inspect.py`、`canvas_facts.py`、`color_extractor.py`、`brand_vi.py`、`font_loader.py`、`make_qrcode.py`、`layout_archetypes.py`、`multi_variant.py`、`compose_blocks.py`、`patch_poster.py`、`render_template.py`
    - `assets/fonts/`、`assets/brands/`、`assets/css/`、`assets/pickers/`（`recipes_sheet.jpg` 与 `palettes_sheet.jpg`）

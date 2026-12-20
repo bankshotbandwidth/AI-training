@@ -1,5 +1,12 @@
 # 企业内部部署与集成指南（Deployment Guide）
 
+## v4.0.0-rc.3 选图接入
+
+- 从 [预发布](https://github.com/bankshotbandwidth/AI-training/releases/tag/v4.0.0-rc.3) 下载唯一安装附件。SHA-256 和大小见 [版本记录](../CHANGELOG.md)。不要覆盖使用中的任务目录。
+- 宿主放行 `studio.py options` 与 `studio.py swap`，入参范围见[选图操作](../references/art.md)。复用当前任务的 delivery.json、poster_state.json、已有附件及版本号。生成对照图时仅暴露实际返回的 sheet_path，允许在任务目录内预览生成的 choices_*.jpg。不要注册为正式成品或为每一格构造文件名。注意对照图含员工文案和附件，采用与正式稿相同的访问控制及清理周期。
+- swap 返回候选，照常经复看和 publish 取回两个交付路径。多页稿逐页处理。注册前核验链接、回执、摘要和任务归属。测试宿主的 --review 模式要求实看当前候选。离线检索无需新增网络或模型依赖。
+- 若需回退，恢复 v4.0.0-rc.2 及其匹配宿主。保留原文件和回执，不要把未完成的候选跨版本发布。
+
 ## 主线场景候选接入
 
 将 [main 候选](../dist/byd-poster-maker-v4-candidate.zip) 单独解压到测试技能目录。沿用 `byd-poster-maker-v3/`，勿与旧安装合并。依赖 Python 3.10+、Pillow、Playwright、本机 Chromium 系浏览器和单任务可写目录。仅加载根 SKILL.md，按需加载 references。保留 scripts 相对 assets 的路径。

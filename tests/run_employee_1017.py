@@ -19,7 +19,7 @@ ROOT = host.ROOT
 OUTPUT = "/mnt/user-data/outputs/"
 MOUNT = driver.ENTRY.removesuffix("SKILL.md")
 WRITABLE = {"brief.json", "facts.json", "patch.json"}
-REFERENCES = {"references/" + k + ".md" for k in ("office", "classics", "fields", "wan")}
+REFERENCES = {"references/" + k + ".md" for k in ("office", "classics", "fields", "wan", "art")}
 TOOLS = [host.tool("read_file", "读取技能入口、随包说明、design.json 或任务 JSON。", path="文件路径"),
          host.tool("write_file", "仅可写任务目录下的 brief.json、facts.json、patch.json。", path="文件路径", content="JSON 文件完整文本"),
          host.tool("studio", "运行技能内的 studio.py，任务根目录可写作 . ，只接受其命令行参数。",
@@ -40,7 +40,7 @@ def command(argv, folder):
     if not argv or not all(isinstance(s, str) and len(s) < 180 for s in argv):
         raise ValueError("BAD_ARGUMENTS")
     op, *args = argv
-    if argv == ["--help"] or (op in ("render","pages","patch","publish","catalog") and args == ["--help"]):
+    if argv == ["--help"] or (op in ("render","pages","patch","publish","catalog","swap","options") and args == ["--help"]):
         return argv
     if op == "catalog":
         if len(args) not in (0, 2) or args and args[0] not in ("--query", "--series"):
@@ -55,7 +55,24 @@ def command(argv, folder):
         target = folder / session
     else:
         raise ValueError("INVALID_SESSION")
-    valid = ((op == "render" and not args)
+    if op in ("swap","options"):
+        flags = {"--query", "--base", "--skip", "--preview"} if op=="options" else {
+            "--query", "--base", "--skip", "--id", "--original"}
+        i = 0
+        while i < len(args):
+            flag = args[i]
+            i += 1
+            if flag not in flags:
+                raise ValueError("INVALID_OPTION")
+            if flag in ("--original", "--preview"):
+                continue
+            if (i >= len(args) or not args[i] or args[i].startswith("-") or
+                    (flag == "--base" and not args[i].isdigit())):
+                raise ValueError("INVALID_OPTION_VALUE")
+            i += 1
+        if op == "swap" and "--base" not in args:
+            raise ValueError("MISSING_BASE")
+    valid = (op in ("swap","options") or (op == "render" and not args)
              or (op == "publish" and len(args) == 1 and re.fullmatch(r"candidate_v[1-9]\d*\.json", args[0]))
              or (op == "pages" and not args)
              or (op in ("pages", "patch") and len(args) == 2
@@ -75,6 +92,8 @@ class Employee:
         self.started = time.monotonic()
         self.waited = 0
         self.receipts = []
+        self.sheets = set()
+        self.reviewed = {}
 
     def save(self):
         self.stats["seconds"] = round(time.monotonic()-self.started-self.waited, 1)
@@ -86,7 +105,7 @@ class Employee:
         self.save()
         if self.failure:
             raise self.failure
-        if self.stats["turns"] >= 22 or self.stats["seconds"] >= 480:
+        if self.stats["turns"] >= 22 + 8 * self.followups or self.stats["seconds"] >= 480:
             raise host.Stop("BUDGET")
         if driver.SKILL not in str(payload[0]["content"]):
             raise host.Stop("NOT_LISTED")
@@ -99,12 +118,13 @@ class Employee:
         return msg
 
     def review(self, path):
-        if not re.fullmatch(r"(?:" + PAGES + r"/)?candidate_[1-9]\d*\.png", path) or not (self.folder/path).is_file():
+        candidate = re.fullmatch(r"(?:" + PAGES + r"/)?candidate_[1-9]\d*\.png", path)
+        if not (candidate or path in self.sheets) or not (self.folder/path).is_file():
             raise ValueError("CANDIDATE_ONLY")
         if not self.opts.review:
             return "当前没有审图服务，未读取图像。"
         self.stats["reviews"] += 1
-        if self.stats["reviews"] > 4:
+        if self.stats["reviews"] > max(4, 2*(self.followups+1)):
             raise ValueError("REVIEW_LIMIT")
         # Local, asynchronous, per-file handoff. Never label a geometry check as vision.
         image = self.folder/path
@@ -117,6 +137,7 @@ class Employee:
                 if answer.is_file() and answer.stat().st_size:
                     if host.file_digest(image) != pending.read_text(encoding="ascii"):
                         raise ValueError("IMAGE_CHANGED")
+                    self.reviewed[image]=pending.read_text(encoding="ascii")
                     return answer.read_text(encoding="utf8")[:450]
                 time.sleep(1)
             raise host.Stop("REVIEW_TIMEOUT")
@@ -150,7 +171,11 @@ class Employee:
             return self.review(path)
         elif name == "studio":
             args = command(params["argv"], self.folder)
-            rendering = args[0] in ("render", "patch", "pages")
+            if args[0]=="publish" and self.opts.review and "--help" not in args:
+                image=Path(args[1])/args[2].replace("candidate_v","candidate_").replace(".json",".png")
+                if image not in self.reviewed or self.reviewed[image]!=host.file_digest(image):
+                    raise ValueError("REVIEW_THIS_CANDIDATE_FIRST")
+            rendering = args[0] in ("render", "patch", "pages", "swap")
             if rendering and self.turn_renders >= 3:
                 raise host.Stop("RENDER_LIMIT")
             if rendering:
@@ -167,6 +192,8 @@ class Employee:
             result = json.loads(proc.stdout)
             if isinstance(result, dict) and result.get("pass") is False:
                 self.stats["events"][-1]["error"] = result.get("reason") or str(result.get("issues"))[:200]
+            if args[0] == "options" and re.fullmatch(r"choices_[0-9a-f]{10}\.jpg",result.get("sheet","")):
+                self.sheets.add((Path(args[1])/result["sheet"]).relative_to(self.folder).as_posix())
             if args[0] == "publish" and result.get("status") == "complete":
                 self.receipts.append(dict(session=Path(args[1]).relative_to(self.folder).as_posix(),
                                           receipt=result, step=self.stats["turns"]))
@@ -203,6 +230,7 @@ class Employee:
         graph, cfg, ctx = driver.assemble(self, tools={s["function"]["name"]:s["function"] for s in TOOLS}, overlay=NOTE)
         state = {"messages":[]}
         for i, text in enumerate(case["turns"]):
+            self.followups = i
             self.turn_renders = 0
             # Exact employee text only. No attachment listing, expectations or routing hints.
             (self.folder/"request.txt").write_text("\n".join(case["turns"][:i+1]), encoding="utf8")
@@ -227,6 +255,7 @@ def main():
     parser.add_argument("--run", required=True)
 
     cases = load(ROOT/"tests/employee_cases.json")
+    cases.update(load(ROOT/"tests/employee_art_cases.json"))
     parser.add_argument("case", choices=cases)
     opts = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_-]{1,48}",opts.run):

@@ -49,6 +49,10 @@ def footer(b,qr,big):
     return '<footer><div class="info">'+mark+date+rows+extras+'</div>'+code+'</footer>'
 
 def compose(b,d,image,qr):
+    from art_library import finish
+    return finish(_compose(b,d,image,qr),b,d)
+
+def _compose(b,d,image,qr):
     if d['id']=='internal':
         from recruiting import compose_recruitment
         return compose_recruitment(b,d,image,qr,footer,heading)

@@ -1,6 +1,10 @@
 # 项目交接文档（Handoff Guide）— `byd-poster-maker` 企业级海报制作 Skill
 
-## 当前接手点 · 场景成品候选
+## 当前接手点 · v4.0.0-rc.3
+
+先读 [换图测试与效果](ART_LIBRARY.md)、[操作约定](../references/art.md)和 ISS-059。发布记录及回退见 [CHANGELOG](../CHANGELOG.md)。候选包沿用安装名。未完成的旧任务继续用原安装，换版本可能被候选一致性检查拦截。素材改动同步核对 pairings、五种画幅、标识与预览顺序。运行 test_art_library、test_package_security 及 AGENTS.md 中的全部回归和打包流程。企业环境还需实测本机审图、附件和可点击的交付路径。
+
+## 前序开发 · 场景成品候选
 
 先看[员工自然语言回归](EMPLOYEE_1017.md)和 ISS-058。主线新增讲师照片核对、单人讲堂、带事实表分页、发布链接及改稿提示。使用当前 studio 命令和只读原话约定。旧稿优先在原引擎收尾。实测为本地 DeerFlow 主代理加真实 1017 与外部审图，投产前仍需内网验收。
 

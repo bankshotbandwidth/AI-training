@@ -47,6 +47,14 @@ class SecurityTests(unittest.TestCase):
                 guard.scan(self.name, sample.encode())
         guard.scan(self.name, b'Image.open(stream, formats=("PNG",))')
 
+    def test_illustrations_are_inert(self):
+        name=guard.INSTALL+'/assets/plates/fixture.svg'
+        for node in ['<script/>','<path onload="go"/>','<animate/>','<text>TEST</text>',
+                     '<image href="local.jpg"/>','<rect fill="url(elsewhere)"/>','<style/>']:
+            data='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1400">'+node+'</svg>'
+            with self.subTest(node=node), self.assertRaisesRegex(guard.PackageError,'INVALID_PLATE'):
+                guard.scan(name,data.encode())
+
     def test_text_checks_and_redaction(self):
         for ext, sample in [("svg", 'href="https://example.invalid/x"'),
                             ("css", 'url(//example.invalid/x)'), ("json", '"api_key":"dummyvalue"'),

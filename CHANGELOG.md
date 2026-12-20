@@ -2,18 +2,25 @@
 
 主线为 `main`。请从对应 [GitHub Release](https://github.com/bankshotbandwidth/AI-training/releases) 下载单独上传的 Skill ZIP，校验 SHA-256 后隔离安装。GitHub 自动生成的 Source code 归档包含开发文件，不能直接导入 SkillHub。版本号、研发轮次和安装目录分别管理。
 
-## 未发布 · 场景成品候选
+## v4.0.0-rc.3 · 保留排版换图与场景成品
 
-- 基于 main 的 `3502d44` 集成六系成品、办公室附件和内招六款，保留原 CLI。沿用安装目录 `byd-poster-maker-v3/`。新会话按 [部署说明](docs/DEPLOYMENT_GUIDE.md) 接入，旧稿留在原宿主，回退目标为 v4.0.0-rc.2。
-- 调小内招主标题，优化部门分行、图片裁切、岗位说明归属及联系方式。新增五种画幅适配、内置图或上传图、受控动态换图、清单分页及局部改稿检查。
-- [验证边界与结果](docs/SCENE_DESIGN.md)。最终 15 道 1017 合成题已逐图复核。企业宿主、SkillHub 和新付费生图未验。本次为普通集成提交，未发布新版本。
-- 新增[员工原话全流程测试](docs/EMPLOYEE_1017.md)，12 个场景中 11 个交付，1 个因讲师归属不明先追问。新增天光讲堂、原话检查、逐页保留事实、返工定位和交付路径。
-- 候选 `dist/byd-poster-maker-v4-candidate.zip`，90,016,517 字节，329 项，SHA-256 `1dd0e73e54f10e1ea70293fed09fef40f421cd0dcf6dd538b84f20848b6465b5`。
+2026-12-21 · 内部试用候选。基于 `v4.0.0-rc.2`（`3502d44`），包含 `64474a2` 的场景设计、`bfcc96a` 的员工流程修复，以及本版的离线选图和多轮换图。
+
+- 员工可说“排版不动，换成同事讨论”“给几张看看”“用第二张”或“恢复原图”。沿用六系成品和内招六款，支持五种画幅、上传照片、独立二维码、清单分页、授权动态主图和局部改字。
+- 46 个模板编号细分 52 组图文搭配，登记 363 个备选组合，每组 5 至 10 张。新增 19 幅无字插画。内置图在本地按题材、近义词、排除词和裁切估计筛选。只换图时沿用已发布的文案和附件，找不到指定题材会保留原稿。
+- 修复内招标题过大、长部门分行、岗位归属、讲师照片错配风险和分页遗漏。补充单人讲堂背景、对照图链接、室内球馆选图、重复日期及改稿事实表检查。只换图不能覆盖上传主图、生成主图或独立人物和奖品照片。
+- [成品对照和测试边界](https://github.com/bankshotbandwidth/AI-training/blob/v4.0.0-rc.3/docs/ART_LIBRARY.md)。本轮真实 1017 走了内招、培训、篮球三组模拟对话，本地 Codex 复看。最终核验 10 份成稿、20 个文件。另做 415 次竖版和 204 次跨画幅离线试排。此前 15 题选款实测、12 题员工实测另计。安全预检、归档复查和干净解压测试通过。
+- [接入说明](https://github.com/bankshotbandwidth/AI-training/blob/v4.0.0-rc.3/docs/DEPLOYMENT_GUIDE.md)。隔离安装，沿用目录 `byd-poster-maker-v3/`。新会话用 studio，保留旧 CLI。旧会话留在匹配版本。单人讲堂限符合条件的 3:4 海报，候选范围随版式与附件变化。尚未完成企业宿主、SkillHub 或新付费生图验收。需要回退时恢复 `v4.0.0-rc.2` 和相应宿主并保留原回执。
+
+**安装附件**　`byd-poster-maker-v4-candidate.zip`，90,068,514 字节，352 项。
+
+**SHA-256**　`8d891641301698e6801efa89f9c118c1b74dc5c8d146c1b8af7f1c2ed24231bf`
 
 ## 版本索引
 
 | 版本与说明 | 定位 | 归档依据 |
 |---|---|---|
+| [v4.0.0-rc.3](https://github.com/bankshotbandwidth/AI-training/releases/tag/v4.0.0-rc.3) | 六系成品与离线换图候选 | [附注标签对应提交](https://github.com/bankshotbandwidth/AI-training/tree/v4.0.0-rc.3) |
 | [v4.0.0-rc.2](https://github.com/bankshotbandwidth/AI-training/releases/tag/v4.0.0-rc.2) | 第九轮候选 | V4 · 第九轮受控排版与具名交付 · [`9c10955`](https://github.com/bankshotbandwidth/AI-training/commit/9c109553962059b2b159283e275048c2d69e767c) |
 | [v4.0.0-rc.1](https://github.com/bankshotbandwidth/AI-training/releases/tag/v4.0.0-rc.1) | 历史候选 | V4 · 第八轮 8C 安全修订 · [`05c5dad`](https://github.com/bankshotbandwidth/AI-training/commit/05c5dada2631ccd19dca0689e6a54a25f11aac8d) |
 | [v3.0.0](https://github.com/bankshotbandwidth/AI-training/releases/tag/v3.0.0) | 历史存档 | V3 · 离线图表与程序化背景 · [`f79ce32`](https://github.com/bankshotbandwidth/AI-training/commit/f79ce32b2ffabebe814691819f12f9bed5c4dcb0) |

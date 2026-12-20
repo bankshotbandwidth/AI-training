@@ -79,10 +79,19 @@ def smoke_test(root, sandbox):
     assert edited["pass"]
     second=run("studio","publish",office,edited["record"])
     assert second["revision"]==2 and len(second["exports"])==2
-    for receipt in (first,second):
+    state=json.loads((office/"poster_state.json").read_text())["layout"]
+    choices=run("studio","options",office,"--query","跨海大桥","--base","2")
+    assert choices["choices"][0]["id"]=="sc01_04"
+    swapped=run("studio","swap",office,"--base","2","--id","sc01_04")
+    assert swapped["pass"] and swapped["art_id"]=="sc01_04"
+    third=run("studio","publish",office,swapped["record"])
+    current=json.loads((office/"poster_state.json").read_text())["layout"]
+    assert current["brief"]==dict(state["brief"],art_id="sc01_04")
+    assert current["inset_sha256"]==state["inset_sha256"] and current["image_sha256"]!=state["image_sha256"]
+    for receipt in (first,second,third):
         for item in receipt["exports"]:
             assert hashlib.sha256((office/item["path"]).read_bytes()).hexdigest()==item["sha256"]
-    print("Internal hiring render, patch, publish and verified exports passed")
+    print("Internal hiring render, patch, search, swap, publish and verified exports passed")
     brief=json.loads((root/"references/brief-example.json").read_text(encoding="utf-8"))["archetype_example"]
     brief["items"].append(dict(time="11:00",title="合影留念",desc="在起点集合拍摄集体照"))
     (sandbox/"brief.json").write_text(json.dumps(brief),encoding="utf-8")

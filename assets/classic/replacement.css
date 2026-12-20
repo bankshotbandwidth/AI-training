@@ -1,0 +1,13 @@
+.f1:is(.k-night,.k-portrait):not(.wide) figure:after{background:linear-gradient(132deg,#080e1bd6,transparent 59%),linear-gradient(transparent 61%,#07101bef)}
+.court:not(.wide) figure:after{background:linear-gradient(125deg,#07090ff5 13%,#07090fa8 35%,transparent 57%),linear-gradient(transparent 71%,#07090f)}
+.court:not(.wide) h1{text-shadow:0 3px 14px #150901c9}
+.tea:not(.wide) figure:after{background:linear-gradient(248deg,#f7f3ea 5%,transparent 46%),linear-gradient(#f7f3ea,transparent 27%,transparent 58%,#f7f3ea)}
+.dragon:not(.wide) figure:after{background:linear-gradient(#fff8e4e8 3%,transparent 51%),linear-gradient(0deg,#00382f 3%,#00382fdb 16%,transparent 35%)}
+.gala figure:after{background:linear-gradient(#32000855,#290008ac 40%,#29000840 66%,#2a0005ed)}
+.f1.k-motor:not(.wide) figure:after{background:linear-gradient(#eaf2fcf0,transparent 46%,#071525da)}
+.f3:is(.k-spring,.k-moon):not(.wide) figure:after{background:linear-gradient(262deg,#061a2ce0 4%,transparent 51%),linear-gradient(transparent 60%,var(--paper) 100%)}
+.k-spring:not(.wide) figure:after{background:linear-gradient(265deg,#590209db 3%,transparent 52%),linear-gradient(transparent 62%,#780814)}
+.k-duanwu:not(.wide) figure:after{background:linear-gradient(110deg,#f6f3e2bd,transparent 48%),linear-gradient(transparent 65%,#072c24)}
+.k-duanwu:not(.wide) figure{background:#0a3d34}
+.f3:not(.wide,.k-spring,.k-moon,.k-duanwu) figure:after{background:linear-gradient(257deg,#fff9e1cb,transparent 51%),linear-gradient(transparent 50%,var(--paper) 96%)}
+.faculty.lecture .auditorium:after{background:linear-gradient(90deg,#20170f98 0%,#24170fb0 40%,transparent 69%)}

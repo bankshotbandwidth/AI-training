@@ -8,7 +8,7 @@ import zipfile
 INSTALL = "byd-poster-maker-v3"
 MAX_BYTES = 100_000_000
 # Keep the reviewed set independent of any ZIP in dist.
-NAMES_SHA256 = "4a48d6d3f43dd916d9890c1860f68d055a94ffc0e534c8a075cdc5aa298f04e3"
+NAMES_SHA256 = "f146619800ff25328e33838cc743e7dc1b0b0413d9425f80e372fbd2ee120c9a"
 CODE_RULES = {
     "OPEN_PATH": r"\bopen\s*\(\s*(?:\w+_)?path\s*[,)]",
     "BASE64_ENCODE": r"\bbase64\s*\.\s*b64encode\b",
@@ -39,6 +39,36 @@ def allowlist(root):
     return names
 
 
+def static_plate(text):
+    """Only simple geometry and local paint servers in the new illustration set."""
+    from xml.etree import ElementTree as ET
+    ns = "{http://www.w3.org/2000/svg}"
+    tags = {ns+t for t in "svg defs linearGradient radialGradient stop g circle rect ellipse path".split()}
+    attrs = set("rx ry offset transform stop-color y2 viewBox cx x2 d stroke-width r height x id stroke fill cy width y".split())
+    if "<!" in text or "<?" in text:
+        raise PackageError("INVALID_PLATE")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        raise PackageError("INVALID_PLATE") from None
+    if root.tag != ns+"svg" or root.get("viewBox") != "0 0 1400 1400":
+        raise PackageError("INVALID_PLATE")
+    gradients = {e.get("id") for e in root.iter() if e.tag in (ns+"linearGradient", ns+"radialGradient")}
+    for node in root.iter():
+        if (node.tag not in tags or set(node.attrib)-attrs or
+                (node.text or "").strip() or (node.tail or "").strip()):
+            raise PackageError("INVALID_PLATE")
+        for key, value in node.attrib.items():
+            if key in ("fill","stroke","stop-color"):
+                if not re.fullmatch(r"#[0-9a-fA-F]{6}|none", value) and value not in {
+                        f"url(#{k})" for k in gradients if k and k.isascii() and k.isalpha()}:
+                    raise PackageError("INVALID_PLATE")
+            elif key in ("cx","cy","r") and re.fullmatch(r"[0-9]{1,3}%",value):
+                continue
+            elif not re.fullmatch(r"[A-Za-z0-9.,() +\-]+",value):
+                raise PackageError("INVALID_PLATE")
+
+
 def scan(name, data):
     suffix = Path(name).suffix.lower()
     if suffix == ".png" or suffix == ".jpg":
@@ -60,6 +90,8 @@ def scan(name, data):
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         raise PackageError(f"{name} INVALID_UTF8") from None
+    if suffix==".svg" and name.startswith(f"{INSTALL}/assets/plates/"):
+        static_plate(text)
     if name == f"{INSTALL}/SKILL.md":
         header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.S)
         if len(data) >= 7500 or not header or not re.search(
