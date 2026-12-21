@@ -90,19 +90,21 @@ def _normalize_lines(headline: str | list[str]) -> list[str]:
     return [raw]
 
 
-def _calc_headline_px(lines: list[str], base_px: int, max_width_px: int, aspect: str, style: str) -> int:
+def _calc_headline_px(lines: list[str], base_px: int, max_width_px: int, aspect: str, style: str, scale: float = 1.0) -> int:
     max_chars = max((len(ln) for ln in lines), default=6)
-    px = base_px
+    sc = max(0.75, min(1.30, float(scale or 1.0)))
+    scaled_base = int(round(base_px * sc))
     if style == "bouncy_wave":
-        px = min(132, int(max_width_px / max(5.5, max_chars + 0.6)))
+        fit_cap = int(max_width_px / max(5.2, max_chars + 0.45))
+        px = min(138, int(round(fit_cap * min(1.08, sc))))
     else:
-        fit_px = int((max_width_px - 20) / max(5.0, max_chars + 0.35))
-        px = min(base_px, fit_px)
+        fit_px = int((max_width_px - 16) / max(4.8, max_chars + 0.25))
+        px = min(scaled_base, int(round(fit_px * min(1.06, max(1.0, sc)))))
     if aspect in ("1:1", "2.35:1"):
-        px = min(px, 78 if aspect == "1:1" else 74)
+        px = min(px, int((78 if aspect == "1:1" else 74) * min(1.12, sc)))
     elif aspect in ("4:3", "16:9"):
-        px = min(px, 84)
-    return max(66, px)
+        px = min(px, int(84 * min(1.12, sc)))
+    return max(62, px)
 
 
 def _render_headline_html(
@@ -153,13 +155,18 @@ def _smart_frame_hero_css(
     title_bottom_px: int,
     bg_hex: str,
     is_dark: bool,
+    hero_offset_x: int = 0,
+    hero_offset_y: int = 0,
 ) -> tuple[str, str]:
     """
     Deterministic Subject-Avoidance & Non-Cropping Framing (`smart_frame_hero`):
-    1. If `must_keep_bbox` exists on a wide illustration (e.g. sc08_09 hiking man on left) inside a vertical frame,
+    1. Custom uploaded horizontal photo on portrait canvas: full-width subject preservation
+       + top/bottom `edge_extend_bg` seamless color extension (zero subject edge-cropping, zero headline clash!).
+    2. Built-in wide illustration with `must_keep_bbox` (e.g. sc08_09 hiking man on left):
        calculates horizontal offset & scale so 100% of `must_keep_bbox` stays inside `[6%..94%]` of canvas width!
-    2. If `carrier == 'tactile_still_life'` (e.g. book sc05_11 or crystal prism sc06_14) in S2 split,
+    3. `tactile_still_life` (e.g. book sc05_11 or crystal prism sc06_14) in S2 split:
        automatically shifts the hero container DOWN below the headline zone so the object never pokes the title!
+    4. Supports declarative 3-second micro-tuning knobs (`hero_offset_x`, `hero_offset_y`).
     """
     if not hero_meta or not hero_meta.get("uri"):
         return "", ""
@@ -169,23 +176,51 @@ def _smart_frame_hero_css(
     nat_ratio = nat_w / max(1, nat_h)
     can_ratio = canvas_w / max(1, canvas_h)
     carrier = hero_meta.get("carrier", "")
+    is_custom = bool(hero_meta.get("is_custom"))
     must_keep = hero_meta.get("must_keep_bbox")
     subj = hero_meta.get("subject_bbox") or [0.15, 0.20, 0.85, 0.85]
     ext_bg = hero_meta.get("edge_extend_bg") or bg_hex
+    bot_ext_bg = hero_meta.get("bottom_extend_bg") or bg_hex
+    ox = int(hero_offset_x or 0)
+    oy = int(hero_offset_y or 0)
+    img_tf = f" transform:translate({ox}px,{oy}px);" if (ox or oy) else ""
 
-    # Case A: Horizontal/Wide illustration with `must_keep_bbox` on portrait/square canvas (e.g. 图10 左侧男生完整入画!)
+    # Case A0: Custom uploaded wide horizontal photo on portrait/square canvas -> Full-Width Preserve Subject + Top/Bottom Edge-Color Extension!
+    if is_custom and nat_ratio > can_ratio * 1.18 and canvas_h >= canvas_w:
+        bx0, _, bx1, _ = must_keep or subj
+        span_w = max(0.38, min(1.0, bx1 - bx0))
+        # Ensure the entire detected horizontal subject span fits inside 92% of canvas width, while filling at least 100% canvas width
+        render_w = max(canvas_w, min(int(canvas_w * 1.32), int((canvas_w * 0.92) / span_w)))
+        render_h = int(round(render_w / nat_ratio))
+        center_x = (bx0 + bx1) * 0.5
+        left_shift = int(round(canvas_w * 0.5 - center_x * render_w)) + ox
+        left_shift = min(0, max(canvas_w - render_w, left_shift))
+        top_pos = max(max(160, title_bottom_px - 36), int((canvas_h - render_h) * 0.56)) + oy
+        css = (
+            f".hero-smart-stage {{ position:absolute; inset:0; width:{canvas_w}px; height:{canvas_h}px; overflow:hidden; z-index:1; "
+            f"background:linear-gradient(180deg, {ext_bg} 0%, {ext_bg} 46%, {bot_ext_bg} 100%); }}\n"
+            f".hero-smart-stage img {{ position:absolute; left:{left_shift}px; top:{top_pos}px; width:{render_w}px; height:{render_h}px; max-width:none; object-fit:cover; "
+            f"-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%); "
+            f"mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%); }}\n"
+            f".hero-smart-veil {{ position:absolute; inset:0; z-index:2; pointer-events:none; "
+            f"background:linear-gradient(180deg, {bg_hex}E6 0%, {bg_hex}7A 26%, rgba(0,0,0,0) 46%, {bg_hex}C8 100%); }}\n"
+        )
+        html = f'<div class="hero-smart-stage"><img src="{uri}" alt="自定义横幅主视觉" data-allow-stretch="true"></div><div class="hero-smart-veil"></div>'
+        return css, html
+
+    # Case A1: Built-in Horizontal/Wide illustration with `must_keep_bbox` on portrait/square canvas (e.g. 图10 左侧男生完整入画!)
     if must_keep and nat_ratio > can_ratio * 1.35 and canvas_h >= canvas_w:
         mx0, my0, mx1, my1 = must_keep
         box_h = int(canvas_h * 0.77)
         render_h = int(box_h * 0.87)
         render_w = int(render_h * nat_ratio)
-        # Align mx0 to land safely at x >= 95px inside canvas_w!
         target_left_px = 96
-        left_shift = int(round(target_left_px - mx0 * render_w))
+        left_shift = int(round(target_left_px - mx0 * render_w)) + ox
         left_shift = min(0, max(canvas_w - render_w, left_shift))
+        bot_px = max(0, int(canvas_h * 0.045) - oy)
         css = (
             f".hero-smart-stage {{ position:absolute; left:0; bottom:0; width:{canvas_w}px; height:{box_h}px; overflow:hidden; z-index:1; }}\n"
-            f".hero-smart-stage img {{ position:absolute; left:{left_shift}px; bottom:{int(canvas_h*0.045)}px; width:{render_w}px; height:{render_h}px; max-width:none; object-fit:cover; }}\n"
+            f".hero-smart-stage img {{ position:absolute; left:{left_shift}px; bottom:{bot_px}px; width:{render_w}px; height:{render_h}px; max-width:none; object-fit:cover; }}\n"
             f".hero-smart-veil {{ position:absolute; inset:0; z-index:2; pointer-events:none; "
             f"background: linear-gradient(180deg, {bg_hex} 0%, {bg_hex} 21%, rgba(255,255,255,0) 48%), "
             f"linear-gradient(0deg, {bg_hex} 0%, rgba(255,255,255,0) 13%); }}\n"
@@ -197,10 +232,10 @@ def _smart_frame_hero_css(
     if skeleton == "S2_asymmetric_2_1" and canvas_h > canvas_w and (
         carrier == "tactile_still_life" or (subj[1] < 0.34 and (subj[2] - subj[0]) < 0.78 and not is_dark)
     ):
-        shift_top = max(185, min(275, title_bottom_px - 150))
+        shift_top = max(140, min(360, title_bottom_px - 150) + oy)
         stage_h = int(canvas_h * 0.54)
         css = (
-            f".hero-smart-stage {{ position:absolute; top:{shift_top}px; left:0; width:{canvas_w}px; height:{stage_h}px; overflow:hidden; z-index:1; }}\n"
+            f".hero-smart-stage {{ position:absolute; top:{shift_top}px; left:{ox}px; width:{canvas_w}px; height:{stage_h}px; overflow:hidden; z-index:1; }}\n"
             f".hero-smart-stage img {{ width:100%; height:100%; object-fit:cover; object-position:center 46%; }}\n"
             f".hero-smart-stage::after {{ content:''; position:absolute; inset:0; "
             f"background: linear-gradient(180deg, {bg_hex} 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 76%, {bg_hex} 100%); }}\n"
@@ -213,14 +248,12 @@ def _smart_frame_hero_css(
         if skeleton == "S1_full_focal":
             veil_bg = "none"
         elif subj[0] > 0.24:
-            # Right-weighted line art -> gentle left reading veil only, bottom & right 100% clear!
             veil_bg = f"linear-gradient(90deg, {bg_hex}EB 0%, {bg_hex}AD 42%, rgba(255,255,255,0) 68%)"
         else:
-            # Symmetrical line art (e.g. colonnade) -> subtle top-center halo
             veil_bg = f"radial-gradient(circle at 50% 24%, {bg_hex}CC 0%, rgba(255,255,255,0) 58%)"
         css = (
             f".hero-smart-stage {{ position:absolute; inset:0; width:100%; height:100%; overflow:hidden; z-index:1; }}\n"
-            f".hero-smart-stage img {{ width:100%; height:100%; object-fit:cover; }}\n"
+            f".hero-smart-stage img {{ width:100%; height:100%; object-fit:cover;{img_tf} }}\n"
             f".hero-smart-veil {{ position:absolute; inset:0; z-index:2; pointer-events:none; background:{veil_bg}; }}\n"
         )
         html = f'<div class="hero-smart-stage"><img src="{uri}" alt="原生线描主视觉"></div><div class="hero-smart-veil"></div>'
@@ -232,7 +265,7 @@ def _smart_frame_hero_css(
         top_tint = "rgba(10,17,32,0.42)" if is_dark else f"{bg_hex}D8"
         mid_tint = "rgba(10,17,32,0.62)" if is_dark else f"{bg_hex}55"
         css = (
-            f".hero-smart-stage {{ position:absolute; top:0; left:0; width:{canvas_w}px; height:{split_h}px; overflow:hidden; z-index:1; }}\n"
+            f".hero-smart-stage {{ position:absolute; top:{oy}px; left:{ox}px; width:{canvas_w}px; height:{split_h}px; overflow:hidden; z-index:1; }}\n"
             f".hero-smart-stage img {{ width:100%; height:100%; object-fit:cover; object-position:center 24%; }}\n"
             f".hero-smart-stage::after {{ content:''; position:absolute; inset:0; "
             f"background: linear-gradient(135deg, {top_tint} 0%, {mid_tint} 48%, rgba(0,0,0,0) 78%), "
@@ -249,7 +282,7 @@ def _smart_frame_hero_css(
     )
     css = (
         f".hero-smart-stage {{ position:absolute; inset:0; width:100%; height:100%; overflow:hidden; z-index:1; }}\n"
-        f".hero-smart-stage img {{ width:100%; height:100%; object-fit:cover; }}\n"
+        f".hero-smart-stage img {{ width:100%; height:100%; object-fit:cover;{img_tf} }}\n"
         f".hero-smart-veil {{ position:absolute; inset:0; z-index:2; pointer-events:none; background:{scrim}; }}\n"
     )
     html = f'<div class="hero-smart-stage"><img src="{uri}" alt="全景主视觉"></div><div class="hero-smart-veil"></div>'
@@ -588,7 +621,12 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
     mega_stat = str(first_eye.get("mega_stat") or "").strip()
     h_lines = _normalize_lines(first_eye.get("headline") or "")
     h_style = str(first_eye.get("headline_style") or "clean_left").strip()
+    h_scale = float(first_eye.get("headline_scale") or 1.0)
     sub_raw = str(second_eye.get("subtitle") or "").strip()
+    hero_ox = int(backdrop_cfg.get("hero_offset_x") or 0)
+    hero_oy = int(backdrop_cfg.get("hero_offset_y") or 0)
+    block_oy = int(third_eye.get("block_offset_y") or 0)
+    block_shift_css = f"transform:translateY({block_oy}px);" if block_oy else ""
 
     # enforce One-Break Rule: bouncy_wave or micro_stagger or vertical_rl ONLY in S1_full_focal (or playful S4 carnival)
     if skeleton != "S1_full_focal" and h_style in ("micro_stagger", "vertical_rl"):
@@ -625,10 +663,11 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
     if skeleton == "S3_editorial_siderail":
         left_w = int(W * (0.56 if is_landscape else 0.63))
         right_w = W - left_w
-        h1_px = _calc_headline_px(h_lines, fpack["h1_base"], left_w - pad_x * 2 + 20, aspect, "clean_left")
+        h1_px = _calc_headline_px(h_lines, fpack["h1_base"], left_w - pad_x * 2 + 20, aspect, "clean_left", scale=h_scale)
         h1_html = _render_headline_html(h_lines, "clean_left", h1_px, h1_color, acc, acc2)
+        s3_tf = f"transform:translate({hero_ox}px,{hero_oy}px);" if (hero_ox or hero_oy) else ""
         hero_img = (
-            f'<img src="{hero_meta["uri"]}" alt="主视觉" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">'
+            f'<img src="{hero_meta["uri"]}" alt="主视觉" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;{s3_tf}">'
             if hero_meta
             else ""
         )
@@ -682,7 +721,7 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
                 </div>
               </section>
               <aside style="position:relative;z-index:8;height:{H}px;background:{pal['surface_muted']};border-left:1.5px solid {pal['border']};padding:{pad_y}px {44 if not is_landscape else 54}px;display:flex;flex-direction:column;justify-content:space-between;">
-                <div style="margin:auto 0;">{block_html}</div>
+                <div style="margin:auto 0;{block_shift_css}">{block_html}</div>
                 {foot_html}
               </aside>
             </div>
@@ -692,9 +731,10 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
     # Branch 2: S1_full_focal (Full-Bleed Optical 37% Off-Center / Vertical Oriental / Bouncy Outdoor)
     # =========================================================================
     elif skeleton == "S1_full_focal":
-        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, skeleton, 440, bg_hex, is_dark)
+        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, skeleton, 440, bg_hex, is_dark, hero_ox, hero_oy)
         foot_html = _render_footer_dock(third_eye.get("footer") or {}, pal, work_dir, compact=compact)
-        block_html = _render_component_block(third_eye, pal, fpack, work_dir, compact=True) if third_eye.get("items") else ""
+        raw_b = _render_component_block(third_eye, pal, fpack, work_dir, compact=True) if third_eye.get("items") else ""
+        block_html = f'<div style="{block_shift_css}">{raw_b}</div>' if (raw_b and block_shift_css) else raw_b
 
         if h_style == "vertical_rl":
             seal_txt = _esc(first_eye.get("seal") or "笃行").replace(" ", "<br>")
@@ -728,7 +768,7 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
             </div>
             """
         else:
-            h1_px = _calc_headline_px(h_lines, fpack["h1_base"], W - pad_x * 2, aspect, h_style)
+            h1_px = _calc_headline_px(h_lines, fpack["h1_base"], W - pad_x * 2, aspect, h_style, scale=h_scale)
             h1_html = _render_headline_html(h_lines, h_style, h1_px, h1_color, acc, acc2)
             pill_html = f'<div class="autofit-1line" style="display:inline-block;background:{acc};color:{"#111" if is_dark else "#FFF"};font-size:25px;font-weight:800;padding:9px 26px;border-radius:999px;margin-bottom:24px;white-space:nowrap;">{_esc(pill_raw)}</div>' if pill_raw else ""
             sub_pad = "padding-left:60px;" if (h_style == "micro_stagger" and len(h_lines) >= 2) else ""
@@ -763,7 +803,7 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
     elif skeleton == "S4_spine_cascade":
         btype = (third_eye.get("block_type") or "grid_3_cards").strip().lower()
         is_carnival = btype == "prize_stagger_stage"
-        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, skeleton, 460, bg_hex, is_dark)
+        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, skeleton, 460, bg_hex, is_dark, hero_ox, hero_oy)
 
         # 图3 Dark Summit Enhancement: auto-inject softly blurred glowing compute matrix behind dark headline!
         ambient_html = ""
@@ -798,7 +838,7 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
                 f'<div style="position:absolute;left:{pad_x}px;top:{int(H*0.46)}px;width:19px;height:19px;border-radius:50%;background:{acc};border:4px solid {bg_hex};z-index:7;"></div>'
             )
 
-        h1_px = _calc_headline_px(h_lines, fpack["h1_base"], W - spine_pad_left - pad_x, aspect, h_style)
+        h1_px = _calc_headline_px(h_lines, fpack["h1_base"], W - spine_pad_left - pad_x, aspect, h_style, scale=h_scale)
         h1_html = _render_headline_html(h_lines, h_style, h1_px, h1_color, acc, acc2)
         pill_html = f'<div class="autofit-1line" style="display:inline-block;background:{acc};color:{"#111" if is_dark else "#FFF"};font-size:25px;font-weight:800;padding:8px 24px;border-radius:999px;margin-bottom:22px;white-space:nowrap;">{_esc(pill_raw)}</div>' if pill_raw else ""
         mega_html = f'<div style="font-family:var(--font-numeric);font-size:192px;font-weight:700;line-height:0.94;color:{acc};margin:14px 0 10px;">{_esc(mega_stat)}</div>' if mega_stat else ""
@@ -807,7 +847,8 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
         block_html = _render_component_block(third_eye, pal, fpack, work_dir, compact=False)
         foot_html = _render_footer_dock(third_eye.get("footer") or {}, pal, work_dir, compact=False)
         # 图1 Vertical Rhythm Fix: give breathing space below subtitle when architectural line-art!
-        mid_margin = "margin-top:92px;margin-bottom:auto;" if (hero_meta and hero_meta.get("carrier") == "native_line_art") else "margin:auto 0;"
+        base_mid_margin = "margin-top:92px;margin-bottom:auto;" if (hero_meta and hero_meta.get("carrier") == "native_line_art") else "margin:auto 0;"
+        mid_margin = base_mid_margin + block_shift_css
 
         custom_css = f"""
         .poster-canvas {{ width:{W}px; height:{H}px; background:{bg_hex}; color:{ink}; font-family:{fpack['body_font']}; }}
@@ -838,11 +879,11 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
         portrait_cfg = second_eye.get("portrait") or {}
         has_portrait = bool(portrait_cfg.get("file"))
         avail_title_w = int(W * 0.50) if has_portrait else (W - pad_x * 2)
-        h1_px = _calc_headline_px(h_lines, fpack["h1_base"], avail_title_w, aspect, "clean_left")
+        h1_px = _calc_headline_px(h_lines, fpack["h1_base"], avail_title_w, aspect, "clean_left", scale=h_scale)
         h1_html = _render_headline_html(h_lines, "clean_left", h1_px, h1_color, acc, acc2)
 
         est_title_bottom = pad_y + 70 + (55 if pill_raw else 0) + (165 if mega_stat else 0) + len(h_lines) * int(h1_px * 1.16) + (75 if sub_raw else 0)
-        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, skeleton, est_title_bottom, bg_hex, is_dark)
+        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, skeleton, est_title_bottom, bg_hex, is_dark, hero_ox, hero_oy)
 
         # Dual-Mode Speaker Portrait Widget + Non-Colliding Corner Watermark (图5 Verified!)
         portrait_html = ""
@@ -934,7 +975,7 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
             </div>
             <div style="margin-top:auto;display:flex;flex-direction:column;gap:20px;">
               {cross_html}
-              {block_html}
+              <div style="{block_shift_css}">{block_html}</div>
               {foot_html}
             </div>
           </div>

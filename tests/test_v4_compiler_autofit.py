@@ -132,7 +132,66 @@ def test_in_memory_autofit_heals_orphan_tails_and_speaker_arch() -> None:
         assert not rep_bad["pass"] and any(i["type"] == "EXTERNAL_URL_BLOCKED" for i in rep_bad["issues"])
 
 
+def test_custom_wide_backdrop_and_three_second_tuning_knobs() -> None:
+    from PIL import Image, ImageDraw
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tdir = Path(tmp)
+        # Synthesize a wide 16:9 custom uploaded horizontal photo with distinct top/bottom edge hues and a wide central subject
+        wide_img = Image.new("RGB", (1600, 900), (241, 236, 226))
+        draw = ImageDraw.Draw(wide_img)
+        draw.rectangle([0, 740, 1600, 900], fill=(224, 217, 204))
+        # Wide subject spanning x=[180..1420] so naive vertical cover would slice left/right subject edges!
+        draw.rounded_rectangle([180, 260, 1420, 720], radius=36, fill=(38, 92, 128), outline=(194, 77, 44), width=10)
+        wide_file = tdir / "custom_wide_upload.jpg"
+        wide_img.save(wide_file, format="JPEG", quality=92)
+
+        spec = {
+            "canvas": {
+                "aspect": "3:4",
+                "skeleton": "S2_asymmetric_2_1",
+                "font_pack": "T1_sculptural_serif",
+            },
+            "backdrop": {
+                "custom_file": str(wide_file),
+                "hero_offset_y": 28,
+            },
+            "first_eye": {
+                "pill": "2026 春季专项招聘",
+                "headline": ["极简工程秩序", "构筑空间体验"],
+                "headline_scale": 1.08,
+            },
+            "second_eye": {
+                "org_name": "工程设计研究院",
+                "kicker": "CUSTOM WIDE // TUNING KNOBS",
+                "subtitle": "全宽保主体与上下边缘同色延伸实测",
+            },
+            "third_eye": {
+                "block_type": "hairline_job_rows",
+                "block_offset_y": -18,
+                "items": [
+                    {"tag": "01", "title": "座舱空间体验设计师", "desc": "主导五感触觉材质与交互动线", "meta": "深圳"},
+                    {"tag": "02", "title": "数字孪生可视化工程师", "desc": "构建实时光追渲染几何资产", "meta": "上海"},
+                ],
+                "footer": {
+                    "primary": "投递邮箱：design-talent@example-corp.cn",
+                    "secondary": "05.20 截止",
+                    "qr_source": None,
+                },
+            },
+        }
+        hf = tdir / "wide_knobs.html"
+        pf = tdir / "wide_knobs.png"
+        compile_poster_html(spec, hf)
+        html_txt = hf.read_text(encoding="utf-8")
+        assert 'alt="自定义横幅主视觉"' in html_txt, "Custom wide photo did not route to full-width subject preservation!"
+        assert "translateY(-18px)" in html_txt, "block_offset_y tuning knob was not applied!"
+        rep = render_and_referee(hf, pf, scale=2.0, export_jpg=False)
+        assert rep["pass"] and rep["errorCount"] == 0 and rep["warnCount"] == 0, f"Custom wide/knobs issues: {rep['issues']}"
+
+
 if __name__ == "__main__":
     test_six_aspect_ratios_and_coordinate_rotation()
     test_in_memory_autofit_heals_orphan_tails_and_speaker_arch()
-    print("[PASS] test_v4_compiler_autofit: ALL 6 aspect ratios & Auto-Fit checks green!")
+    test_custom_wide_backdrop_and_three_second_tuning_knobs()
+    print("[PASS] test_v4_compiler_autofit: ALL 6 aspect ratios, Custom Wide Framing & Tuning Knobs green!")

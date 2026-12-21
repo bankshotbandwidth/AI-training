@@ -301,3 +301,34 @@
 
 #### 4. 预防措施
 - 坚持“语义提炼交大模型，空间防撞、异质字体与单行自愈下沉确定性编译器”，新增底图必标具象描述与负向排斥锁。
+
+---
+
+### ISS-009：补齐三道视觉防线最后 10% 细节（陌生横图全宽保主体与上下边缘同色延伸、3 秒声明式偏移旋钮与 1 次看图硬熔断清单）
+
+- **发现日期**：2026-12-22
+- **修复时间**：2026-12-22 01:26
+- **问题分类**：v4 视觉盲区三道防线闭环补强
+- **关联 Commit**：本次提交（`exp/v4-architect`）
+
+#### 1. 现象与核查发现
+逐项对照“无头浏览器三大视觉盲区的三道防线”设计规范复核 `byd-poster-maker-v4` 代码，确认主体防线（90%）已就绪，但存在 3 处细粒度衔接缺口：
+1. **陌生自定义上传横图在竖版画布的取景**：`analyze_custom_backdrop` 已算出梯度能量主体框与顶部延伸色，但 `_smart_frame_hero_css` 尚未对宽跨度自定义横图执行“全宽保主体 + 上下边缘同色延伸”，极端宽主体有潜在右侧裁边风险；
+2. **缺少声明式 3 秒偏移旋钮**：微调高度或字号仅能进 `draft_v1.html` 逃生舱改 CSS，`spec.json` 尚未直接暴露 `hero_offset_y`、`block_offset_y`、`headline_scale` 参数；
+3. **`SKILL.md` 第 2 道防线三问清单未写全**：漏列第 ③ 问“字是否糊在亮斑上看不清”及“内置标定底图可快过、自定义底图重点检，有硬伤仅许调偏移重渲 1 次硬熔断”的明确边界。
+
+#### 2. 修复方案与改动文件
+- `scripts/media_pipeline.py`：`analyze_custom_backdrop` 标记 `is_custom: True`，同步提取顶部 `edge_extend_bg` 与底部 `bottom_extend_bg` 边缘延伸底色；
+- `scripts/compile_poster.py`：
+  - 新增 `Case A0` 自定义上传横图竖排取景器：按检测到的 `subject_bbox` 水平跨度自动缩放保 100% 主体完整入框，并用 `edge_extend_bg` / `bottom_extend_bg` 与边缘柔和遮罩实现上下无缝同色延伸；
+  - 在全部四大骨架接入 3 秒声明式微调旋钮：`backdrop.hero_offset_y` / `hero_offset_x`（推拉底图/静物位置）、`third_eye.block_offset_y`（推拉岗位/卡片模块垂直气口）、`first_eye.headline_scale`（缩放主标题字号）；
+- `SKILL.md`（精简至 `< 5,500 bytes`）& `references/spec-schema.md`：完整写入 `read_image` 三问聚焦快检与 1 次重渲硬熔断机制，并补齐 3 秒微调旋钮速查说明；
+- `tests/test_v4_compiler_autofit.py`：新增合成 16:9 宽主体自定义横图 + 三大微调旋钮端到端编译与 DOM 零告警回归断言；
+- `dist/byd-poster-maker-v4.zip`：按白名单重新打包并完成静态安全扫描。
+
+#### 3. 验证结果
+- 全部 4 套 v4 自动化测试套件全绿通过：`test_v4_catalog.py`、`test_v4_media_and_art.py`、`test_v4_compiler_autofit.py`、`test_v4_golden_e2e_and_pack.py`；
+- `dist/byd-poster-maker-v4.zip` 体积 `< 100 MB`，`SKILL.md` `< 5,500 bytes`，静态安全扫描 0 命中。
+
+#### 4. 预防措施
+- 架构方案中的每一条工程承诺均须在编译器参数层、`SKILL.md` 指令层与自动化单测层做到 1:1 映射闭环。

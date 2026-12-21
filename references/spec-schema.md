@@ -14,7 +14,9 @@
     "hero_id": "sc05_09",
     "custom_file": null,
     "ambient_hero_id": null,
-    "corner_watermark": "EP.14"
+    "corner_watermark": "EP.14",
+    "hero_offset_x": 0,
+    "hero_offset_y": 0
   },
   "brand": {
     "opt_in": false,
@@ -27,6 +29,7 @@
     "mega_stat": "",
     "headline": ["大模型工程化", "落地实战营"],
     "headline_style": "clean_left",
+    "headline_scale": 1.0,
     "seal": ""
   },
   "second_eye": {
@@ -42,6 +45,7 @@
   },
   "third_eye": {
     "block_type": "grid_3_cards",
+    "block_offset_y": 0,
     "items": [
       { "tag": "PART 01", "title": "复杂任务拆解", "desc": "多步工作流编排与确定性工具封装" },
       { "tag": "PART 02", "title": "评测与防退化", "desc": "构建离线黄金集与自动化裁判护栏" },
@@ -90,3 +94,8 @@
 - `"timeline_spine_list"`：`items: [{time, title, desc, featured}]`（`featured: true` 单场高亮，其余压暗）
 - `"prize_stagger_stage"`：`items: [{tag, title, image}]` + 可选 `sessions: [{title, desc}]`（实物奖品放大错落微倾展台）
 - `"chart_kpi_combo"`：`chart: {type: "bar|kpi|donut|radar", header, title, unit, items: [{label, value, max}]}` + `items: [{stat, title, desc}]`
+
+### 5. 三秒交互微调旋钮（第 2 / 第 3 道防线声明式快调）
+- `backdrop.hero_offset_y` / `backdrop.hero_offset_x`（像素整数，如 `+60` 下移底图静物、`-40` 上提底图）
+- `third_eye.block_offset_y`（像素整数，如 `+36` 将岗位/卡片列表整体下移留白、`-24` 上收）
+- `first_eye.headline_scale`（倍率浮点数 `0.75 ~ 1.30`，如 `1.12` 放大主标题字号）

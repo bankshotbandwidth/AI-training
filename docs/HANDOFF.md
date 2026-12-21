@@ -13,9 +13,9 @@
 | `SKILL.md` | `< 5.5 KB` 极简指令（含 `license: Proprietary`，默认核心事实齐全一步极速直出，绑定内部 `read_image` 与可选兜底 `text2img-drawer`） |
 | `scripts/poster_cli.py` | 统一 CLI 入口：`build`（一步编译+自愈+渲染）、`render-html`（逃生舱直渲）、`search-heroes`、`inspect-media`、`pickers`、`brand` |
 | `scripts/catalog_search.py` & `assets/catalog.json` | 133 张三维元数据底图库（含原生完整钢笔线描、东方现代晶钻专利、影棚实景、全幅游园水彩），带 `forbidden_contexts` 负向排斥锁与 `subject_bbox` / `must_keep_bbox` 坐标 |
-| `scripts/media_pipeline.py` | `<120ms` 离线素材驯化：讲师照双模路由（默认 `arch_frame` 圆拱画框防发丝毛边）、二维码 URL 矢量/截图净边、自定义底图显著性检测与避撞/借色吸色 |
+| `scripts/media_pipeline.py` | `<120ms` 离线素材驯化：讲师照双模路由（默认 `arch_frame` 圆拱画框防发丝毛边）、二维码 URL 矢量/截图净边、自定义底图显著性检测与上下边缘延伸色提取及避撞/借色吸色 |
 | `scripts/procedural_art.py` | 4 类精确离线矢量 SVG 图表（`donut` / `bar` / `kpi` / `radar`）与原研哉触觉微纸纹层 |
-| `scripts/compile_poster.py` | 支持 **`9:16 / 3:4 / 1:1 / 4:3 / 16:9 / 2.35:1` 六大画幅**（横版自动转译左右分栏）、四大母版骨架（单一破序原则）、五套异质字体包、七大组件积木与 `smart_frame_hero` 主体避让取景 |
+| `scripts/compile_poster.py` | 支持 **`9:16 / 3:4 / 1:1 / 4:3 / 16:9 / 2.35:1` 六大画幅**（横版自动转译左右分栏）、四大母版骨架（单一破序原则）、五套异质字体包、七大组件积木、`smart_frame_hero`（含陌生横图全宽保主体+上下边缘同色延伸）与 3 秒声明式微调旋钮（`hero_offset_y` / `block_offset_y` / `headline_scale`） |
 | `scripts/render_referee.py` | 容器安全参数启动 Chromium/Edge，内置 `AUTO_FIT_JS` 内存级自动消除全域 `≤2` 字残尾寡行，执行五维美学硬检与外网硬拦截，导出 `@2x` PNG 与 `_share.jpg` |
 | `scripts/font_loader.py` / `brand_vi.py` / `make_qrcode.py` | 8 套免费商用离线 WOFF2/TTF 字体加载器（路由冻结）、7 大品牌 Opt-In 矢量 VI、零依赖 SVG 二维码编码器 |
 | `references/spec-schema.md` | `poster_spec.json` 完整字段枚举与画幅容量上限速查表 |

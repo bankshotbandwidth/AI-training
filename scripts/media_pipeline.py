@@ -395,6 +395,8 @@ def analyze_custom_backdrop(src_ref: str | Path, force_dark: bool | None = None)
 
         top_strip = [px[x, y] for y in range(4) for x in range(6, 58)]
         top_rgb = tuple(int(round(sum(c[i] for c in top_strip) / len(top_strip))) for i in range(3))
+        bot_strip = [px[x, y] for y in range(60, 64) for x in range(6, 58)]
+        bot_rgb = tuple(int(round(sum(c[i] for c in bot_strip) / len(bot_strip))) for i in range(3))
 
         # Saliency / gradient energy map
         edges = small.convert("L").filter(ImageFilter.FIND_EDGES)
@@ -501,11 +503,13 @@ def analyze_custom_backdrop(src_ref: str | Path, force_dark: bool | None = None)
         return {
             "uri": fp.as_uri(),
             "file": str(fp),
+            "is_custom": True,
             "natural_size": [w, h],
             "subject_bbox": bbox,
-            "must_keep_bbox": bbox if (w / max(1, h)) >= 1.35 else None,
+            "must_keep_bbox": bbox if (w / max(1, h)) >= 1.25 else None,
             "ideal_text_zone": ideal_zone,
             "edge_extend_bg": rgb_to_hex(top_rgb),
+            "bottom_extend_bg": rgb_to_hex(bot_rgb),
             "is_busy": is_busy,
             "color_strategy": color_strategy,
             "palette": palette,
