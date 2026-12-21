@@ -1,6 +1,6 @@
-# 企业办公海报制作 Skill · v5.2
+# 企业办公海报制作 Skill · v5.3
 
-[下载独立安装包](dist/byd-poster-maker-v5.2.zip) · [部署指南](docs/DEPLOYMENT_GUIDE.md) · [规格手册](references/spec-schema.md) · [版本记录](CHANGELOG.md)
+[下载独立安装包](dist/byd-poster-maker-v5.3.zip) · [部署指南](docs/DEPLOYMENT_GUIDE.md) · [规格手册](references/spec-schema.md) · [版本记录](CHANGELOG.md)
 
 本版基于 `exp/v4-architect`。智能体把需求提炼成 JSON，编译器负责排版，浏览器检查换行和越界，导出高清 PNG 和分享 JPG。字体、主视觉和图表都可离线使用。支持 9:16、3:4、1:1、4:3、16:9 和 2.35:1。
 

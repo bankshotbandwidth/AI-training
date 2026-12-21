@@ -153,6 +153,7 @@ def search_heroes(
     carrier: str | None = None,
     top_k: int = 8,
     aspect: str | None = None,
+    has_portrait: bool = False,
 ) -> list[dict[str, Any]]:
     """
     Two-stage semantic-safe retrieval:
@@ -248,6 +249,19 @@ def search_heroes(
                 score += 16.0
             if is_solemn and h["id"] in SOLEMN_HERO_IDS:
                 score += 35.0
+
+            if has_portrait:
+                # Soft spatial & texture affinity when a photographic human portrait sits on the right stage:
+                # prefer soft studio depth / warm ambient spaces over dense right-side wireframe line-art (never a hard ban!)
+                c_low = str(h.get("carrier", "")).lower()
+                foc_p = h.get("must_keep_bbox") or h.get("subject_bbox") or [0.2, 0.2, 0.8, 0.8]
+                v_desc = h.get("visual_desc", "")
+                if c_low == "native_line_art":
+                    score -= 26.0
+                if foc_p[0] >= 0.28 and foc_p[2] >= 0.82:
+                    score -= 14.0
+                if c_low == "studio_architecture" or any(pk in v_desc for pk in ("讲师", "公开课", "柔焦", "暖光")):
+                    score += 14.0
 
             if ctx_low:
                 for tag in h.get("semantic_tags") or []:

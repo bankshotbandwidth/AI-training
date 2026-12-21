@@ -85,6 +85,7 @@ def cmd_search_heroes(args) -> None:
         carrier=args.carrier,
         top_k=args.top_k,
         aspect=args.aspect,
+        has_portrait=bool(getattr(args, "has_portrait", False)),
     )
     print(json.dumps({"count": len(hits), "candidates": hits}, ensure_ascii=False, indent=2))
 
@@ -157,6 +158,7 @@ def main() -> None:
     p_s.add_argument("--context", default="")
     p_s.add_argument("--tone", choices=["light", "dark"], default=None)
     p_s.add_argument("--carrier", default="")
+    p_s.add_argument("--has-portrait", action="store_true", help="Prefer soft ambient/open-right backdrops suitable for human portraits")
     p_s.add_argument("--top-k", type=int, default=8)
     p_s.set_defaults(func=cmd_search_heroes)
 

@@ -61,6 +61,12 @@ def test_multi_layer_retrieval_intent() -> None:
     assert all(h["id"] in SOLEMN_HERO_IDS for h in qm_hits), [h["id"] for h in qm_hits]
     assert not any(h["id"].startswith("fest_") for h in qm_hits)
 
+    # 4. v5.3 Portrait spatial & texture affinity (`has_portrait=True`): soft studio/warm backdrops outrank right-side wireframe line-art
+    port_hits = search_heroes("05", "AI时代的产品创新沙龙", has_portrait=True, top_k=5)
+    port_ids = [h["id"] for h in port_hits]
+    assert port_ids[0] in ("sc05_09", "rebuild_05b", "sc05_11"), port_ids
+    assert "v4_lineart_software_kernel" not in port_ids[:3], port_ids
+
 
 def test_bad_qr_file_and_zero_value_charts() -> None:
     cli = SCRIPTS_DIR / "poster_cli.py"
@@ -308,6 +314,36 @@ def test_cross_aspect_speaker_agenda_overcapacity_and_contrast_healing() -> None
         rep_bad = render_and_referee(hf_bad, tdir / "tampered.png", export_jpg=False)
         bad_types = {i["type"] for i in rep_bad["issues"]}
         assert not rep_bad["pass"] and "MISSING_USER_FACT" in bad_types and "MISSING_SPEAKER_PORTRAIT" in bad_types, rep_bad["issues"]
+
+
+        # 8. v5.3 Timeline rail bound strictly inside `.block-timeline` (zero hardcoded `top:455px` piercing subtitle)
+        ag_html_txt = hf_ag.read_text(encoding="utf-8")
+        assert "top:455px" not in ag_html_txt
+        assert 'class="timeline-rail"' in ag_html_txt
+
+        # 9. v5.3 Sparse S2 speaker salon poster (`block_type: "none"` + `portrait` on `3:4`) -> full-canvas hero, zero empty lower grey tray
+        spec_sparse_salon = {
+            "canvas": {"aspect": "3:4", "skeleton": "S2_asymmetric_2_1", "mood": "08_warm_terracotta", "font_pack": "T3_kinetic_tech"},
+            "backdrop": {"hero_id": "sc05_09"},
+            "first_eye": {"pill": "主题沙龙", "headline": ["AI 时代的", "产品创新沙龙"]},
+            "second_eye": {
+                "kicker": "PRODUCT INNOVATION SALON",
+                "subtitle": "探索人工智能时代的产品思维跃迁与创新实践",
+                "portrait": {"file": portrait_jpg, "name": "曹老师", "title": "特邀主讲嘉宾"},
+            },
+            "third_eye": {
+                "block_type": "none",
+                "items": [],
+                "footer": {"primary": "12月15日 下午 3:00 · 利宾楼 402", "secondary": "欢迎准时到场交流"},
+            },
+        }
+        hf_sp = tdir / "sparse_salon.html"
+        pf_sp = tdir / "sparse_salon.png"
+        compile_poster_html(spec_sparse_salon, hf_sp)
+        sp_txt = hf_sp.read_text(encoding="utf-8")
+        assert "height:561px" not in sp_txt, "Sparse S2 poster must not render an empty 39% lower grey tray!"
+        rep_sp = render_and_referee(hf_sp, pf_sp, export_jpg=False)
+        assert rep_sp["pass"] and rep_sp["errorCount"] == 0 and rep_sp["warnCount"] == 0, rep_sp["issues"]
 
 
 if __name__ == "__main__":

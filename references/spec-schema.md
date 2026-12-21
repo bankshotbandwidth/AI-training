@@ -1,6 +1,8 @@
-# `poster_spec.json` 声明式规格速查手册（v5.2）
+# `poster_spec.json` 声明式规格速查手册（v5.3）
 
-## 一、 完整标准结构示范（~35 行）
+## 一、 两种标准结构示范（按信息密度选松紧，一事实只出现一次！）
+
+### 范式 A：有实质大纲 / 多岗位 / 多议程（开启 `third_eye` 卡片积木）
 
 ```json
 {
@@ -57,6 +59,27 @@
       "qr_source": null,
       "style": "solid_bar"
     }
+  }
+}
+```
+
+### 范式 B：轻量信息（仅标题 + 嘉宾照 + 时间地点，无课程大纲 → `block_type: "none"` 大方留白！）
+> **核心原则**：当用户未提供多条课程大纲/议程时，**严禁**把讲师姓名、活动时间、活动地点拆成 2~3 张卡片后再在 `subtitle` 或 `footer` 里重复抄一遍！嘉宾只放 `portrait`，时间与地点只放 `footer`，`block_type` 设为 `"none"`：
+
+```json
+{
+  "canvas": { "aspect": "3:4", "skeleton": "S2_asymmetric_2_1", "mood": "08_warm_terracotta", "font_pack": "T3_kinetic_tech" },
+  "backdrop": { "hero_id": "sc05_09" },
+  "first_eye": { "pill": "产品创新主题沙龙", "headline": ["AI 时代的", "产品创新沙龙"] },
+  "second_eye": {
+    "kicker": "PRODUCT INNOVATION SALON",
+    "subtitle": "探索人工智能时代的产品思维跃迁与落地实践",
+    "portrait": { "file": "/abs/path/to/speaker.jpg", "name": "曹老师", "title": "特邀主讲嘉宾" }
+  },
+  "third_eye": {
+    "block_type": "none",
+    "items": [],
+    "footer": { "primary": "12月15日 下午 3:00 · 利宾楼 402", "secondary": "欢迎准时到场交流", "qr_source": null }
   }
 }
 ```

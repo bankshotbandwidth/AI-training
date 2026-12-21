@@ -545,6 +545,7 @@ def _render_component_block(
         slots = []
         any_time = any(str(x.get("time") or x.get("tag") or "").strip() for x in items)
         m_left = 24 if sidebar_narrow else 80
+        n_tl = len(items)
         for idx, it in enumerate(items):
             # Hard Rule #2: NEVER fabricate `09:00` timestamps when user did not provide time/tag!
             raw_tm = str(it.get("time") or it.get("tag") or "").strip()
@@ -559,11 +560,12 @@ def _render_component_block(
             dot_col = acc if feat else muted
             glow = f"box-shadow:0 0 14px {acc};" if feat else ""
             tm_col = acc if feat else muted
+            mb_px = 0 if idx == n_tl - 1 else 16
             grid_css = f"display:grid;grid-template-columns:{104 if compact else 124}px 1fr;align-items:center;gap:16px;" if any_time else "display:block;"
             tm_cell = f'<div style="font-family:var(--font-numeric);font-size:{40 if compact else (46 if feat else 42)}px;font-weight:700;color:{tm_col};">{tm}</div>' if any_time else ""
             slots.append(
-                f'<article style="position:relative;margin-left:{m_left}px;padding:{20 if compact else (26 if feat else 22)}px {20 if compact else 26}px;'
-                f'background:{bg_s};border:{bd_s};border-radius:10px;{grid_css}margin-bottom:16px;">'
+                f'<article style="position:relative;z-index:2;margin-left:{m_left}px;padding:{20 if compact else (26 if feat else 22)}px {20 if compact else 26}px;'
+                f'background:{bg_s};border:{bd_s};border-radius:10px;{grid_css}margin-bottom:{mb_px}px;">'
                 f'<i style="position:absolute;left:{dot_left}px;top:50%;transform:translateY(-50%);width:{dot_sz}px;height:{dot_sz}px;'
                 f'border-radius:50%;background:{dot_col};border:3px solid {pal["bg"]};{glow}display:block;"></i>'
                 f'{tm_cell}'
@@ -571,7 +573,14 @@ def _render_component_block(
                 f'<p style="font-size:{24 if compact else 27}px;color:{muted};line-height:1.40;">{d}</p></div>'
                 f"</article>"
             )
-        return f'<div class="block-timeline">{"".join(slots)}</div>'
+        rail_x = 12.5 if sidebar_narrow else 36.5
+        rail_line = (
+            f'<div class="timeline-rail" style="position:absolute;left:{rail_x}px;top:36px;bottom:36px;width:3px;'
+            f'background:linear-gradient(180deg,{acc} 0%,{acc}4D 92%);border-radius:2px;z-index:1;pointer-events:none;"></div>'
+            if n_tl >= 2
+            else ""
+        )
+        return f'<div class="block-timeline" style="position:relative;">{rail_line}{"".join(slots)}</div>'
 
     if btype == "prize_stagger_stage":
         cards = []
@@ -1249,7 +1258,8 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
                 "</svg>"
             )
         elif btype == "timeline_spine_list":
-            deco_html = f'<div style="position:absolute;left:{pad_x + 44}px;top:455px;bottom:88px;width:3px;background:linear-gradient(180deg,{acc} 0%,{acc}44 85%);z-index:6;"></div>'
+            # Spine rail is bound directly inside `.block-timeline` so it never pierces headlines or overshoots cards!
+            deco_html = ""
         else:
             spine_pad_left = pad_x + 48
             deco_html = (
@@ -1315,8 +1325,13 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
         h1_px = _calc_headline_px(h_lines, fpack["h1_base"], avail_title_w, aspect, "clean_left", scale=h_scale)
         h1_html = _render_headline_html(h_lines, "clean_left", h1_px, h1_color, acc, acc2)
 
+        block_html = _render_component_block(third_eye, pal, fpack, work_dir, compact=compact)
+        foot_html = _render_footer_dock(third_eye.get("footer") or {}, pal, work_dir, compact=compact)
+        sparse_s2 = not bool(block_html)
+
         est_title_bottom = pad_y + 70 + (55 if pill_raw else 0) + (165 if mega_stat else 0) + len(h_lines) * int(h1_px * 1.16) + (75 if sub_raw else 0)
-        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, skeleton, est_title_bottom, bg_hex, is_dark, hero_ox, hero_oy)
+        hero_skel_mode = "S1_full_focal" if sparse_s2 else skeleton
+        hero_css, hero_html = _smart_frame_hero_css(hero_meta, W, H, hero_skel_mode, est_title_bottom, bg_hex, is_dark, hero_ox, hero_oy)
 
         # Dual-Mode Speaker Portrait Widget + Non-Colliding Corner Watermark (图5 Verified!)
         portrait_html = ""
@@ -1332,19 +1347,26 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
             )
             p_name = _esc(portrait_cfg.get("name"))
             p_title = _esc(portrait_cfg.get("title"))
-            badge_top = int(H * 0.565)
-            arch_h = int(H * 0.425)
+            badge_top = int(H * (0.715 if sparse_s2 else 0.565))
+            arch_h = int(H * (0.495 if sparse_s2 else 0.425))
             arch_top = badge_top - arch_h + 36
+            halo_c0 = "rgba(8,14,26,0.82)" if is_dark else f"{bg_hex}DE"
+            halo_c1 = "rgba(8,14,26,0.42)" if is_dark else f"{bg_hex}7A"
+            arch_halo = (
+                f'<div style="position:absolute;right:20px;top:{arch_top - 48}px;width:496px;height:{arch_h + 96}px;'
+                f'background:radial-gradient(ellipse 68% 66% at 54% 50%, {halo_c0} 0%, {halo_c1} 54%, rgba(0,0,0,0) 100%);'
+                f'pointer-events:none;z-index:2;"></div>'
+            )
             if p_info["mode"] == "cutout":
                 portrait_html = (
-                    f'{wm_html}'
+                    f'{arch_halo}{wm_html}'
                     f'<div style="position:absolute;right:78px;top:{arch_top + 24}px;width:380px;height:{arch_h - 24}px;background:{acc};border-radius:190px 190px 0 0;z-index:4;"></div>'
                     f'<img data-role="speaker-portrait" src="{p_info["uri"]}" alt="{p_name}" style="position:absolute;right:46px;top:{arch_top - 16}px;width:448px;height:{arch_h + 20}px;object-fit:contain;object-position:bottom center;z-index:6;">'
                 )
             else:
                 p_pos = p_info.get("object_position", "center 15%")
                 portrait_html = (
-                    f'{wm_html}'
+                    f'{arch_halo}{wm_html}'
                     f'<div style="position:absolute;right:58px;top:{arch_top - 16}px;width:396px;height:{arch_h}px;border:2.5px solid {acc}66;border-radius:198px 198px 18px 18px;z-index:3;"></div>'
                     f'<div style="position:absolute;right:80px;top:{arch_top}px;width:388px;height:{arch_h - 10}px;border-radius:194px 194px 18px 18px;overflow:hidden;z-index:5;border:6px solid {bg_hex};box-shadow:0 18px 40px rgba(0,0,0,0.15);">'
                     f'<img data-role="speaker-portrait" src="{p_info["uri"]}" alt="{p_name}" style="width:100%;height:100%;object-fit:cover;object-position:{p_pos};"></div>'
@@ -1376,17 +1398,15 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
                 f'<span>{_esc(cross_txt)}</span><span style="font-family:var(--font-numeric);">MANDATORY</span></div>'
             )
 
-        # Secondary lower zone grey-muting (`pal["surface_muted"]`) for non-line-art splits!
-        use_muted_tray = not (hero_meta and hero_meta.get("carrier") in ("native_line_art", "tactile_still_life"))
+        # Secondary lower zone grey-muting (`pal["surface_muted"]`) only when lower cards exist!
+        use_muted_tray = (not sparse_s2) and not (hero_meta and hero_meta.get("carrier") in ("native_line_art", "tactile_still_life"))
         lower_bg_div = (
             f'<div style="position:absolute;left:0;right:0;bottom:0;height:{int(H*0.39)}px;background:{pal["surface_muted"]};z-index:2;'
             f'mask-image:linear-gradient(180deg,transparent 0%,#000 16%);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 16%);"></div>'
             if use_muted_tray
             else ""
         )
-
-        block_html = _render_component_block(third_eye, pal, fpack, work_dir, compact=compact)
-        foot_html = _render_footer_dock(third_eye.get("footer") or {}, pal, work_dir, compact=compact)
+        sec_mt = int(H * 0.125) if (sparse_s2 and has_portrait) else (24 if (mega_stat or compact) else 56)
 
         custom_css = f"""
         .poster-canvas {{ width:{W}px; height:{H}px; background:{bg_hex}; color:{ink}; font-family:{fpack['body_font']}; }}
@@ -1403,7 +1423,7 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
           <div style="position:relative;z-index:12;min-height:{H}px;padding:{pad_y}px {pad_x}px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;">
             <div>
               {header_html}
-              <section style="margin-top:{24 if (mega_stat or compact) else 56}px;max-width:{avail_title_w}px;">
+              <section style="margin-top:{sec_mt}px;max-width:{avail_title_w}px;">
                 {pill_html}{mega_html}{h1_html}{sub_html}{inline_portrait_s2}
               </section>
             </div>
