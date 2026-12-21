@@ -1,4 +1,16 @@
-# AGENTS.md — `byd-poster-maker-v3` 开发与桌面智能体体验优化指南
+# AGENTS.md — v5.0 企业办公海报 Skill 开发指南
+
+## v5.0 当前基线
+
+正式发布分支为 `main`，架构来源为 `exp/v4-architect`。当前使用 `SKILL.md` + `scripts/poster_cli.py` + JSON 声明式编译流程，事实齐全时直接出图。检索范围为 01~11，共 268 张底图。运行时两份清单、场景速览墙与实际图片必须同步。
+
+- 维护规则、测试顺序和安装目录见 [开发交接](docs/HANDOFF.md)。执行全部五套测试，核对 [部署指南](docs/DEPLOYMENT_GUIDE.md)。
+- 发行包为 `dist/byd-poster-maker-v5.0.zip`，顶层目录 `byd-poster-maker-v5/`。打包脚本为 `tests/test_v4_golden_e2e_and_pack.py`，包须小于 100,000,000 字节。每次重打均更新校验文件并通过独立解压验证。
+- 仅提交相关路径。保留离线约束、授权品牌、用户事实、隐私、静态扫描及日志要求。下方 v2/v3 的历史入口、版本号、测试、交互、分支与打包路径仅供维护历史版本时查阅。
+
+---
+
+## 历史指南 · `byd-poster-maker-v3` 开发与桌面智能体体验优化指南
 
 > 本文档为所有在本仓库协作的 AI Coding Agent 与研发同学提供统一的上下文、红线约束、验证标准与 Git 提交规范。**当前 v3 离线程序化视觉增强版（`byd-poster-maker-v3`，分支 `exp/v3-procedural`）为最新演进分支**，v2 灵活画布基线保留在 `exp/v2-canvas`，v1 历史基线保留在 `main`。
 

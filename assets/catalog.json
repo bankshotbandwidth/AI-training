@@ -1,6 +1,89 @@
 {
-  "version": "v4.0.0-architect",
-  "count": 133,
+  "version": "v5.0",
+  "count": 268,
+  "occasions": {
+    "春节": [
+      "春节",
+      "新春",
+      "除夕",
+      "过年",
+      "年三十",
+      "大年初",
+      "迎春",
+      "开工大吉",
+      "农历新年"
+    ],
+    "元宵节": [
+      "元宵节",
+      "元宵",
+      "上元节",
+      "猜灯谜",
+      "汤圆",
+      "花灯会"
+    ],
+    "五一劳动节": [
+      "五一劳动节",
+      "劳动节",
+      "五一",
+      "致敬劳动者",
+      "劳动光荣"
+    ],
+    "端午节": [
+      "端午节",
+      "端午",
+      "端阳",
+      "赛龙舟",
+      "龙舟赛",
+      "粽子"
+    ],
+    "中秋节": [
+      "中秋节",
+      "中秋",
+      "月饼",
+      "赏月"
+    ],
+    "国庆节": [
+      "国庆节",
+      "国庆",
+      "十一长假",
+      "十一黄金周",
+      "十一放假"
+    ],
+    "元旦": [
+      "元旦",
+      "跨年",
+      "迎新年",
+      "新年贺词",
+      "公历新年",
+      "新年放假"
+    ],
+    "三八国际妇女节": [
+      "三八国际妇女节",
+      "妇女节",
+      "三八",
+      "女职工",
+      "女性沙龙",
+      "女神节",
+      "3.8妇女"
+    ],
+    "1024程序员节": [
+      "1024程序员节",
+      "程序员节",
+      "1024",
+      "程序员日",
+      "10月24日程序员"
+    ],
+    "中国品牌日": [
+      "中国品牌日",
+      "品牌日",
+      "品牌建设日"
+    ],
+    "工程师文化节": [
+      "工程师文化节",
+      "工程师节",
+      "工程文化节"
+    ]
+  },
   "heroes": [
     {
       "natural_size": [
@@ -4552,6 +4635,6964 @@
       "edge_extend_bg": "#F8F5F0",
       "recommended_skeletons": [
         "S2_asymmetric_2_1",
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_01a",
+      "name": "滨海研发园",
+      "file": "01_external_recruitment/rebuild_01a.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "研发招聘",
+        "校招",
+        "园区招聘"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.4,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.26,
+        0.59,
+        0.86,
+        0.77
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.39
+      ],
+      "edge_extend_bg": "#78ABE5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 8.52,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "滨海研发园 · 建筑光影，上方留白，适合研发招聘、校招、园区招聘",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_01b",
+      "name": "拱顶工场",
+      "file": "01_external_recruitment/rebuild_01b.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "工业设计",
+        "制造校招",
+        "厂房工程"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.51,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.51,
+        1.0,
+        0.9
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.49
+      ],
+      "edge_extend_bg": "#F2ECEB",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 16.65,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "拱顶工场 · 精细线描，上方留白，适合工业设计、制造校招、厂房工程",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_01c",
+      "name": "同行入夏",
+      "file": "01_external_recruitment/rebuild_01c.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "校园招聘",
+        "毕业生",
+        "青年人才"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.49,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.28,
+        0.5,
+        0.86,
+        0.91
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.47
+      ],
+      "edge_extend_bg": "#FCE3BA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.33,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "同行入夏 · 彩色插画，上方留白，适合校园招聘、毕业生、青年人才",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_01d",
+      "name": "逐风试验",
+      "file": "01_external_recruitment/rebuild_01d.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "研发招聘",
+        "空气动力学",
+        "车辆工程"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.17,
+        0.67,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.02,
+        0.32,
+        0.66,
+        0.91
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.69,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#C3D2E4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.31,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "逐风试验 · 影棚静物，右方留白，适合研发招聘、空气动力学、车辆工程",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_01e",
+      "name": "晨光造船厂",
+      "file": "01_external_recruitment/rebuild_01e.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "工程人才",
+        "装备制造",
+        "产业园"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.46,
+        0.98,
+        0.88
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#F0B9A9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.51,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "晨光造船厂 · 建筑光影，上方留白，适合工程人才、装备制造、产业园",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_01f",
+      "name": "精工之眼",
+      "file": "01_external_recruitment/rebuild_01f.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "机械研发",
+        "精密制造",
+        "工程师"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.08,
+        0.48,
+        0.9,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.08,
+        0.48,
+        0.9,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.46
+      ],
+      "edge_extend_bg": "#ACDCE3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.87,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "精工之眼 · 影棚静物，上方留白，适合机械研发、精密制造、工程师",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_01g",
+      "name": "新生起航",
+      "file": "01_external_recruitment/rebuild_01g.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "校招",
+        "实习生",
+        "启航"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.48,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.38,
+        0.48,
+        0.95,
+        0.76
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#AAD1BD",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.66,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "新生起航 · 立体纸艺，上方留白，适合校招、实习生、启航",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_01h",
+      "name": "城市天际",
+      "file": "01_external_recruitment/rebuild_01h.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "城市专场",
+        "社会招聘",
+        "多地联招"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.64,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.02,
+        0.03,
+        0.54,
+        0.73
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.65,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#FBDFC8",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.67,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "城市天际 · 彩色插画，右方留白，适合城市专场、社会招聘、多地联招",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_01i",
+      "name": "协作臂",
+      "file": "01_external_recruitment/rebuild_01i.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "机器人",
+        "智能制造",
+        "自动化"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.15,
+        0.42,
+        0.91,
+        0.95
+      ],
+      "must_keep_bbox": [
+        0.15,
+        0.42,
+        0.91,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#C1B5AE",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.82,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "协作臂 · 影棚静物，上方留白，适合机器人、智能制造、自动化",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_01j",
+      "name": "越岭",
+      "file": "01_external_recruitment/rebuild_01j.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "社会招聘",
+        "突破",
+        "人才引进"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.12,
+        0.54,
+        0.99,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#EDE2DD",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 17.02,
+      "scenes": [
+        "01_external_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "越岭 · 建筑光影，上方留白，适合社会招聘、突破、人才引进",
+      "forbidden_contexts": [
+        "内部转岗",
+        "合规警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_02a",
+      "name": "拾级而上",
+      "file": "02_internal_recruitment/rebuild_02a.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "内部活水",
+        "职业发展",
+        "岗位晋升"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.08,
+        0.47,
+        0.91,
+        0.95
+      ],
+      "must_keep_bbox": [
+        0.13,
+        0.5,
+        0.87,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#B7B1A4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 8.11,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "拾级而上 · 建筑光影，上方留白，适合内部活水、职业发展、岗位晋升",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_02b",
+      "name": "微核总线",
+      "file": "02_internal_recruitment/rebuild_02b.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "软件架构",
+        "操作系统",
+        "平台内招"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.03,
+        0.46,
+        0.97,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.46,
+        0.97,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#E9E8EB",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.67,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "微核总线 · 精细线描，上方留白，适合软件架构、操作系统、平台内招",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_02c",
+      "name": "协作连廊",
+      "file": "02_internal_recruitment/rebuild_02c.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "内部流动",
+        "跨部门",
+        "岗位轮换"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.57,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.25,
+        0.29,
+        0.56,
+        0.69
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.6,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#E4EAE3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.43,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "协作连廊 · 建筑光影，右方留白，适合内部流动、跨部门、岗位轮换",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_02d",
+      "name": "燕尾榫",
+      "file": "02_internal_recruitment/rebuild_02d.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "技术骨干",
+        "组织协作",
+        "流程建设"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.2,
+        0.55,
+        0.8,
+        0.92
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#E0CEB8",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.55,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "燕尾榫 · 影棚静物，上方留白，适合技术骨干、组织协作、流程建设",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_02e",
+      "name": "开一扇门",
+      "file": "02_internal_recruitment/rebuild_02e.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "内部活水",
+        "新机会",
+        "岗位竞聘"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.36,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.55,
+        0.36,
+        0.97,
+        0.89
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.08,
+        0.5,
+        0.92
+      ],
+      "edge_extend_bg": "#D8D8DA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 6.59,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "开一扇门 · 建筑光影，左方留白，适合内部活水、新机会、岗位竞聘",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_02f",
+      "name": "数据流域",
+      "file": "02_internal_recruitment/rebuild_02f.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "数据平台",
+        "数据工程",
+        "技术内招"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.2,
+        0.46,
+        0.93,
+        1.0
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#D1D1CC",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.73,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "数据流域 · 立体纸艺，上方留白，适合数据平台、数据工程、技术内招",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_02g",
+      "name": "换轨",
+      "file": "02_internal_recruitment/rebuild_02g.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "岗位轮换",
+        "内部转岗",
+        "调动"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.53,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.63,
+        0.04,
+        1.0,
+        0.98
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.08,
+        0.51,
+        0.92
+      ],
+      "edge_extend_bg": "#AEAFB3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 8.22,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "换轨 · 建筑光影，左方留白，适合岗位轮换、内部转岗、调动",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_02h",
+      "name": "云端模块",
+      "file": "02_internal_recruitment/rebuild_02h.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "云平台",
+        "基础设施",
+        "技术运维"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.03,
+        0.46,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.16,
+        0.46,
+        0.9,
+        0.92
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#E6E3DC",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.64,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "云端模块 · 影棚静物，上方留白，适合云平台、基础设施、技术运维",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_02i",
+      "name": "向光中庭",
+      "file": "02_internal_recruitment/rebuild_02i.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "职业成长",
+        "管理岗位",
+        "内部选拔"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.6,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.0,
+        0.51,
+        0.97
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.61,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#E0DDDE",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.85,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "向光中庭 · 建筑光影，右方留白，适合职业成长、管理岗位、内部选拔",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_02j",
+      "name": "曲率实验",
+      "file": "02_internal_recruitment/rebuild_02j.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "算法",
+        "建模",
+        "研发内招"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.03,
+        0.47,
+        0.97,
+        0.98
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.47,
+        0.97,
+        0.98
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#CBBEB4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.11,
+      "scenes": [
+        "02_internal_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "曲率实验 · 影棚静物，上方留白，适合算法、建模、研发内招",
+      "forbidden_contexts": [
+        "校园招聘",
+        "节庆活动"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_03a",
+      "name": "蓝调会堂",
+      "file": "03_event_agenda/rebuild_03a.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "技术峰会",
+        "主会场",
+        "论坛议程"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.64,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.02,
+        0.1,
+        0.45,
+        0.92
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.52,
+        0.15,
+        0.94,
+        0.67
+      ],
+      "edge_extend_bg": "#9EBEDD",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 9.36,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "蓝调会堂 · 建筑光影，右方留白，适合技术峰会、主会场、论坛议程",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_03b",
+      "name": "蓝色声场",
+      "file": "03_event_agenda/rebuild_03b.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "技术峰会",
+        "音乐论坛",
+        "时间轴"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.43,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.59,
+        0.01,
+        1.0,
+        0.89
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.08,
+        0.52,
+        0.92
+      ],
+      "edge_extend_bg": "#012633",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 12.5,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "蓝色声场 · 材质与光影，左方留白，适合技术峰会、音乐论坛、时间轴",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_03c",
+      "name": "会场拾音",
+      "file": "03_event_agenda/rebuild_03c.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "演讲",
+        "论坛",
+        "分享日"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.37,
+        0.47,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.38,
+        0.47,
+        0.93,
+        0.85
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.08,
+        0.35,
+        0.92
+      ],
+      "edge_extend_bg": "#A7BED0",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 9.67,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "会场拾音 · 影棚静物，左方留白，适合演讲、论坛、分享日",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_03d",
+      "name": "圆桌之间",
+      "file": "03_event_agenda/rebuild_03d.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "圆桌",
+        "研讨会",
+        "沙龙"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.63,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.01,
+        0.57,
+        0.99
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.62,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#CCC9C5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.03,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "圆桌之间 · 影棚静物，右方留白，适合圆桌、研讨会、沙龙",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_03e",
+      "name": "纸上剧场",
+      "file": "03_event_agenda/rebuild_03e.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "文艺演出",
+        "大会开幕",
+        "文化论坛"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.01,
+        0.49,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.49,
+        0.99,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.47
+      ],
+      "edge_extend_bg": "#E8C6A3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.64,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "纸上剧场 · 立体纸艺，上方留白，适合文艺演出、大会开幕、文化论坛",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_03f",
+      "name": "汇流",
+      "file": "03_event_agenda/rebuild_03f.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "跨界论坛",
+        "分会场",
+        "年会"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.59,
+        0.0,
+        1.0,
+        0.77
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.06,
+        0.55,
+        0.71
+      ],
+      "edge_extend_bg": "#F1E2D2",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.87,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "汇流 · 材质与光影，左方留白，适合跨界论坛、分会场、年会",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_03g",
+      "name": "会展之翼",
+      "file": "03_event_agenda/rebuild_03g.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "大会",
+        "行业展览",
+        "主会场"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.48,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.48,
+        0.99,
+        0.83
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#F6E7D7",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 16.59,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "会展之翼 · 精细线描，上方留白，适合大会、行业展览、主会场",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_03h",
+      "name": "金属帷幕",
+      "file": "03_event_agenda/rebuild_03h.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "主旨演讲",
+        "商务会议",
+        "嘉宾议程"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.59,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.02,
+        0.04,
+        0.55,
+        0.96
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.61,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#D8E4F4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.55,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "金属帷幕 · 建筑光影，右方留白，适合主旨演讲、商务会议、嘉宾议程",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_03i",
+      "name": "夜蓝开场",
+      "file": "03_event_agenda/rebuild_03i.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "闭幕式",
+        "颁奖议程",
+        "晚会"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.26,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.6,
+        0.04,
+        1.0,
+        0.94
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.06,
+        0.08,
+        0.54,
+        0.78
+      ],
+      "edge_extend_bg": "#021128",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 17.23,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "夜蓝开场 · 材质与光影，左方留白，适合闭幕式、颁奖议程、晚会",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告",
+        "安全会议",
+        "晨会"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_03j",
+      "name": "直播时刻",
+      "file": "03_event_agenda/rebuild_03j.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "线上直播",
+        "播客",
+        "线上分享"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.39,
+        0.85,
+        0.95
+      ],
+      "must_keep_bbox": [
+        0.3,
+        0.39,
+        0.85,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.36
+      ],
+      "edge_extend_bg": "#71A7D0",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 6.39,
+      "scenes": [
+        "03_event_agenda"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "直播时刻 · 影棚静物，上方留白，适合线上直播、播客、线上分享",
+      "forbidden_contexts": [
+        "岗位招聘",
+        "安全通告"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_04a",
+      "name": "晶钻星轨",
+      "file": "04_invitation/rebuild_04a.jpg",
+      "carrier": "oriental_washi",
+      "semantic_tags": [
+        "专利荣誉",
+        "工程师表彰",
+        "技术创新"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.47,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.12,
+        0.54,
+        0.52,
+        0.83
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#E8CAA9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.36,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "晶钻星轨 · 东方纸感，上方留白，适合专利荣誉、工程师表彰、技术创新",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘",
+        "古典雅集",
+        "山水茶会"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_04b",
+      "name": "曜金长夜",
+      "file": "04_invitation/rebuild_04b.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "盛典",
+        "晚宴",
+        "贵宾邀请"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.53,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.19,
+        0.57,
+        0.96,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.5
+      ],
+      "edge_extend_bg": "#050505",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 19.85,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "曜金长夜 · 材质与光影，上方留白，适合盛典、晚宴、贵宾邀请",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_04c",
+      "name": "红绸礼序",
+      "file": "04_invitation/rebuild_04c.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "新春",
+        "庆典",
+        "年会邀请"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.47,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.57,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#5F0102",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 10.4,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "红绸礼序 · 材质与光影，上方留白，适合新春、庆典、年会邀请",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_04d",
+      "name": "松风雅集",
+      "file": "04_invitation/rebuild_04d.jpg",
+      "carrier": "oriental_washi",
+      "semantic_tags": [
+        "传统文化",
+        "茶会",
+        "东方雅集"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.44,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.53,
+        0.81,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.42
+      ],
+      "edge_extend_bg": "#EDCCA1",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.02,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "松风雅集 · 东方纸感，上方留白，适合传统文化、茶会、东方雅集",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘",
+        "工程师表彰",
+        "技术专利"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_04e",
+      "name": "玉兰窗影",
+      "file": "04_invitation/rebuild_04e.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "春日邀约",
+        "客户答谢",
+        "文化沙龙"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.56,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.09,
+        0.49,
+        0.9
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.58,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#E3D3C4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.62,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "玉兰窗影 · 影棚静物，右方留白，适合春日邀约、客户答谢、文化沙龙",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_04f",
+      "name": "金桂勋章",
+      "file": "04_invitation/rebuild_04f.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "优秀员工",
+        "荣誉榜",
+        "年度表彰"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.07,
+        0.42,
+        0.99,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.42,
+        0.99,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#CDBCAB",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.41,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "金桂勋章 · 影棚静物，上方留白，适合优秀员工、荣誉榜、年度表彰",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘",
+        "户外招募",
+        "技术教程"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_04g",
+      "name": "共席",
+      "file": "04_invitation/rebuild_04g.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "商务晚宴",
+        "贵宾接待",
+        "答谢会"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.34,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.34,
+        0.99,
+        0.89
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.32
+      ],
+      "edge_extend_bg": "#CBAC8F",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 9.17,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "共席 · 影棚静物，上方留白，适合商务晚宴、贵宾接待、答谢会",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_04h",
+      "name": "古建新光",
+      "file": "04_invitation/rebuild_04h.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "人文论坛",
+        "文化访问",
+        "雅集"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.64,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.0,
+        0.55,
+        1.0
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.65,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#F2E0CA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.84,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "古建新光 · 建筑光影，右方留白，适合人文论坛、文化访问、雅集",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘",
+        "工程师表彰",
+        "技术专利"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_04i",
+      "name": "精密星芒",
+      "file": "04_invitation/rebuild_04i.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "科技表彰",
+        "发明专利",
+        "工程师荣誉"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.45,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.16,
+        0.46,
+        1.0,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#001A1B",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 15.15,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "精密星芒 · 影棚静物，上方留白，适合科技表彰、发明专利、工程师荣誉",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘",
+        "传统文化节",
+        "山水茶会"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_04j",
+      "name": "月满",
+      "file": "04_invitation/rebuild_04j.jpg",
+      "carrier": "oriental_washi",
+      "semantic_tags": [
+        "中秋",
+        "团圆",
+        "节日礼遇"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.54,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.54,
+        0.96,
+        0.89
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.51
+      ],
+      "edge_extend_bg": "#0D1531",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 15.73,
+      "scenes": [
+        "04_invitation"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "月满 · 东方纸感，上方留白，适合中秋、团圆、节日礼遇",
+      "forbidden_contexts": [
+        "生产警示",
+        "岗位招聘",
+        "专利荣誉",
+        "技术表彰"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_05a",
+      "name": "亚麻书页",
+      "file": "05_training_promo/rebuild_05a.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "读书会",
+        "学习分享",
+        "人文培训"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.05,
+        0.52,
+        0.97,
+        0.98
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.52,
+        0.97,
+        0.98
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.49
+      ],
+      "edge_extend_bg": "#BC9E7E",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 7.1,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "亚麻书页 · 影棚静物，上方留白，适合读书会、学习分享、人文培训",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_05b",
+      "name": "光的课堂",
+      "file": "05_training_promo/rebuild_05b.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "公开课",
+        "讲师分享",
+        "通用培训"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.26,
+        0.31,
+        1.0,
+        0.95
+      ],
+      "must_keep_bbox": [
+        0.36,
+        0.31,
+        1.0,
+        0.86
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.08,
+        0.33,
+        0.92
+      ],
+      "edge_extend_bg": "#E7C5A1",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 8.04,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "光的课堂 · 建筑光影，左方留白，适合公开课、讲师分享、通用培训",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_05c",
+      "name": "书页成林",
+      "file": "05_training_promo/rebuild_05c.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "阅读",
+        "写作",
+        "人文讲座"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.01,
+        0.41,
+        1.0,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.41,
+        1.0,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.39
+      ],
+      "edge_extend_bg": "#F7DCB3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.73,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "书页成林 · 精细线描，上方留白，适合阅读、写作、人文讲座",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_05d",
+      "name": "对坐",
+      "file": "05_training_promo/rebuild_05d.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "对谈",
+        "座谈",
+        "圆桌"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.63,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.46,
+        0.62,
+        0.86
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.65,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#DCC8B8",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.61,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "对坐 · 建筑光影，右方留白，适合对谈、座谈、圆桌",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_05e",
+      "name": "手冲时光",
+      "file": "05_training_promo/rebuild_05e.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "咖啡沙龙",
+        "午间分享",
+        "茶歇"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.39,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.39,
+        0.99,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.37
+      ],
+      "edge_extend_bg": "#FBE4C4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.96,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "手冲时光 · 彩色插画，上方留白，适合咖啡沙龙、午间分享、茶歇",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_05f",
+      "name": "制图课",
+      "file": "05_training_promo/rebuild_05f.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "工程制图",
+        "机械培训",
+        "设计工作坊"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.01,
+        0.39,
+        0.99,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.02,
+        0.39,
+        0.89,
+        0.98
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.36
+      ],
+      "edge_extend_bg": "#BBA78E",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 7.79,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "制图课 · 影棚静物，上方留白，适合工程制图、机械培训、设计工作坊",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_05g",
+      "name": "研习室",
+      "file": "05_training_promo/rebuild_05g.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "研修",
+        "学习营",
+        "知识分享"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.34,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.08,
+        0.55,
+        0.92,
+        1.0
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.24,
+        0.24,
+        0.83,
+        0.45
+      ],
+      "edge_extend_bg": "#84592D",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 4.75,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "研习室 · 建筑光影，上方留白，适合研修、学习营、知识分享",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_05h",
+      "name": "点亮思考",
+      "file": "05_training_promo/rebuild_05h.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "创新思维",
+        "创意工作坊",
+        "启发"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.23,
+        0.42,
+        0.8,
+        0.95
+      ],
+      "must_keep_bbox": [
+        0.23,
+        0.42,
+        0.8,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#F8D99F",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.5,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "点亮思考 · 立体纸艺，上方留白，适合创新思维、创意工作坊、启发",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_05i",
+      "name": "实操工位",
+      "file": "05_training_promo/rebuild_05i.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "电子实训",
+        "硬件",
+        "技术课程"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.6,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.2,
+        0.6,
+        1.0
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.64,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#CED0D5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.28,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "实操工位 · 影棚静物，右方留白，适合电子实训、硬件、技术课程",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_05j",
+      "name": "茶语",
+      "file": "05_training_promo/rebuild_05j.jpg",
+      "carrier": "oriental_washi",
+      "semantic_tags": [
+        "茶话会",
+        "员工沟通",
+        "茶文化"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.17,
+        0.49,
+        0.99,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#F0CEA9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.94,
+      "scenes": [
+        "05_training_promo"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "茶语 · 东方纸感，上方留白，适合茶话会、员工沟通、茶文化",
+      "forbidden_contexts": [
+        "战报",
+        "安全警示",
+        "实操课",
+        "硬件培训"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_06a",
+      "name": "棱镜折光",
+      "file": "06_product_launch/rebuild_06a.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "产品上线",
+        "光学",
+        "技术升级"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.14,
+        0.46,
+        0.86,
+        0.91
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#A4BED5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 9.83,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "棱镜折光 · 影棚静物，上方留白，适合产品上线、光学、技术升级",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_06b",
+      "name": "云上叠层",
+      "file": "06_product_launch/rebuild_06b.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "软件发布",
+        "平台升级",
+        "云服务"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.04,
+        0.48,
+        0.96,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.48,
+        0.94,
+        0.88
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#C9C8D0",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.59,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "云上叠层 · 影棚静物，上方留白，适合软件发布、平台升级、云服务",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_06c",
+      "name": "朱红跃升",
+      "file": "06_product_launch/rebuild_06c.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "业绩战报",
+        "突破",
+        "开门红"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.45,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.14,
+        0.58,
+        0.96,
+        0.89
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#4B0103",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 13.17,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "朱红跃升 · 材质与光影，上方留白，适合业绩战报、突破、开门红",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度",
+        "故障通告",
+        "安全警示"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_06d",
+      "name": "光速弯道",
+      "file": "06_product_launch/rebuild_06d.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "性能提升",
+        "加速",
+        "版本上线"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.27,
+        0.25,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.65,
+        0.27,
+        1.0,
+        0.76
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.06,
+        0.07,
+        0.58,
+        0.7
+      ],
+      "edge_extend_bg": "#022347",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 9.51,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "光速弯道 · 材质与光影，左方留白，适合性能提升、加速、版本上线",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_06e",
+      "name": "知识之核",
+      "file": "06_product_launch/rebuild_06e.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "知识库",
+        "搜索",
+        "智能助手"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.06,
+        0.47,
+        0.98,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.47,
+        0.94,
+        0.91
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#A5C5DE",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 8.58,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "知识之核 · 影棚静物，上方留白，适合知识库、搜索、智能助手",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_06f",
+      "name": "能量单元",
+      "file": "06_product_launch/rebuild_06f.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "新能源",
+        "储能",
+        "硬件发布"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.57,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.08,
+        0.55,
+        0.91
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.6,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#E0E1E7",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.72,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "能量单元 · 影棚静物，右方留白，适合新能源、储能、硬件发布",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_06g",
+      "name": "启幕",
+      "file": "06_product_launch/rebuild_06g.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "产品首发",
+        "新品预告",
+        "揭晓"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.5,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.14,
+        0.5,
+        0.97,
+        0.84
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.47
+      ],
+      "edge_extend_bg": "#A6C8DF",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.13,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "启幕 · 影棚静物，上方留白，适合产品首发、新品预告、揭晓",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_06h",
+      "name": "向上生长",
+      "file": "06_product_launch/rebuild_06h.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "增长",
+        "业务里程碑",
+        "成果汇报"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.52,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.16,
+        0.52,
+        0.92,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.49
+      ],
+      "edge_extend_bg": "#470103",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 11.64,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "向上生长 · 影棚静物，上方留白，适合增长、业务里程碑、成果汇报",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度",
+        "故障通告",
+        "风险预警"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_06i",
+      "name": "算力芯片",
+      "file": "06_product_launch/rebuild_06i.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "硬件发布",
+        "计算平台",
+        "算力"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.04,
+        0.45,
+        0.9,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.45,
+        0.9,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.42
+      ],
+      "edge_extend_bg": "#D0E4F9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.89,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "算力芯片 · 精细线描，上方留白，适合硬件发布、计算平台、算力",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_06j",
+      "name": "里程刻度",
+      "file": "06_product_launch/rebuild_06j.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "里程碑",
+        "周年",
+        "目标达成"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.48,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.32,
+        0.48,
+        0.79,
+        0.92
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.08,
+        0.14,
+        0.9,
+        0.44
+      ],
+      "edge_extend_bg": "#3C77B1",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 5.87,
+      "scenes": [
+        "06_product_launch"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "里程刻度 · 户外风景，上方留白，适合里程碑、周年、目标达成",
+      "forbidden_contexts": [
+        "人事任命",
+        "合规制度"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_07a",
+      "name": "有序柱廊",
+      "file": "07_security_compliance/rebuild_07a.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "公司治理",
+        "规章制度",
+        "合规"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.48,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.48,
+        0.97,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.46
+      ],
+      "edge_extend_bg": "#F9E7CD",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 16.33,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "有序柱廊 · 精细线描，上方留白，适合公司治理、规章制度、合规",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_07b",
+      "name": "安全帽",
+      "file": "07_security_compliance/rebuild_07b.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "生产安全",
+        "现场作业",
+        "安全月"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.01,
+        0.48,
+        0.94,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.48,
+        0.94,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#01112A",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 18.59,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "安全帽 · 影棚静物，上方留白，适合生产安全、现场作业、安全月",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_07c",
+      "name": "隐私屏障",
+      "file": "07_security_compliance/rebuild_07c.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "信息保护",
+        "数据安全",
+        "保密"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.04,
+        0.41,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.38,
+        0.54,
+        0.85,
+        0.92
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#98BBE4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.95,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "隐私屏障 · 影棚静物，上方留白，适合信息保护、数据安全、保密",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_07d",
+      "name": "守界",
+      "file": "07_security_compliance/rebuild_07d.jpg",
+      "carrier": "dark_studio",
+      "semantic_tags": [
+        "安全红线",
+        "警示",
+        "风险提示"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.67,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.5,
+        0.67,
+        1.0,
+        1.0
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.49
+      ],
+      "edge_extend_bg": "#041826",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 9.59,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "守界 · 材质与光影，上方留白，适合安全红线、警示、风险提示",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_07e",
+      "name": "密封档案",
+      "file": "07_security_compliance/rebuild_07e.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "档案管理",
+        "文件保密",
+        "隐私"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.62,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.05,
+        0.61,
+        0.95
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.65,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#E0D8D0",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.89,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "密封档案 · 影棚静物，右方留白，适合档案管理、文件保密、隐私",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_07f",
+      "name": "公正之衡",
+      "file": "07_security_compliance/rebuild_07f.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "廉洁",
+        "公平",
+        "制度合规"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.08,
+        0.41,
+        0.98,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.08,
+        0.41,
+        0.98,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.39
+      ],
+      "edge_extend_bg": "#E9D3B8",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.3,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "公正之衡 · 精细线描，上方留白，适合廉洁、公平、制度合规",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴",
+        "设备操作",
+        "硬件发布"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_07g",
+      "name": "机房通道",
+      "file": "07_security_compliance/rebuild_07g.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "网络安全",
+        "基础设施",
+        "机房管理"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.59,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.51,
+        0.97
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.6,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#C1C5C9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.99,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "机房通道 · 建筑光影，右方留白，适合网络安全、基础设施、机房管理",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_07h",
+      "name": "齿轮防护",
+      "file": "07_security_compliance/rebuild_07h.jpg",
+      "carrier": "native_line_art",
+      "semantic_tags": [
+        "设备安全",
+        "机械防护",
+        "操作规程"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.01,
+        0.44,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.44,
+        1.0,
+        1.0
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.42
+      ],
+      "edge_extend_bg": "#E4E2E3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.52,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "齿轮防护 · 精细线描，上方留白，适合设备安全、机械防护、操作规程",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_07i",
+      "name": "通行权限",
+      "file": "07_security_compliance/rebuild_07i.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "门禁",
+        "权限管理",
+        "身份验证"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.44,
+        0.0,
+        1.0,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.44,
+        0.48,
+        0.88,
+        0.96
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.08,
+        0.4,
+        0.92
+      ],
+      "edge_extend_bg": "#BCBCC1",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 8.14,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "通行权限 · 影棚静物，左方留白，适合门禁、权限管理、身份验证",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S2_asymmetric_2_1"
+      ]
+    },
+    {
+      "id": "rebuild_07j",
+      "name": "清风",
+      "file": "07_security_compliance/rebuild_07j.jpg",
+      "carrier": "oriental_washi",
+      "semantic_tags": [
+        "廉洁文化",
+        "廉政",
+        "职业操守"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.39,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.51,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.05,
+        0.08,
+        0.42,
+        0.92
+      ],
+      "edge_extend_bg": "#D2CAB3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.37,
+      "scenes": [
+        "07_security_compliance"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "清风 · 东方纸感，左方留白，适合廉洁文化、廉政、职业操守",
+      "forbidden_contexts": [
+        "节庆游园",
+        "庆功晚宴",
+        "设备操作",
+        "机房运维"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_08a",
+      "name": "山野徒步",
+      "file": "08_event_recruitment/rebuild_08a.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "亲子",
+        "徒步",
+        "户外体验"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.38,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.23,
+        0.52,
+        0.67,
+        0.83
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.36
+      ],
+      "edge_extend_bg": "#BEE7FA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.7,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "山野徒步 · 彩色插画，上方留白，适合亲子、徒步、户外体验",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘",
+        "技术颁奖",
+        "室内晚宴"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_08b",
+      "name": "彩带游园",
+      "file": "08_event_recruitment/rebuild_08b.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "嘉年华",
+        "游园会",
+        "奖品展示"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.54,
+        0.95,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.19,
+        0.07,
+        0.79,
+        0.53
+      ],
+      "edge_extend_bg": "#FBDFB6",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.0,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "彩带游园 · 立体纸艺，上方留白，适合嘉年华、游园会、奖品展示",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_08c",
+      "name": "全力接棒",
+      "file": "08_event_recruitment/rebuild_08c.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "运动会",
+        "接力",
+        "团队挑战"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.48,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.49,
+        1.0,
+        0.89
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.46
+      ],
+      "edge_extend_bg": "#FED449",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.35,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "全力接棒 · 彩色插画，上方留白，适合运动会、接力、团队挑战",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_08d",
+      "name": "草地音乐节",
+      "file": "08_event_recruitment/rebuild_08d.jpg",
+      "carrier": "studio_architecture",
+      "semantic_tags": [
+        "草坪音乐会",
+        "露营",
+        "乐队招募"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.8,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.25,
+        0.49,
+        0.94
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.62,
+        0.08,
+        0.96,
+        0.72
+      ],
+      "edge_extend_bg": "#F0E2D8",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.69,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "草地音乐节 · 户外风景，右方留白，适合草坪音乐会、露营、乐队招募",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_08e",
+      "name": "端午竞渡",
+      "file": "08_event_recruitment/rebuild_08e.jpg",
+      "carrier": "oriental_washi",
+      "semantic_tags": [
+        "端午",
+        "龙舟",
+        "传统节日"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.39,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.52,
+        0.97,
+        0.86
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.38
+      ],
+      "edge_extend_bg": "#EAEFDE",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.96,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "端午竞渡 · 东方纸感，上方留白，适合端午、龙舟、传统节日",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘",
+        "中秋",
+        "元宵"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_08f",
+      "name": "羽你同行",
+      "file": "08_event_recruitment/rebuild_08f.jpg",
+      "carrier": "tactile_still_life",
+      "semantic_tags": [
+        "羽毛球",
+        "球赛",
+        "社团招新"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.42,
+        0.9,
+        0.91
+      ],
+      "must_keep_bbox": [
+        0.08,
+        0.42,
+        0.89,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.39
+      ],
+      "edge_extend_bg": "#75CDCC",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.68,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "羽你同行 · 影棚静物，上方留白，适合羽毛球、球赛、社团招新",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_08g",
+      "name": "夏日市集",
+      "file": "08_event_recruitment/rebuild_08g.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "夏日活动",
+        "手作市集",
+        "义卖"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.33,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.51,
+        1.0,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.32
+      ],
+      "edge_extend_bg": "#FDDFAF",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.52,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "夏日市集 · 彩色插画，上方留白，适合夏日活动、手作市集、义卖",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "rebuild_08h",
+      "name": "骑行日",
+      "file": "08_event_recruitment/rebuild_08h.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "骑行",
+        "户外",
+        "绿色出行"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.67,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.37,
+        0.39,
+        0.93
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.69,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#B5D9DD",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.73,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "骑行日 · 彩色插画，右方留白，适合骑行、户外、绿色出行",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S3_editorial_siderail"
+      ]
+    },
+    {
+      "id": "rebuild_08i",
+      "name": "团圆灯会",
+      "file": "08_event_recruitment/rebuild_08i.jpg",
+      "carrier": "oriental_washi",
+      "semantic_tags": [
+        "元宵",
+        "新春",
+        "灯会"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.33,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.55,
+        0.09,
+        1.0,
+        0.83
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.06,
+        0.13,
+        0.5,
+        0.86
+      ],
+      "edge_extend_bg": "#700205",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 9.4,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "dark",
+      "featured": false,
+      "visual_desc": "团圆灯会 · 东方纸感，左方留白，适合元宵、新春、灯会",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘",
+        "夏日市集",
+        "户外徒步"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal",
+        "S4_spine_cascade"
+      ]
+    },
+    {
+      "id": "rebuild_08j",
+      "name": "风筝春游",
+      "file": "08_event_recruitment/rebuild_08j.jpg",
+      "carrier": "festive_watercolor",
+      "semantic_tags": [
+        "亲子",
+        "春游",
+        "放风筝"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.42,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.42,
+        1.0,
+        0.86
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#82D9DA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.25,
+      "scenes": [
+        "08_event_recruitment"
+      ],
+      "tone": "light",
+      "featured": false,
+      "visual_desc": "风筝春游 · 彩色插画，上方留白，适合亲子、春游、放风筝",
+      "forbidden_contexts": [
+        "严肃合规",
+        "内部竞聘"
+      ],
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f01a",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f01a.jpg",
+      "name": "岁首梅香",
+      "occasion": "春节",
+      "carrier": "oriental_washi",
+      "featured": false,
+      "semantic_tags": [
+        "春节",
+        "新春贺词",
+        "红梅"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.19,
+        0.32,
+        1.0,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.48,
+        0.39,
+        0.98,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.81,
+        0.32
+      ],
+      "edge_extend_bg": "#EDD8BD",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.3,
+      "tone": "light",
+      "visual_desc": "春节 · 岁首梅香，东方绘画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f01b",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f01b.jpg",
+      "name": "瑞狮点睛",
+      "occasion": "春节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "春节",
+        "醒狮",
+        "开工大吉"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.08,
+        0.47,
+        1.0,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.37,
+        0.47,
+        0.88,
+        0.81
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.08,
+        0.06,
+        0.92,
+        0.43
+      ],
+      "edge_extend_bg": "#760105",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 9.48,
+      "tone": "dark",
+      "visual_desc": "春节 · 瑞狮点睛，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f01c",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f01c.jpg",
+      "name": "万家灯火",
+      "occasion": "春节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "春节",
+        "合家团圆",
+        "除夕"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.39,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.52,
+        0.84,
+        0.91
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.08,
+        0.06,
+        0.92,
+        0.37
+      ],
+      "edge_extend_bg": "#FBBE8F",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.38,
+      "tone": "light",
+      "visual_desc": "春节 · 万家灯火，立体纸艺，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f01d",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f01d.jpg",
+      "name": "春到枝头",
+      "occasion": "春节",
+      "carrier": "oriental_washi",
+      "featured": false,
+      "semantic_tags": [
+        "春节",
+        "迎春",
+        "新春祝福"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.61,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.16,
+        0.44,
+        0.66
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.6,
+        0.09,
+        0.95,
+        0.9
+      ],
+      "edge_extend_bg": "#F2DBBB",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.36,
+      "tone": "light",
+      "visual_desc": "春节 · 春到枝头，东方绘画，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f01e",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f01e.jpg",
+      "name": "福橘盈庭",
+      "occasion": "春节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "春节",
+        "年会",
+        "新春福利"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.08,
+        0.41,
+        0.98,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.16,
+        0.43,
+        0.89,
+        0.87
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.08,
+        0.06,
+        0.92,
+        0.36
+      ],
+      "edge_extend_bg": "#DFBE9C",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.32,
+      "tone": "light",
+      "visual_desc": "春节 · 福橘盈庭，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f02a",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f02a.jpg",
+      "name": "汤圆如月",
+      "occasion": "元宵节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "元宵节",
+        "汤圆",
+        "上元节"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.42,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.16,
+        0.49,
+        0.87,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.39
+      ],
+      "edge_extend_bg": "#EFBA9B",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.43,
+      "tone": "light",
+      "visual_desc": "元宵节 · 汤圆如月，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f02b",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f02b.jpg",
+      "name": "鱼灯夜游",
+      "occasion": "元宵节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "元宵节",
+        "鱼灯",
+        "灯会"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        0.98,
+        0.84
+      ],
+      "must_keep_bbox": [
+        0.3,
+        0.52,
+        0.93,
+        0.77
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#000E28",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 18.29,
+      "tone": "dark",
+      "visual_desc": "元宵节 · 鱼灯夜游，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f02c",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f02c.jpg",
+      "name": "上元花灯",
+      "occasion": "元宵节",
+      "carrier": "oriental_washi",
+      "featured": false,
+      "semantic_tags": [
+        "元宵节",
+        "猜灯谜",
+        "花灯"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        941,
+        1672
+      ],
+      "subject_bbox": [
+        0.5,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.68,
+        0.05,
+        0.96,
+        0.66
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.07,
+        0.12,
+        0.58,
+        0.71
+      ],
+      "edge_extend_bg": "#F1B796",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.18,
+      "tone": "light",
+      "visual_desc": "元宵节 · 上元花灯，东方绘画，左方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f02d",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f02d.jpg",
+      "name": "花市游园",
+      "occasion": "元宵节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "元宵节",
+        "元宵晚会",
+        "游园"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.6,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.17,
+        0.48,
+        0.87
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.6,
+        0.08,
+        0.95,
+        0.92
+      ],
+      "edge_extend_bg": "#FCEBDE",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 17.48,
+      "tone": "light",
+      "visual_desc": "元宵节 · 花市游园，立体纸艺，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f02e",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f02e.jpg",
+      "name": "月下玉兔灯",
+      "occasion": "元宵节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "元宵节",
+        "兔子灯",
+        "团圆"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.02,
+        0.47,
+        0.96,
+        0.98
+      ],
+      "must_keep_bbox": [
+        0.18,
+        0.47,
+        0.74,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.42
+      ],
+      "edge_extend_bg": "#610104",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 12.89,
+      "tone": "dark",
+      "visual_desc": "元宵节 · 月下玉兔灯，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f03a",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f03a.jpg",
+      "name": "匠心火花",
+      "occasion": "五一劳动节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "五一劳动节",
+        "致敬劳动者",
+        "制造"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.49,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.24,
+        0.5,
+        0.83,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#01194A",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 15.32,
+      "tone": "dark",
+      "visual_desc": "五一劳动节 · 匠心火花，人物纪实，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f03b",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f03b.jpg",
+      "name": "建设者之光",
+      "occasion": "五一劳动节",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "五一劳动节",
+        "劳动节",
+        "五一",
+        "建设者"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.37,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.38,
+        0.75,
+        0.89
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.34
+      ],
+      "edge_extend_bg": "#F9DEB5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.88,
+      "tone": "light",
+      "visual_desc": "五一劳动节 · 建设者之光，彩色插画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f03c",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f03c.jpg",
+      "name": "安全帽与手套",
+      "occasion": "五一劳动节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "五一劳动节",
+        "劳动光荣",
+        "工匠"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.2,
+        0.42,
+        1.0,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.34,
+        0.43,
+        0.95,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.88,
+        0.38
+      ],
+      "edge_extend_bg": "#DDC59C",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.43,
+      "tone": "light",
+      "visual_desc": "五一劳动节 · 安全帽与手套，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f03d",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f03d.jpg",
+      "name": "制造协奏",
+      "occasion": "五一劳动节",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "五一劳动节",
+        "智造",
+        "产业工人"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.63,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.07,
+        0.54,
+        0.88
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.63,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#FBE3C4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.79,
+      "tone": "light",
+      "visual_desc": "五一劳动节 · 制造协奏，彩色插画，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f03e",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f03e.jpg",
+      "name": "精工刻度",
+      "occasion": "五一劳动节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "五一劳动节",
+        "工匠精神",
+        "精密制造"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.38,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.18,
+        0.55,
+        0.87,
+        0.88
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.37
+      ],
+      "edge_extend_bg": "#C8CFD9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.37,
+      "tone": "light",
+      "visual_desc": "五一劳动节 · 精工刻度，人物纪实，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f04a",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f04a.jpg",
+      "name": "一叶清香",
+      "occasion": "端午节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "端午节",
+        "粽子",
+        "端午安康"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.41,
+        1.0,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.16,
+        0.44,
+        0.89,
+        0.87
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.39
+      ],
+      "edge_extend_bg": "#AAB696",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 7.92,
+      "tone": "light",
+      "visual_desc": "端午节 · 一叶清香，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f04b",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f04b.jpg",
+      "name": "龙舟破浪",
+      "occasion": "端午节",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "端午节",
+        "龙舟赛",
+        "龙舟竞渡"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.75,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.2,
+        0.27,
+        0.63,
+        0.75
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.66,
+        0.08,
+        0.96,
+        0.92
+      ],
+      "edge_extend_bg": "#FCEAD0",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 17.27,
+      "tone": "light",
+      "visual_desc": "端午节 · 龙舟破浪，彩色插画，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f04c",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f04c.jpg",
+      "name": "艾草香囊",
+      "occasion": "端午节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "端午节",
+        "香囊",
+        "员工关怀"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.14,
+        0.25,
+        1.0,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.48,
+        0.46,
+        0.95,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.91,
+        0.26
+      ],
+      "edge_extend_bg": "#EADBCA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.44,
+      "tone": "light",
+      "visual_desc": "端午节 · 艾草香囊，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f04d",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f04d.jpg",
+      "name": "江南端阳",
+      "occasion": "端午节",
+      "carrier": "oriental_washi",
+      "featured": false,
+      "semantic_tags": [
+        "端午节",
+        "端阳",
+        "龙舟"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.43,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.41,
+        0.68,
+        0.91,
+        0.77
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#EFD7B5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.91,
+      "tone": "light",
+      "visual_desc": "端午节 · 江南端阳，东方绘画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f04e",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f04e.jpg",
+      "name": "碧水争流",
+      "occasion": "端午节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "端午节",
+        "赛龙舟",
+        "团队竞赛"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.56,
+        0.93,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.2,
+        0.57,
+        0.88,
+        0.92
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.5
+      ],
+      "edge_extend_bg": "#023425",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 10.0,
+      "tone": "dark",
+      "visual_desc": "端午节 · 碧水争流，城市与风景，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f05a",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f05a.jpg",
+      "name": "桂月团圆",
+      "occasion": "中秋节",
+      "carrier": "oriental_washi",
+      "featured": false,
+      "semantic_tags": [
+        "中秋节",
+        "赏月",
+        "团圆"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.48,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.53,
+        0.49,
+        0.89,
+        0.8
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.08,
+        0.06,
+        0.92,
+        0.45
+      ],
+      "edge_extend_bg": "#061B38",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 14.75,
+      "tone": "dark",
+      "visual_desc": "中秋节 · 桂月团圆，东方绘画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f05b",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f05b.jpg",
+      "name": "月饼茶席",
+      "occasion": "中秋节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "中秋节",
+        "月饼",
+        "中秋福利"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.17,
+        0.55,
+        0.84,
+        0.86
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.08,
+        0.06,
+        0.92,
+        0.42
+      ],
+      "edge_extend_bg": "#E3C5A9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.0,
+      "tone": "light",
+      "visual_desc": "中秋节 · 月饼茶席，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f05c",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f05c.jpg",
+      "name": "玉兔望月",
+      "occasion": "中秋节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "中秋节",
+        "玉兔",
+        "中秋晚会"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.58,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.05,
+        0.49,
+        0.79
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.58,
+        0.08,
+        0.95,
+        0.92
+      ],
+      "edge_extend_bg": "#FACFB0",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.19,
+      "tone": "light",
+      "visual_desc": "中秋节 · 玉兔望月，材质静物，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f05d",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f05d.jpg",
+      "name": "月照桂枝",
+      "occasion": "中秋节",
+      "carrier": "oriental_washi",
+      "featured": false,
+      "semantic_tags": [
+        "中秋节",
+        "桂花",
+        "中秋贺词"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.24,
+        0.39,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.47,
+        0.4,
+        0.89,
+        0.88
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.36
+      ],
+      "edge_extend_bg": "#C5BFA5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.61,
+      "tone": "light",
+      "visual_desc": "中秋节 · 月照桂枝，东方绘画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f05e",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f05e.jpg",
+      "name": "天涯共月",
+      "occasion": "中秋节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "中秋节",
+        "中秋",
+        "团聚"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.36,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.42,
+        0.53,
+        0.93,
+        0.9
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.38
+      ],
+      "edge_extend_bg": "#061533",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 16.69,
+      "tone": "dark",
+      "visual_desc": "中秋节 · 天涯共月，立体纸艺，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f06a",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f06a.jpg",
+      "name": "锦绣山河",
+      "occasion": "国庆节",
+      "carrier": "oriental_washi",
+      "featured": false,
+      "semantic_tags": [
+        "国庆节",
+        "十一国庆",
+        "山河"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.52,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.57,
+        0.86,
+        0.9
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.49
+      ],
+      "edge_extend_bg": "#4C0103",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 10.55,
+      "tone": "dark",
+      "visual_desc": "国庆节 · 锦绣山河，东方绘画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f06b",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f06b.jpg",
+      "name": "盛世华彩",
+      "occasion": "国庆节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "国庆节",
+        "国庆放假",
+        "十一"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.64,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.16,
+        0.5,
+        0.84
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.63,
+        0.09,
+        0.95,
+        0.92
+      ],
+      "edge_extend_bg": "#FAE2D3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.76,
+      "tone": "light",
+      "visual_desc": "国庆节 · 盛世华彩，城市与风景，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f06c",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f06c.jpg",
+      "name": "华灯映城",
+      "occasion": "国庆节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "国庆节",
+        "欢度国庆",
+        "节庆"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.26,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.56,
+        0.44,
+        0.94,
+        0.81
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.79,
+        0.32
+      ],
+      "edge_extend_bg": "#F0D6CB",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.79,
+      "tone": "light",
+      "visual_desc": "国庆节 · 华灯映城，城市与风景，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f06d",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f06d.jpg",
+      "name": "国庆礼赞",
+      "occasion": "国庆节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "国庆节",
+        "国庆庆典",
+        "祖国"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.48,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.21,
+        0.49,
+        0.92,
+        0.88
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.41
+      ],
+      "edge_extend_bg": "#FDD6B4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.45,
+      "tone": "light",
+      "visual_desc": "国庆节 · 国庆礼赞，立体纸艺，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f06e",
+      "scenes": [
+        "09_festivals"
+      ],
+      "file": "09_festivals/fest_f06e.jpg",
+      "name": "大国交通",
+      "occasion": "国庆节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "国庆节",
+        "中国制造",
+        "国庆出行"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.51,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.15,
+        0.56,
+        0.87,
+        0.81
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#EBB07B",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.58,
+      "tone": "light",
+      "visual_desc": "国庆节 · 大国交通，城市与风景，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f07a",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f07a.jpg",
+      "name": "晨光迎新",
+      "occasion": "元旦",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "元旦",
+        "新年贺词",
+        "新年第一天"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.44,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.38,
+        0.45,
+        0.84,
+        0.78
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.39
+      ],
+      "edge_extend_bg": "#9AB3D2",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.65,
+      "tone": "light",
+      "visual_desc": "元旦 · 晨光迎新，城市与风景，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f07b",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f07b.jpg",
+      "name": "跨年烟火",
+      "occasion": "元旦",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "元旦",
+        "跨年",
+        "跨年晚会"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.24,
+        0.51,
+        0.96,
+        0.8
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.44
+      ],
+      "edge_extend_bg": "#000727",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 17.79,
+      "tone": "dark",
+      "visual_desc": "元旦 · 跨年烟火，城市与风景，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f07c",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f07c.jpg",
+      "name": "新年序曲",
+      "occasion": "元旦",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "元旦",
+        "新年贺词",
+        "迎新"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.58,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.08,
+        0.55,
+        0.89
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.6,
+        0.08,
+        0.95,
+        0.92
+      ],
+      "edge_extend_bg": "#F5E6D8",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 16.24,
+      "tone": "light",
+      "visual_desc": "元旦 · 新年序曲，材质静物，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f07d",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f07d.jpg",
+      "name": "新岁启程",
+      "occasion": "元旦",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "元旦",
+        "放假通知",
+        "元旦迎新"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.42,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.23,
+        0.65,
+        0.71,
+        0.84
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.05,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#C0D0E4",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.8,
+      "tone": "light",
+      "visual_desc": "元旦 · 新岁启程，彩色插画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f07e",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f07e.jpg",
+      "name": "启幕时刻",
+      "occasion": "元旦",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "元旦",
+        "跨年倒计时",
+        "新年"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.21,
+        0.45,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.43,
+        0.46,
+        0.94,
+        0.82
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#D9BBA3",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.85,
+      "tone": "light",
+      "visual_desc": "元旦 · 启幕时刻，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f08a",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f08a.jpg",
+      "name": "并肩绽放",
+      "occasion": "三八国际妇女节",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "三八国际妇女节",
+        "三八妇女节",
+        "女职工",
+        "女性成长"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.38,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.39,
+        0.96,
+        0.78
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.34
+      ],
+      "edge_extend_bg": "#FDC39D",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.81,
+      "tone": "light",
+      "visual_desc": "三八国际妇女节 · 并肩绽放，彩色插画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f08b",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f08b.jpg",
+      "name": "花艺时光",
+      "occasion": "三八国际妇女节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "三八国际妇女节",
+        "妇女节",
+        "三八",
+        "花艺沙龙"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.23,
+        0.17,
+        1.0,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.41,
+        0.33,
+        0.94,
+        0.89
+      ],
+      "ideal_text_zone": "left",
+      "text_bbox": [
+        0.06,
+        0.08,
+        0.34,
+        0.66
+      ],
+      "edge_extend_bg": "#ECCFC9",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.63,
+      "tone": "light",
+      "visual_desc": "三八国际妇女节 · 花艺时光，材质静物，左方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f08c",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f08c.jpg",
+      "name": "她的创造力",
+      "occasion": "三八国际妇女节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "三八国际妇女节",
+        "女性工程师",
+        "女职工关怀"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.61,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.08,
+        0.03,
+        0.57,
+        0.88
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.63,
+        0.09,
+        0.95,
+        0.91
+      ],
+      "edge_extend_bg": "#E3E4EA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.87,
+      "tone": "light",
+      "visual_desc": "三八国际妇女节 · 她的创造力，人物纪实，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f08d",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f08d.jpg",
+      "name": "书香沙龙",
+      "occasion": "三八国际妇女节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "三八国际妇女节",
+        "妇女节",
+        "读书沙龙",
+        "女性沙龙"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.45,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.18,
+        0.49,
+        0.91,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#E3CFBE",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.76,
+      "tone": "light",
+      "visual_desc": "三八国际妇女节 · 书香沙龙，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f08e",
+      "scenes": [
+        "10_new_year_and_care"
+      ],
+      "file": "10_new_year_and_care/fest_f08e.jpg",
+      "name": "向光而生",
+      "occasion": "三八国际妇女节",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "三八国际妇女节",
+        "三八妇女节",
+        "女性力量",
+        "妇女节活动"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.39,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.39,
+        0.92,
+        0.98
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.34
+      ],
+      "edge_extend_bg": "#F8DDBF",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.57,
+      "tone": "light",
+      "visual_desc": "三八国际妇女节 · 向光而生，彩色插画，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f09a",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f09a.jpg",
+      "name": "键上微光",
+      "occasion": "1024程序员节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "1024程序员节",
+        "代码",
+        "程序员"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.51,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.52,
+        0.93,
+        0.9
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.47
+      ],
+      "edge_extend_bg": "#011252",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 15.64,
+      "tone": "dark",
+      "visual_desc": "1024程序员节 · 键上微光，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f09b",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f09b.jpg",
+      "name": "代码搭档",
+      "occasion": "1024程序员节",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "1024程序员节",
+        "程序员节",
+        "1024",
+        "研发团队"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.61,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.13,
+        0.55,
+        0.87
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.62,
+        0.09,
+        0.96,
+        0.91
+      ],
+      "edge_extend_bg": "#FCECDF",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 17.49,
+      "tone": "light",
+      "visual_desc": "1024程序员节 · 代码搭档，彩色插画，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f09c",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f09c.jpg",
+      "name": "像素乐园",
+      "occasion": "1024程序员节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "1024程序员节",
+        "1024",
+        "程序员节",
+        "编程活动"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.03,
+        0.45,
+        0.98,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.11,
+        0.53,
+        0.91,
+        0.95
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.43
+      ],
+      "edge_extend_bg": "#AEDBFA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.43,
+      "tone": "light",
+      "visual_desc": "1024程序员节 · 像素乐园，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f09d",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f09d.jpg",
+      "name": "调试一刻",
+      "occasion": "1024程序员节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "1024程序员节",
+        "1024",
+        "程序员节",
+        "开发者"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.36,
+        0.42,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.49,
+        0.43,
+        0.96,
+        0.87
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.37
+      ],
+      "edge_extend_bg": "#AAC3AD",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 11.07,
+      "tone": "light",
+      "visual_desc": "1024程序员节 · 调试一刻，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f09e",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f09e.jpg",
+      "name": "芯片之城",
+      "occasion": "1024程序员节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "1024程序员节",
+        "计算机",
+        "技术分享"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.42,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.34,
+        0.57,
+        0.86,
+        0.84
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.41
+      ],
+      "edge_extend_bg": "#01123A",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 16.89,
+      "tone": "dark",
+      "visual_desc": "1024程序员节 · 芯片之城，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f10a",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f10a.jpg",
+      "name": "品牌之光",
+      "occasion": "中国品牌日",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "中国品牌日",
+        "品牌建设",
+        "品牌价值"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.55,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.17,
+        0.56,
+        0.88,
+        0.83
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.49
+      ],
+      "edge_extend_bg": "#F3E4D8",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 16.56,
+      "tone": "light",
+      "visual_desc": "中国品牌日 · 品牌之光，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f10b",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f10b.jpg",
+      "name": "东方工艺",
+      "occasion": "中国品牌日",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "中国品牌日",
+        "中国品牌",
+        "匠心品牌"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.53,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.28,
+        0.54,
+        0.97,
+        0.89
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.45
+      ],
+      "edge_extend_bg": "#4C0103",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 11.63,
+      "tone": "dark",
+      "visual_desc": "中国品牌日 · 东方工艺，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f10c",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f10c.jpg",
+      "name": "智造出海",
+      "occasion": "中国品牌日",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "中国品牌日",
+        "品牌出海",
+        "国货"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.61,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.21,
+        0.47,
+        0.91
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.57,
+        0.09,
+        0.95,
+        0.91
+      ],
+      "edge_extend_bg": "#A1E3F1",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 10.15,
+      "tone": "light",
+      "visual_desc": "中国品牌日 · 智造出海，彩色插画，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f10d",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f10d.jpg",
+      "name": "设计之美",
+      "occasion": "中国品牌日",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "中国品牌日",
+        "自主品牌",
+        "工业设计"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.34,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.34,
+        0.61,
+        0.98,
+        0.83
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.83,
+        0.37
+      ],
+      "edge_extend_bg": "#E4D8CE",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 14.53,
+      "tone": "light",
+      "visual_desc": "中国品牌日 · 设计之美，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f10e",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f10e.jpg",
+      "name": "品质印记",
+      "occasion": "中国品牌日",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "中国品牌日",
+        "品牌文化",
+        "国潮"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.46,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.46,
+        0.92,
+        0.9
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#DAC0A5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 12.1,
+      "tone": "light",
+      "visual_desc": "中国品牌日 · 品质印记，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f11a",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f11a.jpg",
+      "name": "图纸到现实",
+      "occasion": "工程师文化节",
+      "carrier": "native_line_art",
+      "featured": false,
+      "semantic_tags": [
+        "工程师文化节",
+        "工程设计",
+        "机械工程"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.02,
+        0.46,
+        0.98,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.05,
+        0.55,
+        0.95,
+        0.9
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.46
+      ],
+      "edge_extend_bg": "#F5D9BA",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.4,
+      "tone": "light",
+      "visual_desc": "工程师文化节 · 图纸到现实，工程线描，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f11b",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f11b.jpg",
+      "name": "匠造现场",
+      "occasion": "工程师文化节",
+      "carrier": "studio_architecture",
+      "featured": false,
+      "semantic_tags": [
+        "工程师文化节",
+        "工程师",
+        "智能制造"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1672,
+        941
+      ],
+      "subject_bbox": [
+        0.0,
+        0.0,
+        0.63,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.03,
+        0.57,
+        0.89
+      ],
+      "ideal_text_zone": "right",
+      "text_bbox": [
+        0.66,
+        0.09,
+        0.96,
+        0.9
+      ],
+      "edge_extend_bg": "#D9DFEC",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 15.73,
+      "tone": "light",
+      "visual_desc": "工程师文化节 · 匠造现场，人物纪实，右方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f11c",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f11c.jpg",
+      "name": "灵感实验室",
+      "occasion": "工程师文化节",
+      "carrier": "tactile_still_life",
+      "featured": false,
+      "semantic_tags": [
+        "工程师文化节",
+        "创新大赛",
+        "工程创新"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.09,
+        0.37,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.5,
+        0.38,
+        0.96,
+        0.79
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.87,
+        0.33
+      ],
+      "edge_extend_bg": "#ADD6D0",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 13.12,
+      "tone": "light",
+      "visual_desc": "工程师文化节 · 灵感实验室，材质静物，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f11d",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f11d.jpg",
+      "name": "工程之桥",
+      "occasion": "工程师文化节",
+      "carrier": "native_line_art",
+      "featured": false,
+      "semantic_tags": [
+        "工程师文化节",
+        "工程师精神",
+        "结构工程"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.44,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.18,
+        0.46,
+        0.93,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.4
+      ],
+      "edge_extend_bg": "#011245",
+      "recommended_text_color": "#FFFFFF",
+      "contrast_p02": 17.39,
+      "tone": "dark",
+      "visual_desc": "工程师文化节 · 工程之桥，工程线描，上方留白",
+      "recommended_skeletons": [
+        "S1_full_focal"
+      ]
+    },
+    {
+      "id": "fest_f11e",
+      "scenes": [
+        "11_engineering_and_brand"
+      ],
+      "file": "11_engineering_and_brand/fest_f11e.jpg",
+      "name": "协作工坊",
+      "occasion": "工程师文化节",
+      "carrier": "festive_watercolor",
+      "featured": false,
+      "semantic_tags": [
+        "工程师文化节",
+        "研发创新",
+        "工程师活动"
+      ],
+      "forbidden_contexts": [
+        "事故通报",
+        "合规警示",
+        "问责通告"
+      ],
+      "natural_size": [
+        1024,
+        1536
+      ],
+      "subject_bbox": [
+        0.0,
+        0.37,
+        1.0,
+        1.0
+      ],
+      "must_keep_bbox": [
+        0.14,
+        0.4,
+        0.92,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "text_bbox": [
+        0.07,
+        0.06,
+        0.93,
+        0.34
+      ],
+      "edge_extend_bg": "#F9E4C5",
+      "recommended_text_color": "#000000",
+      "contrast_p02": 16.53,
+      "tone": "light",
+      "visual_desc": "工程师文化节 · 协作工坊，彩色插画，上方留白",
+      "recommended_skeletons": [
         "S1_full_focal"
       ]
     }

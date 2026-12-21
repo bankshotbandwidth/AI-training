@@ -51,6 +51,12 @@ SCENE_ALIASES = {
     "event_recruitment": "08_event_recruitment",
     "活动": "08_event_recruitment",
     "户外": "08_event_recruitment",
+    "09": "09_festivals",
+    "传统节日": "09_festivals",
+    "10": "10_new_year_and_care",
+    "迎新与关怀": "10_new_year_and_care",
+    "11": "11_engineering_and_brand",
+    "企业文化": "11_engineering_and_brand",
 }
 
 
@@ -68,7 +74,7 @@ def normalize_scene(scene: str | None) -> str | None:
     if s in SCENE_ALIASES:
         return SCENE_ALIASES[s]
     for k, v in SCENE_ALIASES.items():
-        if s == v or k in s:
+        if s == v or (not k.isdigit() and k in s):
             return v
     return scene.strip()
 
@@ -100,6 +106,7 @@ def search_heroes(
     tone: str | None = None,
     carrier: str | None = None,
     top_k: int = 8,
+    aspect: str | None = None,
 ) -> list[dict[str, Any]]:
     """
     Two-stage semantic-safe retrieval:
@@ -109,22 +116,43 @@ def search_heroes(
     """
     norm_sc = normalize_scene(scene)
     ctx_low = (context or "").strip().lower()
+    catalog = load_catalog()
+    # A named occasion takes precedence over a generic scene such as "活动".
+    query = f"{scene or ''} {ctx_low}".replace(" ", "")
+    topics = {name for name, aliases in catalog.get("occasions", {}).items()
+              if any(alias in query for alias in aliases)}
+    if "春节" in topics and "元旦" in topics and "元旦" not in query and "跨年" not in query:
+        topics.remove("元旦")
+    group_only = norm_sc in ("09_festivals", "10_new_year_and_care", "11_engineering_and_brand")
+    wide = aspect in ("4:3", "16:9", "2.35:1")
     ctx_bi = _bigrams(ctx_low)
     tone_pref = tone.strip().lower() if tone in ("light", "dark") else None
     carrier_pref = carrier.strip().lower() if carrier else None
 
     scored: list[tuple[float, dict[str, Any]]] = []
-    for h in load_catalog().get("heroes", []):
+    for h in catalog.get("heroes", []):
+        if topics:
+            if h.get("occasion") not in topics:
+                continue
+        elif group_only:
+            if norm_sc not in h["scenes"]:
+                continue
+        elif h.get("occasion"):
+            continue
         # 1. Negative semantic lock check
         forb = h.get("forbidden_contexts") or []
         if ctx_low and any(f.lower() in ctx_low for f in forb if f):
             continue
 
-        fp = (HEROES_ROOT / h["file"]).resolve()
+        fp = HEROES_ROOT / h["file"]
         if not fp.exists():
             continue
 
         score = 0.0
+        if aspect and not topics:
+            w, height = h["natural_size"]
+            if (w > height) == wide:
+                score += 32.0
         h_scenes = h.get("scenes") or []
         if norm_sc:
             if norm_sc in h_scenes:
@@ -154,7 +182,15 @@ def search_heroes(
 
         scored.append((score, h))
 
-    scored.sort(key=lambda pair: pair[0], reverse=True)
+    # "五一" and "劳动节" may both boost a portrait. Keep a requested landscape
+    # first within an already matched occasion, independent of alias density.
+    def rank(pair):
+        score, hero = pair
+        w, h = hero["natural_size"]
+        fits = bool(topics and aspect and (w > h) == wide)
+        return fits, score
+
+    scored.sort(key=rank, reverse=True)
     results = []
     for sc, h in scored[: max(1, int(top_k))]:
         results.append({
@@ -163,6 +199,8 @@ def search_heroes(
             "carrier": h.get("carrier", ""),
             "featured": bool(h.get("featured")),
             "visual_desc": h.get("visual_desc", ""),
+            "ideal_text_zone": h.get("ideal_text_zone"),
+            "natural_size": h["natural_size"],
             "recommended_skeletons": h.get("recommended_skeletons", []),
             "score": round(sc, 1),
         })

@@ -147,6 +147,26 @@ def _render_headline_html(
     return f'<h1 class="main-title" style="font-size:{h1_px}px;color:{h1_color};">{joined}</h1>'
 
 
+def _focal_frame(hero, width, height, ox, oy):
+    """Transform both the protected subject and its copy space into canvas pixels."""
+    w, h = hero["natural_size"]
+    keep, text = hero["must_keep_bbox"], hero["text_bbox"]
+    left, top = min(keep[0], text[0]), min(keep[1], text[1])
+    right, bottom = max(keep[2], text[2]), max(keep[3], text[3])
+    scale = min(max(width / w, height / h), width / (w * (right-left)), height / (h * (bottom-top)))
+    rw, rh = w * scale, h * scale
+
+    def offset(size, rendered, lo, hi):
+        if size >= rendered:
+            return (size - rendered) / 2
+        return max(-rendered * lo, min((size-rendered)/2, size - rendered * hi))
+
+    x = offset(width, rw, left, right) + ox
+    y = offset(height, rh, top, bottom) + oy
+    region = (x+rw*text[0], y+rh*text[1], rw*(text[2]-text[0]), rh*(text[3]-text[1]))
+    return (x, y, rw, rh), region
+
+
 def _smart_frame_hero_css(
     hero_meta: dict[str, Any] | None,
     canvas_w: int,
@@ -584,6 +604,10 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
         auto_pal = hero_meta["palette"]
     elif backdrop_cfg.get("hero_id"):
         hero_meta = get_hero_entry(backdrop_cfg["hero_id"])
+        if hero_meta and hero_meta.get("text_bbox") and not canvas_cfg.get("skeleton"):
+            skeleton = "S1_full_focal"
+        if hero_meta and hero_meta.get("tone") == "dark" and not canvas_cfg.get("mood"):
+            auto_pal = get_mood_palette("10_obsidian_gold")
 
     pal = auto_pal if (auto_pal and not canvas_cfg.get("mood")) else get_mood_palette(canvas_cfg.get("mood"))
 
@@ -768,13 +792,34 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
             </div>
             """
         else:
-            h1_px = _calc_headline_px(h_lines, fpack["h1_base"], W - pad_x * 2, aspect, h_style, scale=h_scale)
+            zone = None
+            if hero_meta and hero_meta.get("text_bbox") and not block_html and h_style == "clean_left":
+                (x, y, rw, rh), zone = _focal_frame(hero_meta, W, H, hero_ox, hero_oy)
+                uri = _esc(hero_meta["uri"])
+                hero_html = f'<div class="hero-smart-stage"><img src="{uri}" alt="主视觉"></div>'
+                hero_css = f"""
+                .hero-smart-stage {{position:absolute;inset:0;overflow:hidden;background:{hero_meta['edge_extend_bg']};}}
+                .hero-smart-stage img {{position:absolute;left:{x}px;top:{y}px;width:{rw}px;height:{rh}px;}}
+                """
+                if rw < W-1 or rh < H-1:
+                    hero_css += f""".hero-smart-stage::before {{content:"";position:absolute;inset:-64px;
+                    background:url("{uri}") center/cover;filter:blur(40px);}}"""
+                if not canvas_cfg.get("mood") and not brand_cfg.get("opt_in"):
+                    h1_color = muted = hero_meta["recommended_text_color"]
+            title_w = int(zone[2]) if zone else W - pad_x * 2
+            h1_px = _calc_headline_px(h_lines, fpack["h1_base"], title_w, aspect, h_style, scale=h_scale)
             h1_html = _render_headline_html(h_lines, h_style, h1_px, h1_color, acc, acc2)
             pill_html = f'<div class="autofit-1line" style="display:inline-block;background:{acc};color:{"#111" if is_dark else "#FFF"};font-size:25px;font-weight:800;padding:9px 26px;border-radius:999px;margin-bottom:24px;white-space:nowrap;">{_esc(pill_raw)}</div>' if pill_raw else ""
             sub_pad = "padding-left:60px;" if (h_style == "micro_stagger" and len(h_lines) >= 2) else ""
             sub_html = f'<p style="margin-top:22px;{sub_pad}font-family:{fpack["sub_font"]};font-weight:{fpack["sub_weight"]};font-size:{33 if compact else 37}px;line-height:1.52;color:{ink if h_style=="bouncy_wave" else muted};">{_esc(sub_raw)}</p>' if sub_raw else ""
             # Optical 37% vertical bias when pure focal (no middle block and not bouncy top-sky)
             stage_pos = "margin-top:24px;" if (h_style == "bouncy_wave" or block_html or is_square) else "margin-top:auto;margin-bottom:auto;transform:translateY(-42px);"
+            if zone:
+                zx, zy, zw, zh = zone
+                stage_pos = (f"position:absolute;left:{zx}px;top:{zy + zh/2}px;width:{zw}px;"
+                             "transform:translateY(-50%);overflow-wrap:anywhere;")
+                if not header_html:
+                    header_html = "<div></div>"
             custom_css = f"""
             .poster-canvas {{ width:{W}px; height:{H}px; background:{bg_hex}; color:{ink}; font-family:{fpack['body_font']}; }}
             .main-title {{ font-family:{fpack['h1_font']}; font-weight:{fpack['h1_weight']}; line-height:1.18; letter-spacing:{fpack['letter_spacing']}; }}

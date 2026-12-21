@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Module 6: Unified One-Step CLI Entrypoint (`poster_cli.py`) for `byd-poster-maker-v4`.
+Module 6: Unified One-Step CLI Entrypoint (`poster_cli.py`) for `byd-poster-maker-v5`.
 Commands:
   - `build <spec.json> <poster_final.png> [--jpg]` : One-step <3s pipeline (media taming -> compile draft_v1.html -> in-memory Auto-Fit -> @2x render & referee)
   - `render-html <draft_vN.html> <poster_final.png> [--jpg]` : Escape-hatch re-renderer for custom Turn-2+ HTML edits
@@ -84,6 +84,7 @@ def cmd_search_heroes(args) -> None:
         tone=args.tone,
         carrier=args.carrier,
         top_k=args.top_k,
+        aspect=args.aspect,
     )
     print(json.dumps({"count": len(hits), "candidates": hits}, ensure_ascii=False, indent=2))
 
@@ -130,7 +131,7 @@ def cmd_brand(args) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="BYD Enterprise Poster Architect v4 CLI")
+    parser = argparse.ArgumentParser(description="BYD Enterprise Poster Architect v5 CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_b = sub.add_parser("build", help="Compile poster_spec.json + Auto-Fit + @2x Render in one step")
@@ -152,6 +153,7 @@ def main() -> None:
 
     p_s = sub.add_parser("search-heroes", help="Semantic-safe Top-K hero lookup")
     p_s.add_argument("--scene", default="")
+    p_s.add_argument("--aspect", choices=("9:16", "3:4", "1:1", "4:3", "16:9", "2.35:1"))
     p_s.add_argument("--context", default="")
     p_s.add_argument("--tone", choices=["light", "dark"], default=None)
     p_s.add_argument("--carrier", default="")

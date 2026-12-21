@@ -5,7 +5,7 @@ Phase 4 Verification & Packaging Suite: `test_v4_golden_e2e_and_pack.py`
 1. Audits `SKILL.md` (<5500 bytes, license: Proprietary, intranet tools bound, zero private MCP leaks).
 2. Runs static security red-line scan across all runtime `.py` scripts (`0` hits for base64.b64encode, open(*_path), ^ 0x5412).
 3. Runs end-to-end CLI `poster_cli.py build` across all 8 enterprise scenarios (including native line-art, oriental crystal vertical, speaker arch, shifted prism, bouncy full-person hiking, and carnival staggered prizes).
-4. Builds whitelist `dist/byd-poster-maker-v4.zip` and verifies `< 100 MB`, clean structure, and zero forbidden entries.
+4. Builds the v5.0 distribution and verifies its size, structure and security.
 """
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_MD = ROOT / "SKILL.md"
 SCRIPTS_DIR = ROOT / "scripts"
-DIST_ZIP = ROOT / "dist" / "byd-poster-maker-v4.zip"
-PKG_PREFIX = "byd-poster-maker-v4"
+DIST_ZIP = ROOT / "dist" / "byd-poster-maker-v5.0.zip"
+PKG_PREFIX = "byd-poster-maker-v5"
 
 RUNTIME_SCRIPTS = [
     "poster_cli.py",
@@ -249,8 +249,6 @@ def test_eight_scenarios_golden_cli_e2e() -> None:
 
 def build_and_verify_skillhub_zip() -> dict:
     DIST_ZIP.parent.mkdir(parents=True, exist_ok=True)
-    if DIST_ZIP.exists():
-        DIST_ZIP.unlink()
 
     whitelist_files: list[tuple[Path, str]] = [
         (SKILL_MD, f"{PKG_PREFIX}/SKILL.md"),
@@ -270,24 +268,28 @@ def build_and_verify_skillhub_zip() -> dict:
 
     heroes_dir = ROOT / "assets" / "curated_heroes"
     mf = heroes_dir / "manifest.json"
-    if mf.exists():
-        whitelist_files.append((mf, f"{PKG_PREFIX}/assets/curated_heroes/manifest.json"))
-    for sc_dir in sorted(heroes_dir.glob("0*_*")):
-        if sc_dir.is_dir():
-            for fp in sorted(sc_dir.rglob("*")):
-                if fp.is_file() and fp.name not in ("Thumbs.db", ".DS_Store"):
-                    rel = fp.relative_to(ROOT).as_posix()
-                    whitelist_files.append((fp, f"{PKG_PREFIX}/{rel}"))
+    manifest = json.loads(mf.read_text(encoding="utf-8"))
+    catalog = json.loads((ROOT / "assets/catalog.json").read_text(encoding="utf-8"))
+    indexed = {h["id"]: h["file"] for h in catalog["heroes"]}
+    assert indexed == {h["id"]: h["file"] for h in manifest["heroes"]}
+    assert len(indexed) == catalog["count"] == manifest["currently_available"] == 268
+    files = ["manifest.json", *indexed.values()]
+    files.extend(f"{scene}/heroes_sheet.jpg" for scene in manifest["scenario_counts"])
+    for rel in files:
+        fp = heroes_dir / rel
+        assert fp.resolve().is_relative_to(heroes_dir.resolve())
+        whitelist_files.append((fp, f"{PKG_PREFIX}/assets/curated_heroes/{rel}"))
 
     with zipfile.ZipFile(DIST_ZIP, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for src, arc in whitelist_files:
             assert src.exists(), f"Missing whitelisted asset: {src}"
             zf.write(src, arcname=arc)
 
-    mb = DIST_ZIP.stat().st_size / (1024.0 * 1024.0)
+    mb = DIST_ZIP.stat().st_size / 1_000_000
     assert mb < 100.0, f"SkillHub ZIP {mb:.2f} MB exceeds 100 MB limit!"
 
     with zipfile.ZipFile(DIST_ZIP, "r") as zf:
+        assert zf.testzip() is None
         names = set(zf.namelist())
         for req in (
             f"{PKG_PREFIX}/SKILL.md",

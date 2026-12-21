@@ -1,4 +1,4 @@
-# `poster_spec.json` 声明式规格速查手册（v4）
+# `poster_spec.json` 声明式规格速查手册（v5.0）
 
 ## 一、 完整标准结构示范（~35 行）
 
@@ -99,3 +99,24 @@
 - `backdrop.hero_offset_y` / `backdrop.hero_offset_x`（像素整数，如 `+60` 下移底图静物、`-40` 上提底图）
 - `third_eye.block_offset_y`（像素整数，如 `+36` 将岗位/卡片列表整体下移留白、`-24` 上收）
 - `first_eye.headline_scale`（倍率浮点数 `0.75 ~ 1.30`，如 `1.12` 放大主标题字号）
+
+
+## 底图选择与节日贺词
+
+先运行 `poster_cli.py search-heroes --context "中秋节" --aspect 3:4`，使用返回的真实 ID。
+01 外招，02 内招，03 议程，04 邀请与表彰，05 培训，06 上线与战报，07 合规，08 活动。
+09 包含春节、元宵节、五一劳动节、端午节、中秋节、国庆节。10 包含元旦与三八国际妇女节。
+11 包含 1024 程序员节、中国品牌日、工程师文化节。跨年归元旦。提及具体节日时优先在对应主题内选择。
+
+新增底图带有主体保护框与文字区。简短祝福可用下列最小规格，按原图留白自动定位。
+有详细事项、二维码或嘉宾时，按前面的标准结构选 S2 或 S3，避免把长文或列表叠在主体上。
+节日本身不能推导企业放假、调休或值班安排。
+
+```json
+{
+  "canvas": {"aspect":"3:4","skeleton":"S1_full_focal","font_pack":"T2_oriental_ceremony"},
+  "backdrop": {"hero_id":"fest_f05a"},
+  "first_eye": {"headline":["中秋团圆"]},
+  "second_eye": {"subtitle":"月满人长久"}
+}
+```
