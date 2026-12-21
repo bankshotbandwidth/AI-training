@@ -1,7 +1,22 @@
 {
-  "version": "v2.4.0-bright-120",
-  "target_per_scenario": 15,
-  "currently_available": 120,
+  "version": "v4.0.0-blueprint-129",
+  "currently_available": 129,
+  "scenario_counts": {
+    "01_external_recruitment": 15,
+    "02_internal_recruitment": 17,
+    "03_event_agenda": 19,
+    "04_invitation": 15,
+    "05_training_promo": 15,
+    "06_product_launch": 16,
+    "07_security_compliance": 12,
+    "08_event_recruitment": 20
+  },
+  "carriers": [
+    "pen_lineart",
+    "oriental_tactile",
+    "studio_still_life",
+    "full_cascade_illustration"
+  ],
   "heroes": [
     {
       "id": "sc01_01",
@@ -9,7 +24,34 @@
       "file": "01_external_recruitment/hero_01.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "未来总部白银红流线建筑"
+      "style_tag": "晴空现代大厂玻璃幕墙建筑摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.12,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#9EB9DC"
     },
     {
       "id": "sc01_02",
@@ -17,7 +59,34 @@
       "file": "01_external_recruitment/hero_02.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "晴空现代大厂玻璃幕墙建筑摄影"
+      "style_tag": "晨曦银白跨海大桥全球视野",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1376,
+        768
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.71
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.1,
+        0.83,
+        0.69
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#DDE7F0"
     },
     {
       "id": "sc01_03",
@@ -25,7 +94,34 @@
       "file": "01_external_recruitment/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "瑞士纯白折纸与先锋红光刃"
+      "style_tag": "暖白艺术纸午后百叶窗光影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.88
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#B8ACA0"
     },
     {
       "id": "sc01_04",
@@ -33,7 +129,34 @@
       "file": "01_external_recruitment/hero_04.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "晨曦银白跨海大桥全球视野"
+      "style_tag": "晨光暖白现代园区玻璃中庭摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#9FA09D"
     },
     {
       "id": "sc01_05",
@@ -41,7 +164,34 @@
       "file": "01_external_recruitment/hero_05.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "暖白艺术纸午后百叶窗光影"
+      "style_tag": "瑞士暖白艺术纸与朱红折面雕塑",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.17,
+        0.94,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.53,
+        0.17,
+        0.96,
+        0.9
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E1D9CD"
     },
     {
       "id": "sc01_06",
@@ -49,7 +199,34 @@
       "file": "01_external_recruitment/hero_06.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "晨光暖白现代园区玻璃中庭摄影"
+      "style_tag": "苹果风浅灰白冰蓝丝滑流体光面",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.09,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.23,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#BECBDC"
     },
     {
       "id": "sc01_07",
@@ -57,31 +234,343 @@
       "file": "01_external_recruitment/hero_07.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "瑞士暖白艺术纸与朱红折面雕塑"
+      "style_tag": "北欧阳光窗台咖啡笔记本静物摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#A0998D"
     },
     {
       "id": "sc01_08",
       "scenario": "01_external_recruitment",
       "file": "01_external_recruitment/hero_08.jpg",
       "tone": "light",
+      "style": "bright_architecture",
+      "label": "阳光白拱门庭院摄影",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "天蓝暖白纸飞机跃升扁平插画"
+      "style_tag": "阳光白拱门庭院摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.07,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.07,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#7799B6"
     },
     {
       "id": "sc01_09",
       "scenario": "01_external_recruitment",
       "file": "01_external_recruitment/hero_09.jpg",
       "tone": "light",
+      "style": "bright_architecture",
+      "label": "阳光橡木阶梯图书馆摄影",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "苹果风浅灰白冰蓝丝滑流体光面"
+      "style_tag": "阳光橡木阶梯图书馆摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.96,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#B5A595"
     },
     {
       "id": "sc01_10",
       "scenario": "01_external_recruitment",
       "file": "01_external_recruitment/hero_10.jpg",
       "tone": "light",
+      "style": "bright_3d_glass",
+      "label": "磨砂玻璃阶梯晨光3D",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "北欧阳光窗台咖啡笔记本静物摄影"
+      "style_tag": "磨砂玻璃阶梯晨光3D",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "校园招聘",
+        "社会招聘",
+        "雇主品牌"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.31,
+        0.01,
+        0.99,
+        0.86
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D4D1D1"
+    },
+    {
+      "id": "sc01_11",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_11.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖米和纸工业玻璃拱顶与圆规制图钢笔线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "工程设计",
+        "研发社招",
+        "建筑空间",
+        "工业美学",
+        "研究院校招"
+      ],
+      "forbidden_themes": [
+        "娱乐派对",
+        "传统民俗"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.42,
+        0.17,
+        0.97,
+        0.55
+      ],
+      "must_keep_bbox": [
+        0.46,
+        0.17,
+        0.96,
+        0.54
+      ],
+      "ideal_text_zone": "upper_left",
+      "edge_extend_bg": "#F6F2EA"
+    },
+    {
+      "id": "sc01_12",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_12.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晴空悬挑白钢研发中心仰视大留白建筑摄影",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "全球校招",
+        "总部社招",
+        "雇主品牌",
+        "现代园区",
+        "晴空留白"
+      ],
+      "forbidden_themes": [
+        "严肃处分",
+        "夜间晚宴"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.03,
+        0.48,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.18,
+        0.57,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#B8D0E9"
+    },
+    {
+      "id": "sc01_13",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_13.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "冰白制图纸智能出行风洞流线与悬架工程蓝图线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "智驾底盘",
+        "汽车工程",
+        "机械研发",
+        "硬件架构",
+        "技术招聘"
+      ],
+      "forbidden_themes": [
+        "餐饮茶话",
+        "古典礼仪"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.45,
+        0.6,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.56,
+        0.73,
+        0.96,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#F1F4F8"
+    },
+    {
+      "id": "sc01_14",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_14.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "原研哉洞石桌面黄铜分规与冰青光学水晶阶梯静物",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "高端人才",
+        "管培生招募",
+        "精密制造",
+        "成长阶梯",
+        "设计招聘"
+      ],
+      "forbidden_themes": [
+        "热闹游园",
+        "红线警示"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.39,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.39,
+        0.97,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#C3BFB4"
+    },
+    {
+      "id": "sc01_15",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_15.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晨曦校园银杏林荫步道与远方玻璃塔楼淡彩水彩画",
+      "carrier": "oriental_tactile",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "春秋校招",
+        "应届生招聘",
+        "校园宣讲会",
+        "青春启航",
+        "开放日"
+      ],
+      "forbidden_themes": [
+        "严肃审计",
+        "暗黑硬件"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.01,
+        0.42,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.45,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D9E7EC"
     },
     {
       "id": "sc02_01",
@@ -89,7 +578,34 @@
       "file": "02_internal_recruitment/hero_01.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "珠光白晶透蓝红跃升光桥"
+      "style_tag": "珠光白晶透蓝红跃升光桥",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1376,
+        768
+      ],
+      "subject_bbox": [
+        0.06,
+        0.01,
+        0.97,
+        0.72
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.01,
+        0.97,
+        0.69
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#EDF1F2"
     },
     {
       "id": "sc02_02",
@@ -97,7 +613,34 @@
       "file": "02_internal_recruitment/hero_02.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "晨光天青通透玻璃成长阶梯"
+      "style_tag": "晨光天青通透玻璃成长阶梯",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1376,
+        768
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.91
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.03,
+        0.97,
+        0.77
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#A9C0D1"
     },
     {
       "id": "sc02_03",
@@ -105,7 +648,34 @@
       "file": "02_internal_recruitment/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "现代扁平颗粒插画上升阶梯"
+      "style_tag": "阳光极简现代办公空间摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#5F4D3B"
     },
     {
       "id": "sc02_04",
@@ -113,7 +683,34 @@
       "file": "02_internal_recruitment/hero_04.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "阳光极简现代办公空间摄影"
+      "style_tag": "浅天蓝磨砂白3D玻璃跃升积木",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.06,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.23,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E2E3E7"
     },
     {
       "id": "sc02_05",
@@ -121,7 +718,34 @@
       "file": "02_internal_recruitment/hero_05.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "包豪斯暖灰纸张几何色块拼贴"
+      "style_tag": "暖阳现代开放式原木协作空间摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#6D5A46"
     },
     {
       "id": "sc02_06",
@@ -129,7 +753,34 @@
       "file": "02_internal_recruitment/hero_06.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅天蓝磨砂白3D玻璃跃升积木"
+      "style_tag": "象牙白孔版印刷钴蓝珊瑚阶梯插画",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.1,
+        0.09,
+        0.88,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.14,
+        0.1,
+        0.86,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#EFE2D5"
     },
     {
       "id": "sc02_07",
@@ -137,7 +788,34 @@
       "file": "02_internal_recruitment/hero_07.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "暖阳现代开放式原木协作空间摄影"
+      "style_tag": "纯白陶瓷拱门走廊淡蓝光带摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.03,
+        0.9,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#B2AEAA"
     },
     {
       "id": "sc02_08",
@@ -145,23 +823,381 @@
       "file": "02_internal_recruitment/hero_08.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "象牙白孔版印刷钴蓝珊瑚阶梯插画"
+      "style_tag": "马卡龙蓝白淡杏柔光丝绸轻波纹",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.96,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.04,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D1D6DB"
     },
     {
       "id": "sc02_09",
       "scenario": "02_internal_recruitment",
       "file": "02_internal_recruitment/hero_09.jpg",
       "tone": "light",
+      "style": "bright_editorial",
+      "label": "北欧原木尤加利办公摄影",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "纯白陶瓷拱门走廊淡蓝光带摄影"
+      "style_tag": "北欧原木尤加利办公摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#A9A092"
     },
     {
       "id": "sc02_10",
       "scenario": "02_internal_recruitment",
       "file": "02_internal_recruitment/hero_10.jpg",
       "tone": "light",
+      "style": "bright_3d_ceramic",
+      "label": "陶瓷玻璃跃升石阶3D",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "马卡龙蓝白淡杏柔光丝绸轻波纹"
+      "style_tag": "陶瓷玻璃跃升石阶3D",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.09,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.07,
+        0.93,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D6DEE8"
+    },
+    {
+      "id": "sc02_11",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_11.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "纯白旋转楼梯天窗摄影",
+      "source": "seedream-5-5-batch3",
+      "slot_style": "top_feather",
+      "style_tag": "纯白旋转楼梯天窗摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.04,
+        0.96,
+        0.9
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#7E7467"
+    },
+    {
+      "id": "sc02_12",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_12.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "阳光玻璃长廊植物光影",
+      "source": "seedream-5-5-batch3",
+      "slot_style": "top_feather",
+      "style_tag": "阳光玻璃长廊植物光影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "内部活水",
+        "跨部门转岗",
+        "人才发展"
+      ],
+      "forbidden_themes": [
+        "节庆狂欢"
+      ],
+      "natural_size": [
+        1920,
+        823
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.82,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#887D6E"
+    },
+    {
+      "id": "sc02_13",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_13.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "冰薄荷纸微内核总线与模块化阶梯等距工程线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "基础软件",
+        "内部活水",
+        "平台架构",
+        "研发转岗",
+        "系统工程"
+      ],
+      "forbidden_themes": [
+        "节庆娱乐",
+        "晚宴邀请"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.32,
+        0.28,
+        0.97,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.39,
+        0.29,
+        0.97,
+        0.93
+      ],
+      "ideal_text_zone": "upper_left",
+      "edge_extend_bg": "#EFF3F2"
+    },
+    {
+      "id": "sc02_14",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_14.jpg",
+      "tone": "light",
+      "slot_style": "side_feather",
+      "style_tag": "右侧书刊留白银灰清水混凝土跨层连廊天桥摄影",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "跨部门活水",
+        "内部竞聘",
+        "侧轨排版",
+        "组织连接",
+        "职能转岗"
+      ],
+      "forbidden_themes": [
+        "热闹派对",
+        "喜报庆功"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.61,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.6,
+        0.97
+      ],
+      "ideal_text_zone": "right",
+      "edge_extend_bg": "#BCC5CC"
+    },
+    {
+      "id": "sc02_15",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_15.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "银雾特种纸双曲交汇拱桥与经纬网格钢笔线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "人才流动",
+        "跨界协同",
+        "内部招募",
+        "项目组招新",
+        "工程师活水"
+      ],
+      "forbidden_themes": [
+        "民俗节庆",
+        "户外野餐"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.04,
+        0.5,
+        0.94,
+        0.85
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.51,
+        0.91,
+        0.83
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#EFF3F6"
+    },
+    {
+      "id": "sc02_16",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "原研哉哑光白瓷与薄荷青磨砂玻璃卯榫嵌套静物",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "无缝衔接",
+        "司龄延续",
+        "精密协同",
+        "内部转岗",
+        "组织发展"
+      ],
+      "forbidden_themes": [
+        "高燃战报",
+        "警示通报"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.53,
+        0.94,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.35,
+        0.53,
+        0.96,
+        0.88
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#B9BCBC"
+    },
+    {
+      "id": "sc02_17",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_17.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深海蓝图精密拓扑矩阵与上升轨道银白细线制图",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "核心技术岗",
+        "架构师竞聘",
+        "智算中台",
+        "特种攻关组",
+        "高端活水"
+      ],
+      "forbidden_themes": [
+        "亲子户外",
+        "下午茶"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.4,
+        0.54,
+        0.93,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.4,
+        0.54,
+        0.93,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#111E2E"
     },
     {
       "id": "sc03_01",
@@ -169,7 +1205,34 @@
       "file": "03_event_agenda/hero_01.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "明亮极简报告厅空间建筑摄影"
+      "style_tag": "明亮极简报告厅空间建筑摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.94,
+        0.91
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#A8A3A1"
     },
     {
       "id": "sc03_02",
@@ -177,7 +1240,34 @@
       "file": "03_event_agenda/hero_02.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "极简浅灰现代穹顶建筑光影"
+      "style_tag": "极简浅灰现代穹顶建筑光影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.0,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#B0ABA7"
     },
     {
       "id": "sc03_03",
@@ -185,7 +1275,34 @@
       "file": "03_event_agenda/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅雾蓝哑光艺术纸斜阳窗影"
+      "style_tag": "浅雾蓝哑光艺术纸斜阳窗影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.04,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#8FA1B1"
     },
     {
       "id": "sc03_04",
@@ -193,7 +1310,34 @@
       "file": "03_event_agenda/hero_04.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "清爽现代商务沙龙扁平插画"
+      "style_tag": "清爽现代商务沙龙扁平插画",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.31,
+        0.09,
+        0.97,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.35,
+        0.09,
+        0.97,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#ECEAE6"
     },
     {
       "id": "sc03_05",
@@ -201,7 +1345,34 @@
       "file": "03_event_agenda/hero_05.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "深藏青哑光建筑斜光极简肌理"
+      "style_tag": "深藏青哑光建筑斜光极简肌理",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.35,
+        0.01,
+        0.97,
+        0.75
+      ],
+      "must_keep_bbox": [
+        0.45,
+        0.01,
+        0.97,
+        0.65
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#131D32"
     },
     {
       "id": "sc03_06",
@@ -209,7 +1380,34 @@
       "file": "03_event_agenda/hero_06.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "现代艺术馆天窗阶梯报告厅摄影"
+      "style_tag": "现代艺术馆天窗阶梯报告厅摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#A0968A"
     },
     {
       "id": "sc03_07",
@@ -217,7 +1415,34 @@
       "file": "03_event_agenda/hero_07.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅雾蓝纯白百叶窗秩序光影摄影"
+      "style_tag": "浅雾蓝纯白百叶窗秩序光影摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.94,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#99A6AF"
     },
     {
       "id": "sc03_08",
@@ -225,7 +1450,34 @@
       "file": "03_event_agenda/hero_08.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅米白商务峰会声波节点扁平插画"
+      "style_tag": "苹果风银白淡紫蓝磨砂玻璃层叠",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.04,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#CBCFE1"
     },
     {
       "id": "sc03_09",
@@ -233,15 +1485,419 @@
       "file": "03_event_agenda/hero_09.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "苹果风银白淡紫蓝磨砂玻璃层叠"
+      "style_tag": "暖白大理石与香槟金细线极简雕塑",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#A9A39C"
     },
     {
       "id": "sc03_10",
       "scenario": "03_event_agenda",
       "file": "03_event_agenda/hero_10.jpg",
       "tone": "light",
+      "style": "bright_architecture",
+      "label": "石灰岩木格栅报告厅摄影",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "暖白大理石与香槟金细线极简雕塑"
+      "style_tag": "石灰岩木格栅报告厅摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1280,
+        1920
+      ],
+      "subject_bbox": [
+        0.03,
+        0.07,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.1,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#92867C"
+    },
+    {
+      "id": "sc03_11",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_11.jpg",
+      "tone": "light",
+      "style": "sculptural_minimal",
+      "label": "象牙石膏香槟金波浪3D",
+      "source": "seedream-5-5-batch3",
+      "slot_style": "top_feather",
+      "style_tag": "象牙石膏香槟金波浪3D",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1280,
+        1920
+      ],
+      "subject_bbox": [
+        0.01,
+        0.04,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.04,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#C9C5BF"
+    },
+    {
+      "id": "sc03_12",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_12.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "滨水玻璃会展中心晨光",
+      "source": "seedream-5-5-batch3",
+      "slot_style": "top_feather",
+      "style_tag": "滨水玻璃会展中心晨光",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#8EA6C1"
+    },
+    {
+      "id": "sc03_13",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_13.jpg",
+      "tone": "light",
+      "style": "editorial_still_life",
+      "label": "亚克力建筑模型静物摄影",
+      "source": "seedream-5-5-batch3",
+      "slot_style": "top_feather",
+      "style_tag": "亚克力建筑模型静物摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.0,
+        0.97,
+        0.94
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#B5B3B3"
+    },
+    {
+      "id": "sc03_14",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_14.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "日系极简美术馆柱廊光影",
+      "source": "seedream-5-5-batch3",
+      "slot_style": "top_feather",
+      "style_tag": "日系极简美术馆柱廊光影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "会议议程",
+        "论坛峰会",
+        "技术沙龙"
+      ],
+      "forbidden_themes": [
+        "促销游园"
+      ],
+      "natural_size": [
+        1280,
+        1920
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#766652"
+    },
+    {
+      "id": "sc03_15",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_15.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "极光深海景深虚化青蓝智算水晶矩阵暗底光影",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "AI技术峰会",
+        "算力论坛",
+        "开发者大会",
+        "纵向时间轴",
+        "多场次议程"
+      ],
+      "forbidden_themes": [
+        "传统茶会",
+        "户外徒步"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.45,
+        0.0,
+        0.99,
+        0.43
+      ],
+      "must_keep_bbox": [
+        0.46,
+        0.0,
+        0.99,
+        0.36
+      ],
+      "ideal_text_zone": "left",
+      "edge_extend_bg": "#08111D"
+    },
+    {
+      "id": "sc03_16",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "冷白和纸声学穹顶剧场剖面与同心声波圆规钢笔线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "学术论坛",
+        "技术沙龙",
+        "专家讲座",
+        "研讨会议程",
+        "架构评审会"
+      ],
+      "forbidden_themes": [
+        "促销抽奖",
+        "运动竞赛"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.39,
+        0.7,
+        0.97,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.5,
+        0.79,
+        0.77,
+        0.93
+      ],
+      "ideal_text_zone": "upper_left",
+      "edge_extend_bg": "#F1F5F8"
+    },
+    {
+      "id": "sc03_17",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "side_feather",
+      "style_tag": "16:9大屏左侧象牙石灰岩留白与右侧木格栅学术中庭",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "16:9会议大屏",
+        "主会场投屏",
+        "论坛背景板",
+        "学术年会议程",
+        "分栏排版"
+      ],
+      "forbidden_themes": [
+        "暗黑警戒",
+        "热闹游园"
+      ],
+      "natural_size": [
+        1344,
+        756
+      ],
+      "subject_bbox": [
+        0.07,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.35,
+        0.01,
+        0.99,
+        0.97
+      ],
+      "ideal_text_zone": "left",
+      "edge_extend_bg": "#D0C9BE"
+    },
+    {
+      "id": "sc03_18",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "银雾美术馆弧形天窗白墙柔顺日光渐变极简空间",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "全天日程",
+        "设计峰会",
+        "管理年会",
+        "清雅沙龙",
+        "高密度议程"
+      ],
+      "forbidden_themes": [
+        "高危警示",
+        "大红喜报"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.04,
+        0.01,
+        0.96,
+        0.91
+      ],
+      "must_keep_bbox": [
+        0.25,
+        0.03,
+        0.96,
+        0.71
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#A7A6A1"
+    },
+    {
+      "id": "sc03_19",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_19.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "曜石深灰多层烟熏磨砂玻璃香槟细光边微距影棚图",
+      "carrier": "oriental_tactile",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "闭门峰会",
+        "高管论坛",
+        "战略研讨会",
+        "年度技术委员会",
+        "高端议程"
+      ],
+      "forbidden_themes": [
+        "趣味团建",
+        "校园招新"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.0,
+        0.26,
+        0.9,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.6,
+        0.61,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#0B0D10"
     },
     {
       "id": "sc04_01",
@@ -249,7 +1905,34 @@
       "file": "04_invitation/hero_01.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "玄黑香槟鎏金流动丝绸星尘"
+      "style_tag": "玄黑香槟鎏金流动丝绸星尘",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1376,
+        768
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.71
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.04,
+        0.97,
+        0.71
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#040400"
     },
     {
       "id": "sc04_02",
@@ -257,7 +1940,34 @@
       "file": "04_invitation/hero_02.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "东方新中式水墨远山与鎏金线"
+      "style_tag": "东方新中式水墨远山与鎏金线",
+      "carrier": "oriental_tactile",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.04,
+        0.25,
+        0.97,
+        0.82
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.25,
+        0.97,
+        0.66
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#EDE6DC"
     },
     {
       "id": "sc04_03",
@@ -265,7 +1975,34 @@
       "file": "04_invitation/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "月白宣纸淡雅青绿晕染金箔"
+      "style_tag": "月白宣纸淡雅青绿晕染金箔",
+      "carrier": "oriental_tactile",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.68
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.6
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#F0EEEA"
     },
     {
       "id": "sc04_04",
@@ -273,7 +2010,34 @@
       "file": "04_invitation/hero_04.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "尊贵酒红丝绸浪潮与金线光弧"
+      "style_tag": "尊贵酒红丝绸浪潮与金线光弧",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.06,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.12,
+        0.97,
+        0.94
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#360B0F"
     },
     {
       "id": "sc04_05",
@@ -281,7 +2045,34 @@
       "file": "04_invitation/hero_05.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "象牙白大理石浮雕与玫瑰金拱"
+      "style_tag": "月白宣纸青绿浅墨云山金箔线",
+      "carrier": "oriental_tactile",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.31,
+        0.94,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.32,
+        0.94,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#EFEBE2"
     },
     {
       "id": "sc04_06",
@@ -289,7 +2080,34 @@
       "file": "04_invitation/hero_06.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "月白宣纸青绿浅墨云山金箔线"
+      "style_tag": "晨曦香槟金与奶白真丝绸缎浪潮",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#C6AE90"
     },
     {
       "id": "sc04_07",
@@ -297,7 +2115,34 @@
       "file": "04_invitation/hero_07.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "晨曦香槟金与奶白真丝绸缎浪潮"
+      "style_tag": "象牙白浮雕拱门午后橄榄枝光影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#BEB3A6"
     },
     {
       "id": "sc04_08",
@@ -305,23 +2150,305 @@
       "file": "04_invitation/hero_08.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "象牙白浮雕拱门午后橄榄枝光影"
+      "style_tag": "清雅浅青瓷釉面细金涟漪光影",
+      "carrier": "oriental_tactile",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#686A5C"
     },
     {
       "id": "sc04_09",
       "scenario": "04_invitation",
       "file": "04_invitation/hero_09.jpg",
       "tone": "light",
+      "style": "new_chinese_ink",
+      "label": "青绿水墨金松宣纸山水",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "珍珠白与淡玫瑰金立体折扇微浮雕"
+      "style_tag": "青绿水墨金松宣纸山水",
+      "carrier": "oriental_tactile",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.03,
+        0.2,
+        0.96,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.2,
+        0.93,
+        0.91
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#F4EDE2"
     },
     {
       "id": "sc04_10",
       "scenario": "04_invitation",
       "file": "04_invitation/hero_10.jpg",
       "tone": "light",
+      "style": "oriental_still_life",
+      "label": "青瓷玉兰枝光影静物",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "清雅浅青瓷釉面细金涟漪光影"
+      "style_tag": "青瓷玉兰枝光影静物",
+      "carrier": "oriental_tactile",
+      "semantic_tags": [
+        "商务邀请函",
+        "庆典晚宴",
+        "荣誉表彰"
+      ],
+      "forbidden_themes": [
+        "严肃通报"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#BBAFA0"
+    },
+    {
+      "id": "sc04_11",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_11.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "触知暖宣纸青黛几何晶钻奖杯切面与鎏金专利圆规星轨",
+      "carrier": "oriental_tactile",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "卓越工程师表彰",
+        "专利金奖",
+        "技术创新奖",
+        "荣誉盛典",
+        "东方竖排"
+      ],
+      "forbidden_themes": [
+        "古典山水孤舟",
+        "娱乐搞笑"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.37,
+        0.71,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.39,
+        0.61,
+        0.97
+      ],
+      "ideal_text_zone": "upper_right",
+      "edge_extend_bg": "#F5F1E7"
+    },
+    {
+      "id": "sc04_12",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_12.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "玄黑重磅棉卡纸大留白与底缘一缕液态香槟金真丝流弧",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "VIP晚宴邀请函",
+        "尊享品鉴会",
+        "年度颁奖盛典",
+        "合作伙伴答谢",
+        "黑金礼仪"
+      ],
+      "forbidden_themes": [
+        "日常行政通知",
+        "运动招新"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.65,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.67,
+        0.97,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#2A2A2C"
+    },
+    {
+      "id": "sc04_13",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_13.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "原研哉手工雁皮宣纸无色压凹折扇波纹与宋瓷天青剪影",
+      "carrier": "oriental_tactile",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "文化雅集",
+        "茶叙邀约",
+        "东方美学展",
+        "读书会邀请",
+        "极简礼仪"
+      ],
+      "forbidden_themes": [
+        "硬核代码",
+        "安全处罚"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.43,
+        0.79,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.46,
+        0.81,
+        0.97,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E6E0D1"
+    },
+    {
+      "id": "sc04_14",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_14.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "东方大漆深绯红真丝暗影与单缕鎏金上升丝线礼赞",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "新春团拜会",
+        "周年庆典邀请",
+        "年度荣誉表彰",
+        "盛大晚会",
+        "红金国风"
+      ],
+      "forbidden_themes": [
+        "故障复盘",
+        "严肃合规"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.46,
+        0.57,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.54,
+        0.59,
+        0.77,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#290A0F"
+    },
+    {
+      "id": "sc04_15",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_15.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖象牙纸现代书院飞檐斗拱几何解构与香槟金比例线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "设计品鉴邀请",
+        "建筑文化沙龙",
+        "院士大讲堂邀约",
+        "新中式礼序",
+        "品牌私享会"
+      ],
+      "forbidden_themes": [
+        "嘈杂促销",
+        "安全红线"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.0,
+        0.45,
+        0.61,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.0,
+        0.45,
+        0.61,
+        0.91
+      ],
+      "ideal_text_zone": "upper_right",
+      "edge_extend_bg": "#F7F4ED"
     },
     {
       "id": "sc05_01",
@@ -329,7 +2456,34 @@
       "file": "05_training_promo/hero_01.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "阳光极简原木书桌静物摄影"
+      "style_tag": "阳光极简原木书桌静物摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#A49581"
     },
     {
       "id": "sc05_02",
@@ -337,7 +2491,34 @@
       "file": "05_training_promo/hero_02.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "明快浅色商务培训扁平插画"
+      "style_tag": "孔版印刷靛蓝暖橙几何阶梯",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.93,
+        0.6
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.03,
+        0.91,
+        0.6
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#F7F4EF"
     },
     {
       "id": "sc05_03",
@@ -345,15 +2526,69 @@
       "file": "05_training_promo/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅天蓝纸张极简白色折纸光影"
+      "style_tag": "明亮落地窗原木现代培训教室摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.04,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#84776B"
     },
     {
       "id": "sc05_04",
       "scenario": "05_training_promo",
       "file": "05_training_promo/hero_04.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "包豪斯深蓝琥珀几何阶梯光柱"
+      "style_tag": "暖米白陶瓷与蓝橙阶梯玻璃静物",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#CBCBCA"
     },
     {
       "id": "sc05_05",
@@ -361,7 +2596,34 @@
       "file": "05_training_promo/hero_05.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "孔版印刷靛蓝暖橙几何阶梯"
+      "style_tag": "北欧橡木图书馆清晨斜阳阅览角",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.96,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.07,
+        0.96,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#C8C7C4"
     },
     {
       "id": "sc05_06",
@@ -369,39 +2631,381 @@
       "file": "05_training_promo/hero_06.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "明亮落地窗原木现代培训教室摄影"
+      "style_tag": "淡天蓝奶白折纸云朵柔和渐变",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.31,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#BFD4E8"
     },
     {
       "id": "sc05_07",
       "scenario": "05_training_promo",
       "file": "05_training_promo/hero_07.jpg",
       "tone": "light",
+      "style": "editorial_still_life",
+      "label": "亚麻笔记本钢笔晨光静物",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "暖米白陶瓷与蓝橙阶梯玻璃静物"
+      "style_tag": "亚麻笔记本钢笔晨光静物",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.83
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.03,
+        0.97,
+        0.79
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#8F8170"
     },
     {
       "id": "sc05_08",
       "scenario": "05_training_promo",
       "file": "05_training_promo/hero_08.jpg",
       "tone": "light",
+      "style": "bright_architecture",
+      "label": "落地窗原木阶梯教室摄影",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "象牙白书页灵感灯泡学院扁平插画"
+      "style_tag": "落地窗原木阶梯教室摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.09,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.15,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#95877C"
     },
     {
       "id": "sc05_09",
       "scenario": "05_training_promo",
       "file": "05_training_promo/hero_09.jpg",
       "tone": "light",
+      "style": "bright_3d_clay",
+      "label": "柔彩黏土玻璃积木3D",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "北欧橡木图书馆清晨斜阳阅览角"
+      "style_tag": "柔彩黏土玻璃积木3D",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        823
+      ],
+      "subject_bbox": [
+        0.03,
+        0.04,
+        0.96,
+        0.9
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.06,
+        0.97,
+        0.86
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#C6D2E0"
     },
     {
       "id": "sc05_10",
       "scenario": "05_training_promo",
       "file": "05_training_promo/hero_10.jpg",
       "tone": "light",
+      "style": "editorial_still_life",
+      "label": "洞石咖啡速写本龟背竹影",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "淡天蓝奶白折纸云朵柔和渐变"
+      "style_tag": "洞石咖啡速写本龟背竹影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "培训公开课",
+        "学院赋能",
+        "学习沙龙"
+      ],
+      "forbidden_themes": [
+        "安全警示"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.96,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.96,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#6E6857"
+    },
+    {
+      "id": "sc05_11",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_11.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "底位35%午后暖阳空白亚麻笔记本与温润鹅卵石松弛静物",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "青年茶话会",
+        "读书分享",
+        "午后沙龙",
+        "经验复盘会",
+        "轻松座谈"
+      ],
+      "forbidden_themes": [
+        "高危警戒",
+        "奢华晚宴"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.25,
+        0.62,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D5CEC1"
+    },
+    {
+      "id": "sc05_12",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_12.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖棉纸赤陶与浅砂双层半圆拱立体纸雕光影（讲师课底座）",
+      "carrier": "oriental_tactile",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "大咖公开课",
+        "讲师破框海报",
+        "专家训练营",
+        "圆桌对谈",
+        "领导力赋能"
+      ],
+      "forbidden_themes": [
+        "冰冷警戒",
+        "户外越野"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.21,
+        0.34,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.23,
+        0.35,
+        0.97,
+        0.99
+      ],
+      "ideal_text_zone": "upper_left",
+      "edge_extend_bg": "#EFE9DD"
+    },
+    {
+      "id": "sc05_13",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_13.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "冷白纸立体书页演化多面体知识图谱深靛蓝钢笔线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "AI实战营",
+        "大模型培训",
+        "算法公开课",
+        "技术认证课",
+        "知识工程"
+      ],
+      "forbidden_themes": [
+        "传统戏曲",
+        "游园抽奖"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.12,
+        0.57,
+        0.86,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.12,
+        0.82,
+        0.86,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#F2F6F9"
+    },
+    {
+      "id": "sc05_14",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_14.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "清晨天光橡木研发书院弧形阶梯与高挑暖白墙大留白摄影",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "新员工集训",
+        "企业大学开班",
+        "管理进阶课",
+        "内训师招募",
+        "学院课程表"
+      ],
+      "forbidden_themes": [
+        "暗黑赛博",
+        "红金喜报"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.03,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.25,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#CCC7BA"
+    },
+    {
+      "id": "sc05_15",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_15.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "右下清透玻璃茶器尤加利叶水波光斑与左上66%亚麻大留白",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "午餐分享会",
+        "心理健康沙龙",
+        "跨界交流茶叙",
+        "导师面对面",
+        "轻量化培训"
+      ],
+      "forbidden_themes": [
+        "严肃追责",
+        "重工机械"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.07,
+        0.59,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.48,
+        0.59,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E6E6E4"
     },
     {
       "id": "sc06_01",
@@ -409,7 +3013,34 @@
       "file": "06_product_launch/hero_01.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "曜石棱镜与发光青蓝AI立方核"
+      "style_tag": "曜石棱镜与发光青蓝AI立方核",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1376,
+        768
+      ],
+      "subject_bbox": [
+        0.15,
+        0.07,
+        0.83,
+        0.83
+      ],
+      "must_keep_bbox": [
+        0.25,
+        0.07,
+        0.75,
+        0.79
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#020509"
     },
     {
       "id": "sc06_02",
@@ -417,7 +3048,34 @@
       "file": "06_product_launch/hero_02.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "银白液态水银流体与科技蓝环"
+      "style_tag": "银白液态水银流体与科技蓝环",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D7DAE3"
     },
     {
       "id": "sc06_03",
@@ -425,7 +3083,34 @@
       "file": "06_product_launch/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "苹果风极简柔和蓝白流体光面"
+      "style_tag": "苹果风极简柔和蓝白流体光面",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.07,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.2,
+        0.26,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#CED2DA"
     },
     {
       "id": "sc06_04",
@@ -433,15 +3118,69 @@
       "file": "06_product_launch/hero_04.jpg",
       "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "等距悬浮磨砂玻璃卡片霓虹边"
+      "style_tag": "等距悬浮磨砂玻璃卡片霓虹边",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.04,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.09,
+        0.83,
+        0.93
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#182641"
     },
     {
       "id": "sc06_05",
       "scenario": "06_product_launch",
       "file": "06_product_launch/hero_05.jpg",
-      "tone": "dark",
+      "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "暗黑极简丝绸柔光渐变底纹"
+      "style_tag": "浅灰白棚拍三层悬浮磨砂玻璃卡片",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.03,
+        0.97,
+        0.93
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.9,
+        0.91
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#C2C6CF"
     },
     {
       "id": "sc06_06",
@@ -449,7 +3188,34 @@
       "file": "06_product_launch/hero_06.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "苹果风纯白珍珠银冰川蓝流体曲面"
+      "style_tag": "浅银白拉丝铝合金与玻璃圆环雕塑",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.06,
+        0.91,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.17,
+        0.94,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E4E4E5"
     },
     {
       "id": "sc06_07",
@@ -457,31 +3223,380 @@
       "file": "06_product_launch/hero_07.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅灰白棚拍三层悬浮磨砂玻璃卡片"
+      "style_tag": "浅云白科技蓝薄荷青数据波浪构成",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.04,
+        0.06,
+        0.97,
+        0.91
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.04,
+        0.97,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#DEECF1"
     },
     {
       "id": "sc06_08",
       "scenario": "06_product_launch",
       "file": "06_product_launch/hero_08.jpg",
       "tone": "light",
+      "style": "apple_glass_3d",
+      "label": "苹果风虹彩磨砂玻璃丝带",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "浅银白拉丝铝合金与玻璃圆环雕塑"
+      "style_tag": "苹果风虹彩磨砂玻璃丝带",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.06,
+        0.18,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.14,
+        0.18,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E6EAF2"
     },
     {
       "id": "sc06_09",
       "scenario": "06_product_launch",
       "file": "06_product_launch/hero_09.jpg",
       "tone": "light",
+      "style": "swiss_fluid",
+      "label": "瑞士蓝白流体丝绸波浪",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "浅云白科技蓝薄荷青数据波浪构成"
+      "style_tag": "瑞士蓝白流体丝绸波浪",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.04,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.06,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#DCE7F2"
     },
     {
       "id": "sc06_10",
       "scenario": "06_product_launch",
       "file": "06_product_launch/hero_10.jpg",
       "tone": "light",
+      "style": "editorial_3d",
+      "label": "光学水晶棱镜折射静物",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "晨曦浅蓝紫珍珠白丝滑全息光带"
+      "style_tag": "光学水晶棱镜折射静物",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        1920
+      ],
+      "subject_bbox": [
+        0.03,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.1,
+        0.32,
+        0.96,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D9D3CC"
+    },
+    {
+      "id": "sc06_11",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_11.jpg",
+      "tone": "light",
+      "style": "bright_architecture",
+      "label": "黎明冰川蓝玻璃展馆摄影",
+      "source": "seedream-5-5-batch3",
+      "slot_style": "top_feather",
+      "style_tag": "黎明冰川蓝玻璃展馆摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "产品发布",
+        "系统上线",
+        "技术突破"
+      ],
+      "forbidden_themes": [
+        "传统民俗"
+      ],
+      "natural_size": [
+        1920,
+        823
+      ],
+      "subject_bbox": [
+        0.01,
+        0.09,
+        0.91,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.26,
+        0.86,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#A7C0E0"
+    },
+    {
+      "id": "sc06_12",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_12.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "中下位洞石方台与光学三棱镜彩虹光谱折射冰白大留白静物",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "V3版本发布",
+        "AI平台上线",
+        "知识中枢",
+        "产品首发",
+        "精密科技"
+      ],
+      "forbidden_themes": [
+        "传统民俗",
+        "户外露营"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.2,
+        0.48,
+        0.94,
+        0.86
+      ],
+      "must_keep_bbox": [
+        0.26,
+        0.48,
+        0.94,
+        0.85
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E7EBEF"
+    },
+    {
+      "id": "sc06_13",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_13.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "皇家绯红流金真丝上升浪潮与54%纯净深红战报顶区",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "业绩里程碑喜报",
+        "月活破十万",
+        "量产下线战报",
+        "销量突破",
+        "年度捷报"
+      ],
+      "forbidden_themes": [
+        "安全事故",
+        "日常小通知"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.03,
+        0.4,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.07,
+        0.65,
+        0.96,
+        0.91
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#34080F"
+    },
+    {
+      "id": "sc06_14",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_14.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "极光深海等距晶圆核心与光学透镜分解冰青工程蓝图",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "芯片算力发布",
+        "智驾系统升级",
+        "底层引擎开源",
+        "硬核技术突破",
+        "架构演进"
+      ],
+      "forbidden_themes": [
+        "文艺茶话",
+        "亲子活动"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.53,
+        0.48,
+        0.88,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.54,
+        0.82,
+        0.86,
+        0.96
+      ],
+      "ideal_text_zone": "upper_left",
+      "edge_extend_bg": "#0A1322"
+    },
+    {
+      "id": "sc06_15",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_15.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晴空冰蓝喷砂阳极氧化铝弧面与磨砂冰川玻璃微距静物",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "桌面端新版本",
+        "企业App上线",
+        "工业设计首发",
+        "数字化工作台",
+        "清爽科技"
+      ],
+      "forbidden_themes": [
+        "古风庆典",
+        "泥地越野"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.42,
+        0.9,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.43,
+        0.86,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D8E3EC"
+    },
+    {
+      "id": "sc06_16",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "side_feather",
+      "style_tag": "16:9发布大屏右侧冰蓝珍珠光学流翼与左侧54%纯净冰白",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "16:9发布会大屏",
+        "产品路演主视觉",
+        "系统上线横幅",
+        "数据驾驶舱汇报"
+      ],
+      "forbidden_themes": [
+        "严肃处分",
+        "复古怀旧"
+      ],
+      "natural_size": [
+        1344,
+        756
+      ],
+      "subject_bbox": [
+        0.54,
+        0.03,
+        0.99,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.56,
+        0.31,
+        0.99,
+        0.96
+      ],
+      "ideal_text_zone": "left",
+      "edge_extend_bg": "#F5F7FC"
     },
     {
       "id": "sc07_01",
@@ -489,15 +3604,69 @@
       "file": "07_security_compliance/hero_01.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "现代扁平权威蓝黄几何合规风"
+      "style_tag": "现代极简建筑格栅秩序摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "信息安全",
+        "廉洁合规",
+        "制度红线"
+      ],
+      "forbidden_themes": [
+        "娱乐派对"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.07,
+        0.94,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#778C90"
     },
     {
       "id": "sc07_02",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_02.jpg",
-      "tone": "light",
+      "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "冷白陶瓷与深海蓝玻璃安全盾"
+      "style_tag": "沉稳深海军蓝哑光几何折光",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "信息安全",
+        "廉洁合规",
+        "制度红线"
+      ],
+      "forbidden_themes": [
+        "娱乐派对"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.21,
+        0.01,
+        0.97,
+        0.9
+      ],
+      "must_keep_bbox": [
+        0.32,
+        0.01,
+        0.97,
+        0.75
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#192537"
     },
     {
       "id": "sc07_03",
@@ -505,7 +3674,34 @@
       "file": "07_security_compliance/hero_03.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "现代极简建筑格栅秩序摄影"
+      "style_tag": "浅灰白对称建筑廊柱秩序摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "信息安全",
+        "廉洁合规",
+        "制度红线"
+      ],
+      "forbidden_themes": [
+        "娱乐派对"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.09,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#70655A"
     },
     {
       "id": "sc07_04",
@@ -513,31 +3709,148 @@
       "file": "07_security_compliance/hero_04.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "瑞士红蓝高警示构成平面纸纹"
+      "style_tag": "冷白磨砂玻璃淡青蜂巢结构微距",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "信息安全",
+        "廉洁合规",
+        "制度红线"
+      ],
+      "forbidden_themes": [
+        "娱乐派对"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.71
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.0,
+        0.97,
+        0.57
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#A5B4B8"
     },
     {
       "id": "sc07_05",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_05.jpg",
-      "tone": "dark",
+      "tone": "light",
+      "style": "ceramic_3d",
+      "label": "纯白陶瓷深蓝水晶锁徽3D",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "沉稳深海军蓝哑光几何折光"
+      "style_tag": "纯白陶瓷深蓝水晶锁徽3D",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "信息安全",
+        "廉洁合规",
+        "制度红线"
+      ],
+      "forbidden_themes": [
+        "娱乐派对"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.04,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.04,
+        0.96,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#948F8A"
     },
     {
       "id": "sc07_06",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_06.jpg",
       "tone": "light",
+      "style": "bright_architecture",
+      "label": "对称白柱廊秩序光影摄影",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "纯白陶瓷与深海蓝水晶盾牌静物"
+      "style_tag": "对称白柱廊秩序光影摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "信息安全",
+        "廉洁合规",
+        "制度红线"
+      ],
+      "forbidden_themes": [
+        "娱乐派对"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.1,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.18,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#5A88BE"
     },
     {
       "id": "sc07_07",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_07.jpg",
       "tone": "light",
+      "style": "editorial_still_life",
+      "label": "大理石平衡石球秩序静物",
+      "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "浅灰白对称建筑廊柱秩序摄影"
+      "style_tag": "大理石平衡石球秩序静物",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "信息安全",
+        "廉洁合规",
+        "制度红线"
+      ],
+      "forbidden_themes": [
+        "娱乐派对"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.06,
+        0.23,
+        0.96,
+        0.86
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#CDCDCF"
     },
     {
       "id": "sc07_08",
@@ -545,15 +3858,77 @@
       "file": "07_security_compliance/hero_08.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "浅米白蓝黄锁扣盾牌权威扁平插画"
+      "style_tag": "对称古典建筑柱廊与天光几何平衡圆环静谧钴蓝钢笔线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "廉洁从业准则",
+        "合规制度宣贯",
+        "审计法务指引",
+        "商业道德规范",
+        "阳光透明"
+      ],
+      "forbidden_themes": [
+        "娱乐恶搞",
+        "狂欢派对"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.1,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.1,
+        0.96,
+        0.82
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#EDF0F5"
     },
     {
       "id": "sc07_09",
       "scenario": "07_security_compliance",
       "file": "07_security_compliance/hero_09.jpg",
-      "tone": "light",
+      "tone": "dark",
       "slot_style": "top_feather",
-      "style_tag": "瑞士冷白纸纹蓝红秩序准星构成"
+      "style_tag": "深海拉丝装甲几何切面与单道琥珀金激光警示棱线暗底",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "数据安全红线",
+        "保密高压线",
+        "信息安全警示",
+        "反钓鱼演练",
+        "严禁外传"
+      ],
+      "forbidden_themes": [
+        "轻松休闲",
+        "喜庆团拜"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.03,
+        0.53,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.53,
+        0.97,
+        0.93
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#0E1623"
     },
     {
       "id": "sc07_10",
@@ -561,7 +3936,116 @@
       "file": "07_security_compliance/hero_10.jpg",
       "tone": "light",
       "slot_style": "top_feather",
-      "style_tag": "冷白磨砂玻璃淡青蜂巢结构微距"
+      "style_tag": "冷白制图纸钟表级精密机械密码刻度盘与防护晶格钴蓝线描",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "账号权限安全",
+        "密码合规月",
+        "零信任架构",
+        "研发代码保密",
+        "网络安全周"
+      ],
+      "forbidden_themes": [
+        "美食茶歇",
+        "户外踏青"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.31,
+        0.48,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.32,
+        0.54,
+        0.97,
+        0.99
+      ],
+      "ideal_text_zone": "upper_left",
+      "edge_extend_bg": "#F2F5F9"
+    },
+    {
+      "id": "sc07_11",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_11.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "原研哉冷白哑光素瓷方台托举深海钴蓝光学水晶正方体静物",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "清正廉洁",
+        "制度敬畏",
+        "内控合规",
+        "知识产权保护",
+        "质量零缺陷"
+      ],
+      "forbidden_themes": [
+        "多巴胺派对",
+        "卡通萌宠"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.01,
+        0.18,
+        0.94,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.43,
+        0.93,
+        0.86
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#B6BEC2"
+    },
+    {
+      "id": "sc07_12",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_12.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "阳光现代白色洞石垂直平行格栅立面与54%蔚蓝冰白晴空",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "安全生产月",
+        "园区秩序规范",
+        "行政制度公告",
+        "行为准则宣导",
+        "严谨纪律"
+      ],
+      "forbidden_themes": [
+        "迷幻霓虹",
+        "节日抽奖"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.01,
+        0.18,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.4,
+        0.97,
+        0.99
+      ],
+      "ideal_text_zone": "upper_left",
+      "edge_extend_bg": "#9CBCD9"
     },
     {
       "id": "sc08_01",
@@ -569,7 +4053,34 @@
       "file": "08_event_recruitment/hero_01.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "明快暖白活力彩带平面插画"
+      "style_tag": "明快暖白活力彩带平面插画",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E9DECF"
     },
     {
       "id": "sc08_02",
@@ -577,7 +4088,34 @@
       "file": "08_event_recruitment/hero_02.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "暖白多巴胺红青黄活力流体"
+      "style_tag": "暖白多巴胺红青黄活力流体",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.04,
+        0.96,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D5ADA7"
     },
     {
       "id": "sc08_03",
@@ -585,7 +4123,34 @@
       "file": "08_event_recruitment/hero_03.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "明媚阳光现代园区建筑与绿意摄影"
+      "style_tag": "明媚阳光现代园区建筑与绿意摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.04,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#587D9E"
     },
     {
       "id": "sc08_04",
@@ -593,7 +4158,34 @@
       "file": "08_event_recruitment/hero_04.jpg",
       "tone": "dark",
       "slot_style": "framed_cutout",
-      "style_tag": "炽烈中国红液态丝绸流金光带"
+      "style_tag": "炽烈中国红液态丝绸流金光带",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.03,
+        0.03,
+        0.96,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.03,
+        0.96,
+        0.9
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#4D120F"
     },
     {
       "id": "sc08_05",
@@ -601,7 +4193,34 @@
       "file": "08_event_recruitment/hero_05.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "阳光森林绿玻璃棱镜自然光影"
+      "style_tag": "阳光森林绿玻璃棱镜自然光影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.82
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#B2BEB8"
     },
     {
       "id": "sc08_06",
@@ -609,7 +4228,34 @@
       "file": "08_event_recruitment/hero_06.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "阳光蓝天现代园区草坪艺术装置"
+      "style_tag": "阳光蓝天现代园区草坪艺术装置",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.96
+      ],
+      "ideal_text_zone": "bottom",
+      "edge_extend_bg": "#4D3116"
     },
     {
       "id": "sc08_07",
@@ -617,7 +4263,34 @@
       "file": "08_event_recruitment/hero_07.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "暖白多巴胺丝带礼花星星扁平插画"
+      "style_tag": "暖白多巴胺丝带礼花星星扁平插画",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E2D7BD"
     },
     {
       "id": "sc08_08",
@@ -625,7 +4298,34 @@
       "file": "08_event_recruitment/hero_08.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "浅奶白3D黏土奖杯跑道几何小球"
+      "style_tag": "浅奶白3D黏土奖杯跑道几何小球",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.07,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#E7CFBB"
     },
     {
       "id": "sc08_09",
@@ -633,7 +4333,34 @@
       "file": "08_event_recruitment/hero_09.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "暖米白秋日银杏金晴空蓝水彩插画"
+      "style_tag": "暖米白秋日银杏金晴空蓝水彩插画",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#DEC893"
     },
     {
       "id": "sc08_10",
@@ -641,392 +4368,34 @@
       "file": "08_event_recruitment/hero_10.jpg",
       "tone": "light",
       "slot_style": "framed_cutout",
-      "style_tag": "纯白墙面日光玻璃棱镜彩虹光斑"
-    },
-    {
-      "id": "sc01_11",
-      "scenario": "01_external_recruitment",
-      "file": "01_external_recruitment/hero_11.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "阳光白拱门庭院摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "阳光白拱门庭院摄影"
-    },
-    {
-      "id": "sc01_12",
-      "scenario": "01_external_recruitment",
-      "file": "01_external_recruitment/hero_12.jpg",
-      "tone": "light",
-      "style": "editorial_still_life",
-      "label": "晨光罗盘洞石静物摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "晨光罗盘洞石静物摄影"
-    },
-    {
-      "id": "sc01_13",
-      "scenario": "01_external_recruitment",
-      "file": "01_external_recruitment/hero_13.jpg",
-      "tone": "light",
-      "style": "flat_illustration",
-      "label": "北欧纸鹤腾飞扁平插画",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "北欧纸鹤腾飞扁平插画"
-    },
-    {
-      "id": "sc01_14",
-      "scenario": "01_external_recruitment",
-      "file": "01_external_recruitment/hero_14.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "阳光橡木阶梯图书馆摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "阳光橡木阶梯图书馆摄影"
-    },
-    {
-      "id": "sc01_15",
-      "scenario": "01_external_recruitment",
-      "file": "01_external_recruitment/hero_15.jpg",
-      "tone": "light",
-      "style": "bright_3d_glass",
-      "label": "磨砂玻璃阶梯晨光3D",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "磨砂玻璃阶梯晨光3D"
-    },
-    {
-      "id": "sc02_11",
-      "scenario": "02_internal_recruitment",
-      "file": "02_internal_recruitment/hero_11.jpg",
-      "tone": "light",
-      "style": "bright_editorial",
-      "label": "北欧原木尤加利办公摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "北欧原木尤加利办公摄影"
-    },
-    {
-      "id": "sc02_12",
-      "scenario": "02_internal_recruitment",
-      "file": "02_internal_recruitment/hero_12.jpg",
-      "tone": "light",
-      "style": "bright_3d_ceramic",
-      "label": "陶瓷玻璃跃升石阶3D",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "陶瓷玻璃跃升石阶3D"
-    },
-    {
-      "id": "sc02_13",
-      "scenario": "02_internal_recruitment",
-      "file": "02_internal_recruitment/hero_13.jpg",
-      "tone": "light",
-      "style": "flat_geometric",
-      "label": "瑞士几何协同彩带插画",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "瑞士几何协同彩带插画"
-    },
-    {
-      "id": "sc02_14",
-      "scenario": "02_internal_recruitment",
-      "file": "02_internal_recruitment/hero_14.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "纯白旋转楼梯天窗摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "纯白旋转楼梯天窗摄影"
-    },
-    {
-      "id": "sc02_15",
-      "scenario": "02_internal_recruitment",
-      "file": "02_internal_recruitment/hero_15.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "阳光玻璃长廊植物光影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "阳光玻璃长廊植物光影"
-    },
-    {
-      "id": "sc03_11",
-      "scenario": "03_event_agenda",
-      "file": "03_event_agenda/hero_11.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "石灰岩木格栅报告厅摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "石灰岩木格栅报告厅摄影"
-    },
-    {
-      "id": "sc03_12",
-      "scenario": "03_event_agenda",
-      "file": "03_event_agenda/hero_12.jpg",
-      "tone": "light",
-      "style": "sculptural_minimal",
-      "label": "象牙石膏香槟金波浪3D",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "象牙石膏香槟金波浪3D"
-    },
-    {
-      "id": "sc03_13",
-      "scenario": "03_event_agenda",
-      "file": "03_event_agenda/hero_13.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "滨水玻璃会展中心晨光",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "滨水玻璃会展中心晨光"
-    },
-    {
-      "id": "sc03_14",
-      "scenario": "03_event_agenda",
-      "file": "03_event_agenda/hero_14.jpg",
-      "tone": "light",
-      "style": "editorial_still_life",
-      "label": "亚克力建筑模型静物摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "亚克力建筑模型静物摄影"
-    },
-    {
-      "id": "sc03_15",
-      "scenario": "03_event_agenda",
-      "file": "03_event_agenda/hero_15.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "日系极简美术馆柱廊光影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "日系极简美术馆柱廊光影"
-    },
-    {
-      "id": "sc04_11",
-      "scenario": "04_invitation",
-      "file": "04_invitation/hero_11.jpg",
-      "tone": "light",
-      "style": "new_chinese_ink",
-      "label": "青绿水墨金松宣纸山水",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "青绿水墨金松宣纸山水"
-    },
-    {
-      "id": "sc04_12",
-      "scenario": "04_invitation",
-      "file": "04_invitation/hero_12.jpg",
-      "tone": "light",
-      "style": "luxury_silk",
-      "label": "晨曦珠白香槟真丝微距",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "晨曦珠白香槟真丝微距"
-    },
-    {
-      "id": "sc04_13",
-      "scenario": "04_invitation",
-      "file": "04_invitation/hero_13.jpg",
-      "tone": "light",
-      "style": "oriental_still_life",
-      "label": "青瓷玉兰枝光影静物",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "青瓷玉兰枝光影静物"
-    },
-    {
-      "id": "sc04_14",
-      "scenario": "04_invitation",
-      "file": "04_invitation/hero_14.jpg",
-      "tone": "light",
-      "style": "luxury_lacquer",
-      "label": "大漆酒红丝绒细金丝带",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "大漆酒红丝绒细金丝带"
-    },
-    {
-      "id": "sc04_15",
-      "scenario": "04_invitation",
-      "file": "04_invitation/hero_15.jpg",
-      "tone": "light",
-      "style": "new_chinese_minimal",
-      "label": "极简白墙月洞门竹影晨光",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "极简白墙月洞门竹影晨光"
-    },
-    {
-      "id": "sc05_11",
-      "scenario": "05_training_promo",
-      "file": "05_training_promo/hero_11.jpg",
-      "tone": "light",
-      "style": "editorial_still_life",
-      "label": "亚麻笔记本钢笔晨光静物",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "亚麻笔记本钢笔晨光静物"
-    },
-    {
-      "id": "sc05_12",
-      "scenario": "05_training_promo",
-      "file": "05_training_promo/hero_12.jpg",
-      "tone": "light",
-      "style": "flat_illustration",
-      "label": "暖米书本阶梯几何插画",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "暖米书本阶梯几何插画"
-    },
-    {
-      "id": "sc05_13",
-      "scenario": "05_training_promo",
-      "file": "05_training_promo/hero_13.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "落地窗原木阶梯教室摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "落地窗原木阶梯教室摄影"
-    },
-    {
-      "id": "sc05_14",
-      "scenario": "05_training_promo",
-      "file": "05_training_promo/hero_14.jpg",
-      "tone": "light",
-      "style": "bright_3d_clay",
-      "label": "柔彩黏土玻璃积木3D",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "柔彩黏土玻璃积木3D"
-    },
-    {
-      "id": "sc05_15",
-      "scenario": "05_training_promo",
-      "file": "05_training_promo/hero_15.jpg",
-      "tone": "light",
-      "style": "editorial_still_life",
-      "label": "洞石咖啡速写本龟背竹影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "洞石咖啡速写本龟背竹影"
-    },
-    {
-      "id": "sc06_11",
-      "scenario": "06_product_launch",
-      "file": "06_product_launch/hero_11.jpg",
-      "tone": "light",
-      "style": "apple_glass_3d",
-      "label": "苹果风虹彩磨砂玻璃丝带",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "苹果风虹彩磨砂玻璃丝带"
-    },
-    {
-      "id": "sc06_12",
-      "scenario": "06_product_launch",
-      "file": "06_product_launch/hero_12.jpg",
-      "tone": "light",
-      "style": "industrial_minimal",
-      "label": "阳极氧化铝弧面微距摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "阳极氧化铝弧面微距摄影"
-    },
-    {
-      "id": "sc06_13",
-      "scenario": "06_product_launch",
-      "file": "06_product_launch/hero_13.jpg",
-      "tone": "light",
-      "style": "swiss_fluid",
-      "label": "瑞士蓝白流体丝绸波浪",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "瑞士蓝白流体丝绸波浪"
-    },
-    {
-      "id": "sc06_14",
-      "scenario": "06_product_launch",
-      "file": "06_product_launch/hero_14.jpg",
-      "tone": "light",
-      "style": "editorial_3d",
-      "label": "光学水晶棱镜折射静物",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "光学水晶棱镜折射静物"
-    },
-    {
-      "id": "sc06_15",
-      "scenario": "06_product_launch",
-      "file": "06_product_launch/hero_15.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "黎明冰川蓝玻璃展馆摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "黎明冰川蓝玻璃展馆摄影"
-    },
-    {
-      "id": "sc07_11",
-      "scenario": "07_security_compliance",
-      "file": "07_security_compliance/hero_11.jpg",
-      "tone": "light",
-      "style": "ceramic_3d",
-      "label": "纯白陶瓷深蓝水晶锁徽3D",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "纯白陶瓷深蓝水晶锁徽3D"
-    },
-    {
-      "id": "sc07_12",
-      "scenario": "07_security_compliance",
-      "file": "07_security_compliance/hero_12.jpg",
-      "tone": "light",
-      "style": "swiss_geometric",
-      "label": "瑞士红蓝建筑秩序网格",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "瑞士红蓝建筑秩序网格"
-    },
-    {
-      "id": "sc07_13",
-      "scenario": "07_security_compliance",
-      "file": "07_security_compliance/hero_13.jpg",
-      "tone": "light",
-      "style": "bright_architecture",
-      "label": "对称白柱廊秩序光影摄影",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "对称白柱廊秩序光影摄影"
-    },
-    {
-      "id": "sc07_14",
-      "scenario": "07_security_compliance",
-      "file": "07_security_compliance/hero_14.jpg",
-      "tone": "light",
-      "style": "flat_geometric",
-      "label": "蓝金几何切面盾牌插画",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "蓝金几何切面盾牌插画"
-    },
-    {
-      "id": "sc07_15",
-      "scenario": "07_security_compliance",
-      "file": "07_security_compliance/hero_15.jpg",
-      "tone": "light",
-      "style": "editorial_still_life",
-      "label": "大理石平衡石球秩序静物",
-      "source": "seedream-5-5-batch3",
-      "slot_style": "top_feather",
-      "style_tag": "大理石平衡石球秩序静物"
+      "style_tag": "纯白墙面日光玻璃棱镜彩虹光斑",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1080
+      ],
+      "subject_bbox": [
+        0.01,
+        0.06,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.15,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#837E77"
     },
     {
       "id": "sc08_11",
@@ -1037,7 +4406,34 @@
       "label": "阳光蓝天红白篮球场摄影",
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "阳光蓝天红白篮球场摄影"
+      "style_tag": "阳光蓝天红白篮球场摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.09,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.15,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#B8D5F1"
     },
     {
       "id": "sc08_12",
@@ -1048,7 +4444,34 @@
       "label": "北欧欢快彩纸太阳插画",
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "北欧欢快彩纸太阳插画"
+      "style_tag": "北欧欢快彩纸太阳插画",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1280,
+        1920
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.96,
+        0.96
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.03,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#EEDFC8"
     },
     {
       "id": "sc08_13",
@@ -1059,7 +4482,34 @@
       "label": "柔彩3D黏土运动积木球类",
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "柔彩3D黏土运动积木球类"
+      "style_tag": "柔彩3D黏土运动积木球类",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.07,
+        0.97,
+        0.9
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.07,
+        0.96,
+        0.88
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D5C2B2"
     },
     {
       "id": "sc08_14",
@@ -1070,7 +4520,34 @@
       "label": "秋日草坪条纹帐篷野餐摄影",
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "秋日草坪条纹帐篷野餐摄影"
+      "style_tag": "秋日草坪条纹帐篷野餐摄影",
+      "carrier": "studio_still_life",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.07,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.18,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#DEE5ED"
     },
     {
       "id": "sc08_15",
@@ -1081,7 +4558,229 @@
       "label": "湖畔骑行跑步水彩插画",
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
-      "style_tag": "湖畔骑行跑步水彩插画"
+      "style_tag": "湖畔骑行跑步水彩插画",
+      "carrier": "full_cascade_illustration",
+      "semantic_tags": [
+        "工会文体",
+        "赛事团建",
+        "员工活动"
+      ],
+      "forbidden_themes": [
+        "严肃审计"
+      ],
+      "natural_size": [
+        1920,
+        1280
+      ],
+      "subject_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.03,
+        0.97,
+        0.96
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#D2CDBF"
+    },
+    {
+      "id": "sc08_16",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "金秋银杏碧湖山径中心内收徒步小队与58%暖米水彩大留白",
+      "carrier": "full_cascade_illustration",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "山野徒步季",
+        "秋日毅行",
+        "户外登山招募",
+        "工会踏青",
+        "自然野趣"
+      ],
+      "forbidden_themes": [
+        "严肃审计",
+        "室内机房"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.03,
+        0.54,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.04,
+        0.56,
+        0.94,
+        0.97
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#F8F4E9"
+    },
+    {
+      "id": "sc08_17",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖白棉纸左右边缘全幅流淌珊瑚红与薄荷青半透和纸彩带",
+      "carrier": "full_cascade_illustration",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "游园嘉年华",
+        "节日派对奖品展",
+        "员工家庭日",
+        "周年游园会",
+        "跨区彩带串联"
+      ],
+      "forbidden_themes": [
+        "保密警示",
+        "严肃处分"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.0,
+        0.01,
+        0.99,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.01,
+        0.97,
+        0.97
+      ],
+      "ideal_text_zone": "center_column",
+      "edge_extend_bg": "#EBE4D9"
+    },
+    {
+      "id": "sc08_18",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "底位36%晨露鲜绿草坪金色丁达尔散景与64%薄荷晴空留白",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "春日环湖跑",
+        "草坪音乐节",
+        "露营运动季",
+        "健康打卡赛",
+        "青年联谊"
+      ],
+      "forbidden_themes": [
+        "暗黑压抑",
+        "机密通报"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.01,
+        0.62,
+        0.97,
+        0.99
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.62,
+        0.97,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#ECF8F4"
+    },
+    {
+      "id": "sc08_19",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖米手账纸松绿钢笔山地等高线无字罗盘与银杏淡彩速写",
+      "carrier": "pen_lineart",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "定向越野赛",
+        "户外俱乐部招新",
+        "自然探索营",
+        "骑行徒步手账",
+        "环保公益行"
+      ],
+      "forbidden_themes": [
+        "豪华晚宴",
+        "行政红线"
+      ],
+      "natural_size": [
+        864,
+        1152
+      ],
+      "subject_bbox": [
+        0.03,
+        0.56,
+        0.94,
+        0.94
+      ],
+      "must_keep_bbox": [
+        0.03,
+        0.59,
+        0.96,
+        0.94
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#F7F4E9"
+    },
+    {
+      "id": "sc08_20",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "俯拍阳光赤陶红与赛场蓝极简球场几何白线与暖白留白",
+      "carrier": "studio_still_life",
+      "source": "blueprint-v4-curated",
+      "semantic_tags": [
+        "羽毛球赛",
+        "网球篮球联赛",
+        "职工运动会",
+        "趣味竞技招募",
+        "活力社团"
+      ],
+      "forbidden_themes": [
+        "古典水墨",
+        "高管闭门会"
+      ],
+      "natural_size": [
+        756,
+        1344
+      ],
+      "subject_bbox": [
+        0.01,
+        0.43,
+        0.96,
+        0.97
+      ],
+      "must_keep_bbox": [
+        0.01,
+        0.43,
+        0.96,
+        0.99
+      ],
+      "ideal_text_zone": "top",
+      "edge_extend_bg": "#F7F5EF"
     }
   ]
 }
