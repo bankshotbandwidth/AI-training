@@ -119,31 +119,46 @@ def render_chart_svg(
         bar_max_w = width - bar_x - 135
         for i, it in enumerate(items):
             yy = top_y + i * row_h
-            bw = max(14.0, (it["value"] / max_v) * bar_max_w)
+            val = max(0.0, it["value"])
+            bw = 0.0 if val <= 1e-9 else max(4.0, (val / max_v) * bar_max_w)
+            fill_rect = (
+                f'<rect x="{bar_x}" y="{yy + 8}" width="{bw:.1f}" height="24" rx="12" fill="{it["color"]}"/>'
+                if bw > 0.0
+                else ""
+            )
             parts.append(
                 f'<text x="4" y="{yy + 28}" fill="{ink}" font-family="var(--font-sans)" font-size="25" font-weight="700">{_esc(it["label"])}</text>'
                 f'<rect x="{bar_x}" y="{yy + 8}" width="{bar_max_w}" height="24" rx="12" fill="{track}"/>'
-                f'<rect x="{bar_x}" y="{yy + 8}" width="{bw:.1f}" height="24" rx="12" fill="{it["color"]}"/>'
+                f'{fill_rect}'
                 f'<text x="{bar_x + bar_max_w + 16}" y="{yy + 29}" fill="{it["color"]}" font-family="var(--font-numeric)" font-size="30" font-weight="700">{_esc(_fmt_num(it["value"], unit))}</text>'
             )
         return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" width="100%" style="display:block;height:auto;">{"".join(parts)}</svg>'
 
     if ctype == "kpi":
-        n = min(4, len(items))
-        h = 236
-        cell_w = width / n
+        cols_n = min(4, max(1, len(items)))
+        rows_n = (len(items) + cols_n - 1) // cols_n
+        row_h_kpi = 236
+        h = rows_n * row_h_kpi
+        cell_w = width / cols_n
         r = 66.0
         circ = math.tau * r
         parts = []
-        for i, it in enumerate(items[:n]):
-            cx = cell_w * (i + 0.5)
-            cy = 92.0
-            frac = max(0.04, min(1.0, it["value"] / max(1e-6, it["max"])))
+        for i, it in enumerate(items):
+            r_idx, c_idx = divmod(i, cols_n)
+            cx = cell_w * (c_idx + 0.5)
+            cy = r_idx * row_h_kpi + 92.0
+            val = max(0.0, it["value"])
+            frac = 0.0 if val <= 1e-9 else min(1.0, val / max(1e-6, it["max"]))
             dash = frac * circ
-            parts.append(
-                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke="{track}" stroke-width="14"/>'
+            arc_svg = (
                 f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke="{it["color"]}" stroke-width="14" '
                 f'stroke-linecap="round" stroke-dasharray="{dash:.1f} {circ:.1f}" transform="rotate(-90 {cx:.1f} {cy:.1f})"/>'
+                if dash > 0.2
+                else ""
+            )
+            parts.append(
+                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke="{track}" stroke-width="14"/>'
+                f'{arc_svg}'
                 f'<text x="{cx:.1f}" y="{cy + 11:.1f}" text-anchor="middle" fill="{ink}" font-family="var(--font-numeric)" font-size="38" font-weight="700">{_esc(_fmt_num(it["value"], unit))}</text>'
                 f'<text x="{cx:.1f}" y="{cy + r + 42:.1f}" text-anchor="middle" fill="{ink}" font-family="var(--font-sans)" font-size="25" font-weight="800">{_esc(it["label"])}</text>'
             )
@@ -191,7 +206,7 @@ def render_chart_svg(
     for i, it in enumerate(items):
         ang = i * math.tau / n
         sa, ca = math.sin(ang), math.cos(ang)
-        frac = max(0.1, min(1.0, it["value"] / max(1e-6, it["max"])))
+        frac = max(0.0, min(1.0, max(0.0, it["value"]) / max(1e-6, it["max"])))
         dx, dy = cx + r_max * frac * sa, cy - r_max * frac * ca
         d_pts.append(f"{dx:.1f},{dy:.1f}")
         lx, ly = cx + (r_max + 32) * sa, cy - (r_max + 28) * ca

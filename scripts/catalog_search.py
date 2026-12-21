@@ -10,6 +10,7 @@ Module 1: 3D Semantic & Spatial-Anchor Hero Catalog Retriever (`catalog_search.p
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -73,10 +74,35 @@ SERIOUS_SAFETY_TRIGGERS = (
     "违规通报",
     "违纪通报",
     "保密红线",
+    "数据保密",
+    "安全红线",
+    "安全生产",
+    "信息安全",
+    "保密宣贯",
+    "反舞弊",
+    "廉洁从业",
+    "安全注意事项",
+    "安全检查",
 )
 
+PRIMARY_RECRUIT_TRIGGERS = ("校招", "社招", "内招", "内部活水", "岗位招聘", "招聘名额", "急聘", "诚聘")
+SOLEMN_MEMORIAL_TRIGGERS = ("清明",)
+SOLEMN_HERO_IDS = {"sc04_03", "sc04_05", "sc04_06", "sc04_08", "sc04_13", "rebuild_04d", "rebuild_04e"}
 ORIENTAL_SOLAR_TRIGGERS = ("重阳", "冬至", "腊八", "小年", "节气", "敬老")
 ROMANTIC_SOCIAL_TRIGGERS = ("七夕", "联谊")
+
+
+def _alias_hits_query(occasion_name: str, alias: str, query: str) -> bool:
+    if alias not in query:
+        return False
+    # Prevent bare number "1024" in "招聘1024名额" / "1024室" / "1024万" from hijacking into 1024 Programmer's Day!
+    if occasion_name == "1024程序员节" and alias == "1024":
+        if re.search(r"1024(?:名额|人|室|号|万|元|卡|mb|gb|kb|px|位|个|份)", query, flags=re.I):
+            return False
+        if any(rt in query for rt in ("招聘", "校招", "社招", "内招", "活水", "采购", "预算")):
+            if not any(pk in query for pk in ("程序员", "极客", "代码节", "开发者节")):
+                return False
+    return True
 
 
 @lru_cache(maxsize=1)
@@ -142,16 +168,24 @@ def search_heroes(
     # and we must fall back cleanly to sober `07_security_compliance` backgrounds instead of returning 0 hits!).
     query = f"{scene or ''} {ctx_low}".replace(" ", "")
     is_safety_alert = (norm_sc == "07_security_compliance") or any(t in query for t in SERIOUS_SAFETY_TRIGGERS)
+    is_solemn = any(t in query for t in SOLEMN_MEMORIAL_TRIGGERS)
+    is_primary_recruit = (norm_sc in ("01_external_recruitment", "02_internal_recruitment")) or (
+        any(t in query for t in PRIMARY_RECRUIT_TRIGGERS)
+        and not any(fk in query for fk in ("贺词", "团圆", "游园", "喜乐", "灯谜", "祝福"))
+    )
+
     topics = set()
-    if not is_safety_alert:
+    if is_safety_alert:
+        norm_sc = norm_sc or "07_security_compliance"
+    elif is_solemn:
+        norm_sc = norm_sc or "04_invitation"
+    elif not is_primary_recruit:
         topics = {
             name for name, aliases in catalog.get("occasions", {}).items()
-            if any(alias in query for alias in aliases)
+            if any(_alias_hits_query(name, alias, query) for alias in aliases)
         }
         if "春节" in topics and "元旦" in topics and "元旦" not in query and "跨年" not in query:
             topics.remove("元旦")
-    else:
-        norm_sc = norm_sc or "07_security_compliance"
 
     if not topics and not norm_sc:
         if any(t in query for t in ORIENTAL_SOLAR_TRIGGERS):
@@ -177,6 +211,12 @@ def search_heroes(
                     continue
             elif h.get("occasion"):
                 continue
+            if is_solemn:
+                # Solemn occasions (e.g. Qingming) must only surface calm celadon/ink/mist art, never crimson/party art
+                if h["id"] not in SOLEMN_HERO_IDS and h.get("carrier") != "oriental_washi":
+                    continue
+                if h.get("tone") == "dark" or any(rk in h.get("visual_desc", "") for rk in ("红绸", "绯红", "喜庆", "彩带", "奖杯")):
+                    continue
             # 1. Negative semantic lock check
             forb = h.get("forbidden_contexts") or []
             if ctx_low and any(f.lower() in ctx_low for f in forb if f):
@@ -206,6 +246,8 @@ def search_heroes(
 
             if h.get("featured"):
                 score += 16.0
+            if is_solemn and h["id"] in SOLEMN_HERO_IDS:
+                score += 35.0
 
             if ctx_low:
                 for tag in h.get("semantic_tags") or []:

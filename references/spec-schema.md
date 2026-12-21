@@ -1,4 +1,4 @@
-# `poster_spec.json` 声明式规格速查手册（v5.1）
+# `poster_spec.json` 声明式规格速查手册（v5.2）
 
 ## 一、 完整标准结构示范（~35 行）
 
@@ -71,8 +71,8 @@
 | `"9:16"` | `1080×1920` → `2160×3840` | `3~5` 条（超长自动延展） | 四大骨架全支持 |
 | `"3:4"` | `1080×1440` → `2160×2880` | `≤ 3` 条（或纯主副标） | 紧凑竖版防空洞 |
 | `"1:1"` | `1080×1080` → `2160×2160` | `≤ 3` 条极短要点 | 自动收束高度 |
-| `"4:3"` | `1440×1080` → `2880×2160` | 右栏 `3~4` 条 | 自动旋转为 `S3` 左右分栏 |
-| `"16:9"` | `1920×1080` → `3840×2160` | 右栏 `3~4` 条 | 自动旋转为 `S3` 左右分栏 |
+| `"4:3"` | `1440×1080` → `2880×2160` | 侧栏 `3~4` 条（单列舒展） | 自动旋转为 `S3` 左右分栏（完整保留嘉宾照，按留白自动左右换轨） |
+| `"16:9"` | `1920×1080` → `3840×2160` | 侧栏 `3~4` 条（单列舒展） | 自动旋转为 `S3` 左右分栏（完整保留嘉宾照，按留白自动左右换轨） |
 | `"2.35:1"` | `1800×766` → `3600×1532` | 仅主副标 + 底栏（`block_type: "none"`） | 左文右景横幅 |
 
 ### 2. 十四套解耦情绪色板（`canvas.mood`）
@@ -91,7 +91,7 @@
 - `"grid_3_cards"`：`items: [{tag, title, desc}]`（2~4 列等高模块卡片）
 - `"matrix_2x2"`：`items: [{tag, title, desc}]`（4 宫格合规准则/核心权益）
 - `"numbered_alert_bars"`：`items: [{tag, title, desc}]`（搭配 `second_eye.cross_banner` 警示横带）
-- `"timeline_spine_list"`：`items: [{time, title, desc, featured}]`（`featured: true` 单场高亮，其余压暗）
+- `"timeline_spine_list"`：`items: [{time, title, desc, featured}]`（未提供 `time` 时绝不编造默认时刻；`featured: true` 单场高亮，其余压暗）
 - `"prize_stagger_stage"`：`items: [{tag, title, image}]` + 可选 `sessions: [{title, desc}]`（实物奖品放大错落微倾展台）
 - `"chart_kpi_combo"`：`chart: {type: "bar|kpi|donut|radar", header, title, unit, items: [{label, value, max}]}` + `items: [{stat, title, desc}]`
 

@@ -1,4 +1,4 @@
-"""Validate the v5.1 264-unique-image production pool, perceptual deduplication, occasion/safety routing and realistic enterprise rendering."""
+"""Validate the v5.2 264-unique-image production pool, perceptual deduplication, occasion/safety routing and realistic enterprise rendering."""
 import collections
 import hashlib
 import json
@@ -108,8 +108,8 @@ def test_routing():
 
 
 def test_installed():
-    zip_file = ROOT / "dist/byd-poster-maker-v5.1.zip"
-    sha_file = ROOT / "dist/byd-poster-maker-v5.1.zip.sha256"
+    zip_file = ROOT / "dist/byd-poster-maker-v5.2.zip"
+    sha_file = ROOT / "dist/byd-poster-maker-v5.2.zip.sha256"
     assert zip_file.is_file() and sha_file.is_file()
     actual_sha = hashlib.sha256(zip_file.read_bytes()).hexdigest()
     assert actual_sha in sha_file.read_text(encoding="utf-8")

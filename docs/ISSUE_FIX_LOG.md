@@ -359,3 +359,21 @@
   - `assets/catalog.json`、`assets/curated_heroes/`、`assets/pickers/`：剔除合并 4 组重复图为 **264 张唯一底图**，高保真轻压 109 张超大图并重绘 `01/02/04/07` 场景墙及 `v5.1` 四骨架/14 色板选型双墙；
   - `tests/test_v4_golden_e2e_and_pack.py` & `tests/test_v5_pool.py`：每次重打自动生成并校验 `byd-poster-maker-v5.1.zip.sha256`，新增 `dHash` 感知去重、节前安全回退及带完整企业署名/胶囊/底栏的 11 主题跨画幅实渲断言。
 - **验证与预防**：五套测试全绿通过，安装包体积从 `96.04 MB` 压降至 `~81 MB` 安全区；后续新增节日/场景图须同时通过带完整企业落款的多要素碰撞压测与感知哈希去重校验。
+
+---
+
+### ISS-012：`v5.2` 业务信息完整性契约、像素级对比度自愈、`S3` 通透分栏与多层意图路由加固
+
+- **发现与修复时间**：2026-12-22 04:45 完成全量六套回归、独立解压与实图核验，关联版本 `v5.2`（`main`）。
+- **现象与根因**（源自独立实图压力评测复现）：
+  1. **业务事实静默丢失与默认时刻虚构**：`3:4` 带讲师照培训海报切换 `16:9`/`4:3` 自动旋转为 `S3` 后丢失讲师照片/姓名/头衔；`S1` 无 `items` 列表时丢失独立 `chart`；7 类组件存在 `items[:5]`/`[:4]`/`[:6]` 静默截断且 `.poster-canvas` 固定 `height` 阻碍 `.auto-long` 延展；`timeline_spine_list` 在未传 `time` 时自动编造 `09:00/10:00`；
+  2. **异常入参与零值图表失真**：`prepare_qrcode` 收到不存在的图片路径（如 `missing_signup.png`）时将其当作普通字符串生成假二维码；虚构 `hero_id` 导致无背景白板渲染；`procedural_art.py` 对 `0` 值仍绘制 `14px` 最小条宽、`4%` 圆弧与 `10%` 雷达半径；
+  3. **合成后像素对比度漏检与 `S3` 浓雾窄卡**：取色仅在素材准备期静态计算，当轻量模型为深红底图误配浅色色板时实际标题对比度仅 `1.40:1` 却 `0` 告警通过；`S3` 左栏覆盖 `92%`（`EB`）全幅白雾冲淡主图，右栏强塞 3 列窄卡且固定右轨无法避让右置主体横图；
+  4. **复合业务意图误判**：“软件开发招聘 1024 名额”被裸子串 `1024` 劫持至程序员节；“国庆期间数据保密安全红线”未触发安全优先回退；“清明节放假”落入喜庆红色底图。
+- **修复方案与改动文件**：
+  - `scripts/compile_poster.py`：新增 `_render_inline_portrait_card` 并在 `S1..S4` 全画幅保留讲师人像、`mega_stat`、`cross_banner` 与独立 `chart`；移除全部列表静默切片与 `09:00` 虚构时刻，全骨架改用 `min-height` + `.poster-canvas.auto-long`；无效 `hero_id` 自动语义回退；`S3` 改用局部角落阅读光晕、侧栏 `≤3` 卡片单列排布、`rail_on_left` 自动换边及焦点对齐；编译输出嵌入 `#poster-fact-contract`；
+  - `scripts/render_referee.py`：新增 `#poster-fact-contract` 完整性硬核验（`MISSING_USER_FACT` / `MISSING_SPEAKER_PORTRAIT` / `MISSING_QRCODE` / `MISSING_DATA_CHART`）与三级异质字体检查；新增 `_measure_and_heal_headline_contrast` 对主标题背后真实渲染背景像素抽样，对比度 `< 3.8:1` 时自动在内存翻转字色/加衬底自愈并记录 `HEADLINE_CONTRAST_HEALED`；以 `requestAnimationFrame` 替代固定 `sleep` 等待；
+  - `scripts/media_pipeline.py` & `scripts/procedural_art.py`：缺失二维码图片路径显式抛 `FileNotFoundError`；`bar`/`kpi`/`radar` 严格按 `0` 渲染零宽度/零弧长并支持 `>4` 项 KPI 多行网格；
+  - `scripts/catalog_search.py`：加入 `1024` 数量/招聘词界保护、扩充安全保密红线第一层业务目的触发词、新增清明等肃穆节气青黛/水墨过滤池；
+  - `tests/test_v52_reliability_and_referee.py` & `dist/byd-poster-maker-v5.2.zip`：固化上述全部 10 项端到端正反向回归测试，同步重打 `v5.2` 发行包与 `.sha256`。
+- **验证与预防**：全部六套自动化测试与实图抽检 100% 通过；后续所有新增组件与骨架分支均受 `#poster-fact-contract` 与像素级对比度裁判双重硬门禁保护。

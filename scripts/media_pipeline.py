@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import collections
 import colorsys
+import re
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlparse
@@ -369,6 +370,16 @@ def prepare_qrcode(
             dst = dst_dir / f"qr_{fp.stem}_clean.png"
             rgb.save(dst, format="PNG", optimize=True)
             return {"kind": "img", "uri": dst.as_uri(), "file": str(dst)}
+
+    # Guardrail: never encode a missing local image/file path as literal QR text (e.g. "missing_signup.png")!
+    is_url_scheme = bool(re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]{1,15}://", raw)) and not raw.lower().startswith("file://")
+    looks_like_filepath = (
+        raw.lower().startswith("file://")
+        or bool(re.match(r"^(?:[a-zA-Z]:[\\/]|\\\\|\.{1,2}[\\/]|~[\\/]|/)", raw))
+        or (not is_url_scheme and bool(re.search(r"\.(?:png|jpe?g|webp|gif|bmp|svg|tiff?|pdf|ico)$", raw, flags=re.I)))
+    )
+    if looks_like_filepath:
+        raise FileNotFoundError(f"QR code image file not found: {raw}")
 
     # Otherwise generate zero-dependency vector SVG QR
     svg_str = generate_qr_svg(raw, fg=fg, bg=bg, border=1)

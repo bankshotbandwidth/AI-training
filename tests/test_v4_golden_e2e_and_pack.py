@@ -5,7 +5,7 @@ Phase 4 Verification & Packaging Suite: `test_v4_golden_e2e_and_pack.py`
 1. Audits `SKILL.md` (<5500 bytes, license: Proprietary, intranet tools bound, zero private MCP leaks).
 2. Runs static security red-line scan across all runtime `.py` scripts (`0` hits for base64.b64encode, open(*_path), ^ 0x5412).
 3. Runs end-to-end CLI `poster_cli.py build` across all 8 enterprise scenarios (including native line-art, oriental crystal vertical, speaker arch, shifted prism, bouncy full-person hiking, and carnival staggered prizes).
-4. Builds the v5.1 distribution (`< 90 MB`, 264 unique artworks), writes `.sha256`, and verifies its size, structure and security.
+8. Builds the v5.2 distribution (`< 90 MB`, 264 unique artworks), writes `.sha256`, and verifies its size, structure and security.
 """
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_MD = ROOT / "SKILL.md"
 SCRIPTS_DIR = ROOT / "scripts"
-DIST_ZIP = ROOT / "dist" / "byd-poster-maker-v5.1.zip"
-DIST_SHA = ROOT / "dist" / "byd-poster-maker-v5.1.zip.sha256"
+DIST_ZIP = ROOT / "dist" / "byd-poster-maker-v5.2.zip"
+DIST_SHA = ROOT / "dist" / "byd-poster-maker-v5.2.zip.sha256"
 PKG_PREFIX = "byd-poster-maker-v5"
 
 RUNTIME_SCRIPTS = [

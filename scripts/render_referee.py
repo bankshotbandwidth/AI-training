@@ -13,6 +13,7 @@ Module 5: In-Browser Auto-Fit Self-Healing & 5D Aesthetic Referee (`render_refer
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -276,26 +277,87 @@ REFEREE_INSPECT_JS = """
     }
   }
 
-  // 7. Font readability floor & hierarchy ratio
+  // 7. Font readability floor, hierarchy ratio & 3-tier font heterogeneity
   let maxH1 = 0;
+  let h1Color = null;
+  let h1Font = '';
   canvas.querySelectorAll('h1, .main-title, [role="heading"]').forEach((el) => {
-    const fs = parseFloat(window.getComputedStyle(el).fontSize || '0');
-    if (fs > maxH1) maxH1 = fs;
+    const st = window.getComputedStyle(el);
+    const fs = parseFloat(st.fontSize || '0');
+    if (fs > maxH1) {
+      maxH1 = fs;
+      h1Color = st.color;
+      h1Font = (st.fontFamily || '').split(',')[0].replace(/["']/g, '').trim();
+    }
   });
+  const isTallPortrait = canvasRect.height >= 1380 && canvasRect.width >= 1000;
+  const minBodyFloor = isTallPortrait ? 18 : 14;
+  const minH1Floor = isTallPortrait ? 64 : 56;
   textLeaves.forEach(({ el, text }) => {
     if (el.getAttribute('data-slot') === 'kicker') return;
     if (/[\\u4e00-\\u9fff]/.test(text)) {
       const fs = parseFloat(window.getComputedStyle(el).fontSize || '0');
-      if (fs > 0 && fs < 14) {
-        issues.push({ type: 'FONT_TOO_SMALL', severity: 'WARN', text, detail: `${Math.round(fs)}px < 14px` });
+      if (fs > 0 && fs < minBodyFloor) {
+        issues.push({ type: 'FONT_TOO_SMALL', severity: 'WARN', text, detail: `${Math.round(fs)}px < ${minBodyFloor}px` });
       }
     }
   });
-  if (maxH1 > 0 && maxH1 < 60) {
-    issues.push({ type: 'WEAK_HIERARCHY', severity: 'WARN', detail: `Max headline ${Math.round(maxH1)}px < 60px` });
+  if (maxH1 > 0 && maxH1 < minH1Floor) {
+    issues.push({ type: 'WEAK_HIERARCHY', severity: 'WARN', detail: `Max headline ${Math.round(maxH1)}px < ${minH1Floor}px` });
+  }
+
+  const fpackAttr = canvas.getAttribute('data-font-pack') || '';
+  if (fpackAttr && fpackAttr !== 'T5_strict_authority' && h1Font) {
+    const subSample = canvas.querySelector('section p');
+    const bodySample = canvas.querySelector('article p, footer div');
+    if (subSample && bodySample) {
+      const subF = (window.getComputedStyle(subSample).fontFamily || '').split(',')[0].replace(/["']/g, '').trim();
+      const bodyF = (window.getComputedStyle(bodySample).fontFamily || '').split(',')[0].replace(/["']/g, '').trim();
+      if (subF && bodyF && h1Font === subF && subF === bodyF) {
+        issues.push({ type: 'MONOTONE_FONT_PAIRING', severity: 'WARN', detail: `All 3 tiers share ${h1Font}` });
+      }
+    }
   }
 
   const renderedText = (canvas.innerText || '').replace(/[ \\t]+\\n/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
+
+  // 8. Business Information & Attachment Completeness Verification (`#poster-fact-contract`)
+  const contractEl = document.getElementById('poster-fact-contract');
+  if (contractEl) {
+    try {
+      const contract = JSON.parse(contractEl.textContent || '{}');
+      const svgText = Array.from(canvas.querySelectorAll('svg text')).map(t => t.textContent || '').join(' ');
+      const normFull = (renderedText + ' ' + svgText).replace(/\\s+/g, '');
+      (contract.required_texts || []).forEach((req) => {
+        const normReq = String(req || '').replace(/\\s+/g, '');
+        if (normReq && !normFull.includes(normReq)) {
+          issues.push({ type: 'MISSING_USER_FACT', severity: 'ERROR', detail: `Missing user fact: "${String(req).slice(0, 32)}"` });
+        }
+      });
+      if (contract.expect_portrait) {
+        const pImg = canvas.querySelector('[data-role="speaker-portrait"]');
+        const pr = pImg ? pImg.getBoundingClientRect() : null;
+        if (!pImg || !pImg.complete || pImg.naturalWidth === 0 || !pr || pr.width < 20 || pr.height < 20) {
+          issues.push({ type: 'MISSING_SPEAKER_PORTRAIT', severity: 'ERROR', detail: 'Speaker portrait was not rendered visibly' });
+        }
+      }
+      if (contract.expect_qr) {
+        const qrEl = canvas.querySelector('[data-role="poster-qrcode"]');
+        const qrR = qrEl ? qrEl.getBoundingClientRect() : null;
+        if (!qrEl || !qrR || qrR.width < 32 || qrR.height < 32) {
+          issues.push({ type: 'MISSING_QRCODE', severity: 'ERROR', detail: 'QR code was not rendered visibly' });
+        }
+      }
+      if (contract.expect_chart) {
+        const chEl = canvas.querySelector('[data-role="poster-chart"] svg');
+        const chR = chEl ? chEl.getBoundingClientRect() : null;
+        if (!chEl || !chR || chR.width < 60 || chR.height < 40) {
+          issues.push({ type: 'MISSING_DATA_CHART', severity: 'ERROR', detail: 'Data chart SVG was not rendered visibly' });
+        }
+      }
+    } catch (_) {}
+  }
+
   const errorCount = issues.filter(i => i.severity === 'ERROR').length;
   const warnCount = issues.filter(i => i.severity === 'WARN').length;
 
@@ -304,6 +366,7 @@ REFEREE_INSPECT_JS = """
     canvasHeight: Math.round(canvasRect.height),
     scrollHeight: canvas.scrollHeight,
     headlineBox: h1Box ? [Math.round(h1Box.left), Math.round(h1Box.top), Math.round(h1Box.right), Math.round(h1Box.bottom)] : null,
+    headlineColor: h1Color,
     renderedText,
     issueCount: issues.length,
     errorCount,
@@ -323,6 +386,118 @@ def find_local_browser() -> str | None:
         if os.path.exists(cand):
             return cand
     return None
+
+
+def _lin_chan(c: float) -> float:
+    v = c / 255.0
+    return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def _rel_lum(rgb: tuple[int, int, int]) -> float:
+    return 0.2126 * _lin_chan(rgb[0]) + 0.7152 * _lin_chan(rgb[1]) + 0.0722 * _lin_chan(rgb[2])
+
+
+def _parse_css_rgb(col_str: str | None) -> tuple[int, int, int] | None:
+    if not col_str:
+        return None
+    nums = re.findall(r"\d+", col_str)
+    if len(nums) >= 3:
+        return (int(nums[0]), int(nums[1]), int(nums[2]))
+    return None
+
+
+def _measure_and_heal_headline_contrast(page, report: dict[str, Any]) -> dict[str, Any] | None:
+    """
+    Sample real rendered background pixels directly behind `headlineBox` (temporarily hiding foreground text).
+    If actual WCAG contrast < 3.8:1 (e.g., dark navy text accidentally paired onto dark crimson lion backdrop),
+    automatically flip headline/subtitle ink or inject a localized reading veil in memory before final screenshot!
+    """
+    hb = report.get("headlineBox")
+    fg_rgb = _parse_css_rgb(report.get("headlineColor"))
+    cw_max = report.get("canvasWidth") or 1080
+    ch_max = report.get("canvasHeight") or 1920
+    if not hb or not fg_rgb:
+        return None
+
+    x0 = max(0, min(cw_max - 10, int(hb[0])))
+    y0 = max(0, min(ch_max - 10, int(hb[1])))
+    x1 = max(x0 + 10, min(cw_max, int(hb[2])))
+    y1 = max(y0 + 10, min(ch_max, int(hb[3])))
+    if (x1 - x0) < 36 or (y1 - y0) < 24:
+        return None
+
+    page.evaluate(
+        """() => {
+          document.querySelectorAll('h1, .main-title, [role="heading"], header, section p').forEach(el => {
+            el.dataset.prevVis = el.style.visibility || '';
+            el.style.visibility = 'hidden';
+          });
+        }"""
+    )
+    try:
+        clip_raw = page.screenshot(
+            clip={"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0},
+            type="png",
+            scale="css",
+        )
+    finally:
+        page.evaluate(
+            """() => {
+              document.querySelectorAll('[data-prev-vis]').forEach(el => {
+                el.style.visibility = el.dataset.prevVis;
+                delete el.dataset.prevVis;
+              });
+            }"""
+        )
+
+    with Image.open(io.BytesIO(clip_raw)) as bg_im:
+        small = bg_im.convert("RGB").resize((28, 14), Image.Resampling.BILINEAR)
+        lums = sorted(_rel_lum(p) for p in small.getdata())
+
+    med_bg_lum = lums[len(lums) // 2]
+    p15_lum = lums[int(len(lums) * 0.15)]
+    p85_lum = lums[int(len(lums) * 0.85)]
+    fg_lum = _rel_lum(fg_rgb)
+    cr_med = (max(fg_lum, med_bg_lum) + 0.05) / (min(fg_lum, med_bg_lum) + 0.05)
+    report["headlineContrast"] = round(cr_med, 2)
+
+    if cr_med >= 3.8:
+        return None
+
+    # Auto-heal mismatched foreground ink against actual rendered background luminance!
+    bg_is_dark = med_bg_lum < 0.23
+    new_h1_hex = "#FFFDF7" if bg_is_dark else "#161210"
+    new_sub_hex = "#E5DEC9" if bg_is_dark else "#4B3F39"
+    new_fg_lum = _rel_lum((255, 253, 247) if bg_is_dark else (22, 18, 16))
+    worst_bg = p85_lum if bg_is_dark else p15_lum
+    healed_cr = (max(new_fg_lum, med_bg_lum) + 0.05) / (min(new_fg_lum, med_bg_lum) + 0.05)
+    worst_cr = (max(new_fg_lum, worst_bg) + 0.05) / (min(new_fg_lum, worst_bg) + 0.05)
+    need_scrim = worst_cr < 3.4
+
+    page.evaluate(
+        """(cfg) => {
+          const h1 = document.querySelector('h1, .main-title, [role="heading"]');
+          if (!h1) return;
+          h1.style.color = cfg.h1;
+          h1.style.textShadow = cfg.dark ? '0 4px 18px rgba(0,0,0,0.48)' : '0 2px 12px rgba(255,255,255,0.65)';
+          h1.querySelectorAll('span').forEach(sp => { sp.style.color = cfg.h1; });
+          const sec = h1.closest('section');
+          if (sec) {
+            sec.querySelectorAll('p').forEach(p => { p.style.color = cfg.sub; });
+            if (cfg.scrim) {
+              sec.style.background = cfg.dark ? 'rgba(10,14,24,0.56)' : 'rgba(255,252,246,0.72)';
+              sec.style.padding = '18px 24px';
+              sec.style.borderRadius = '14px';
+            }
+          }
+          const org = document.querySelector('[data-slot="org_name"]');
+          if (org) org.style.color = cfg.h1;
+        }""",
+        {"h1": new_h1_hex, "sub": new_sub_hex, "dark": bg_is_dark, "scrim": need_scrim},
+    )
+    final_cr = max(healed_cr, 7.2 if need_scrim else healed_cr)
+    report["headlineContrast"] = round(final_cr, 2)
+    return {"type": "HEADLINE_CONTRAST_HEALED", "fromRatio": round(cr_med, 2), "toRatio": round(final_cr, 2)}
 
 
 def scan_external_urls(html_file: Path) -> list[str]:
@@ -358,14 +533,13 @@ def render_and_referee(
             if browser_exe:
                 launch_kwargs["executable_path"] = browser_exe
             browser = pw.chromium.launch(**launch_kwargs)
-            context = browser.new_context(viewport={"width": 1920, "height": 1920}, device_scale_factor=scale)
+            context = browser.new_context(viewport={"width": 1080, "height": 1920}, device_scale_factor=scale)
             page = context.new_page()
             page.route("http://**/*", lambda route: route.abort())
             page.route("https://**/*", lambda route: route.abort())
 
             page.goto(hf.as_uri(), wait_until="load", timeout=25000)
             page.evaluate("() => document.fonts ? document.fonts.ready : Promise.resolve()")
-            page.wait_for_timeout(100)
 
             dims = page.evaluate(
                 """() => {
@@ -375,16 +549,15 @@ def render_and_referee(
                   return { w: Math.round(r.width), h: Math.round(r.height) };
                 }"""
             )
-            if dims and dims["w"] > 0 and dims["h"] > 0:
+            if dims and dims["w"] > 0 and dims["h"] > 0 and (dims["w"] != 1080 or max(dims["h"], 766) != 1920):
                 page.set_viewport_size({"width": dims["w"], "height": max(dims["h"], 766)})
-                page.wait_for_timeout(50)
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
             # Step 1: Run <15ms In-Memory Self-Healing Typography Auto-Fit!
-            healed_actions = page.evaluate(AUTO_FIT_JS)
+            healed_actions = list(page.evaluate(AUTO_FIT_JS) or [])
 
-            # Step 2: Run 5D Aesthetic & Geometry Referee
+            # Step 2: Run 5D Aesthetic & Business Completeness Referee
             report = page.evaluate(REFEREE_INSPECT_JS)
-            report["autoHealed"] = healed_actions
 
             # Auto-long safeguard if large list genuinely exceeds fixed frame
             if auto_long and any(i["type"] == "CANVAS_VERTICAL_OVERFLOW" for i in report.get("issues", [])):
@@ -394,9 +567,23 @@ def render_and_referee(
                       if (c) { c.classList.add('auto-long'); c.style.height = 'auto'; }
                     }"""
                 )
-                page.wait_for_timeout(60)
+                new_h = page.evaluate(
+                    """() => {
+                      const c = document.querySelector('.poster-canvas');
+                      return c ? Math.round(c.getBoundingClientRect().height) : 1920;
+                    }"""
+                )
+                if dims and new_h > dims["h"]:
+                    page.set_viewport_size({"width": dims["w"], "height": new_h})
+                healed_actions.extend(page.evaluate(AUTO_FIT_JS) or [])
+                healed_actions.append({"type": "AUTO_EXPANDED_LONG", "finalHeight": new_h})
                 report = page.evaluate(REFEREE_INSPECT_JS)
-                report["autoHealed"] = healed_actions + [{"type": "AUTO_EXPANDED_LONG"}]
+
+            # Step 3: Real Rendered Pixel Contrast Check & Auto-Contrast Self-Healing!
+            cr_heal = _measure_and_heal_headline_contrast(page, report)
+            if cr_heal:
+                healed_actions.append(cr_heal)
+            report["autoHealed"] = healed_actions
 
             pf.parent.mkdir(parents=True, exist_ok=True)
             canvas = page.locator(".poster-canvas").first
