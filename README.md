@@ -1,6 +1,6 @@
-# 企业办公海报制作 Skill · v5.0
+# 企业办公海报制作 Skill · v5.1
 
-[下载独立安装包](dist/byd-poster-maker-v5.0.zip) · [部署指南](docs/DEPLOYMENT_GUIDE.md) · [规格手册](references/spec-schema.md) · [版本记录](CHANGELOG.md)
+[下载独立安装包](dist/byd-poster-maker-v5.1.zip) · [部署指南](docs/DEPLOYMENT_GUIDE.md) · [规格手册](references/spec-schema.md) · [版本记录](CHANGELOG.md)
 
 本版基于 `exp/v4-architect`。智能体把需求提炼成 JSON，编译器负责排版，浏览器检查换行和越界，导出高清 PNG 和分享 JPG。字体、主视觉和图表都可离线使用。支持 9:16、3:4、1:1、4:3、16:9 和 2.35:1。
 
@@ -8,23 +8,23 @@
 
 ## 这次增加了什么
 
-原有 133 张底图全部保留。八类办公场景各新增 10 张，另增 11 个节日与企业文化主题，每个主题 4 竖 1 横。共 **268 张**。未收录二十四节气专题。
+剔除 4 组重复编码图后保留全部唯一底图，八类办公场景各新增 10 张，另增 11 个节日与企业文化主题（每主题 4 竖 1 横），经感知哈希去重共 **264 张唯一底图**。
 
-- 输入“端午放假通知”时，优先限定端午图，再按画幅和关键词排序。涉及放假、调休、值班的日期和安排须由用户提供。
-- 新增 135 张图均带主体保护框和文字区。短贺词使用 S1 默认标题样式时，标题可跟随留白移动，深浅图自动选择文字颜色。
+- 输入“端午放假通知”时优先限定端午图；若为“春节/国庆节前安全合规警示或事故通报”，自动回退至 `07` 严肃安全合规池，杜绝娱乐喜庆错配或空结果。涉及放假、调休、值班的日期和安排须由用户提供。
+- 新增 135 张图均带主体保护框和文字区。`S1` 自动避让顶栏署名与底栏落款，跨画幅采用同色长卷边缘羽化（彻底废除硬切毛玻璃边），省略 `mood` 时自动按节庆匹配宣纸朱砂（`14_festive_vermilion`）、青黛、暖陶或鎏金配色及宋明异质字体；`vertical_rl` 东方竖排自动避开右置梅枝/花灯。
 - 直接指定底图 ID 可固定画面。换图时修改 `backdrop.hero_id` 并重新编译，保留原文案和用户附件。
 
 ## 按场景看图
 
 | 编号 | 场景与底图速览 | 张数 |
 | --- | --- | ---: |
-| 01 | [外部招聘](assets/curated_heroes/01_external_recruitment/heroes_sheet.jpg) | 26 |
-| 02 | [内部招聘](assets/curated_heroes/02_internal_recruitment/heroes_sheet.jpg) | 28 |
+| 01 | [外部招聘](assets/curated_heroes/01_external_recruitment/heroes_sheet.jpg) | 25 |
+| 02 | [内部招聘](assets/curated_heroes/02_internal_recruitment/heroes_sheet.jpg) | 27 |
 | 03 | [活动议程](assets/curated_heroes/03_event_agenda/heroes_sheet.jpg) | 29 |
-| 04 | [商务邀请与表彰](assets/curated_heroes/04_invitation/heroes_sheet.jpg) | 26 |
+| 04 | [商务邀请与表彰](assets/curated_heroes/04_invitation/heroes_sheet.jpg) | 25 |
 | 05 | [培训与座谈](assets/curated_heroes/05_training_promo/heroes_sheet.jpg) | 25 |
 | 06 | [产品上线与战报](assets/curated_heroes/06_product_launch/heroes_sheet.jpg) | 26 |
-| 07 | [安全合规](assets/curated_heroes/07_security_compliance/heroes_sheet.jpg) | 23 |
+| 07 | [安全合规](assets/curated_heroes/07_security_compliance/heroes_sheet.jpg) | 22 |
 | 08 | [工会与户外活动](assets/curated_heroes/08_event_recruitment/heroes_sheet.jpg) | 30 |
 | 09 | [春节、元宵、五一、端午、中秋、国庆](assets/curated_heroes/09_festivals/heroes_sheet.jpg) | 30 |
 | 10 | [元旦与跨年、三八国际妇女节](assets/curated_heroes/10_new_year_and_care/heroes_sheet.jpg) | 10 |

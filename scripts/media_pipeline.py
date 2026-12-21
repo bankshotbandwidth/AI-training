@@ -155,6 +155,12 @@ MOOD_PALETTES: dict[str, dict[str, Any]] = {
         "ink": "#FFFFFF", "muted": "#CBD5E1", "accent": "#FFB800", "accent2": "#F59E0B",
         "badge_accent": "#FFB800", "border": "#263650", "headline_ink": "#FFFFFF",
     },
+    "14_festive_vermilion": {
+        "id": "14_festive_vermilion", "name": "宣纸朱砂 · 节庆华诞", "dark": False,
+        "bg": "#FAF3E8", "surface": "#FFFFFF", "surface_muted": "#F0E4D2",
+        "ink": "#261310", "muted": "#63423B", "accent": "#B82923", "accent2": "#9E6B1E",
+        "badge_accent": "#C9322B", "border": "#E4D2BE",
+    },
 }
 
 

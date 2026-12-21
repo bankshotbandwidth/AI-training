@@ -1,6 +1,6 @@
 {
-  "version": "v5.0",
-  "count": 268,
+  "version": "v5.1",
+  "count": 264,
   "occasions": {
     "春节": [
       "春节",
@@ -119,7 +119,15 @@
       ],
       "forbidden_contexts": [
         "美食派对",
-        "春节红包"
+        "春节红包",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ],
       "must_keep_bbox": [
         0.42,
@@ -167,7 +175,15 @@
       ],
       "forbidden_contexts": [
         "传统文化茶会",
-        "美食游园"
+        "美食游园",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ],
       "must_keep_bbox": [
         0.3,
@@ -260,7 +276,15 @@
       ],
       "forbidden_contexts": [
         "娱乐派对",
-        "户外野餐"
+        "户外野餐",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ],
       "must_keep_bbox": [
         0.04,
@@ -598,39 +622,6 @@
       "recommended_skeletons": [
         "S2_asymmetric_2_1",
         "S1_full_focal"
-      ]
-    },
-    {
-      "id": "sc01_11",
-      "scenes": [
-        "01_external_recruitment"
-      ],
-      "file": "01_external_recruitment/hero_11.jpg",
-      "tone": "light",
-      "featured": false,
-      "carrier": "studio_architecture",
-      "visual_desc": "暖米和纸工业玻璃拱顶与圆规制图钢笔线描（明亮浅色底，主留白位于左侧）",
-      "semantic_tags": [
-        "暖米和纸工业玻璃拱顶",
-        "圆规制图钢笔线描"
-      ],
-      "forbidden_contexts": [],
-      "natural_size": [
-        864,
-        1152
-      ],
-      "subject_bbox": [
-        0.344,
-        0.219,
-        0.875,
-        0.828
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "left",
-      "edge_extend_bg": "#F7F3EB",
-      "recommended_skeletons": [
-        "S3_editorial_siderail",
-        "S2_asymmetric_2_1"
       ]
     },
     {
@@ -1153,39 +1144,6 @@
       ]
     },
     {
-      "id": "sc02_13",
-      "scenes": [
-        "02_internal_recruitment"
-      ],
-      "file": "02_internal_recruitment/hero_13.jpg",
-      "tone": "light",
-      "featured": false,
-      "carrier": "studio_architecture",
-      "visual_desc": "冰薄荷纸微内核总线与模块化阶梯等距工程线描（明亮浅色底，主留白位于左侧）",
-      "semantic_tags": [
-        "冰薄荷纸微内核总线",
-        "模块化阶梯等距工程线描"
-      ],
-      "forbidden_contexts": [],
-      "natural_size": [
-        756,
-        1344
-      ],
-      "subject_bbox": [
-        0.406,
-        0.359,
-        0.891,
-        0.875
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "left",
-      "edge_extend_bg": "#EFF5F3",
-      "recommended_skeletons": [
-        "S3_editorial_siderail",
-        "S2_asymmetric_2_1"
-      ]
-    },
-    {
       "id": "sc02_14",
       "scenes": [
         "02_internal_recruitment"
@@ -1461,7 +1419,16 @@
         "架构大会",
         "开发者日"
       ],
-      "forbidden_contexts": [],
+      "forbidden_contexts": [
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
+      ],
       "natural_size": [
         1920,
         1080
@@ -1982,7 +1949,13 @@
       "visual_desc": "东方新中式水墨远山与鎏金线（明亮浅色底，主留白位于上方）",
       "semantic_tags": [
         "东方新中式水墨远山",
-        "鎏金线"
+        "鎏金线",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_contexts": [
         "专利",
@@ -2024,7 +1997,13 @@
       "carrier": "oriental_washi",
       "visual_desc": "月白宣纸淡雅青绿晕染金箔（明亮浅色底，主留白位于左侧）",
       "semantic_tags": [
-        "月白宣纸淡雅青绿晕染金箔"
+        "月白宣纸淡雅青绿晕染金箔",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_contexts": [],
       "natural_size": [
@@ -2089,7 +2068,13 @@
       "carrier": "oriental_washi",
       "visual_desc": "月白宣纸青绿浅墨云山金箔线（明亮浅色底，主留白位于上方）",
       "semantic_tags": [
-        "月白宣纸青绿浅墨云山金箔线"
+        "月白宣纸青绿浅墨云山金箔线",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_contexts": [],
       "natural_size": [
@@ -2125,7 +2110,13 @@
         "中秋",
         "诗词读书会",
         "国风茶会",
-        "书画展"
+        "书画展",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_contexts": [
         "工程师",
@@ -2274,7 +2265,13 @@
       "carrier": "tactile_still_life",
       "visual_desc": "青瓷玉兰枝光影静物（明亮浅色底，主留白位于上方）",
       "semantic_tags": [
-        "青瓷玉兰枝光影静物"
+        "青瓷玉兰枝光影静物",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_contexts": [],
       "natural_size": [
@@ -2290,39 +2287,6 @@
       "must_keep_bbox": null,
       "ideal_text_zone": "top",
       "edge_extend_bg": "#B9AE9F",
-      "recommended_skeletons": [
-        "S2_asymmetric_2_1",
-        "S1_full_focal"
-      ]
-    },
-    {
-      "id": "sc04_11",
-      "scenes": [
-        "04_invitation"
-      ],
-      "file": "04_invitation/hero_11.jpg",
-      "tone": "light",
-      "featured": false,
-      "carrier": "oriental_washi",
-      "visual_desc": "触知暖宣纸青黛几何晶钻奖杯切面与鎏金专利圆规星轨（明亮浅色底，主留白位于上方）",
-      "semantic_tags": [
-        "触知暖宣纸青黛几何晶钻奖杯切面",
-        "鎏金专利圆规星轨"
-      ],
-      "forbidden_contexts": [],
-      "natural_size": [
-        864,
-        1152
-      ],
-      "subject_bbox": [
-        0.094,
-        0.422,
-        0.547,
-        0.906
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "top",
-      "edge_extend_bg": "#F5F2E7",
       "recommended_skeletons": [
         "S2_asymmetric_2_1",
         "S1_full_focal"
@@ -3649,7 +3613,15 @@
         "下午茶",
         "户外徒步",
         "游园嘉年华",
-        "答谢晚宴"
+        "答谢晚宴",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ],
       "natural_size": [
         1920,
@@ -3740,53 +3712,6 @@
       "recommended_skeletons": [
         "S3_editorial_siderail",
         "S2_asymmetric_2_1"
-      ]
-    },
-    {
-      "id": "sc07_08",
-      "scenes": [
-        "07_security_compliance"
-      ],
-      "file": "07_security_compliance/hero_08.jpg",
-      "tone": "light",
-      "featured": false,
-      "carrier": "studio_architecture",
-      "visual_desc": "对称古典建筑柱廊与天光几何平衡圆环静谧钴蓝钢笔线描（明亮浅色底，主留白位于上方）",
-      "semantic_tags": [
-        "对称古典建筑柱廊",
-        "天光几何平衡圆环静谧钴蓝钢笔线描"
-      ],
-      "forbidden_contexts": [
-        "下午茶",
-        "专利",
-        "代码",
-        "发明",
-        "大模型",
-        "安全保密",
-        "工程师",
-        "户外徒步",
-        "智算",
-        "游园嘉年华",
-        "答谢晚宴",
-        "算法",
-        "软件"
-      ],
-      "natural_size": [
-        864,
-        1152
-      ],
-      "subject_bbox": [
-        0.094,
-        0.219,
-        0.891,
-        0.859
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "top",
-      "edge_extend_bg": "#F1F4F9",
-      "recommended_skeletons": [
-        "S2_asymmetric_2_1",
-        "S1_full_focal"
       ]
     },
     {
@@ -4067,7 +3992,11 @@
         "销量破纪录",
         "下线捷报",
         "开门红",
-        "年度战报"
+        "年度战报",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "forbidden_contexts": [],
       "natural_size": [
@@ -4344,7 +4273,11 @@
         "工会派对",
         "抽奖奖品",
         "员工关怀",
-        "趣味闯关"
+        "趣味闯关",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "forbidden_contexts": [
         "安全保密",
@@ -4678,7 +4611,7 @@
         "01_external_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "滨海研发园 · 建筑光影，上方留白，适合研发招聘、校招、园区招聘",
       "forbidden_contexts": [
         "内部转岗",
@@ -4729,7 +4662,7 @@
         "01_external_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "拱顶工场 · 精细线描，上方留白，适合工业设计、制造校招、厂房工程",
       "forbidden_contexts": [
         "内部转岗",
@@ -4933,7 +4866,7 @@
         "01_external_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "精工之眼 · 影棚静物，上方留白，适合机械研发、精密制造、工程师",
       "forbidden_contexts": [
         "内部转岗",
@@ -5188,7 +5121,7 @@
         "02_internal_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "拾级而上 · 建筑光影，上方留白，适合内部活水、职业发展、岗位晋升",
       "forbidden_contexts": [
         "校园招聘",
@@ -5239,7 +5172,7 @@
         "02_internal_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "微核总线 · 精细线描，上方留白，适合软件架构、操作系统、平台内招",
       "forbidden_contexts": [
         "校园招聘",
@@ -5392,7 +5325,7 @@
         "02_internal_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "开一扇门 · 建筑光影，左方留白，适合内部活水、新机会、岗位竞聘",
       "forbidden_contexts": [
         "校园招聘",
@@ -5698,7 +5631,7 @@
         "03_event_agenda"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "蓝调会堂 · 建筑光影，右方留白，适合技术峰会、主会场、论坛议程",
       "forbidden_contexts": [
         "岗位招聘",
@@ -5749,7 +5682,7 @@
         "03_event_agenda"
       ],
       "tone": "dark",
-      "featured": false,
+      "featured": true,
       "visual_desc": "蓝色声场 · 材质与光影，左方留白，适合技术峰会、音乐论坛、时间轴",
       "forbidden_contexts": [
         "岗位招聘",
@@ -5851,7 +5784,7 @@
         "03_event_agenda"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "圆桌之间 · 影棚静物，右方留白，适合圆桌、研讨会、沙龙",
       "forbidden_contexts": [
         "岗位招聘",
@@ -6210,7 +6143,7 @@
         "04_invitation"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "晶钻星轨 · 东方纸感，上方留白，适合专利荣誉、工程师表彰、技术创新",
       "forbidden_contexts": [
         "生产警示",
@@ -6262,7 +6195,7 @@
         "04_invitation"
       ],
       "tone": "dark",
-      "featured": false,
+      "featured": true,
       "visual_desc": "曜金长夜 · 材质与光影，上方留白，适合盛典、晚宴、贵宾邀请",
       "forbidden_contexts": [
         "生产警示",
@@ -6330,7 +6263,13 @@
       "semantic_tags": [
         "传统文化",
         "茶会",
-        "东方雅集"
+        "东方雅集",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1024,
@@ -6382,7 +6321,13 @@
       "semantic_tags": [
         "春日邀约",
         "客户答谢",
-        "文化沙龙"
+        "文化沙龙",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1672,
@@ -6465,7 +6410,7 @@
         "04_invitation"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "金桂勋章 · 影棚静物，上方留白，适合优秀员工、荣誉榜、年度表彰",
       "forbidden_contexts": [
         "生产警示",
@@ -6485,7 +6430,13 @@
       "semantic_tags": [
         "商务晚宴",
         "贵宾接待",
-        "答谢会"
+        "答谢会",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1024,
@@ -6535,7 +6486,13 @@
       "semantic_tags": [
         "人文论坛",
         "文化访问",
-        "雅集"
+        "雅集",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1672,
@@ -6640,7 +6597,12 @@
       "semantic_tags": [
         "中秋",
         "团圆",
-        "节日礼遇"
+        "节日礼遇",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集"
       ],
       "natural_size": [
         1024,
@@ -6724,7 +6686,7 @@
         "05_training_promo"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "亚麻书页 · 影棚静物，上方留白，适合读书会、学习分享、人文培训",
       "forbidden_contexts": [
         "战报",
@@ -6775,7 +6737,7 @@
         "05_training_promo"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "光的课堂 · 建筑光影，左方留白，适合公开课、讲师分享、通用培训",
       "forbidden_contexts": [
         "战报",
@@ -6979,7 +6941,7 @@
         "05_training_promo"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "制图课 · 影棚静物，上方留白，适合工程制图、机械培训、设计工作坊",
       "forbidden_contexts": [
         "战报",
@@ -7236,7 +7198,7 @@
         "06_product_launch"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "棱镜折光 · 影棚静物，上方留白，适合产品上线、光学、技术升级",
       "forbidden_contexts": [
         "人事任命",
@@ -7286,7 +7248,7 @@
         "06_product_launch"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "云上叠层 · 影棚静物，上方留白，适合软件发布、平台升级、云服务",
       "forbidden_contexts": [
         "人事任命",
@@ -7440,7 +7402,7 @@
         "06_product_launch"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "知识之核 · 影棚静物，上方留白，适合知识库、搜索、智能助手",
       "forbidden_contexts": [
         "人事任命",
@@ -7744,7 +7706,7 @@
         "07_security_compliance"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "有序柱廊 · 精细线描，上方留白，适合公司治理、规章制度、合规",
       "forbidden_contexts": [
         "节庆游园",
@@ -7846,7 +7808,7 @@
         "07_security_compliance"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "隐私屏障 · 影棚静物，上方留白，适合信息保护、数据安全、保密",
       "forbidden_contexts": [
         "节庆游园",
@@ -7897,7 +7859,7 @@
         "07_security_compliance"
       ],
       "tone": "dark",
-      "featured": false,
+      "featured": true,
       "visual_desc": "守界 · 材质与光影，上方留白，适合安全红线、警示、风险提示",
       "forbidden_contexts": [
         "节庆游园",
@@ -8226,7 +8188,11 @@
       "semantic_tags": [
         "亲子",
         "徒步",
-        "户外体验"
+        "户外体验",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "natural_size": [
         1024,
@@ -8258,7 +8224,7 @@
         "08_event_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "山野徒步 · 彩色插画，上方留白，适合亲子、徒步、户外体验",
       "forbidden_contexts": [
         "严肃合规",
@@ -8278,7 +8244,11 @@
       "semantic_tags": [
         "嘉年华",
         "游园会",
-        "奖品展示"
+        "奖品展示",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "natural_size": [
         1024,
@@ -8310,7 +8280,7 @@
         "08_event_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "彩带游园 · 立体纸艺，上方留白，适合嘉年华、游园会、奖品展示",
       "forbidden_contexts": [
         "严肃合规",
@@ -8462,7 +8432,7 @@
         "08_event_recruitment"
       ],
       "tone": "light",
-      "featured": false,
+      "featured": true,
       "visual_desc": "端午竞渡 · 东方纸感，上方留白，适合端午、龙舟、传统节日",
       "forbidden_contexts": [
         "严肃合规",
@@ -8482,7 +8452,11 @@
       "semantic_tags": [
         "羽毛球",
         "球赛",
-        "社团招新"
+        "社团招新",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "natural_size": [
         1024,

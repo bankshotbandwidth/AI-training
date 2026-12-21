@@ -1,7 +1,7 @@
 ---
 name: byd-poster-maker-v5
 license: Proprietary
-description: 比亚迪集团桌面智能体办公海报制作 Skill（v5.0 离线版）。大模型仅输出 ~35 行 poster_spec.json，经确定性编译器与浏览器内存零寡字自愈一步直出 @2x 高清海报（支持 9:16/3:4/1:1/4:3/16:9/2.35:1 六大画幅及二维码/讲师照/自带底图）。
+description: 比亚迪集团桌面智能体办公海报制作 Skill（v5.1 离线版）。大模型仅输出 ~35 行 poster_spec.json，经确定性编译器与浏览器内存零寡字自愈一步直出 @2x 高清海报（支持 9:16/3:4/1:1/4:3/16:9/2.35:1 六大画幅、01~11 全场景 264 张唯一底图及二维码/讲师照/自带底图）。
 ---
 
 # 比亚迪集团办公海报制作 Skill（`byd-poster-maker-v5`）
@@ -22,9 +22,9 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v5.0 离�
 ### Step 1：按语义锁检索底图（或接入用户素材）
 - **内置底图检索（默认）**：
   `python3 "<SKILL_ROOT>/scripts/poster_cli.py" search-heroes --scene <01..11> --aspect <画幅> --context "<主题词>"`
-  01~08 办公，09 传统与法定节日，10 元旦和妇女节，11 程序员节、品牌日和工程师文化节。主题写明节名。按描述和画幅选 hero_id。短贺词用 S1 + clean_left，省略 mood 以自动配色。
+  01~08 办公，09 传统/法定节日，10 元旦/妇女节，11 程序员节/品牌日/工程师文化节（节前安全自动回退 07）。按描述与画幅选 `hero_id`；短贺词用 `S1`（支持 `clean_left`/`micro_stagger`/`vertical_rl`），省略 `mood` 自动配宣纸朱砂/青黛/暖陶/鎏金与宋明字体。
 - **用户自带底图 / 讲师照 / 二维码图 / 奖品图**：路径直填 `spec.json`，`media_pipeline` 自动完成人像圆拱防毛边入框、二维码截图净边、陌生横图全宽保主体+上下边缘同色延伸及避撞吸色。
-- **文生图兜底（默认关闭）**：仅离线 268 图库无匹配且强制要求特定画面时调 `text2img-drawer`（主体居下/右、50% 留白、零文字；失败回退离线库）。
+- **文生图兜底（默认关闭）**：仅离线 264 图库无匹配且强制要求特定画面时调 `text2img-drawer`（主体居下/右、50% 留白、零文字；失败回退离线库）。
 
 ### Step 2：编写 `<SESSION_DIR>/spec.json`
 完整字段枚举见 `<SKILL_ROOT>/references/spec-schema.md`：
@@ -34,7 +34,7 @@ description: 比亚迪集团桌面智能体办公海报制作 Skill（v5.0 离�
   - `S2_asymmetric_2_1`：黄金 `2/3 : 1/3` 分栏（明度羽化、次要区压灰、讲师圆拱窗、静物自动下移避字）；
   - `S3_editorial_siderail`：主图不虚化 + 单侧书刊信息轨（`4:3` / `16:9` 默认）；
   - `S4_spine_cascade`：左侧纵向标尺/发光时间轴贯穿，或全画幅游园奖品流线串联。
-- **5 套异质字体包（`canvas.font_pack`，与 13 套 `mood` 色板解耦）**：
+- **5 套异质字体包（`canvas.font_pack`，与 14 套 `mood` 色板解耦）**：
   `T1_sculptural_serif`（宋体×文楷×黑体）｜`T2_oriental_ceremony`（明朝体×文楷×黑体）｜`T3_kinetic_tech`（得意黑×文楷/Barlow×黑体）｜`T4_playful_lively`（黄油体×文楷×黑体）｜`T5_strict_authority`（特许全黑体高压红线）。
 - **7 大积木（`third_eye.block_type`）**：`hairline_job_rows`、`grid_3_cards`、`matrix_2x2`、`numbered_alert_bars`、`timeline_spine_list`（重点标 `"featured": true`）、`prize_stagger_stage`、`chart_kpi_combo`。
 

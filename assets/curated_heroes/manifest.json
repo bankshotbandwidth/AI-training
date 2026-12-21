@@ -1,14 +1,14 @@
 {
-  "version": "v5.0",
-  "currently_available": 268,
+  "version": "v5.1",
+  "currently_available": 264,
   "scenario_counts": {
-    "01_external_recruitment": 26,
-    "02_internal_recruitment": 28,
+    "01_external_recruitment": 25,
+    "02_internal_recruitment": 27,
     "03_event_agenda": 29,
-    "04_invitation": 26,
+    "04_invitation": 25,
     "05_training_promo": 25,
     "06_product_launch": 26,
-    "07_security_compliance": 23,
+    "07_security_compliance": 22,
     "08_event_recruitment": 30,
     "09_festivals": 30,
     "10_new_year_and_care": 10,
@@ -60,7 +60,15 @@
       "slot_style": "full_focal",
       "forbidden_themes": [
         "美食派对",
-        "春节红包"
+        "春节红包",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ]
     },
     {
@@ -100,7 +108,15 @@
       "slot_style": "full_focal",
       "forbidden_themes": [
         "传统文化茶会",
-        "美食游园"
+        "美食游园",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ]
     },
     {
@@ -180,7 +196,15 @@
       "slot_style": "full_focal",
       "forbidden_themes": [
         "娱乐派对",
-        "户外野餐"
+        "户外野餐",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ]
     },
     {
@@ -458,34 +482,6 @@
       "must_keep_bbox": null,
       "ideal_text_zone": "top",
       "edge_extend_bg": "#D0CECF"
-    },
-    {
-      "id": "sc01_11",
-      "scenario": "01_external_recruitment",
-      "file": "01_external_recruitment/hero_11.jpg",
-      "tone": "light",
-      "slot_style": "top_feather",
-      "style_tag": "暖米和纸工业玻璃拱顶与圆规制图钢笔线描",
-      "carrier": "studio_architecture",
-      "source": "blueprint-v4-curated",
-      "semantic_tags": [
-        "暖米和纸工业玻璃拱顶",
-        "圆规制图钢笔线描"
-      ],
-      "forbidden_themes": [],
-      "natural_size": [
-        864,
-        1152
-      ],
-      "subject_bbox": [
-        0.344,
-        0.219,
-        0.875,
-        0.828
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "left",
-      "edge_extend_bg": "#F7F3EB"
     },
     {
       "id": "sc01_12",
@@ -927,34 +923,6 @@
       "edge_extend_bg": "#8A7D6B"
     },
     {
-      "id": "sc02_13",
-      "scenario": "02_internal_recruitment",
-      "file": "02_internal_recruitment/hero_13.jpg",
-      "tone": "light",
-      "slot_style": "top_feather",
-      "style_tag": "冰薄荷纸微内核总线与模块化阶梯等距工程线描",
-      "carrier": "studio_architecture",
-      "source": "blueprint-v4-curated",
-      "semantic_tags": [
-        "冰薄荷纸微内核总线",
-        "模块化阶梯等距工程线描"
-      ],
-      "forbidden_themes": [],
-      "natural_size": [
-        756,
-        1344
-      ],
-      "subject_bbox": [
-        0.406,
-        0.359,
-        0.891,
-        0.875
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "left",
-      "edge_extend_bg": "#EFF5F3"
-    },
-    {
       "id": "sc02_14",
       "scenario": "02_internal_recruitment",
       "file": "02_internal_recruitment/hero_14.jpg",
@@ -1184,7 +1152,16 @@
         "架构大会",
         "开发者日"
       ],
-      "forbidden_themes": [],
+      "forbidden_themes": [
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
+      ],
       "natural_size": [
         1920,
         1080
@@ -1630,7 +1607,13 @@
       "carrier": "oriental_washi",
       "semantic_tags": [
         "东方新中式水墨远山",
-        "鎏金线"
+        "鎏金线",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_themes": [
         "专利",
@@ -1666,7 +1649,13 @@
       "style_tag": "月白宣纸淡雅青绿晕染金箔",
       "carrier": "oriental_washi",
       "semantic_tags": [
-        "月白宣纸淡雅青绿晕染金箔"
+        "月白宣纸淡雅青绿晕染金箔",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_themes": [],
       "natural_size": [
@@ -1719,7 +1708,13 @@
       "style_tag": "月白宣纸青绿浅墨云山金箔线",
       "carrier": "oriental_washi",
       "semantic_tags": [
-        "月白宣纸青绿浅墨云山金箔线"
+        "月白宣纸青绿浅墨云山金箔线",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_themes": [],
       "natural_size": [
@@ -1749,7 +1744,13 @@
         "中秋",
         "诗词读书会",
         "国风茶会",
-        "书画展"
+        "书画展",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_themes": [
         "工程师",
@@ -1881,7 +1882,13 @@
       "style_tag": "青瓷玉兰枝光影静物",
       "carrier": "tactile_still_life",
       "semantic_tags": [
-        "青瓷玉兰枝光影静物"
+        "青瓷玉兰枝光影静物",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "forbidden_themes": [],
       "natural_size": [
@@ -1897,34 +1904,6 @@
       "must_keep_bbox": null,
       "ideal_text_zone": "top",
       "edge_extend_bg": "#B9AE9F"
-    },
-    {
-      "id": "sc04_11",
-      "scenario": "04_invitation",
-      "file": "04_invitation/hero_11.jpg",
-      "tone": "light",
-      "slot_style": "top_feather",
-      "style_tag": "触知暖宣纸青黛几何晶钻奖杯切面与鎏金专利圆规星轨",
-      "carrier": "oriental_washi",
-      "source": "blueprint-v4-curated",
-      "semantic_tags": [
-        "触知暖宣纸青黛几何晶钻奖杯切面",
-        "鎏金专利圆规星轨"
-      ],
-      "forbidden_themes": [],
-      "natural_size": [
-        864,
-        1152
-      ],
-      "subject_bbox": [
-        0.094,
-        0.422,
-        0.547,
-        0.906
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "top",
-      "edge_extend_bg": "#F5F2E7"
     },
     {
       "id": "sc04_12",
@@ -3054,7 +3033,15 @@
         "下午茶",
         "户外徒步",
         "游园嘉年华",
-        "答谢晚宴"
+        "答谢晚宴",
+        "重阳",
+        "七夕",
+        "冬至",
+        "腊八",
+        "敬老",
+        "花艺",
+        "联谊",
+        "团圆茶话"
       ],
       "natural_size": [
         1920,
@@ -3137,48 +3124,6 @@
       "must_keep_bbox": null,
       "ideal_text_zone": "left",
       "edge_extend_bg": "#CCCCCE"
-    },
-    {
-      "id": "sc07_08",
-      "scenario": "07_security_compliance",
-      "file": "07_security_compliance/hero_08.jpg",
-      "tone": "light",
-      "slot_style": "top_feather",
-      "style_tag": "对称古典建筑柱廊与天光几何平衡圆环静谧钴蓝钢笔线描",
-      "carrier": "studio_architecture",
-      "source": "blueprint-v4-curated",
-      "semantic_tags": [
-        "对称古典建筑柱廊",
-        "天光几何平衡圆环静谧钴蓝钢笔线描"
-      ],
-      "forbidden_themes": [
-        "下午茶",
-        "专利",
-        "代码",
-        "发明",
-        "大模型",
-        "安全保密",
-        "工程师",
-        "户外徒步",
-        "智算",
-        "游园嘉年华",
-        "答谢晚宴",
-        "算法",
-        "软件"
-      ],
-      "natural_size": [
-        864,
-        1152
-      ],
-      "subject_bbox": [
-        0.094,
-        0.219,
-        0.891,
-        0.859
-      ],
-      "must_keep_bbox": null,
-      "ideal_text_zone": "top",
-      "edge_extend_bg": "#F1F4F9"
     },
     {
       "id": "sc07_09",
@@ -3418,7 +3363,11 @@
         "销量破纪录",
         "下线捷报",
         "开门红",
-        "年度战报"
+        "年度战报",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "forbidden_themes": [],
       "natural_size": [
@@ -3654,7 +3603,11 @@
         "工会派对",
         "抽奖奖品",
         "员工关怀",
-        "趣味闯关"
+        "趣味闯关",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "forbidden_themes": [
         "安全保密",
@@ -5408,7 +5361,13 @@
       "semantic_tags": [
         "传统文化",
         "茶会",
-        "东方雅集"
+        "东方雅集",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1024,
@@ -5455,7 +5414,13 @@
       "semantic_tags": [
         "春日邀约",
         "客户答谢",
-        "文化沙龙"
+        "文化沙龙",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1672,
@@ -5547,7 +5512,13 @@
       "semantic_tags": [
         "商务晚宴",
         "贵宾接待",
-        "答谢会"
+        "答谢会",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1024,
@@ -5592,7 +5563,13 @@
       "semantic_tags": [
         "人文论坛",
         "文化访问",
-        "雅集"
+        "雅集",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集",
+        "团圆"
       ],
       "natural_size": [
         1672,
@@ -5686,7 +5663,12 @@
       "semantic_tags": [
         "中秋",
         "团圆",
-        "节日礼遇"
+        "节日礼遇",
+        "重阳节",
+        "冬至",
+        "腊八",
+        "传统节气",
+        "敬老雅集"
       ],
       "natural_size": [
         1024,
@@ -7093,7 +7075,11 @@
       "semantic_tags": [
         "亲子",
         "徒步",
-        "户外体验"
+        "户外体验",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "natural_size": [
         1024,
@@ -7140,7 +7126,11 @@
       "semantic_tags": [
         "嘉年华",
         "游园会",
-        "奖品展示"
+        "奖品展示",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "natural_size": [
         1024,
@@ -7322,7 +7312,11 @@
       "semantic_tags": [
         "羽毛球",
         "球赛",
-        "社团招新"
+        "社团招新",
+        "七夕",
+        "青年联谊",
+        "交友派对",
+        "温馨活动"
       ],
       "natural_size": [
         1024,

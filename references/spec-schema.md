@@ -1,4 +1,4 @@
-# `poster_spec.json` 声明式规格速查手册（v5.0）
+# `poster_spec.json` 声明式规格速查手册（v5.1）
 
 ## 一、 完整标准结构示范（~35 行）
 
@@ -75,10 +75,10 @@
 | `"16:9"` | `1920×1080` → `3840×2160` | 右栏 `3~4` 条 | 自动旋转为 `S3` 左右分栏 |
 | `"2.35:1"` | `1800×766` → `3600×1532` | 仅主副标 + 底栏（`block_type: "none"`） | 左文右景横幅 |
 
-### 2. 十三套解耦情绪色板（`canvas.mood`）
+### 2. 十四套解耦情绪色板（`canvas.mood`）
 - **清透/现代浅色**：`01_crisp_gallery`（暖白建筑朱砂）、`02_glacier_blue`（晴空冰蓝）、`03_fresh_mint`（清透薄荷）、`04_vivid_festive`（缤纷游园）、`05_trust_cobalt`（静谧钴蓝）、`06_autumn_meadow`（暖金松林户外）、`07_arch_silver`（冷银书刊）
-- **东方/人文暖纸**：`08_warm_terracotta`（暖米陶土）、`09_oriental_celadon`（宣纸青黛）
-- **高定深色暗调**：`10_obsidian_gold`（曜石鎏金）、`11_aurora_cyan`（深海极光）、`12_royal_crimson`（绯红流金喜报）、`13_amber_alert`（工业深蓝+琥珀警示黄）
+- **东方/节庆暖纸**：`08_warm_terracotta`（暖米陶土）、`09_oriental_celadon`（宣纸青黛）、`14_festive_vermilion`（宣纸朱砂·春节/国庆/元宵华诞）
+- **高定深色暗调**：`10_obsidian_gold`（曜石鎏金）、`11_aurora_cyan`（深海极光）、`12_royal_crimson`（绯红流金喜报/红底庆典）、`13_amber_alert`（工业深蓝+琥珀警示黄）
 
 ### 3. 主标题破序姿态（`first_eye.headline_style`，仅在 `S1_full_focal` 按需择一）
 - `"clean_left"`：标准干净左对齐（`S2 / S3 / S4` 默认强制）

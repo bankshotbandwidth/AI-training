@@ -59,6 +59,25 @@ SCENE_ALIASES = {
     "企业文化": "11_engineering_and_brand",
 }
 
+LEGACY_HERO_ALIASES = {
+    "sc01_11": "v4_lineart_arch_pavilion",
+    "sc02_13": "v4_lineart_software_kernel",
+    "sc04_11": "v4_oriental_crystal_patent",
+    "sc07_08": "v4_lineart_governance_colonnade",
+}
+
+SERIOUS_SAFETY_TRIGGERS = (
+    "事故通报",
+    "合规警示",
+    "问责通告",
+    "违规通报",
+    "违纪通报",
+    "保密红线",
+)
+
+ORIENTAL_SOLAR_TRIGGERS = ("重阳", "冬至", "腊八", "小年", "节气", "敬老")
+ROMANTIC_SOCIAL_TRIGGERS = ("七夕", "联谊")
+
 
 @lru_cache(maxsize=1)
 def load_catalog() -> dict[str, Any]:
@@ -83,6 +102,7 @@ def get_hero_entry(hero_id: str | None) -> dict[str, Any] | None:
     if not hero_id:
         return None
     target = hero_id.strip().lower()
+    target = LEGACY_HERO_ALIASES.get(target, target)
     for h in load_catalog().get("heroes", []):
         if h["id"].lower() == target:
             out = dict(h)
@@ -117,70 +137,95 @@ def search_heroes(
     norm_sc = normalize_scene(scene)
     ctx_low = (context or "").strip().lower()
     catalog = load_catalog()
-    # A named occasion takes precedence over a generic scene such as "活动".
+    # A named occasion takes precedence over a generic scene such as "活动",
+    # UNLESS this is an explicit security/incident/disciplinary alert (where celebratory festival art is forbidden
+    # and we must fall back cleanly to sober `07_security_compliance` backgrounds instead of returning 0 hits!).
     query = f"{scene or ''} {ctx_low}".replace(" ", "")
-    topics = {name for name, aliases in catalog.get("occasions", {}).items()
-              if any(alias in query for alias in aliases)}
-    if "春节" in topics and "元旦" in topics and "元旦" not in query and "跨年" not in query:
-        topics.remove("元旦")
+    is_safety_alert = (norm_sc == "07_security_compliance") or any(t in query for t in SERIOUS_SAFETY_TRIGGERS)
+    topics = set()
+    if not is_safety_alert:
+        topics = {
+            name for name, aliases in catalog.get("occasions", {}).items()
+            if any(alias in query for alias in aliases)
+        }
+        if "春节" in topics and "元旦" in topics and "元旦" not in query and "跨年" not in query:
+            topics.remove("元旦")
+    else:
+        norm_sc = norm_sc or "07_security_compliance"
+
+    if not topics and not norm_sc:
+        if any(t in query for t in ORIENTAL_SOLAR_TRIGGERS):
+            norm_sc = "04_invitation"
+        elif any(t in query for t in ROMANTIC_SOCIAL_TRIGGERS):
+            norm_sc = "08_event_recruitment"
+
     group_only = norm_sc in ("09_festivals", "10_new_year_and_care", "11_engineering_and_brand")
     wide = aspect in ("4:3", "16:9", "2.35:1")
     ctx_bi = _bigrams(ctx_low)
     tone_pref = tone.strip().lower() if tone in ("light", "dark") else None
     carrier_pref = carrier.strip().lower() if carrier else None
 
-    scored: list[tuple[float, dict[str, Any]]] = []
-    for h in catalog.get("heroes", []):
-        if topics:
-            if h.get("occasion") not in topics:
+    def _score_pool(active_topics: set[str], fallback_sc: str | None) -> list[tuple[float, dict[str, Any]]]:
+        grp_only = fallback_sc in ("09_festivals", "10_new_year_and_care", "11_engineering_and_brand")
+        pool: list[tuple[float, dict[str, Any]]] = []
+        for h in catalog.get("heroes", []):
+            if active_topics:
+                if h.get("occasion") not in active_topics:
+                    continue
+            elif grp_only:
+                if fallback_sc not in h["scenes"]:
+                    continue
+            elif h.get("occasion"):
                 continue
-        elif group_only:
-            if norm_sc not in h["scenes"]:
+            # 1. Negative semantic lock check
+            forb = h.get("forbidden_contexts") or []
+            if ctx_low and any(f.lower() in ctx_low for f in forb if f):
                 continue
-        elif h.get("occasion"):
-            continue
-        # 1. Negative semantic lock check
-        forb = h.get("forbidden_contexts") or []
-        if ctx_low and any(f.lower() in ctx_low for f in forb if f):
-            continue
 
-        fp = HEROES_ROOT / h["file"]
-        if not fp.exists():
-            continue
+            fp = HEROES_ROOT / h["file"]
+            if not fp.exists():
+                continue
 
-        score = 0.0
-        if aspect and not topics:
-            w, height = h["natural_size"]
-            if (w > height) == wide:
-                score += 32.0
-        h_scenes = h.get("scenes") or []
-        if norm_sc:
-            if norm_sc in h_scenes:
-                score += 40.0
-            else:
-                score -= 15.0
+            score = 0.0
+            if aspect and not active_topics:
+                w, height = h["natural_size"]
+                if (w > height) == wide:
+                    score += 32.0
+            h_scenes = h.get("scenes") or []
+            if fallback_sc:
+                if fallback_sc in h_scenes:
+                    score += 40.0
+                else:
+                    score -= 15.0
 
-        if tone_pref:
-            score += 18.0 if h.get("tone") == tone_pref else -12.0
+            if tone_pref:
+                score += 18.0 if h.get("tone") == tone_pref else -12.0
 
-        if carrier_pref:
-            score += 22.0 if carrier_pref in str(h.get("carrier", "")).lower() else -6.0
+            if carrier_pref:
+                score += 22.0 if carrier_pref in str(h.get("carrier", "")).lower() else -6.0
 
-        if h.get("featured"):
-            score += 16.0
+            if h.get("featured"):
+                score += 16.0
 
-        # Semantic keyword + bigram overlap against semantic_tags & visual_desc
-        if ctx_low:
-            for tag in h.get("semantic_tags") or []:
-                tl = tag.lower()
-                if tl in ctx_low or ctx_low in tl:
-                    score += 18.0
-            hay = " ".join([h.get("visual_desc", "")] + (h.get("semantic_tags") or []))
-            hay_bi = _bigrams(hay)
-            overlap = len(ctx_bi & hay_bi)
-            score += min(26.0, overlap * 3.2)
+            if ctx_low:
+                for tag in h.get("semantic_tags") or []:
+                    tl = tag.lower()
+                    if tl in ctx_low or ctx_low in tl:
+                        score += 18.0
+                hay = " ".join([h.get("visual_desc", "")] + (h.get("semantic_tags") or []))
+                hay_bi = _bigrams(hay)
+                overlap = len(ctx_bi & hay_bi)
+                score += min(26.0, overlap * 3.2)
 
-        scored.append((score, h))
+            pool.append((score, h))
+        return pool
+
+    scored = _score_pool(topics, norm_sc)
+    # Safety fallback: if a specific festival's 5 heroes were all excluded by `forbidden_contexts`,
+    # fall back to non-occasion office heroes instead of returning 0 results!
+    if not scored and topics:
+        topics = set()
+        scored = _score_pool(set(), norm_sc or "07_security_compliance")
 
     # "五一" and "劳动节" may both boost a portrait. Keep a requested landscape
     # first within an already matched occasion, independent of alias density.

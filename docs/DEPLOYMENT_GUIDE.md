@@ -1,8 +1,8 @@
-# v5.0 内网部署与回退
+# v5.1 内网部署与回退
 
 ## 安装
 
-1. 取 [byd-poster-maker-v5.0.zip](../dist/byd-poster-maker-v5.0.zip)，校验同目录的 SHA-256 文件。GitHub 自动打包的仓库源码含测试和历史文件，不适合直接导入 SkillHub。
+1. 取 [byd-poster-maker-v5.1.zip](../dist/byd-poster-maker-v5.1.zip)，校验同目录的 [byd-poster-maker-v5.1.zip.sha256](../dist/byd-poster-maker-v5.1.zip.sha256) 文件。GitHub 自动打包的仓库源码含测试和历史文件，不适合直接导入 SkillHub。
 2. 解压后应只有一个顶层目录 `byd-poster-maker-v5/`，内含 `SKILL.md`、`references/`、`scripts/`、`assets/`。上传时保持该目录结构。
 3. 宿主预装 Python 3.10+、Pillow、Playwright 和匹配的 Chromium。可以通过环境变量 `PLAYWRIGHT_CHROMIUM_PATH` 指定浏览器可执行文件。Linux 容器需预装浏览器运行库并允许临时目录写入。安装包只包含 Skill 资源，运行环境须另行提供。
 4. 将 Skill 根目录挂为只读，给每个会话独立可写目录。配置 UTF-8。可绑定 `read_image` 做终检，`text2img-drawer` 为按需兜底。默认路径无需联网生图。

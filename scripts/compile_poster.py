@@ -23,7 +23,9 @@ from catalog_search import get_hero_entry
 from font_loader import get_local_font_css
 from media_pipeline import (
     analyze_custom_backdrop,
+    contrast_ratio,
     get_mood_palette,
+    hex_to_rgb,
     prepare_portrait,
     prepare_prize_image,
     prepare_qrcode,
@@ -147,23 +149,103 @@ def _render_headline_html(
     return f'<h1 class="main-title" style="font-size:{h1_px}px;color:{h1_color};">{joined}</h1>'
 
 
+def _infer_hero_mood_and_font(hero_meta: dict[str, Any] | None) -> tuple[str, str | None]:
+    """
+    Harmonize mood palette & font quadrant with hero artwork when user/LLM omits `canvas.mood` or `canvas.font_pack`.
+    Prevents warm Chinese festivals (Spring Festival, Mid-Autumn, Dragon Boat, National Day) from falling back to
+    cold tech-blue `02_glacier_blue` (#165DFF) or oblique tech font `T3_kinetic_tech`.
+    """
+    if not hero_meta:
+        return "02_glacier_blue", None
+    occ = str(hero_meta.get("occasion") or "").strip()
+    tone = str(hero_meta.get("tone") or "light").strip().lower()
+    carrier = str(hero_meta.get("carrier") or "").strip().lower()
+    scenes = hero_meta.get("scenes") or []
+    ext_rgb = hex_to_rgb(hero_meta.get("edge_extend_bg") or "", (242, 246, 252))
+    r, g, b = ext_rgb
+
+    # 1. Infer harmonious Mood Palette
+    if tone == "dark":
+        if occ in ("春节", "国庆节", "中国品牌日") or (r > b + 35 and r > g + 22):
+            mood_id = "12_royal_crimson"
+        elif occ in ("1024程序员节",) or (b > r + 32 and ("03_event_agenda" in scenes or "11_engineering_and_brand" in scenes)):
+            mood_id = "11_aurora_cyan"
+        else:
+            mood_id = "10_obsidian_gold"
+    else:
+        if occ in ("春节", "国庆节", "元宵节", "中国品牌日"):
+            mood_id = "14_festive_vermilion"
+        elif occ == "端午节":
+            mood_id = "09_oriental_celadon"
+        elif occ in ("中秋节", "五一劳动节", "元旦", "三八国际妇女节"):
+            mood_id = "08_warm_terracotta"
+        elif carrier == "oriental_washi" or "04_invitation" in scenes:
+            mood_id = "09_oriental_celadon" if (g >= r - 6) else "08_warm_terracotta"
+        elif carrier == "native_line_art":
+            if "02_internal_recruitment" in scenes and "01_external_recruitment" not in scenes and "07_security_compliance" not in scenes:
+                mood_id = "03_fresh_mint"
+            elif "07_security_compliance" in scenes:
+                mood_id = "05_trust_cobalt"
+            else:
+                mood_id = "01_crisp_gallery"
+        elif "08_event_recruitment" in scenes:
+            mood_id = "06_autumn_meadow" if (r - b >= 16) else "04_vivid_festive"
+        elif "07_security_compliance" in scenes:
+            mood_id = "05_trust_cobalt"
+        elif "02_internal_recruitment" in scenes:
+            mood_id = "03_fresh_mint"
+        else:
+            mood_id = "08_warm_terracotta" if (r - b >= 22) else "02_glacier_blue"
+
+    # 2. Infer harmonious Font Pack when omitted
+    fpack_hint = None
+    if occ in ("春节", "元宵节", "端午节", "中秋节", "国庆节", "中国品牌日") or carrier == "oriental_washi":
+        fpack_hint = "T2_oriental_ceremony"
+    elif occ in ("五一劳动节", "元旦", "三八国际妇女节", "工程师文化节") or carrier == "native_line_art":
+        fpack_hint = "T1_sculptural_serif"
+    elif occ == "1024程序员节":
+        fpack_hint = "T3_kinetic_tech"
+
+    return mood_id, fpack_hint
+
+
 def _focal_frame(hero, width, height, ox, oy):
     """Transform both the protected subject and its copy space into canvas pixels."""
     w, h = hero["natural_size"]
     keep, text = hero["must_keep_bbox"], hero["text_bbox"]
     left, top = min(keep[0], text[0]), min(keep[1], text[1])
     right, bottom = max(keep[2], text[2]), max(keep[3], text[3])
-    scale = min(max(width / w, height / h), width / (w * (right-left)), height / (h * (bottom-top)))
+    scale = min(max(width / w, height / h), width / (w * (right - left)), height / (h * (bottom - top)))
     rw, rh = w * scale, h * scale
 
     def offset(size, rendered, lo, hi):
         if size >= rendered:
             return (size - rendered) / 2
-        return max(-rendered * lo, min((size-rendered)/2, size - rendered * hi))
+        return max(-rendered * lo, min((size - rendered) / 2, size - rendered * hi))
+
+    # Cross-aspect horizontal scroll docking: when a vertical artwork sits on a much wider landscape canvas,
+    # dock it to its subject-heavy side and open the opposite matching paper/sky expanse for clean copy!
+    if width - rw >= 160:
+        keep_cx = (keep[0] + keep[2]) * 0.5
+        y = offset(height, rh, top, bottom) + oy
+        pad_side = 64 if height <= 800 else 80
+        if keep_cx >= 0.45:
+            x = (width - rw) + ox
+            subj_left = x + keep[0] * rw
+            if subj_left - pad_side >= 320:
+                region = (float(pad_side), height * 0.14, max(280.0, subj_left - pad_side - 36.0), height * 0.70)
+                return (x, y, rw, rh), region
+        else:
+            x = 0.0 + ox
+            subj_right = x + keep[2] * rw
+            if (width - pad_side) - subj_right >= 320:
+                tx = subj_right + 36.0
+                region = (tx, height * 0.14, max(280.0, width - pad_side - tx), height * 0.70)
+                return (x, y, rw, rh), region
 
     x = offset(width, rw, left, right) + ox
     y = offset(height, rh, top, bottom) + oy
-    region = (x+rw*text[0], y+rh*text[1], rw*(text[2]-text[0]), rh*(text[3]-text[1]))
+    region = (x + rw * text[0], y + rh * text[1], rw * (text[2] - text[0]), rh * (text[3] - text[1]))
     return (x, y, rw, rh), region
 
 
@@ -261,6 +343,26 @@ def _smart_frame_hero_css(
             f"background: linear-gradient(180deg, {bg_hex} 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 76%, {bg_hex} 100%); }}\n"
         )
         html = f'<div class="hero-smart-stage"><img src="{uri}" alt="主视觉静物"></div>'
+        return css, html
+
+    # Case B2: Bottom-anchored `text_bbox` portrait artworks (oriental_washi / festive_watercolor / studio_architecture)
+    # used in S2 vertical split -> align `center bottom` in top-67% stage so bottom Chinese knots / workers stay whole!
+    if (
+        skeleton == "S2_asymmetric_2_1"
+        and canvas_h > canvas_w
+        and hero_meta.get("text_bbox")
+        and hero_meta.get("ideal_text_zone") == "top"
+        and carrier != "tactile_still_life"
+    ):
+        split_h = int(canvas_h * 0.67)
+        top_veil = "rgba(8,14,26,0.36)" if is_dark else f"{bg_hex}C8"
+        css = (
+            f".hero-smart-stage {{ position:absolute; top:{oy}px; left:{ox}px; width:{canvas_w}px; height:{split_h}px; overflow:hidden; z-index:1; }}\n"
+            f".hero-smart-stage img {{ width:100%; height:100%; object-fit:cover; object-position:center bottom; }}\n"
+            f".hero-smart-stage::after {{ content:''; position:absolute; inset:0; "
+            f"background: linear-gradient(180deg, {top_veil} 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 78%, {bg_hex} 100%); }}\n"
+        )
+        html = f'<div class="hero-smart-stage"><img src="{uri}" alt="主题主视觉"></div>'
         return css, html
 
     # Case C: Native Line-Art / Oriental Washi full-canvas crisp preservation (图1/图2/图4/图8!)
@@ -591,14 +693,12 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
     if is_square and skeleton == "S4_spine_cascade":
         skeleton = "S2_asymmetric_2_1"
 
-    fpack_id = str(canvas_cfg.get("font_pack") or "T3_kinetic_tech").strip()
-    fpack = FONT_PACKS.get(fpack_id, FONT_PACKS["T3_kinetic_tech"])
-
     # Resolve backdrop (curated hero_id OR custom user backdrop file)
     backdrop_cfg = spec.get("backdrop") or {}
     custom_bg = backdrop_cfg.get("custom_file")
     hero_meta = None
     auto_pal = None
+    inferred_fpack = None
     if custom_bg:
         hero_meta = analyze_custom_backdrop(custom_bg)
         auto_pal = hero_meta["palette"]
@@ -606,8 +706,13 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
         hero_meta = get_hero_entry(backdrop_cfg["hero_id"])
         if hero_meta and hero_meta.get("text_bbox") and not canvas_cfg.get("skeleton"):
             skeleton = "S1_full_focal"
-        if hero_meta and hero_meta.get("tone") == "dark" and not canvas_cfg.get("mood"):
-            auto_pal = get_mood_palette("10_obsidian_gold")
+        if hero_meta:
+            inferred_mood, inferred_fpack = _infer_hero_mood_and_font(hero_meta)
+            if not canvas_cfg.get("mood"):
+                auto_pal = get_mood_palette(inferred_mood)
+
+    fpack_id = str(canvas_cfg.get("font_pack") or inferred_fpack or "T3_kinetic_tech").strip()
+    fpack = FONT_PACKS.get(fpack_id, FONT_PACKS["T3_kinetic_tech"])
 
     pal = auto_pal if (auto_pal and not canvas_cfg.get("mood")) else get_mood_palette(canvas_cfg.get("mood"))
 
@@ -659,10 +764,19 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
     header_html = ""
     if brand_html or org_raw or kicker_raw:
         org_font = fpack["org_font"]
+        # Protect top-left header legibility when hero subject starts at top-left corner (e.g. foliage/branches)
+        hdr_subj = (hero_meta or {}).get("subject_bbox") or [0.5, 0.5, 1.0, 1.0]
+        hdr_halo = ""
+        if skeleton == "S1_full_focal" and hdr_subj[0] < 0.14 and hdr_subj[1] < 0.14:
+            hdr_halo = (
+                "text-shadow:0 2px 10px rgba(0,0,0,0.75);"
+                if is_dark
+                else f"background:{bg_hex}CC;padding:4px 12px;border-radius:6px;"
+            )
         bm_span = f'<span data-slot="brand_mark">{brand_html}</span>' if brand_html else ""
         org_span = (
             f'<span data-slot="org_name" style="font-family:{org_font};font-size:27px;font-weight:800;'
-            f'color:{ink};letter-spacing:0.07em;">{_esc(org_raw)}</span>'
+            f'color:{ink};letter-spacing:0.07em;{hdr_halo}">{_esc(org_raw)}</span>'
             if org_raw
             else ""
         )
@@ -766,9 +880,21 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
                 seal_txt = seal_txt[:2] + "<br>" + seal_txt[2:]
             v_main = _esc("".join(h_lines))
             sub_font_v = fpack["sub_font"]
+            # Subject-aware left/right mirror: if right side has plum branches/lanterns (must_keep_bbox[2] > 0.72 & [0] > 0.30),
+            # place vertical calligraphy cleanly in the open left Xuan-paper space!
+            mk_box = (hero_meta or {}).get("must_keep_bbox") or (hero_meta or {}).get("subject_bbox") or [0.04, 0.35, 0.60, 0.94]
+            right_busy = mk_box[2] > 0.72 and mk_box[0] > 0.28
+            v_top = (pad_y + 66) if header_html else 118
+            ftr_reserve_v = 110 if foot_html else 40
+            max_col_h = min(int(H * 0.59), H - v_top - pad_y - ftr_reserve_v)
+            if not right_busy and mk_box[1] > 0.48 and mk_box[2] > 0.75:
+                # Full-width bottom subject -> keep vertical calligraphy above subject crown
+                max_col_h = min(max_col_h, max(360, int(H * mk_box[1]) - v_top - 16))
+            v_font_px = min(90, max(64, int((max_col_h - 16) / max(4.2, len("".join(h_lines)) * 1.18))))
+            v_pos_css = f"left:{pad_x + 20}px;flex-direction:row;" if right_busy else "right:108px;flex-direction:row-reverse;"
             v_sub_html = (
-                f'<p style="writing-mode:vertical-rl;font-family:{sub_font_v};font-size:37px;line-height:1.56;'
-                f'letter-spacing:0.12em;color:{muted};padding-top:52px;height:{int(H*0.54)}px;">{_esc(sub_raw)}</p>'
+                f'<p style="writing-mode:vertical-rl;font-family:{sub_font_v};font-size:36px;line-height:1.54;'
+                f'letter-spacing:0.12em;color:{muted};padding-top:44px;height:{max(300, max_col_h - 48)}px;">{_esc(sub_raw)}</p>'
                 if sub_raw
                 else ""
             )
@@ -782,10 +908,10 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
               {hero_html}
               <div style="position:relative;z-index:12;height:100%;padding:{pad_y}px {pad_x}px;display:flex;flex-direction:column;justify-content:space-between;">
                 {header_html}
-                <section style="position:absolute;top:118px;right:108px;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:36px;">
-                  <div role="heading" style="writing-mode:vertical-rl;font-family:{fpack['h1_font']};font-size:90px;font-weight:700;line-height:1.22;letter-spacing:0.09em;color:{h1_color};height:{int(H*0.59)}px;white-space:nowrap;">{v_main}</div>
+                <section style="position:absolute;top:{v_top}px;{v_pos_css}display:flex;align-items:flex-start;gap:34px;">
+                  <div role="heading" style="writing-mode:vertical-rl;font-family:{fpack['h1_font']};font-size:{v_font_px}px;font-weight:700;line-height:1.20;letter-spacing:0.08em;color:{h1_color};height:{max_col_h}px;white-space:nowrap;">{v_main}</div>
                   {v_sub_html}
-                  <div style="width:64px;height:64px;background:#B8332A;color:#FAF6F0;font-family:var(--font-art-serif);font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:4px;line-height:1.12;text-align:center;margin-top:54px;">{seal_txt}</div>
+                  <div style="width:64px;height:64px;background:#B8332A;color:#FAF6F0;font-family:var(--font-art-serif);font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:4px;line-height:1.12;text-align:center;margin-top:44px;">{seal_txt}</div>
                 </section>
                 <div style="margin-top:auto;">{foot_html}</div>
               </div>
@@ -793,33 +919,103 @@ def compile_poster_html(spec: dict[str, Any], out_html: str | Path) -> dict[str,
             """
         else:
             zone = None
-            if hero_meta and hero_meta.get("text_bbox") and not block_html and h_style == "clean_left":
+            has_real_hdr = bool(header_html)
+            ftr_cfg = third_eye.get("footer") or {}
+            has_real_ftr = bool(ftr_cfg.get("primary") or ftr_cfg.get("secondary") or ftr_cfg.get("qr_source"))
+            safe_y0 = (pad_y + 58) if has_real_hdr else max(38, pad_y - 12)
+            ftr_h_est = (164 if ftr_cfg.get("qr_source") else (84 if ftr_cfg.get("style") == "minimal_line" else 108)) if has_real_ftr else 0
+            safe_y1 = H - pad_y - ftr_h_est - (16 if has_real_ftr else 0)
+
+            if hero_meta and hero_meta.get("text_bbox") and not block_html and h_style in ("clean_left", "micro_stagger"):
                 (x, y, rw, rh), zone = _focal_frame(hero_meta, W, H, hero_ox, hero_oy)
+                ext_c = hero_meta["edge_extend_bg"]
+                if not canvas_cfg.get("mood") and not brand_cfg.get("opt_in"):
+                    bg_hex = ext_c
+                    ext_rgb = hex_to_rgb(ext_c, (245, 240, 232))
+                    # Ensure WCAG AA contrast while preserving Grandmother's primary vs secondary value hierarchy!
+                    if contrast_ratio(hex_to_rgb(h1_color), ext_rgb) < 5.2:
+                        h1_color = "#FFFFFF" if hero_meta.get("tone") == "dark" else "#1E1410"
+                    if contrast_ratio(hex_to_rgb(muted), ext_rgb) < 4.5:
+                        muted = "#D8E0EA" if hero_meta.get("tone") == "dark" else "#52413A"
+
+                # Seamless directional edge-feathering into `edge_extend_bg` (zero hard-cut blur(40px) sidebars!)
+                masks = []
+                if x > 2.0 or (x + rw) < (W - 2.0):
+                    ls = "transparent 0%, #000 18%" if x > 2.0 else "#000 0%"
+                    rs = "#000 82%, transparent 100%" if (x + rw) < (W - 2.0) else "#000 100%"
+                    masks.append(f"linear-gradient(90deg, {ls}, {rs})")
+                if y > 2.0 or (y + rh) < (H - 2.0):
+                    ts = "transparent 0%, #000 16%" if y > 2.0 else "#000 0%"
+                    bs = "#000 84%, transparent 100%" if (y + rh) < (H - 2.0) else "#000 100%"
+                    masks.append(f"linear-gradient(180deg, {ts}, {bs})")
+                mask_css = ""
+                if len(masks) == 1:
+                    mask_css = f"-webkit-mask-image:{masks[0]};mask-image:{masks[0]};"
+                elif len(masks) == 2:
+                    mask_css = (
+                        f"-webkit-mask-image:{masks[0]},{masks[1]};-webkit-mask-composite:source-in;"
+                        f"mask-image:{masks[0]},{masks[1]};mask-composite:intersect;"
+                    )
+
                 uri = _esc(hero_meta["uri"])
                 hero_html = f'<div class="hero-smart-stage"><img src="{uri}" alt="主视觉"></div>'
-                hero_css = f"""
-                .hero-smart-stage {{position:absolute;inset:0;overflow:hidden;background:{hero_meta['edge_extend_bg']};}}
-                .hero-smart-stage img {{position:absolute;left:{x}px;top:{y}px;width:{rw}px;height:{rh}px;}}
-                """
-                if rw < W-1 or rh < H-1:
-                    hero_css += f""".hero-smart-stage::before {{content:"";position:absolute;inset:-64px;
-                    background:url("{uri}") center/cover;filter:blur(40px);}}"""
-                if not canvas_cfg.get("mood") and not brand_cfg.get("opt_in"):
-                    h1_color = muted = hero_meta["recommended_text_color"]
+                hero_css = (
+                    f".hero-smart-stage {{position:absolute;inset:0;overflow:hidden;background:{ext_c};}}\n"
+                    f".hero-smart-stage img {{position:absolute;left:{round(x,2)}px;top:{round(y,2)}px;width:{round(rw,2)}px;height:{round(rh,2)}px;{mask_css}}}\n"
+                )
+
             title_w = int(zone[2]) if zone else W - pad_x * 2
-            h1_px = _calc_headline_px(h_lines, fpack["h1_base"], title_w, aspect, h_style, scale=h_scale)
-            h1_html = _render_headline_html(h_lines, h_style, h1_px, h1_color, acc, acc2)
-            pill_html = f'<div class="autofit-1line" style="display:inline-block;background:{acc};color:{"#111" if is_dark else "#FFF"};font-size:25px;font-weight:800;padding:9px 26px;border-radius:999px;margin-bottom:24px;white-space:nowrap;">{_esc(pill_raw)}</div>' if pill_raw else ""
-            sub_pad = "padding-left:60px;" if (h_style == "micro_stagger" and len(h_lines) >= 2) else ""
-            sub_html = f'<p style="margin-top:22px;{sub_pad}font-family:{fpack["sub_font"]};font-weight:{fpack["sub_weight"]};font-size:{33 if compact else 37}px;line-height:1.52;color:{ink if h_style=="bouncy_wave" else muted};">{_esc(sub_raw)}</p>' if sub_raw else ""
-            # Optical 37% vertical bias when pure focal (no middle block and not bouncy top-sky)
-            stage_pos = "margin-top:24px;" if (h_style == "bouncy_wave" or block_html or is_square) else "margin-top:auto;margin-bottom:auto;transform:translateY(-42px);"
+            max_ch = max((len(ln) for ln in h_lines), default=6)
+            eff_base = fpack["h1_base"] + (16 if (not block_html and max_ch <= 5 and not has_real_hdr) else 0)
+            h1_px = _calc_headline_px(h_lines, eff_base, title_w, aspect, h_style, scale=h_scale)
+            pill_gap = 22
+            sub_gap = 20
+
             if zone:
                 zx, zy, zw, zh = zone
-                stage_pos = (f"position:absolute;left:{zx}px;top:{zy + zh/2}px;width:{zw}px;"
-                             "transform:translateY(-50%);overflow-wrap:anywhere;")
+                avail_y1 = safe_y1
+                if hero_meta and hero_meta.get("ideal_text_zone") == "top" and hero_meta.get("must_keep_bbox"):
+                    subj_y_top = y + hero_meta["must_keep_bbox"][1] * rh
+                    if subj_y_top > safe_y0 + 180:
+                        avail_y1 = min(avail_y1, subj_y_top - 12)
+                avail_span = max(160.0, avail_y1 - safe_y0)
+                sub_lines_est = max(1, int((len(sub_raw) * 35) / max(240.0, zw)) + 1) if sub_raw else 0
+
+                def _est_sec_height(px_val: int, p_gap: int, s_gap: int) -> int:
+                    return (
+                        (44 + p_gap if pill_raw else 0)
+                        + len(h_lines) * int(px_val * 1.20)
+                        + (s_gap + sub_lines_est * 50 if sub_raw else 0)
+                    )
+
+                est_h = _est_sec_height(h1_px, pill_gap, sub_gap)
+                if est_h > avail_span:
+                    pill_gap = 12
+                    sub_gap = 12
+                    est_h = _est_sec_height(h1_px, pill_gap, sub_gap)
+                    while h1_px > 62 and est_h > avail_span:
+                        h1_px -= 2
+                        est_h = _est_sec_height(h1_px, pill_gap, sub_gap)
+
+                ideal_top = zy + max(0.0, (zh - est_h) * 0.40)
+                clamped_top = max(float(safe_y0), min(ideal_top, max(float(safe_y0), avail_y1 - est_h)))
+                stage_pos = (
+                    f"position:absolute;left:{round(zx,1)}px;top:{round(clamped_top,1)}px;"
+                    f"width:{round(zw,1)}px;overflow-wrap:anywhere;"
+                )
                 if not header_html:
                     header_html = "<div></div>"
+            else:
+                stage_pos = (
+                    "margin-top:24px;"
+                    if (h_style == "bouncy_wave" or block_html or is_square)
+                    else "margin-top:auto;margin-bottom:auto;transform:translateY(-42px);"
+                )
+
+            h1_html = _render_headline_html(h_lines, h_style, h1_px, h1_color, acc, acc2)
+            pill_html = f'<div class="autofit-1line" style="display:inline-block;background:{acc};color:{"#111" if is_dark else "#FFF"};font-size:25px;font-weight:800;padding:9px 26px;border-radius:999px;margin-bottom:{pill_gap}px;white-space:nowrap;">{_esc(pill_raw)}</div>' if pill_raw else ""
+            sub_pad = "padding-left:60px;" if (h_style == "micro_stagger" and len(h_lines) >= 2) else ""
+            sub_html = f'<p style="margin-top:{sub_gap}px;{sub_pad}font-family:{fpack["sub_font"]};font-weight:{fpack["sub_weight"]};font-size:{33 if compact else 37}px;line-height:1.50;color:{ink if h_style=="bouncy_wave" else muted};">{_esc(sub_raw)}</p>' if sub_raw else ""
             custom_css = f"""
             .poster-canvas {{ width:{W}px; height:{H}px; background:{bg_hex}; color:{ink}; font-family:{fpack['body_font']}; }}
             .main-title {{ font-family:{fpack['h1_font']}; font-weight:{fpack['h1_weight']}; line-height:1.18; letter-spacing:{fpack['letter_spacing']}; }}
