@@ -26,4 +26,4 @@ python tests/test_v5_pool.py
 打包白名单以清单中的文件及各目录速览墙为准。包必须小于 100,000,000 字节。重打后重新计算 SHA-256。独立解压测试在临时目录运行，覆盖 11 个主题、6 种画幅和两种导出格式。
 本次另对 135 张新增图各试排一次短标题，核验图片加载及标题位置，抽查 16 个[横竖版样例](posters_v5.jpg)。此处的坐标计算覆盖全部六画幅，浏览器试排按原图方向选择 3:4 或 16:9。
 
-详见[安装与回退](DEPLOYMENT_GUIDE.md)、[规格](../references/spec-schema.md)和[问题记录](ISSUE_FIX_LOG.md)。
+详见[设计方法论](enterprise_poster_design_blueprint.md)、[从 0 到 1 架构方案](zero_to_one_skill_architecture.md)、[实施与演进计划](v4_implementation_plan.md)、[安装与回退](DEPLOYMENT_GUIDE.md)、[规格](../references/spec-schema.md)和[问题记录](ISSUE_FIX_LOG.md)。
