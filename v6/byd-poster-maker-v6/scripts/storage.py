@@ -17,7 +17,7 @@ from .changes import compare, local_rules
 from .common import JOB_LIMIT, MAX_HTML, Reject, digest, read_regular, require, unique_keys
 from .facts import parse_job
 from .materialize import materialize, placement_css, validate_source
-from .surface import surface
+from .surface import planned_body, surface
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTS = ("poster_final.png", "poster_final_share.jpg", "poster_preview.jpg")
@@ -164,9 +164,14 @@ class Ledger:
     def author(self):
         return parse(read_regular(self.root / "author.json", 500000))
 
+    def intent(self, s):
+        return s.get("rendered_intent", {})
+
     def start(self, s, payload, art, kind):
         require(s["count"] == 0 and s["phase"] == "empty" and not s["closed"], "DRAFT_LIMIT")
-        require(type(payload) is dict and not set(payload) - {"css", "body", "art"}, "BAD_DRAFT")
+        require(
+            type(payload) is dict and not set(payload) - {"css", "body", "art", "intent"}, "BAD_DRAFT"
+        )
         require(payload.get("art", "none") == (art["id"] if art else "none"), "BINDING_MISMATCH")
         require(isinstance(payload.get("css"), str) and payload["css"].strip(), "BAD_CSS")
         data = binary(payload)
@@ -215,13 +220,28 @@ class Ledger:
                     s["bound"] = pin
                 else:
                     require(pin == s.get("bound"), "RESOURCE_CHANGED")
-                draft = surface(job, placement_css(art) + payload["css"], payload.get("body")).encode()
+                body = payload.get("body")
+                if "intent" in payload:
+                    require(body is None, "CUSTOM_BODY_INTENT")
+                    body = planned_body(job, payload["intent"], art)
+                draft = surface(
+                    job,
+                    placement_css(art)
+                    + (
+                        "#canvas{isolation:isolate} :where([data-slot=artwork]){z-index:-1}"
+                        if art and "intent" in payload
+                        else ""
+                    )
+                    + payload["css"],
+                    body,
+                ).encode()
                 require(len(draft) <= MAX_HTML, "HTML_LIMIT")
                 stage = tmp / "render"
                 stage.mkdir()
                 (stage / "draft.html").write_bytes(draft)
                 report = child(stage, file, pin)
                 if report["ok"]:
+                    s["rendered_intent"] = payload.get("intent", {})
                     require(
                         report["draft_sha256"] == digest(draft)
                         and report["slots"] == len(job["slots"]),
@@ -280,10 +300,45 @@ class Ledger:
                 suffix, targets = local_rules(self.job, payload["changes"])
                 base["css"] += suffix
             else:
-                require(set(payload) <= {"css", "body", "reason"} and payload.get("css"), "REPAIR_ONLY")
-                base["css"] = payload["css"]
+                require(
+                    set(payload) <= {"css", "body", "reason", "intent", "overrides"}
+                    and ("css" in payload) != ("overrides" in payload),
+                    "REPAIR_ONLY",
+                )
+                value = payload.get("css", payload.get("overrides"))
+                require(type(value) is str and value.strip() and len(value) <= 120000, "REPAIR_ONLY")
+                if "overrides" in payload:
+                    require("body" not in payload, "REPAIR_ONLY")
+                    # No bypass: all previous rules and the appended CSS pass the entire static verifier.
+                    base["css"] += "\n" + value
+                else:
+                    base["css"] = value
                 if "body" in payload:
+                    base.pop("intent", None)
                     base["body"] = payload["body"]
+                if "intent" in payload:
+                    base.pop("body", None)
+                    require(type(payload["intent"]) is dict, "BAD_INTENT")
+                    base["intent"] = payload["intent"]
+                original = self.author()
+                if (
+                    type(original.get("intent", {})) is dict
+                    and base["css"] == original["css"]
+                    and base.get("body") == original.get("body")
+                    and all(
+                        base.get("intent", {}).get(k) == original.get("intent", {}).get(k)
+                        for k in ("headline", "lines", "flow_from", "gap")
+                    )
+                ):
+                    return self.rejected(
+                        s,
+                        2,
+                        {
+                            "code": "UNCHANGED_REPAIR",
+                            "where": "",
+                            "detail": "No layout changes submitted",
+                        },
+                    )
                 targets = []
             s.update(instruction=digest(binary(payload)), targets=targets)
         except Reject as exc:
@@ -343,6 +398,8 @@ class Ledger:
         info.update(diff=s.get("diff"), mode=self.job["mode"])
         if s["selected"]:
             n = str(s["selected"])
+            # Keep objective warnings visible even when the model elects to retain this proof.
+            info["attention"] = self.report(int(n)).get("warnings", [])
             info["selected_sha256"] = s["proofs"][n][PRODUCTS[0]]
             info["files"] = {k: str(self.root / n / k) for k in PRODUCTS}
         return info

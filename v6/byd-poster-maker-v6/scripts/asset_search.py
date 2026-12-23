@@ -101,16 +101,26 @@ def make_request(q, vocab):
     require(type(limit) is int and 1 <= limit <= MAX_K, "invalid top_k")
     context = req.setdefault("context", "")
     require(isinstance(context, str) and len(context) <= 4096, "invalid context")
-    code = req.setdefault("scene", "")
-    require(type(code) is str, "invalid scene")
-    if code:
+    code = req.get("scene", "")
+    if isinstance(code, str):
+        codes = re.split(r"[,、，/]", code) if code else []
+    else:
+        require(type(code) is list and 1 <= len(code) <= 3, "invalid scene")
+        codes = code
+    require(len(codes) <= 3, "too many scenes")
+    selected = []
+    for token in codes:
+        require(type(token) is str and token.strip(), "invalid scene")
         matches = [
             scene
             for scene, label in vocab["scenes"].items()
-            if code in {scene, scene.split("_")[0], label}
+            if token.strip() in {scene, scene.split("_")[0], label}
         ]
         require(len(matches) == 1, "unknown scene")
-        req["scene"] = matches[0]
+        if matches[0] not in selected:
+            selected.append(matches[0])
+    req["scene"] = selected[0] if selected else ""
+    req["scenes"] = selected
     raw = req.get("subjects", [])
     require(isinstance(raw, list) and len(raw) <= 8, "invalid subjects")
     groups = []
@@ -214,7 +224,7 @@ class AssetIndex:
         context = " ".join(
             [
                 simple,
-                self.vocab["scenes"].get(scene, ""),
+                *(self.vocab["scenes"][s] for s in q["scenes"]),
                 q.get("occasion", ""),
                 *(" ".join(group) for group in groups),
             ]
@@ -231,7 +241,7 @@ class AssetIndex:
         for doc in self.docs:
             x = doc["asset"]
             u, v, g, m = x["usage"], x["visual"], x["geometry"], x["media"]
-            same = scene in u["scenes"]
+            same = bool(set(q["scenes"]).intersection(u["scenes"]))
             seasonal = u["occasion"]
             matched_event = bool(seasonal and seasonal in topics)
             if not scene and not groups and not simple and not holiday and not q["mood"]:
@@ -240,7 +250,7 @@ class AssetIndex:
                     result["audit"][x["id"]] = {"outcome": "underspecified"}
                 continue
             blocked = []
-            if scene in u["excluded_scenes"]:
+            if set(q["scenes"]).intersection(u["excluded_scenes"]):
                 blocked.append("excluded_scene")
             if any(contains(t, context) for t in doc["negative"]):
                 blocked.append("forbidden_context")
@@ -297,7 +307,12 @@ class AssetIndex:
                 reason = blocked[0]
             elif missing:
                 reason = "unconfirmed" if clue_count == len(missing) else "missing_subject"
-            elif not groups and seasonal and not matched_event and not (same and scene == u["primary"]):
+            elif (
+                not groups
+                and seasonal
+                and not matched_event
+                and not (same and u["primary"] in q["scenes"])
+            ):
                 reason = "unrequested_occasion"
             elif not groups and not (exact or same or matched_event or matched_mood):
                 reason = "weak_evidence"

@@ -134,6 +134,8 @@ def render(job, input_dir, draft, stage, *, observed=None):
                     if observed is not None:
                         observed.update(geometry_report)
                 if dom["issues"]:
+                    if observed is not None:
+                        observed["issues"] = dom["issues"]
                     i = dom["issues"][0]
                     raise Reject(i["code"], i["where"], i["detail"])
                 regions = check_bindings(job, dom, resources)

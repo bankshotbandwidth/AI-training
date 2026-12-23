@@ -10,12 +10,20 @@ if __package__ in ("", None):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "scripts"
 
-from scripts.briefing import author_canvas, directions, outline, verification, visual_question
+from scripts.briefing import (
+    author_canvas,
+    directions,
+    intent_evidence,
+    outline,
+    production,
+    verification,
+    visual_question,
+)
 from scripts.common import Reject, digest, read_regular, require
-from scripts.composition import CompositionSession, measure
+from scripts.composition import CompositionSession, audition, measure
 from scripts.progressive_search import wire
 from scripts.storage import Ledger, parse
-from scripts.surface import inventory
+from scripts.surface import inventory, planned_body
 
 
 def catalog(query, *, detail=None, place=None):
@@ -46,15 +54,26 @@ def dispatch(work, op, p):
     require(type(p) is dict, "REQUEST")
     if op == "directory":
         return CompositionSession().directory()
+    if op == "audition":
+        return audition(p["query"], p["slot"])
     if op == "search":
         return catalog(p)[1]
     if op == "inspect":
         return catalog(p["query"], detail=p["ids"], place=p.get("placement"))[1]
     if op == "prompts":
-        return dict(review=directions(), verify=verification())
+        return dict(review=directions(), verify=verification(), **production())
     book = Ledger(work)
     with book.locked() as state:
         job = book.job
+        if op == "layout":
+            import copy
+
+            draft = copy.deepcopy(job)
+            art = material(p.get("binding"))
+            if art:
+                require("artwork" not in draft["slots"], "RESERVED_NAME")
+                draft["slots"] = {"artwork": dict(kind="background"), **draft["slots"]}
+            return dict(body=planned_body(draft, p["intent"], art), canvas=author_canvas(job["canvas"]))
         if op == "inventory":
             return dict(canvas=author_canvas(job["canvas"]), body=inventory(job))
         if op == "status":
@@ -72,6 +91,7 @@ def dispatch(work, op, p):
             r = book.report(state["count"])
             words = {z["id"]: z["text"] for z in job["facts"]}
             obs = outline(r, words, p["observation"], min(480, r["canvas"]["width"]))
+            obs["意图核对"] = intent_evidence(r, words, book.intent(state), material(state.get("art")))
             return dict(evidence=obs, remaining=2 - state["count"], **book.status(state))
         elif op == "revise":
             reply = book.revision(state, p, material(state.get("art")))
@@ -85,9 +105,19 @@ def dispatch(work, op, p):
             if k in reply
         }
         data.update(book.status(state))
+        if data["phase"] == "repair":
+            data["repair_prompt"] = (
+                "repair_layout"
+                if reply["issue"]["code"]
+                in {"TEXT_COLLISION", "TEXT_CLIPPED", "TEXT_INVISIBLE", "TEXT_NOT_PAINTED"}
+                else "repair"
+            )
         if not reply["ok"] and reply.get("measurements"):
             words = {z["id"]: z["text"] for z in job["facts"]}
             data["evidence"] = outline(reply, words, "", min(job["canvas"]["width"], 480))
+            data["evidence"]["实测"] = intent_evidence(
+                reply, words, {}, art if op == "start" else material(state.get("art"))
+            )
         return data
 
 
@@ -99,8 +129,10 @@ def main():
         choices=(
             "directory",
             "search",
+            "audition",
             "inspect",
             "inventory",
+            "layout",
             "start",
             "review",
             "observe",

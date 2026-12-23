@@ -162,7 +162,7 @@ class ProgressiveSearch:
         if not (q["scene"] or q["subjects"] or compact(q["context"]) or q.get("occasion") or q["mood"]):
             return dict(status="underspecified", candidates=[], hints=[])
         self._load()
-        local = set(self.routes["membership"].get(q["scene"], []))
+        local = {i for scene in q["scenes"] for i in self.routes["membership"].get(scene, [])}
         rows = self._records(local)
         more = self._supplement(q) - local
         rows.extend(self._records(more))

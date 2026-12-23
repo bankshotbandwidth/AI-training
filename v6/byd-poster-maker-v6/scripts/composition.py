@@ -254,3 +254,46 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def audition(query, slot):
+    """Compare a proposed opening with each candidate. Do not reorder or select."""
+    session = CompositionSession()
+    results = session.search(query)
+    _, _, width, height = vector(slot, 4)
+    require(width >= 0 and height >= 0, "negative slot")
+    if width == 0 or height == 0:
+        return dict(
+            status="no_area", candidates=[], hints=[], 图位=slot, 说明="试放面积为零，不绑定图片。"
+        )
+    x, y, r, b = box(slot)
+    w, h = r - x, b - y
+    for row in results["candidates"]:
+        detail = session.details([row["id"]])["details"][0]
+        sw, sh = detail["size"]
+        scale = max(w / sw, h / sh)
+        core = detail["core"]
+        # Position that centers the annotated core, limited to CSS background-position 0..100%.
+        pos = []
+        for i, (size, frame) in enumerate([(sw * scale, w), (sh * scale, h)]):
+            v = (
+                (size * (core[i] + core[i + 2]) / 2 - frame / 2) / (size - frame)
+                if size > frame + EPS
+                else 0.5
+            )
+            pos.append(round(max(0, min(1, v)), 5))
+
+        def sample(fit, point):
+            m = measure(detail, dict(slot=slot, fit=fit, position=point, lines=[]), outline=True)
+            return [point, round(m["core_pct"], 1), m["boxes"]["core"], round(m["filled_pct"], 1)]
+
+        row["试放"] = {
+            "居中铺满": sample("cover", [0.5, 0.5]),
+            "按核心居中铺满": sample("cover", pos),
+            "完整放入": sample("contain", [0.5, 0.5]),
+        }
+    results["图位"] = slot
+    results["列"] = (
+        "位置比例、标注核心保留百分比、画内核心框xywh、图位填充百分比。保留量指裁切前后同一核心框的面积比，不是画面占比。"
+    )
+    return results

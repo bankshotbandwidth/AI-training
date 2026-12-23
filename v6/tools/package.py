@@ -20,7 +20,7 @@ BASE = Path(__file__).resolve().parents[1]
 NAME = "byd-poster-maker-v6"
 SKILL = BASE / NAME
 ARCHIVE = BASE / "dist" / (NAME + ".zip")
-NAMES = "9540693150c1cfae213b6234bb406d4c929b8a385812231dd2e9c651e5145323"
+NAMES = "c5d320b7f59709db4660084dae323952bba155ba852c7949988578a964d66478"
 JS = {
     "scripts/dom_check.js": "814834c900222f272e727cf3156ba5d9add58e5a782e03421a732f04afcce8ce",
     "scripts/layout_metrics.js": "a05375b0032f4f8e27f6f7a6a197294b65fcabc7c16e3af465a5c1bc107f028a",

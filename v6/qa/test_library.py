@@ -53,3 +53,22 @@ class Library(unittest.TestCase):
         self.assertEqual(
             sum(r["origin"]["collection"] == "V6" for r in c["assets"]), c["source"]["new_art"]
         )
+
+    def test_multiple_domains(self):
+        c, sig = read_catalog()
+        s = CompositionSession()
+        full = AssetIndex(c, sig)
+        choices = list(s.vocab["scenes"])
+        for a, b in zip(choices, choices[1:] + choices[:1]):
+            query = dict(scene=[a, b], top_k=11)
+            expected = [r["id"] for r in full.search(query)["candidates"]]
+            self.assertEqual(
+                expected,
+                [r["id"] for r in s.search(dict(scene=a[:2] + "、" + b[:2], top_k=11))["candidates"]],
+            )
+            self.assertEqual(
+                expected, [r["id"] for r in s.search(dict(scene=[b, a], top_k=11))["candidates"]]
+            )
+        for bad in [[], "01、", "01、00", ["01", False], "01,02,03,04"]:
+            with self.assertRaises(ValueError):
+                s.search(dict(scene=bad))

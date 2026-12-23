@@ -50,6 +50,10 @@ def bind_document(doc, job):
                     key,
                 )
                 props.append("background-" + prop + ":" + value)
+        if key == "artwork" and rule.get("asset") == "studioArt" and el.get("style"):
+            # Preserve a bound image when CSS uses a solid background shorthand.
+            # The browser still probes whether this image was actually painted.
+            el.set("style", el.get("style") + ";" + props[0])
         defaults.append(':where([data-slot="' + key + '"]){' + ";".join(props) + "}")
     if defaults:
         sheet = Element("style")
