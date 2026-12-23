@@ -1,0 +1,56 @@
+{
+  "id": "S02",
+  "revision": 1,
+  "mode": "demo",
+  "preserve_order": true,
+  "canvas": {
+    "width": 1080,
+    "height": 1440,
+    "scale": 2
+  },
+  "facts": [
+    {
+      "id": "series",
+      "text": "能力工坊　/　第七讲"
+    },
+    {
+      "id": "title",
+      "text": "把分歧变成方案"
+    },
+    {
+      "id": "sub",
+      "text": "一堂协作引导实战课"
+    },
+    {
+      "id": "date",
+      "text": "7 月  9 日　14:00—16:00",
+      "group": "course"
+    },
+    {
+      "id": "place",
+      "text": "创意中心　白板教室",
+      "group": "course"
+    },
+    {
+      "id": "one",
+      "text": "01　识别真正的分歧",
+      "group": "learn"
+    },
+    {
+      "id": "two",
+      "text": "02　把意见整理成可选方案",
+      "group": "learn"
+    },
+    {
+      "id": "three",
+      "text": "03　带走一张小组行动表",
+      "group": "learn"
+    },
+    {
+      "id": "tip",
+      "text": "请自带一项待讨论的真实议题。"
+    }
+  ],
+  "assets": {},
+  "slots": {}
+}

@@ -1,0 +1,23 @@
+{
+  "changes": [
+    {
+      "id": "date",
+      "style": {
+        "color": "#2b1d14",
+        "background-color": "rgba(251,243,230,.92)",
+        "padding": "4px 10px",
+        "border-radius": "4px"
+      }
+    },
+    {
+      "id": "place",
+      "style": {
+        "color": "#3a2619",
+        "background-color": "rgba(251,243,230,.92)",
+        "padding": "3px 10px",
+        "border-radius": "4px"
+      }
+    }
+  ],
+  "reason": "日期与地点位于照片下缘的渐变过渡区，登记读数显示 date、place 与 artwork 相交，且 date 反差估计 10.72、place 仅 6.39，属于关键必要条件在背景上可读性偏弱；不改字、不移动二维码，仅通过局部提高文字与底衬对比来确保日期和到场地点读对。"
+}

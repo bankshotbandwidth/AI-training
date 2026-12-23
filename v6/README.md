@@ -1,0 +1,70 @@
+# 企业办公海报 Skill · V6
+
+![招聘、培训、产品上线、员工活动和节日问候五类实测成稿](docs/gallery/hero.jpg)
+
+**6.0.0-rc.1 评审候选版**　[直接下载 Skill ZIP · 71.43 MB](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/dist/byd-poster-maker-v6.zip)　[校验值](dist/byd-poster-maker-v6.zip.sha256)　[逐步运行图解](docs/visual-workflow.md)　[验收结论与限制](docs/acceptance.md)
+
+把办公文案和已授权附件交给宿主。模型自己决定信息主次、构图和图文关系，程序在本地检索图、绑定原件、渲染并核对事实。通过硬检的首稿始终单独保存。若读者确实受到影响，可以申请一次局部修改，再核对结果。
+
+### 想先看看实测效果？
+
+- [下载离线对照页](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/docs/review.html)，用浏览器打开后可看 38 张历史合成稿与 5 张新增公开样例，切换首稿、修订与最终选择。[同一批次明细](docs/review.csv)
+- [下载 267 张素材浏览页](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/docs/library.html)，按场景、方向、明暗和物件词筛选。可打开核心区域和建议文字区。本页含缩略图，Skill ZIP 内含原尺寸图库。
+- [查看出图文件](docs/gallery/)与[实际操作示例](docs/workshop/)。所有公开任务和演示码均为合成资料，不能作为真实通知或报名入口。
+
+### 五个常用场景
+
+| 招聘 · 先找岗位和条件 | 培训 · 读清时间和教室 | 产品上线 · 认出操作入口 |
+|---|---|---|
+| [![工程岗位内招](docs/gallery/V16.jpg)](docs/gallery/V16.jpg) | [![协作引导实战课](docs/gallery/S02.jpg)](docs/gallery/S02.jpg) | [![会议录音转写](docs/gallery/V32.jpg)](docs/gallery/V32.jpg) |
+
+| 活动 · 区分比赛和报名 | 节日 · 给祝福留白 | 邀请 · 先看时间地点 |
+|---|---|---|
+| [![员工篮球赛](docs/gallery/V21.jpg)](docs/gallery/V21.jpg) | [![新春贺卡](docs/gallery/S05.jpg)](docs/gallery/S05.jpg) | [![合作伙伴开放日](docs/gallery/V20.jpg)](docs/gallery/V20.jpg) |
+
+图中培训与节日稿来自新增演示，其他来自既有合成成稿的本轮复核。非公开业务全文、员工联系资料、真实工作目录和接口凭证未纳入分发。
+
+## 使用方法
+
+1. 仅取 [dist 下的 V6 安装包](dist/byd-poster-maker-v6.zip)，校验摘要后在获准的 Skill 管理界面安装。不要把仓库源码或整条分支当作 Skill ZIP。压缩包首层是 `byd-poster-maker-v6/`，其下直接包含 `SKILL.md`。
+2. 由宿主预装 [Python 依赖](byd-poster-maker-v6/requirements.txt)、匹配的 Chromium 和简体中文字体。当前使用 Python 3.9 至 3.12，目标为 Linux 或 macOS 受控环境。Windows 建议使用 Linux 容器。保留 Chromium 沙箱，运行时不下载依赖。
+3. 给宿主提供原始文案、指定画幅或发布媒介。图片原件放在独立工作目录。阅读 [Skill 入口](byd-poster-maker-v6/SKILL.md) 和 [宿主命令](byd-poster-maker-v6/references/commands.md)。
+4. 真实看图由宿主的 `read_image` 执行。若服务不可用，已有合格首稿可以保留，并注明未进行视觉复核。在线服务与模型密钥均不在安装包内。图库优先，补图工具 `text2img-drawer` 只在已获授权且宿主支持时使用。
+
+### 从源码复现一个首稿
+
+在本页所在的 `v6/` 目录、装好运行依赖后执行下列命令。使用全新目录，避免混用旧记录。
+
+```sh
+WORK="$(mktemp -d)"
+WORK="$(cd "$WORK" && pwd -P)"
+cp docs/workshop/job.json docs/workshop/draft.json "$WORK/"
+python3 -B byd-poster-maker-v6/scripts/poster.py start --work "$WORK" --input draft.json
+python3 -B byd-poster-maker-v6/scripts/poster.py keep --work "$WORK"
+python3 -B byd-poster-maker-v6/scripts/poster.py status --work "$WORK"
+```
+
+以上命令离线复现工作坊的已保存设计并保留首稿，无付费调用。需要看图或实际修改时，在 keep 之前按[完整运行讲解](docs/visual-workflow.md)执行。输出尺寸与字体随运行环境而异。
+
+## 本轮验收
+
+| 样本 | 硬检后可交付 | 平均流程耗时 | 平均流程 Token |
+|---|---:|---:|---:|
+| 已有 38 张成稿 | 38 | 7.52 秒 | 4,004 |
+| 11 条脱敏新增任务 | 9 | 15.98 秒 | 10,131 |
+| 5 条公开展示任务 | 5 | 17.18 秒 | 9,401 |
+
+这是一轮开发验收，包含输入格式修正后的续接和既有两稿的兼容性复验。旧稿从重建开始计时。新增任务从规划开始计时。49 个指定样本中有 7 次采用局改，独立 AI 看图复核认为 5 次改善、1 次相当、1 次原稿更好。另有两份密集招聘稿两次都未通过硬检，未强行交付。数字不代表真实用户满意度，详见[完整统计](docs/acceptance.md)。
+
+## 构建与安全
+
+```sh
+python3 -B -m unittest discover -s qa -t . -v
+python3 -B tools/package.py --check
+python3 -B tools/package.py
+python3 -B tools/package.py --verify
+```
+
+[构建入口](tools/package.py)在创建 ZIP 前强制检查 595 个白名单成员，写入临时包后逐项复读、校验摘要并在独立目录生成两张带演示码的图片。全部成功才替换候选文件。已按历史 SkillHub 规则本地检查，未在公司 SkillHub 提交或认证。另见[变更与安全边界](docs/security.md)。
+
+本候选版与仓库根目录中的 V5.3 并存。安装时使用本目录下的 V6 ZIP。主分支与原发布记录保持不变。

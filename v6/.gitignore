@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+*.py[cod]
+.env
+.DS_Store
+workspace/
+proof-*/
+*.log
+*.tmp
+.ruff_cache/
