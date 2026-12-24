@@ -19,8 +19,8 @@ from PIL import Image
 BASE = Path(__file__).resolve().parents[1]
 NAME = "byd-poster-maker-v6"
 SKILL = BASE / NAME
-ARCHIVE = BASE / "dist" / (NAME + ".zip")
-NAMES = "841eb4c8c8582e14181531d21365b88764a882cc6a464012fa201a9497c9785e"
+ARCHIVE = BASE / "dist" / "byd-poster-maker-v6.1-rc.1.zip"
+NAMES = "f81f1940520cdb3727ef6a5e86af521887f0ed7a563bc0638a5800d15ea275e2"
 JS = {
     "scripts/dom_check.js": "580e62854fa63d9122bcbfacb07c4f494e408eb70d7e0dc82261457cd29240e3",
     "scripts/layout_metrics.js": "a05375b0032f4f8e27f6f7a6a197294b65fcabc7c16e3af465a5c1bc107f028a",
@@ -213,7 +213,8 @@ def scan(name, raw):
     elif suffix == ".txt":
         enforce(
             name == "requirements.txt"
-            and all(re.fullmatch(r"[a-zA-Z0-9-]+==[0-9.]+", z) for z in t.splitlines()),
+            and t.splitlines()[-1:] == ['pywin32==311; sys_platform == "win32"']
+            and all(re.fullmatch(r"[a-zA-Z0-9-]+==[0-9.]+", z) for z in t.splitlines()[:-1]),
             "REQUIREMENTS",
         )
 

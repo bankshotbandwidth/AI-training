@@ -29,6 +29,17 @@ class Rules(unittest.TestCase):
         for data in [b"with Image.open(io.BytesIO(data)) as im:\n    im.load()", b"limit=0x5412"]:
             guard.scan("scripts/a.py", data)
 
+    def test_windows_dependency_pin(self):
+        data = (guard.SKILL / "requirements.txt").read_bytes()
+        guard.scan("requirements.txt", data)
+        for altered in (
+            data.replace(b"==311", b">=311"),
+            data.replace(b"win32", b"linux"),
+            data + b"unknown==1\n",
+        ):
+            with self.assertRaisesRegex(guard.Blocked, "REQUIREMENTS"):
+                guard.scan("requirements.txt", altered)
+
     def test_private_text(self):
         for value in [
             "https://outside.invalid/doc",

@@ -39,11 +39,20 @@ def smoke(home):
             ensure(p.returncode == 0 and r.get("ok", True), str((op, r.get("issue"))))
             return r
 
+        health = call("doctor")
+        ensure(health["stage"] == "ready" and health["version"] == "6.1.0-rc.1", "doctor")
+        ensure(not list(working.iterdir()), "probe files left behind")
         faces = call("fonts")["faces"]
         ensure(len(faces) == 9, "type catalog")
         q = {"context": "职工社团 园区风光", "top_k": 3}
         result = call("search", **q)
         uid = result["candidates"][0]["id"]
+        trial = call("audition", query=q, slot=[0, 0, 800, 310], named=True)
+        ensure(
+            trial["candidates"][0]["id"] == uid
+            and "zone" in trial["candidates"][0]["试放"]["居中铺满"],
+            "audition",
+        )
         placement = dict(slot=[0, 0, 800, 310], position=[0.5, 0.5], fit="cover", lines=[])
         check = call("inspect", query=q, ids=[uid], placement=placement)
         ensure(len(check["measurements"]) == 1, "inspect")
@@ -114,7 +123,10 @@ def smoke(home):
             )
             ensure([it["decoded"] for it in audit["qr"]] == [1, 1], "qr")
         ensure(call("status")["selected_sha256"] == final["selected_sha256"], "wrong output")
-        print("offline smoke ✓ catalog / layout / QR / two immutable PNGs / selection", flush=True)
+        print(
+            "offline smoke ✓ doctor / audition / catalog / layout / QR / two immutable PNGs / selection",
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

@@ -38,11 +38,15 @@ def digest(data):
 
 def read_regular(p: Path, limit: int) -> bytes:
     """Read pinned bytes once. The parent directory belongs to the caller."""
+    from .platform_io import WINDOWS, descriptor, local_name
+
     try:
+        if WINDOWS:
+            local_name(p)
         before = p.lstat()
         require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1, "UNSAFE_FILE")
         require(before.st_size <= limit, "FILE_LIMIT")
-        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        fd = descriptor(p)
         with os.fdopen(fd, "rb") as f:
             actual = os.fstat(fd)
             require(os.path.samestat(before, actual) and actual.st_nlink == 1, "UNSAFE_FILE")
@@ -63,3 +67,7 @@ def dump(p, obj):
     p.write_text(
         json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
+
+
+def parse(blob):
+    return json.loads(blob.decode("utf-8-sig"), object_pairs_hook=unique_keys)

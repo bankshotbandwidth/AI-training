@@ -2,7 +2,6 @@
 
 from .common import require
 from .measurements import split_lines
-from .readability import summary as reading_summary
 from .review_fusion.relations import relation, unmatched
 
 
@@ -126,6 +125,8 @@ def intent_evidence(report, words, plan, art):
     if not fields:
         return result
     result["画布"] = m["canvas"]
+    from .readability import summary as reading_summary
+
     result["局部可读性"] = reading_summary(m, plan.get("headline"))
     result["分组纵向范围"] = [
         [g["id"], g["rect"][1], round(g["rect"][1] + g["rect"][3], 1)] for g in m.get("groups", [])

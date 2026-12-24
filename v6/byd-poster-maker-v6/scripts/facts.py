@@ -8,7 +8,7 @@ from .common import Reject, ident, require, unique_keys
 
 def parse_job(data):
     try:
-        j = json.loads(data.decode("utf-8"), object_pairs_hook=unique_keys)
+        j = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique_keys)
     except (ValueError, UnicodeError, RecursionError) as exc:
         raise Reject("BAD_JOB") from exc
     require(

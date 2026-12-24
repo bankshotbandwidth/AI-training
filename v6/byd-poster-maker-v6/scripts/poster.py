@@ -10,21 +10,10 @@ if __package__ in ("", None):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "scripts"
 
-from scripts.briefing import (
-    author_canvas,
-    directions,
-    intent_evidence,
-    outline,
-    production,
-    verification,
-    visual_question,
-)
-from scripts.common import Reject, digest, read_regular, require
+from scripts.common import Reject, digest, parse, read_regular, require
 from scripts.composition import CompositionSession, audition, measure
 from scripts.hierarchy import scale_hint, summarize, validate
 from scripts.progressive_search import wire
-from scripts.readability import summary as reading_summary
-from scripts.storage import Ledger, parse
 from scripts.surface import inventory, planned_body
 from scripts.typography import menu, summary, trial
 
@@ -55,18 +44,34 @@ def material(kind):
 
 def dispatch(work, op, p):
     require(type(p) is dict, "REQUEST")
+    if op == "doctor":
+        from scripts.desktop import doctor
+
+        return doctor(work)
     if op == "fonts":
         return menu()
     if op == "directory":
         return CompositionSession().directory()
     if op == "audition":
-        return audition(p["query"], p["slot"])
+        return audition(p["query"], p["slot"], named=p.get("named", False), lines=p.get("lines", []))
     if op == "search":
         return catalog(p)[1]
     if op == "inspect":
         return catalog(p["query"], detail=p["ids"], place=p.get("placement"))[1]
+    from scripts.briefing import (
+        author_canvas,
+        directions,
+        intent_evidence,
+        outline,
+        production,
+        verification,
+        visual_question,
+    )
+
     if op == "prompts":
         return dict(review=directions(), verify=verification(), **production())
+    from scripts.storage import Ledger
+
     book = Ledger(work)
     with book.locked() as state:
         job = book.job
@@ -101,6 +106,8 @@ def dispatch(work, op, p):
         if op == "status":
             status = book.status(state)
             if status["selected"]:
+                from scripts.readability import summary as reading_summary
+
                 current = book.report(status["selected"])
                 status["selected_hierarchy"] = reading(current)
                 status["selected_readability"] = reading_summary(
@@ -108,6 +115,7 @@ def dispatch(work, op, p):
                 )
             return status
         if op == "start":
+            p = p.copy()
             permitted = p.pop("binding", None)
             art = material(permitted)
             reply = book.start(state, p, art, permitted)
@@ -153,12 +161,43 @@ def dispatch(work, op, p):
         return data
 
 
+def failure(exc):
+    if isinstance(exc, Reject):
+        issue = exc.issue
+    elif isinstance(exc, ImportError):
+        issue = dict(code="DEPENDENCY_MISSING", where=exc.name or "runtime")
+    else:
+        issue = dict(code="INVALID_DATA_OR_STATE")
+    return dict(ok=False, issue=issue)
+
+
+def invoke(work, op, payload):
+    """Common structured error boundary for both host interfaces."""
+    try:
+        return dispatch(work, op, payload)
+    except (
+        Reject,
+        ImportError,
+        OSError,
+        TypeError,
+        ValueError,
+        RecursionError,
+        OverflowError,
+        KeyError,
+        IndexError,
+    ) as exc:
+        return failure(exc)
+
+
 def main():
-    os.umask(0o077)
+    if os.name == "posix":
+        os.umask(0o077)
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Offline poster workflow")
     parser.add_argument(
         "op",
         choices=(
+            "doctor",
             "directory",
             "fonts",
             "font-trial",
@@ -188,17 +227,21 @@ def main():
         if a.input:
             require(Path(a.input).name == a.input and a.input.endswith(".json"), "INVALID_REQUEST_FILE")
             loc = a.work.absolute() / a.input
+            if os.name == "nt":
+                from scripts.platform_io import local_name
+
+                local_name(loc)
             require(loc.resolve() == loc, "INVALID_REQUEST_FILE")
             data = parse(read_regular(loc, 500000))
         if a.stdin:
             raw = sys.stdin.buffer.read(500001)
             require(len(raw) <= 500000, "REQUEST_LIMIT")
             data = parse(raw)
-        result = dispatch(a.work, a.op, data)
+        result = invoke(a.work, a.op, data)
         print(wire(result))
         return 0 if result.get("ok", True) else 2
-    except Reject as e:
-        print(wire({"ok": False, "issue": e.issue}))
+    except (Reject, ImportError) as e:
+        print(wire(failure(e)))
     except (OSError, TypeError, ValueError, RecursionError, OverflowError, KeyError, IndexError):
         print(json.dumps({"ok": False, "issue": {"code": "INVALID_DATA_OR_STATE"}}))
     return 2

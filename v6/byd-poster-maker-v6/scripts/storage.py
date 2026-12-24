@@ -1,10 +1,8 @@
 """Single-host immutable proofs, fixed two-render budget, fail-closed publication."""
 
-import fcntl
 import json
 import os
 import signal
-import stat
 import subprocess
 import sys
 import tempfile
@@ -13,11 +11,11 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
-from .changes import compare, local_rules
-from .common import JOB_LIMIT, MAX_HTML, Reject, digest, read_regular, require, unique_keys
+from .common import JOB_LIMIT, MAX_HTML, Reject, digest, parse, read_regular, require
 from .facts import parse_job
 from .hierarchy import validate as bind_reading
 from .materialize import materialize, placement_css, validate_source
+from .platform_io import WINDOWS, exclusive, local_name, supervised
 from .surface import planned_body, surface
 from .typography import summary
 
@@ -28,10 +26,6 @@ STATE_LIMIT = 2_000_000
 
 def binary(obj):
     return (json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode()
-
-
-def parse(blob):
-    return json.loads(blob.decode(), object_pairs_hook=unique_keys)
 
 
 def atomic(target, blob):
@@ -59,23 +53,52 @@ def child(folder, job, pin):
             "PLAYWRIGHT_CHROMIUM_PATH",
         )
     }
-    proc = subprocess.Popen(
-        [sys.executable, "-B", "-m", "scripts.worker", str(folder), str(job), pin],
-        env=env,
-        cwd=ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    if WINDOWS:
+        for name in (
+            "SYSTEMROOT",
+            "WINDIR",
+            "TEMP",
+            "TMP",
+            "USERPROFILE",
+            "LOCALAPPDATA",
+            "APPDATA",
+            "PROGRAMFILES",
+            "PROGRAMFILES(X86)",
+            "COMSPEC",
+        ):
+            if name in os.environ:
+                env[name] = os.environ[name]
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
     try:
-        buf, _ = proc.communicate(timeout=50)
-    except subprocess.TimeoutExpired:
+        proc = subprocess.Popen(
+            [sys.executable, "-B", "-m", "scripts.worker", str(folder), str(job), pin],
+            env=env,
+            cwd=ROOT,
+            stdin=subprocess.PIPE if WINDOWS else subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            start_new_session=not WINDOWS,
+        )
+    except OSError as exc:
+        raise Reject("WORKER_START_FAILED") from exc
+    try:
+        with supervised() as token:
+            buf, _ = proc.communicate(input=token, timeout=50)
+    except BaseException as exc:
+        # Closing the Windows job above also cleans up descendants on interruption.
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
+            if WINDOWS:
+                if proc.poll() is None:
+                    proc.kill()
+            else:
+                os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-        proc.communicate()
-        raise Reject("JOB_TIMEOUT") from None
+        proc.communicate(timeout=5)
+        if isinstance(exc, subprocess.TimeoutExpired):
+            raise Reject("JOB_TIMEOUT") from None
+        raise
     require(proc.returncode == 0, "WORKER_FAILED")
     result = parse(buf)
     require(type(result.get("ok")) is bool, "WORKER_FAILED")
@@ -87,6 +110,8 @@ class Ledger:
 
     def __init__(self, work):
         self.work = Path(work).absolute()
+        if WINDOWS:
+            local_name(self.work)
         require(self.work.resolve() == self.work and self.work.is_dir(), "UNSAFE_WORK")
         self.source = self.work / "job.json"
         buf = read_regular(self.source, JOB_LIMIT)
@@ -105,13 +130,7 @@ class Ledger:
     @contextmanager
     def locked(self):
         require(self.root.resolve() == self.root, "UNSAFE_STORE")
-        with os.fdopen(
-            os.open(self.root / ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600),
-            "r+b",
-        ) as f:
-            st = os.fstat(f.fileno())
-            require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, "UNSAFE_LOCK")
-            fcntl.flock(f, fcntl.LOCK_EX)
+        with exclusive(self.root / ".lock"):
             validate_source(self.source, self.pin)
             if self.statefile.exists():
                 s = parse(read_regular(self.statefile, STATE_LIMIT))
@@ -143,6 +162,8 @@ class Ledger:
                     "BAD_ASSET_PATH",
                 )
                 f = self.work / "assets" / leaf
+                if WINDOWS:
+                    local_name(f)
                 require(
                     f == f.resolve() and digest(read_regular(f, 16_000_000)) == entry.get("sha256"),
                     "ASSET_HASH",
@@ -259,6 +280,8 @@ class Ledger:
                     self.assert_integrity(s)
                     (stage / "draft.html").unlink()
                     if n == 2 and "1" in s["proofs"]:
+                        from .changes import compare
+
                         s["diff"] = compare(
                             job,
                             self.report(1),
@@ -302,6 +325,8 @@ class Ledger:
                     and payload["reason"].strip(),
                     "EDIT_ONLY",
                 )
+                from .changes import local_rules
+
                 suffix, targets = local_rules(self.job, payload["changes"])
                 base["css"] += suffix
             else:

@@ -33,4 +33,5 @@ def export(stage, png, size, job, regions, report):
     }
     report.update(pngWidth=w, pngHeight=h, files={n: digest(data) for n, data in files.items()})
     for name, blob in files.items():
+        require(len(blob) <= 192_000_000, "FILE_LIMIT")
         (stage / name).write_bytes(blob)

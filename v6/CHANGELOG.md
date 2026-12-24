@@ -1,8 +1,17 @@
+# v6.1.0-rc.1 · Windows 本地模式候选
+
+- 增加 Windows 句柄校验、跨进程锁、Job Object 进程树管理、UTF-8 管道和带 BOM 的 JSON 支持。
+- 提供 doctor、PosterSession 和批量试放具名结果。旧版试放数组仍为 CLI 默认输出。
+- 正式的两稿上限、审稿提示、局改保护、视觉回执与原稿回退机制沿用 v6.0。
+- [候选安装包](dist/byd-poster-maker-v6.1-rc.1.zip) · [校验摘要](dist/byd-poster-maker-v6.1-rc.1.zip.sha256) · [桌面接入](byd-poster-maker-v6/references/desktop.md)。原生 Windows、内部桌面宿主及 SkillHub 在线验收待测。
+
+安装包 96,647,535 字节，SHA-256 为 `48c0176210c1fbf9a8efbeeb3562e07453168f17a9f9edb5f5a921e3e355f9c2`。
+
 # v6.0 · 企业办公海报
 
 标签 v6.0 沿用 6.0.0-rc.6 已验证的安装包，包含 13 类场景手记、阅读目标复核、字体试排和原件保护。旧版保持原路径。
 
-[下载独立 ZIP](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/dist/byd-poster-maker-v6.zip) · [校验摘要](dist/byd-poster-maker-v6.zip.sha256) · [运行说明与已知限制](docs/reading-goals.md)
+[下载独立 ZIP](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/dist/byd-poster-maker-v6.zip) · [校验摘要](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/dist/byd-poster-maker-v6.zip.sha256) · [运行说明与已知限制](docs/reading-goals.md)
 
 # 6.0.0-rc.6 · 本地阅读规划候选版
 

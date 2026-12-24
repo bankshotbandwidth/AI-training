@@ -14,10 +14,15 @@ def main():
     observed = {}
     draft = None
     try:
-        import resource
+        if sys.platform == "win32":
+            from .platform_io import join_job
 
-        resource.setrlimit(resource.RLIMIT_CPU, (20, 25))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (192_000_000, 192_000_000))
+            join_job(sys.stdin.buffer.read(32))
+        else:
+            import resource
+
+            resource.setrlimit(resource.RLIMIT_CPU, (20, 25))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (192_000_000, 192_000_000))
         from .render import render
 
         data = read_regular(src, JOB_LIMIT)
@@ -30,6 +35,8 @@ def main():
                 ensure_ascii=False,
             )
         )
+    except ImportError as exc:
+        print(json.dumps({"ok": False, "issue": {"code": "DEPENDENCY_MISSING", "where": exc.name}}))
     except Reject as exc:
         failure = {"ok": False, "issue": exc.issue}
         if observed:

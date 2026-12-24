@@ -1,6 +1,6 @@
 # 工作目录和命令
 
-需要 Python 3.9 至 3.12、requirements.txt 中的依赖、匹配的 Chromium 及系统中文字体。由宿主预装，安装时不读取私人资料。运行阶段离线。浏览器沙箱不可用时应由管理员排查。Windows 可使用 Linux 容器。
+需要 Python 3.9 至 3.12、requirements.txt 中的依赖、匹配的 Chromium 及系统中文字体。由宿主预装，安装时不读取私人资料。运行阶段离线。浏览器沙箱不可用时应由管理员排查。Windows 本地模式使用 pywin32 311。开始前按[桌面接入速查](desktop.md)运行 doctor。无命令行时使用同一套 Python 接口。
 
 ## 输入与入口
 

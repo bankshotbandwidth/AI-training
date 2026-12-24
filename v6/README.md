@@ -1,8 +1,8 @@
-# 企业办公海报 Skill · V6
+# 企业办公海报 Skill · v6.1.0-rc.1
 
 ![招聘、培训、产品上线、员工活动和节日问候五类实测成稿](docs/gallery/hero.jpg)
 
-**v6.0 · 企业办公海报**　[独立安装包 · 96.64 MB](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/dist/byd-poster-maker-v6.zip)　[校验值](dist/byd-poster-maker-v6.zip.sha256)　[字体手记](byd-poster-maker-v6/references/typography.md)　[同文案对照](docs/type-combinations.html)　[字体专项核验](docs/typography.md)
+**v6.1.0-rc.1 候选版 · Windows 桌面模式**　[独立安装包](dist/byd-poster-maker-v6.1-rc.1.zip)　[校验值](dist/byd-poster-maker-v6.1-rc.1.zip.sha256)　[字体手记](byd-poster-maker-v6/references/typography.md)　[同文案对照](docs/type-combinations.html)　[字体专项核验](docs/typography.md)
 
 [rc.6 阅读规划、接入与验证范围](docs/reading-goals.md)　[阅读规划手记](byd-poster-maker-v6/references/hierarchy.md)　[rc.5 培训信息与阅读反馈](docs/readability.md)　[培训设计手记](byd-poster-maker-v6/references/tasks/training.md)
 
@@ -38,8 +38,10 @@
 
 ## 使用方法
 
-1. 仅取 [V6 安装包](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/dist/byd-poster-maker-v6.zip)，校验摘要后在获准的 Skill 管理界面安装。不要把仓库源码或整条分支当作 Skill ZIP。压缩包首层是 `byd-poster-maker-v6/`，其下直接包含 `SKILL.md`。
-2. 由宿主预装 [Python 依赖](byd-poster-maker-v6/requirements.txt)、匹配的 Chromium 和简体中文字体。当前使用 Python 3.9 至 3.12，目标为 Linux 或 macOS 受控环境。Windows 建议使用 Linux 容器。保留 Chromium 沙箱，运行时不下载依赖。
+本次新增 [Windows 本地自检与 Python 接口](byd-poster-maker-v6/references/desktop.md)。安装后先在授权的独立工作目录运行 doctor，确认 version 为 6.1.0-rc.1 且 stage 为 ready。自检无须真实业务材料。详情见[交接和验证范围](docs/HANDOFF.md)。
+
+1. 仅取 [V6 安装包](dist/byd-poster-maker-v6.1-rc.1.zip)，校验摘要后在获准的 Skill 管理界面安装。不要把仓库源码或整条分支当作 Skill ZIP。压缩包首层是 `byd-poster-maker-v6/`，其下直接包含 `SKILL.md`。
+2. 由宿主预装 [Python 依赖](byd-poster-maker-v6/requirements.txt)、匹配的 Chromium 和简体中文字体。使用 Python 3.9 至 3.12。Windows 本地模式需要 pywin32 311，详见[桌面接入速查](byd-poster-maker-v6/references/desktop.md)。保留 Chromium 沙箱，运行时不下载依赖。
 3. 给宿主提供原始文案、指定画幅或发布媒介。图片原件放在独立工作目录。阅读 [Skill 入口](byd-poster-maker-v6/SKILL.md) 和 [宿主命令](byd-poster-maker-v6/references/commands.md)。
 4. 真实看图由宿主的 `read_image` 执行。若服务不可用，已有合格首稿可以保留，并注明未进行视觉复核。在线服务与模型密钥均不在安装包内。图库优先，补图工具 `text2img-drawer` 只在已获授权且宿主支持时使用。
 
@@ -77,6 +79,6 @@ python3 -B tools/package.py
 python3 -B tools/package.py --verify
 ```
 
-[构建入口](tools/package.py)在创建 ZIP 前强制检查 603 个白名单成员，写入临时包后逐项复读、校验摘要并在独立目录生成两张带演示码的图片。全部成功才替换候选文件。已按历史 SkillHub 规则本地检查，未在公司 SkillHub 提交或认证。另见[变更与安全边界](docs/security.md)。
+[构建入口](tools/package.py)在创建 ZIP 前强制检查 606 个白名单成员，写入临时包后逐项复读、校验摘要并在独立目录生成两张带演示码的图片。全部成功才替换候选文件。已按历史 SkillHub 规则本地检查，未在公司 SkillHub 提交或认证。另见[变更与安全边界](docs/security.md)。
 
-V6 与仓库根目录中的 V5.3 并存。标签 v6.0 对应本目录下已验证的 rc.6 安装包。
+V6 与仓库根目录中的 V5.3 并存。本候选版基于 [v6.0](https://github.com/bankshotbandwidth/AI-training/tree/v6.0/v6)。Windows 真机和桌面宿主验收待完成。

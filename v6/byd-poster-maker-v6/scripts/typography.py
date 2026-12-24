@@ -4,8 +4,6 @@ import json
 import os
 from pathlib import Path
 
-from playwright.sync_api import Error, TimeoutError, sync_playwright
-
 from .common import ORIGIN, Reject, digest, read_regular, require
 
 ROOT = Path(__file__).resolve().parents[1] / "assets" / "fonts"
@@ -181,6 +179,8 @@ def browser_options():
 
 
 def trial(job, request):
+    from playwright.sync_api import Error, TimeoutError, sync_playwright
+
     """Measure an approved single field at author-supplied sizes. Never save a proposal."""
     require(set(request) == {"id", "width", "options"}, "BAD_FONT_TRIAL")
     word = next((r["text"] for r in job["facts"] if r["id"] == request["id"]), None)

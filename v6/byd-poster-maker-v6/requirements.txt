@@ -5,3 +5,4 @@ tinycss2==1.4.0
 qrcode==8.2
 zxing-cpp==2.3.0
 numpy==2.0.2
+pywin32==311; sys_platform == "win32"

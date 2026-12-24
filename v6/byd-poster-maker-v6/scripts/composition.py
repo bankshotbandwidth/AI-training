@@ -256,8 +256,13 @@ if __name__ == "__main__":
     sys.exit(main())
 
 
-def audition(query, slot):
+def audition(query, slot, *, named=False, lines=None):
     """Compare a proposed opening with each candidate. Do not reorder or select."""
+    require(type(named) is bool, "invalid named flag")
+    lines = [] if lines is None else lines
+    require(type(lines) is list and len(lines) <= 128 and (named or not lines), "invalid lines")
+    for line in lines:
+        line_box(line)
     session = CompositionSession()
     results = session.search(query)
     _, _, width, height = vector(slot, 4)
@@ -284,9 +289,28 @@ def audition(query, slot):
             pos.append(round(max(0, min(1, v)), 5))
 
         def sample(fit, point):
-            m = measure(detail, dict(slot=slot, fit=fit, position=point, lines=[]), outline=True)
+            m = measure(detail, dict(slot=slot, fit=fit, position=point, lines=lines), outline=True)
+            if named:
+                sample_info = dict(
+                    fit=fit,
+                    position=point,
+                    core_pct=round(m["core_pct"], 1),
+                    filled_pct=round(m["filled_pct"], 1),
+                    core=m["boxes"]["core"],
+                    zone=m["boxes"]["zone"],
+                )
+                if lines:
+                    sample_info.update(
+                        text_state=m["text_state"],
+                        core_lines=m["core_lines"],
+                        lines_in_zone_pct=m["lines_in_zone_pct"],
+                        all_in_zone=m["all_in_zone"],
+                    )
+                return sample_info
             return [point, round(m["core_pct"], 1), m["boxes"]["core"], round(m["filled_pct"], 1)]
 
+        if named:
+            row["已标文字区"] = detail["text"] is not None
         row["试放"] = {
             "居中铺满": sample("cover", [0.5, 0.5]),
             "按核心居中铺满": sample("cover", pos),
@@ -294,6 +318,8 @@ def audition(query, slot):
         }
     results["图位"] = slot
     results["列"] = (
-        "位置比例、标注核心保留百分比、画内核心框xywh、图位填充百分比。保留量指裁切前后同一核心框的面积比，不是画面占比。"
+        "core_pct 为核心框保留率，filled_pct 为填充率，core 和 zone 是画内核心与标注留白的 xywh 像素框。空框不表示安全。"
+        if named
+        else "位置比例、标注核心保留百分比、画内核心框xywh、图位填充百分比。保留量指裁切前后同一核心框的面积比，不是画面占比。"
     )
     return results

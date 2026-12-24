@@ -554,6 +554,7 @@ references/assets.md
 references/authoring.md
 references/commands.md
 references/design.md
+references/desktop.md
 references/hierarchy.md
 references/review.md
 references/tasks/achievement.md
@@ -579,6 +580,7 @@ scripts/briefing.py
 scripts/changes.py
 scripts/common.py
 scripts/composition.py
+scripts/desktop.py
 scripts/dom_check.js
 scripts/export.py
 scripts/facts.py
@@ -587,6 +589,7 @@ scripts/hierarchy.py
 scripts/layout_metrics.js
 scripts/materialize.py
 scripts/measurements.py
+scripts/platform_io.py
 scripts/poster.py
 scripts/progressive_search.py
 scripts/qrcode_tools.py
