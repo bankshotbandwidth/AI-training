@@ -262,6 +262,19 @@ assets/backgrounds/v4_lineart_governance_colonnade.jpg
 assets/backgrounds/v4_lineart_software_kernel.jpg
 assets/backgrounds/workshop.jpg
 assets/catalog.json
+assets/fonts/BarlowCondensed-Bold.ttf
+assets/fonts/HarmonyOS.md
+assets/fonts/HarmonyOS_SansSC_Bold.ttf
+assets/fonts/Huiwen-Mincho.ttf
+assets/fonts/LXGWWenKai-Medium.ttf
+assets/fonts/MaShanZheng-Regular.ttf
+assets/fonts/Notices.md
+assets/fonts/NotoSansSC-Variable.ttf
+assets/fonts/NotoSerifSC-Variable.ttf
+assets/fonts/SmileySans-Oblique.woff2
+assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf
+assets/fonts/catalog.json
+assets/fonts/font-preview.webp
 assets/progressive/catalogs/01_external_recruitment.jsonl
 assets/progressive/catalogs/02_internal_recruitment.jsonl
 assets/progressive/catalogs/03_event_agenda.jsonl
@@ -541,6 +554,7 @@ references/assets.md
 references/authoring.md
 references/commands.md
 references/design.md
+references/hierarchy.md
 references/review.md
 references/tasks/achievement.md
 references/tasks/activity.md
@@ -555,6 +569,7 @@ references/tasks/product-launch.md
 references/tasks/recognition.md
 references/tasks/reminder.md
 references/tasks/training.md
+references/typography.md
 requirements.txt
 scripts/__init__.py
 scripts/asset_search.py
@@ -568,12 +583,14 @@ scripts/dom_check.js
 scripts/export.py
 scripts/facts.py
 scripts/feedback.py
+scripts/hierarchy.py
 scripts/layout_metrics.js
 scripts/materialize.py
 scripts/measurements.py
 scripts/poster.py
 scripts/progressive_search.py
 scripts/qrcode_tools.py
+scripts/readability.py
 scripts/render.py
 scripts/resources.py
 scripts/review_fusion/__init__.py
@@ -581,5 +598,6 @@ scripts/review_fusion/relations.py
 scripts/security.py
 scripts/storage.py
 scripts/surface.py
+scripts/typography.py
 scripts/visual_check.py
 scripts/worker.py

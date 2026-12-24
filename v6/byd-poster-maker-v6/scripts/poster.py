@@ -21,9 +21,12 @@ from scripts.briefing import (
 )
 from scripts.common import Reject, digest, read_regular, require
 from scripts.composition import CompositionSession, audition, measure
+from scripts.hierarchy import scale_hint, summarize, validate
 from scripts.progressive_search import wire
+from scripts.readability import summary as reading_summary
 from scripts.storage import Ledger, parse
 from scripts.surface import inventory, planned_body
+from scripts.typography import menu, summary, trial
 
 
 def catalog(query, *, detail=None, place=None):
@@ -52,6 +55,8 @@ def material(kind):
 
 def dispatch(work, op, p):
     require(type(p) is dict, "REQUEST")
+    if op == "fonts":
+        return menu()
     if op == "directory":
         return CompositionSession().directory()
     if op == "audition":
@@ -65,9 +70,22 @@ def dispatch(work, op, p):
     book = Ledger(work)
     with book.locked() as state:
         job = book.job
+
+        def reading(report):
+            if not state.get("author"):
+                return {"available": False}
+            return summarize(
+                book.author().get("reading"),
+                report.get("measurements"),
+                book.intent(state).get("headline"),
+            )
+
+        if op == "font-trial":
+            return trial(job, p)
         if op == "layout":
             import copy
 
+            validate(p.get("reading", []), job)
             draft = copy.deepcopy(job)
             art = material(p.get("binding"))
             if art:
@@ -75,9 +93,20 @@ def dispatch(work, op, p):
                 draft["slots"] = {"artwork": dict(kind="background"), **draft["slots"]}
             return dict(body=planned_body(draft, p["intent"], art), canvas=author_canvas(job["canvas"]))
         if op == "inventory":
-            return dict(canvas=author_canvas(job["canvas"]), body=inventory(job))
+            return dict(
+                canvas=author_canvas(job["canvas"]),
+                body=inventory(job),
+                scale=scale_hint(job["canvas"]["width"]),
+            )
         if op == "status":
-            return book.status(state)
+            status = book.status(state)
+            if status["selected"]:
+                current = book.report(status["selected"])
+                status["selected_hierarchy"] = reading(current)
+                status["selected_readability"] = reading_summary(
+                    current.get("measurements"), book.intent(state).get("headline")
+                )
+            return status
         if op == "start":
             permitted = p.pop("binding", None)
             art = material(permitted)
@@ -92,6 +121,8 @@ def dispatch(work, op, p):
             words = {z["id"]: z["text"] for z in job["facts"]}
             obs = outline(r, words, p["observation"], min(480, r["canvas"]["width"]))
             obs["意图核对"] = intent_evidence(r, words, book.intent(state), material(state.get("art")))
+            obs["字体验证"] = summary(r)
+            obs["阅读核对"] = reading(r)
             return dict(evidence=obs, remaining=2 - state["count"], **book.status(state))
         elif op == "revise":
             reply = book.revision(state, p, material(state.get("art")))
@@ -115,6 +146,7 @@ def dispatch(work, op, p):
         if not reply["ok"] and reply.get("measurements"):
             words = {z["id"]: z["text"] for z in job["facts"]}
             data["evidence"] = outline(reply, words, "", min(job["canvas"]["width"], 480))
+            data["evidence"]["阅读核对"] = reading(reply)
             data["evidence"]["实测"] = intent_evidence(
                 reply, words, {}, art if op == "start" else material(state.get("art"))
             )
@@ -128,6 +160,8 @@ def main():
         "op",
         choices=(
             "directory",
+            "fonts",
+            "font-trial",
             "search",
             "audition",
             "inspect",

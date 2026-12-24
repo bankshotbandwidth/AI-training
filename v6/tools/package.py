@@ -20,10 +20,25 @@ BASE = Path(__file__).resolve().parents[1]
 NAME = "byd-poster-maker-v6"
 SKILL = BASE / NAME
 ARCHIVE = BASE / "dist" / (NAME + ".zip")
-NAMES = "c5d320b7f59709db4660084dae323952bba155ba852c7949988578a964d66478"
+NAMES = "841eb4c8c8582e14181531d21365b88764a882cc6a464012fa201a9497c9785e"
 JS = {
-    "scripts/dom_check.js": "814834c900222f272e727cf3156ba5d9add58e5a782e03421a732f04afcce8ce",
+    "scripts/dom_check.js": "580e62854fa63d9122bcbfacb07c4f494e408eb70d7e0dc82261457cd29240e3",
     "scripts/layout_metrics.js": "a05375b0032f4f8e27f6f7a6a197294b65fcabc7c16e3af465a5c1bc107f028a",
+}
+FONT_FILES = {
+    "assets/fonts/BarlowCondensed-Bold.ttf": "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65",
+    "assets/fonts/HarmonyOS.md": "327e0147d4a3ca2d89e81abce45b210576b0f9fe2b29d900f64b58039f12a102",
+    "assets/fonts/HarmonyOS_SansSC_Bold.ttf": "c215d8ab1cb6709fec2e063f8213e9af86d7587d345b56325e36b67d6b947d98",
+    "assets/fonts/Huiwen-Mincho.ttf": "d9bf89b5dd508efbbe380e0fec1d7c112693eb72b180f77433d90ffa06efc7bd",
+    "assets/fonts/LXGWWenKai-Medium.ttf": "0a6d76f03038bbeb2dabc9e9ec3f4e1d39993f632c6f51ed3b6eda5f9719f8b3",
+    "assets/fonts/MaShanZheng-Regular.ttf": "81367d7f68a5349b6c186cf6a73748a977d901c8dbf7327b3f8980c10ae666a0",
+    "assets/fonts/Notices.md": "fb12468f09662ffafe0d76a5fc363ce20af43573f7058ce8b1b80e26c078bb4f",
+    "assets/fonts/NotoSansSC-Variable.ttf": "555f29984e52ade213bf2f01298c239a7e50069b65180da486adebdcbd62eba7",
+    "assets/fonts/NotoSerifSC-Variable.ttf": "c0555f13f8420af3fb88b850aab10a9d8df6a578e03c6c48a93a203f8b8b4e63",
+    "assets/fonts/SmileySans-Oblique.woff2": "731f22973349404b15a88a99ef3b5dd4104c0965c23b7e485c1f11e84fea99e2",
+    "assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf": "638adb78167a127f517d55499912ffe1585a7572182782611ffee879d24add10",
+    "assets/fonts/catalog.json": "563a994f17107162f7af3351c18e9da10a2253be71541ebeeb4979ad73904c68",
+    "assets/fonts/font-preview.webp": "3ab1a892a46d24a3d57170db5e74cd71656ac83a3c7ea5827876cb1853dbd2ce",
 }
 MAX_BYTES = 100_000_000
 PY_RULES = {
@@ -103,6 +118,16 @@ def approved_names():
 
 def scan(name, raw):
     suffix = PurePosixPath(name).suffix
+    if name.startswith("assets/fonts/") or suffix in {".ttf", ".woff2", ".webp"}:
+        enforce(name in FONT_FILES and digest(raw) == FONT_FILES[name], "FONT_FILE_DRIFT")
+        if suffix in {".ttf", ".woff2"}:
+            enforce(raw[:4] == (b"wOF2" if suffix == ".woff2" else b"\x00\x01\x00\x00"), "FONT_FORMAT")
+            return
+        if suffix == ".webp":
+            with Image.open(io.BytesIO(raw), formats=["WEBP"]) as image:
+                enforce(image.size == (1560, 1930) and not image.is_animated, "FONT_SPECIMEN")
+                image.load()
+            return
     if suffix == ".jpg":
         enforce(raw[:2] == b"\xff\xd8" and raw[-2:] == b"\xff\xd9", "INVALID_JPEG")
         with Image.open(io.BytesIO(raw), formats=["JPEG"]) as im:
@@ -196,6 +221,17 @@ def scan(name, raw):
 def membership(members):
     for link in re.findall(r"\]\(([^)]+)\)", members["SKILL.md"].decode()):
         enforce(link in members and link.startswith("references/"), "BROKEN_REFERENCE")
+    enforce({k for k in members if k.startswith("assets/fonts/")} == set(FONT_FILES), "FONT_MANIFEST")
+    fontlist = json.loads(members["assets/fonts/catalog.json"])["fonts"]
+    enforce(len(set(f["alias"].casefold() for f in fontlist)) == len(fontlist) == 9, "FONT_ALIASES")
+    for f in fontlist:
+        key = "assets/fonts/" + f["file"]
+        enforce(
+            re.fullmatch(r"[a-zA-Z0-9_-]+\.(ttf|woff2)", f["file"])
+            and f["sha256"] == FONT_FILES[key] == digest(members[key]),
+            "FONT_MANIFEST",
+        )
+    enforce("HarmonyOS Sans Fonts" in members["SKILL.md"].decode(), "FONT_ATTRIBUTION")
     c = json.loads(members["assets/catalog.json"])
     prefix = "assets/progressive/"
     idx = json.loads(members[prefix + "index.json"])

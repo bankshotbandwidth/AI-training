@@ -169,13 +169,22 @@ def sanitize_css(raw, resources, inline=False, *, width=None):
     return "".join(result)
 
 
-def sanitize(source, resources, job=None):
+def sanitize(source, resources, job=None, *, local_faces=None):
     parser = html5lib.HTMLParser(namespaceHTMLElements=False)
     doc = parser.parse(source)
     require(not parser.errors, "HTML_SYNTAX", detail=str(parser.errors[0][0]) if parser.errors else "")
     queue = [(doc, 0)]
     count = canvas_count = 0
     fonts = []
+    if local_faces is not None:
+        reserved = {k.casefold() for k in local_faces.faces}
+        require(
+            not any(
+                k.casefold() in reserved and r.mime.startswith("font/") for k, r in resources.items()
+            ),
+            "RESERVED_FONT",
+        )
+        fonts.append(local_faces.declarations())
     for key, res in resources.items():
         if res.mime == "font/woff2":
             fonts.append(

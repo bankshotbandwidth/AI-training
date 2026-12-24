@@ -2,11 +2,13 @@
 
 import io
 import math
+import re
 
 import numpy as np
 from PIL import Image
 
 from .common import Reject, require
+from .readability import CONTRAST_REFERENCE, measure_ink, ratios
 
 HIDE_INK = """() => {
  const style=document.createElement('style');
@@ -42,15 +44,40 @@ def delta(a, b):
     return np.maximum(a, b) - np.minimum(a, b)
 
 
-LUM = np.linspace(0, 1, 256)
-LUM = np.where(LUM <= 0.04045, LUM / 12.92, ((LUM + 0.055) / 1.055) ** 2.4)
+def probe_coverage(page, snapshot, shape):
+    """Measure where glyphs are painted regardless of their normal colour or the backdrop."""
+    frames = []
+    for fill in ("black", "white"):
+        page.evaluate(
+            """fill=>{
+          const sheet=document.createElement('style');
+          sheet.textContent='[data-fact], [data-fact] *{-webkit-text-fill-color:'+fill+'!important;'+
+            '-webkit-text-stroke-color:transparent!important;text-decoration-color:transparent!important;text-shadow:none!important}'+
+            'svg [data-fact],svg [data-fact] *,[data-fact] text{fill:'+fill+'!important;stroke:none!important}';
+          document.head.append(sheet);
+        }""",
+            fill,
+        )
+        try:
+            raster = rgb(snapshot())
+            require(raster.shape == shape, "UNSTABLE_LAYOUT")
+            frames.append(raster)
+        finally:
+            page.evaluate("()=>document.head.lastElementChild.remove()")
+    return delta(*frames).min(axis=2)
 
 
-def check_ink(page, snapshot, before, dom, *, measured=None):
+def check_ink(page, snapshot, before, dom, *, measured=None, layout=None):
     page.evaluate(HIDE_INK)
-    after = rgb(snapshot())
-    page.evaluate(RESTORE_INK)
+    try:
+        after = rgb(snapshot())
+    finally:
+        page.evaluate(RESTORE_INK)
     require(before.shape == after.shape, "UNSTABLE_LAYOUT")
+    if layout is not None:
+        mask = probe_coverage(page, snapshot, before.shape)
+        layout["ink"] = measure_ink(before, after, mask, layout)
+        del mask
     changed = delta(before, after).max(axis=2)
     minima = {}
     for c in dom["chars"]:
@@ -61,8 +88,7 @@ def check_ink(page, snapshot, before, dom, *, measured=None):
         if not c["important"]:
             continue
         mask = pixels > max(3, float(pixels.max()) * 0.65)
-        light = [LUM[im[region][mask]] @ [0.2126, 0.7152, 0.0722] for im in (before, after)]
-        contrast = (np.maximum(*light) + 0.05) / (np.minimum(*light) + 0.05)
+        contrast = ratios(before[region][mask], after[region][mask])
         score = float(np.median(contrast))
         minima[c["key"]] = min(minima.get(c["key"], 100), score)
         if score < 1.12:
@@ -72,7 +98,7 @@ def check_ink(page, snapshot, before, dom, *, measured=None):
     return [
         {"code": "CHECK_CONTRAST", "where": k, "estimate": round(x, 2)}
         for k, x in minima.items()
-        if x < 3.0
+        if x < CONTRAST_REFERENCE
     ]
 
 
@@ -134,6 +160,47 @@ def check_paint(page, snapshot, before, dom):
     return probes
 
 
+def _offset(token, space, slot):
+    # Computed keywords become percentages. Edge offsets can become calc(100% - Npx).
+    number = r"([+-]?(?:\d+\.?\d*|\.\d+))"
+    pair = re.fullmatch(number + r"(%|px)", token)
+    if pair:
+        return float(pair[1]) * (space / 100 if pair[2] == "%" else 1)
+    expr = re.fullmatch(r"calc\(" + number + r"% ([+-]) " + number + r"px\)", token)
+    require(expr is not None, "IMAGE_POSITION", slot)
+    return space * float(expr[1]) / 100 + (1 if expr[2] == "+" else -1) * float(expr[3])
+
+
+def _solid_image(a, im, region):
+    """Project source alpha into the CSS capture, excluding padding and letterboxing."""
+    slot = a["slot"]
+    require(a["contentBox"] is not None, "IMAGE_TRANSFORM", slot)
+    left, top, w, h = a["contentBox"]
+    require(min(w, h) > 0, "IMAGE_SIZE", slot)
+    fit = a["fit"]
+    require(fit in ("fill", "contain", "cover", "scale-down"), "IMAGE_FIT", slot)
+    if fit == "fill":
+        dw, dh = w, h
+    else:
+        factor = (max if fit == "cover" else min)(w / im.width, h / im.height)
+        if fit == "scale-down":
+            factor = min(1.0, factor)
+        dw, dh = im.width * factor, im.height * factor
+    parts = re.findall(r"calc\([^()]*\)|\S+", a["objectPosition"])
+    require(len(parts) == 2, "IMAGE_POSITION", slot)
+    dx, dy = (_offset(parts[0], w - dw, slot), _offset(parts[1], h - dh, slot))
+    require(min(dx, dy, w - dw - dx, h - dh - dy) >= -1, "ATTACHMENT_CROPPED", slot)
+    rows, cols = region
+    x = round(left + dx) - cols.start
+    y = round(top + dy) - rows.start
+    size = (max(1, round(dw)), max(1, round(dh)))
+    require(min(size) >= 4, "ATTACHMENT_TINY", slot)
+    alpha = im.convert("RGBA").getchannel("A").resize(size)
+    box = Image.new("L", (cols.stop - cols.start, rows.stop - rows.start))
+    box.paste(alpha, (x, y))
+    return np.array(box) > 220
+
+
 def check_foreground(page, snapshot, dom, resources):
     """Measure effective transmittance for protected <img> placements, including overlays
     that are transparent to pointer events. Probe black/white through original alpha."""
@@ -155,18 +222,7 @@ def check_foreground(page, snapshot, dom, resources):
             h, w = diff.shape
             require(h >= 4 and w >= 4, "ATTACHMENT_TINY", a["slot"])
             with Image.open(io.BytesIO(resources[a["asset"]].body)) as im:
-                alpha = im.convert("RGBA").getchannel("A")
-                if a["fit"] in ("contain", "scale-down"):
-                    scale = min(
-                        w / im.width, h / im.height, 1.0 if a["fit"] == "scale-down" else math.inf
-                    )
-                    dw, dh = max(1, round(im.width * scale)), max(1, round(im.height * scale))
-                    box = Image.new("L", (w, h))
-                    box.paste(alpha.resize((dw, dh)), ((w - dw) // 2, (h - dh) // 2))
-                    alpha = box
-                else:
-                    alpha = alpha.resize((w, h))
-                solid = np.array(alpha) > 220
+                solid = _solid_image(a, im, region)
             solid[[0, -1], :] = False
             solid[:, [0, -1]] = False
             if solid.any():

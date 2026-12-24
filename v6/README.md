@@ -2,9 +2,15 @@
 
 ![招聘、培训、产品上线、员工活动和节日问候五类实测成稿](docs/gallery/hero.jpg)
 
-**6.0.0-rc.3 评审候选版**　[直接下载 Skill ZIP · 70.10 MB](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/dist/byd-poster-maker-v6.zip)　[校验值](dist/byd-poster-maker-v6.zip.sha256)　[逐步运行图解](docs/visual-workflow.md)　[本轮结论与限制](docs/p8.md)
+**v6.0 · 企业办公海报**　[独立安装包 · 96.64 MB](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/dist/byd-poster-maker-v6.zip)　[校验值](dist/byd-poster-maker-v6.zip.sha256)　[字体手记](byd-poster-maker-v6/references/typography.md)　[同文案对照](docs/type-combinations.html)　[字体专项核验](docs/typography.md)
 
-**[P8 招聘与培训专项](docs/p8.md)**　[下载 12 题公开对照页](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/docs/p8-comparison.html)　[新样例](docs/p8/)
+[rc.6 阅读规划、接入与验证范围](docs/reading-goals.md)　[阅读规划手记](byd-poster-maker-v6/references/hierarchy.md)　[rc.5 培训信息与阅读反馈](docs/readability.md)　[培训设计手记](byd-poster-maker-v6/references/tasks/training.md)
+
+本版在规划阶段记录读者要完成的动作。首次看图先独立观察，再对照目标和实测字号、行数与空间分配决定是否修订。部分长文仍有截断或叠字风险，发布前请检查成图。
+
+九款字体按需离线加载。模型可以借用五组搭配或自选，也可按原文测量候选字宽。成稿回传浏览器实际使用的字体。本软件使用 HarmonyOS Sans Fonts。
+
+**[rc.3 的 P8 招聘与培训专项](docs/p8.md)**　[下载 12 题公开对照页](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/docs/p8-comparison.html)　[新样例](docs/p8/)
 
 31 题中 30 题通过技术检查。招聘 14/14，培训 13/14。两题在首稿前兼容规划格式后续接。工作坊样例出现碰撞，未交付。技术合格稿中仍有低反差漏判。旧版验收与示例另行保留。
 
@@ -14,8 +20,8 @@
 
 ### 想先看看实测效果？
 
-- [下载 P7 历史对照页](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/docs/review.html)，用浏览器打开后可看 38 张历史合成稿与 5 张新增公开样例，切换首稿、修订与最终选择。[同一批次明细](docs/review.csv)
-- [下载 262 张素材浏览页](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/docs/library.html)，按场景、方向、明暗和物件词筛选。可打开核心区域和建议文字区。本页含缩略图，Skill ZIP 内含原尺寸图库。
+- [下载 P7 历史对照页](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/docs/review.html)，用浏览器打开后可看 38 张历史合成稿与 5 张新增公开样例，切换首稿、修订与最终选择。[同一批次明细](docs/review.csv)
+- [下载 262 张素材浏览页](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/docs/library.html)，按场景、方向、明暗和物件词筛选。可打开核心区域和建议文字区。本页含缩略图，Skill ZIP 内含原尺寸图库。
 - [查看出图文件](docs/gallery/)与[实际操作示例](docs/workshop/)。所有公开任务和演示码均为合成资料，不能作为真实通知或报名入口。
 
 ### 五个常用场景
@@ -32,7 +38,7 @@
 
 ## 使用方法
 
-1. 仅取 [dist 下的 V6 安装包](https://github.com/bankshotbandwidth/AI-training/raw/refs/heads/feat/byd-poster-maker-v6/v6/dist/byd-poster-maker-v6.zip)，校验摘要后在获准的 Skill 管理界面安装。不要把仓库源码或整条分支当作 Skill ZIP。压缩包首层是 `byd-poster-maker-v6/`，其下直接包含 `SKILL.md`。
+1. 仅取 [V6 安装包](https://github.com/bankshotbandwidth/AI-training/raw/refs/tags/v6.0/v6/dist/byd-poster-maker-v6.zip)，校验摘要后在获准的 Skill 管理界面安装。不要把仓库源码或整条分支当作 Skill ZIP。压缩包首层是 `byd-poster-maker-v6/`，其下直接包含 `SKILL.md`。
 2. 由宿主预装 [Python 依赖](byd-poster-maker-v6/requirements.txt)、匹配的 Chromium 和简体中文字体。当前使用 Python 3.9 至 3.12，目标为 Linux 或 macOS 受控环境。Windows 建议使用 Linux 容器。保留 Chromium 沙箱，运行时不下载依赖。
 3. 给宿主提供原始文案、指定画幅或发布媒介。图片原件放在独立工作目录。阅读 [Skill 入口](byd-poster-maker-v6/SKILL.md) 和 [宿主命令](byd-poster-maker-v6/references/commands.md)。
 4. 真实看图由宿主的 `read_image` 执行。若服务不可用，已有合格首稿可以保留，并注明未进行视觉复核。在线服务与模型密钥均不在安装包内。图库优先，补图工具 `text2img-drawer` 只在已获授权且宿主支持时使用。
@@ -71,6 +77,6 @@ python3 -B tools/package.py
 python3 -B tools/package.py --verify
 ```
 
-[构建入口](tools/package.py)在创建 ZIP 前强制检查 585 个白名单成员，写入临时包后逐项复读、校验摘要并在独立目录生成两张带演示码的图片。全部成功才替换候选文件。已按历史 SkillHub 规则本地检查，未在公司 SkillHub 提交或认证。另见[变更与安全边界](docs/security.md)。
+[构建入口](tools/package.py)在创建 ZIP 前强制检查 603 个白名单成员，写入临时包后逐项复读、校验摘要并在独立目录生成两张带演示码的图片。全部成功才替换候选文件。已按历史 SkillHub 规则本地检查，未在公司 SkillHub 提交或认证。另见[变更与安全边界](docs/security.md)。
 
-本候选版与仓库根目录中的 V5.3 并存。安装时使用本目录下的 V6 ZIP。主分支与原发布记录保持不变。
+V6 与仓库根目录中的 V5.3 并存。标签 v6.0 对应本目录下已验证的 rc.6 安装包。

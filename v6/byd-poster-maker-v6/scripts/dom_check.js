@@ -7,6 +7,16 @@ async ({origin}) => {
   const error = (code,where='',detail='') => {
     if (issues.length < 24) issues.push({code,where,detail});
   };
+  // Only browser-resolved object positions in the supported subset are projected.
+  // An unsupported offset must not silently get the default centering.
+  const contentBox = (el,s,[x,y,w,h]) => {
+    const edge = k => parseFloat(s['border'+k+'Width']) + parseFloat(s['padding'+k]);
+    for(let n=el;n;n=n.parentElement){
+      const c=getComputedStyle(n);
+      if([c.transform,c.scale,c.rotate,c.translate].some(t=>t!=='none'))return null;
+    }
+    return [x+edge('Left'),y+edge('Top'),w-edge('Left')-edge('Right'),h-edge('Top')-edge('Bottom')];
+  };
   const group = e => e.closest('[data-group]')?.dataset.group || '';
   const facts = [], slots = [], chars = [], lines = [];
   let unbound = false;
@@ -117,7 +127,8 @@ async ({origin}) => {
     slots.push({slot,group:group(el),b,asset:refs[0].slice(origin.length),
       nearby:local ? [...local.querySelectorAll('[data-fact]')].map(e=>e.dataset.fact) : [],
       image:isImage,position:style.backgroundPosition,size:style.backgroundSize,
-      transform:style.transform, fit:style.objectFit,
+      transform:style.transform, fit:style.objectFit, objectPosition:style.objectPosition,
+      contentBox:isImage ? contentBox(el,style,b) : null,
       w:el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),
       h:el.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)});
   }
@@ -127,5 +138,26 @@ async ({origin}) => {
     try {await im.decode();} catch {error('BROKEN_IMAGE',src.slice(origin.length));}
   }));
   const svgs=Array.from(root.querySelectorAll('svg')).length;
-  return {facts,slots,chars,lines,issues,svgs,unbound};
+  // A translation proof is optional. Only unpositioned, ordinary block siblings
+  // qualify. Their facts, exact rects and style values are checked at comparison.
+  const normal = s => (s.position==='static'||(s.position==='relative' &&
+    [s.left,s.top,s.right,s.bottom].every(t=>t==='auto'||t==='0px'))) &&
+    s.float==='none' && s.writingMode==='horizontal-tb' &&
+    [s.transform,s.scale,s.rotate,s.translate].every(t=>t==='none');
+  const flow=[];
+  if(['block','flow-root'].includes(getComputedStyle(root).display) && root.childElementCount<=300){
+    for (const el of root.children) {
+      const cs=getComputedStyle(el), r=rect(el.getBoundingClientRect());
+      const nodes=[el,...el.querySelectorAll('*')];
+      const ids=nodes.filter(n=>n.hasAttribute('data-fact')).map(n=>n.dataset.fact);
+      const safe=ids.length>0 && ['block','flow-root','flex','grid'].includes(cs.display) &&
+        nodes.every(n=>normal(getComputedStyle(n)) && !n.matches('[data-slot],svg'));
+      flow.push({rect:r,ids,safe,style:safe ? nodes.map(n=>{
+        const s=getComputedStyle(n);
+        return [s.font,s.letterSpacing,s.color,s.lineHeight,s.backgroundColor,s.textAlign,
+                s.display,s.margin,s.padding,s.border,s.opacity,s.whiteSpace];
+      }) : []});
+    }
+  }
+  return {facts,slots,chars,lines,issues,svgs,unbound,flow};
 }

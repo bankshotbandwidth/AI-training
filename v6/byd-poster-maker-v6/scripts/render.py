@@ -1,7 +1,6 @@
 """Headless rendering. No local file or arbitrary network routes in the browser."""
 
 import math
-import os
 import time
 from pathlib import Path
 
@@ -15,6 +14,7 @@ from .facts import check_copy
 from .measurements import measure
 from .resources import load
 from .security import CSP, sanitize
+from .typography import PREFIX, LocalFaces, browser_options
 from .visual_check import check_foreground, check_ink, check_paint, rgb
 
 DOM_JS = Path(__file__).with_name("dom_check.js").read_text(encoding="utf-8")
@@ -50,8 +50,9 @@ def render(job, input_dir, draft, stage, *, observed=None):
     started = time.monotonic()
     report = {"mode": job["mode"], "draft_sha256": digest(draft), "visual_review": "not_performed"}
     resources = load(input_dir / "assets", job["assets"])
+    fonts = LocalFaces()
     try:
-        doc = sanitize(draft.decode("utf-8"), resources, job)
+        doc = sanitize(draft.decode("utf-8"), resources, job, local_faces=fonts)
     except (UnicodeError, RecursionError) as exc:
         raise Reject("HTML_PARSE") from exc
     seen = set()
@@ -65,6 +66,8 @@ def render(job, input_dir, draft, stage, *, observed=None):
             return route.fulfill(
                 status=200, body=doc, content_type="text/html; charset=utf-8", headers=headers
             )
+        if req.url.startswith(PREFIX):
+            return fonts.route(route)
         if req.url.startswith(ASSET) and req.method == "GET":
             key = req.url[len(ASSET) :]
             if key in resources:
@@ -81,21 +84,7 @@ def render(job, input_dir, draft, stage, *, observed=None):
     abort = []
     try:
         with sync_playwright() as pw:
-            options = {
-                "chromium_sandbox": True,
-                "headless": True,
-                "args": [
-                    "--disable-dev-shm-usage",
-                    "--disable-background-networking",
-                    "--disable-extensions",
-                    "--disable-sync",
-                    "--disable-component-update",
-                    "--disable-breakpad",
-                    "--host-resolver-rules=MAP * ~NOTFOUND",
-                ],
-            }
-            if os.environ.get("PLAYWRIGHT_CHROMIUM_PATH"):
-                options["executable_path"] = os.environ["PLAYWRIGHT_CHROMIUM_PATH"]
+            options = browser_options()
             b = pw.chromium.launch(**options, timeout=9000)
             try:
                 report["chromium"] = b.version
@@ -115,7 +104,7 @@ def render(job, input_dir, draft, stage, *, observed=None):
                 page.on("crash", lambda _: abort.append("CRASH"))
                 page.set_default_timeout(5000)
                 page.goto(ORIGIN, wait_until="load", timeout=8000)
-                page.evaluate("document.fonts.ready")
+                fonts.ready(page)
                 require(not (blocked or abort), "BLOCKED_LOAD")
                 report["gradient_slots"] = layer_media(page, job)
                 dims = page.evaluate(MEASURE)
@@ -124,6 +113,10 @@ def render(job, input_dir, draft, stage, *, observed=None):
                 dom = page.evaluate(DOM_JS, {"origin": ASSET})
                 require(not (blocked or abort), "BLOCKED_LOAD")
                 report["facts"] = check_copy(job, dom)
+                # Never save raw computed CSS (font names can be author-provided).
+                for item in dom["flow"]:
+                    item["style"] = digest(repr(item["style"]).encode())
+                report["flow"] = dom["flow"]
                 # No extra page or screenshots. Measurements cannot choose or modify a layout.
                 try:
                     geometry_report = measure(page, report["canvas"])
@@ -151,6 +144,7 @@ def render(job, input_dir, draft, stage, *, observed=None):
                     lines=len(dom["lines"]),
                     glyphs=len(dom["chars"]),
                 )
+                report["typography"] = fonts.inspect(page)
                 canvas = page.locator("[data-canvas]")
                 # Keep a single immutable production capture. Probes only affect temporary paints.
                 png = canvas.screenshot(type="png")
@@ -160,7 +154,13 @@ def render(job, input_dir, draft, stage, *, observed=None):
 
                 base = rgb(snapshot() if c["scale"] != 1 else png)
                 minima = {}
-                report["warnings"] = check_ink(page, snapshot, base, dom, measured=minima)
+                try:
+                    report["warnings"] = check_ink(
+                        page, snapshot, base, dom, measured=minima, layout=geometry_report
+                    )
+                finally:
+                    if observed is not None and geometry_report and "ink" in geometry_report:
+                        observed["ink"] = geometry_report["ink"]
                 if geometry_report:
                     for item in geometry_report["fields"]:
                         if item["id"] in minima:

@@ -74,7 +74,90 @@ def warnset(report):
     return {(x["code"], x.get("where", "")) for x in report.get("warnings", [])}
 
 
-def differences(before, after, areas, scale, protected):
+def _suffix(old, new, keys, drift):
+    """Prove a single resized block pushed its complete downstream siblings equally.
+
+    No root-level flex/grid, positioned descendants, media, clipping, fractional
+    device-pixel shifts or mixed edits in the suffix. Missing proof stays strict.
+    """
+    rows, next_rows = old.get("flow", []), new.get("flow", [])
+    if not rows or len(rows) != len(next_rows) or not drift:
+        return None
+    a, b = plain(old), plain(new)
+    start = next((i for i, r in enumerate(rows) if set(r["ids"]).intersection(drift)), 0)
+    if start == 0 or rows[: start - 1] != next_rows[: start - 1]:
+        return None
+    u, v = rows[start - 1], next_rows[start - 1]
+    if not (u["safe"] and v["safe"] and keys.intersection(u["ids"])):
+        return None
+    if u["rect"][:3] != v["rect"][:3] or u["ids"] != v["ids"]:
+        return None
+    shift = v["rect"][3] - u["rect"][3]
+    scale = old["canvas"]["scale"]
+    step = shift * scale
+    if not step or not float(step).is_integer():
+        return None
+    first = rows[start]["rect"][1]
+    bottom = u["rect"][1] + u["rect"][3]
+    moved = []
+    for src, dst in zip(rows[start:], next_rows[start:]):
+        x, y, w, h = src["rect"]
+        if not src["safe"] or y < bottom or min(w, h) <= 0 or x < 0 or x + w > old["canvas"]["width"]:
+            return None
+        if dict(src, rect=[x, y + shift, w, h]) != dst:
+            return None
+        bottom = y + h
+        for key in src["ids"]:
+            if key in keys or key not in drift:
+                return None
+            before, after = a[key], b[key]
+            if before["approximate"] or len(before["line_rects"]) != len(after["line_rects"]):
+                return None
+            if dict(before, rect=after["rect"], line_rects=after["line_rects"]) != after:
+                return None
+            for f, g in zip(
+                [before["rect"], *before["line_rects"]], [after["rect"], *after["line_rects"]]
+            ):
+                if f[0] != g[0] or f[2:] != g[2:] or abs(g[1] - f[1] - shift) > 0.51:
+                    return None
+                if f[1] < first or f[1] + f[3] > bottom + 0.1:
+                    return None
+            moved.append(key)
+    if sorted(moved) != drift:
+        return None
+    lo, hi = math.floor(first * scale), math.ceil(bottom * scale)
+    left, right = lo + min(0, step), hi + max(0, step)
+    if left < 0 or right >= old["canvas"]["height"] * scale or abs(step) >= hi - lo:
+        return None
+    # Never absorb a stationary field, photograph, QR or out-of-flow sibling.
+    for box in [r["rect"] for r in rows[: start - 1]] + [
+        r["rect"] for r in old["measurements"]["media"]
+    ]:
+        if box[1] * scale < right and (box[1] + box[3]) * scale > left:
+            return None
+    return {"fields": moved, "dy": shift, "strip": [lo, hi, int(step)]}
+
+
+def _translated(a, b, shift):
+    """Compare real painted pixels before granting a precisely delimited exception."""
+    lo, hi, step = shift["strip"]
+    width = a.width
+    if step < 0:
+        a, b, lo, hi, step = b, a, lo + step, hi + step, -step
+    for y in range(lo, hi, 128):
+        end = min(y + 128, hi)
+        if a.crop((0, y, width, end)).tobytes() != b.crop((0, y + step, width, end + step)).tobytes():
+            return False
+    # Both exposed strips must be blank, same as the undisturbed trailing canvas.
+    flat = a.getpixel((0, hi + step))
+    for im, y in [(a, hi), (b, lo)]:
+        for j in range(y, y + step, 128):
+            if not np.all(np.asarray(im.crop((0, j, width, min(y + step, j + 128)))) == flat):
+                return False
+    return True
+
+
+def differences(before, after, areas, scale, protected, translation=None):
     """Count exactly differing RGB pixels, in strips. No images are modified."""
 
     def proof(f):
@@ -83,6 +166,9 @@ def differences(before, after, areas, scale, protected):
     with proof(before) as a, proof(after) as b:
         require(a.size == b.size, "RESIZED")
         w, h = a.size
+        if translation:
+            if a.mode != b.mode or not _translated(a, b, translation):
+                translation.clear()
         changed = outside = fixed = 0
         for y in range(0, h, 256):
             d = min(y + 256, h)
@@ -114,6 +200,12 @@ def differences(before, after, areas, scale, protected):
                 part = inside(q, math.ceil(scale))
                 if part is not None:
                     part[:] = False
+            if translation:
+                lo, hi, step = translation["strip"]
+                start = max(0, lo + min(0, step) - y)
+                stop = min(d - y, hi + max(0, step) - y)
+                if start < stop:
+                    mask[start:stop] = False
             outside += int(mask.sum())
     return dict(changed=changed, canvas=w * h, outside=outside, protected=fixed)
 
@@ -139,7 +231,10 @@ def compare(job, old, new, targets, first, second):
             if f["id"] in targets or f["id"] in keys:
                 regions.extend([f["rect"], *f.get("line_rects", [])])
     protected = [q["rect"] for q in old_m["media"] if job["slots"][q["id"]]["kind"] != "background"]
-    delta = differences(first, second, regions, old["canvas"]["scale"], protected)
+    translation = _suffix(old, new, keys, drift)
+    delta = differences(first, second, regions, old["canvas"]["scale"], protected, translation)
+    if translation:
+        drift = []
     added = sorted(warnset(new) - warnset(old))
     problems = []
     if not delta["changed"]:
@@ -150,4 +245,11 @@ def compare(job, old, new, targets, first, second):
         problems.append("ATTACHMENT_PIXELS")
     if added:
         problems.append("NEW_WARNINGS")
-    return dict(pixels=delta, drift=drift, new_warnings=added, targets=sorted(keys), problems=problems)
+    return dict(
+        pixels=delta,
+        drift=drift,
+        reflow=translation or None,
+        new_warnings=added,
+        targets=sorted(keys),
+        problems=problems,
+    )

@@ -16,8 +16,10 @@ from pathlib import Path
 from .changes import compare, local_rules
 from .common import JOB_LIMIT, MAX_HTML, Reject, digest, read_regular, require, unique_keys
 from .facts import parse_job
+from .hierarchy import validate as bind_reading
 from .materialize import materialize, placement_css, validate_source
 from .surface import planned_body, surface
+from .typography import summary
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTS = ("poster_final.png", "poster_final_share.jpg", "poster_preview.jpg")
@@ -170,10 +172,13 @@ class Ledger:
     def start(self, s, payload, art, kind):
         require(s["count"] == 0 and s["phase"] == "empty" and not s["closed"], "DRAFT_LIMIT")
         require(
-            type(payload) is dict and not set(payload) - {"css", "body", "art", "intent"}, "BAD_DRAFT"
+            type(payload) is dict and not set(payload) - {"css", "body", "art", "intent", "reading"},
+            "BAD_DRAFT",
         )
         require(payload.get("art", "none") == (art["id"] if art else "none"), "BINDING_MISMATCH")
         require(isinstance(payload.get("css"), str) and payload["css"].strip(), "BAD_CSS")
+        if "reading" in payload:
+            bind_reading(payload["reading"], self.job)
         data = binary(payload)
         require(len(data) <= 500000, "DRAFT_LIMIT")
         atomic(self.root / "author.json", data)
@@ -399,7 +404,9 @@ class Ledger:
         if s["selected"]:
             n = str(s["selected"])
             # Keep objective warnings visible even when the model elects to retain this proof.
-            info["attention"] = self.report(int(n)).get("warnings", [])
+            current = self.report(int(n))
+            info["attention"] = current.get("warnings", [])
+            info["typography"] = summary(current)
             info["selected_sha256"] = s["proofs"][n][PRODUCTS[0]]
             info["files"] = {k: str(self.root / n / k) for k in PRODUCTS}
         return info
