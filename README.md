@@ -1,4 +1,8 @@
-# Enterprise Poster Maker Skill（企业级办公海报制作 Skill）
+# 企业级办公海报制作 Skill · v2.5
+
+**[直接下载 Skill 安装包（97.88 MB）](https://github.com/bankshotbandwidth/AI-training/releases/download/v2.5/byd-poster-maker-v2.5.zip)**　·　[版本说明与校验值](CHANGELOG.md)
+
+默认直接制图，只有需求极模糊时才追问。需要预览选项时请明确提出。安装目录沿用 `byd-poster-maker-v2/`。旧版文档与本版有差异时，以 [SKILL.md](SKILL.md) 为准。
 
 > **新手同事与部署同学推荐先看**：
 > - **内部部署与集成清单（上线要改哪几处）**：[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
@@ -7,7 +11,7 @@
 
 面向企业内部桌面智能体打造的**纯内网离线办公海报制作 Skill**，采用 **「一套共享底座 + 可插拔双视觉内核」** 架构：
 - **内核 A（纯前端平面构成引擎）**：融合业界顶尖前端/画布设计 Skill 思路，内置 4 款免费商用离线展示字体、5 大办公画幅与 10 大乐高信息积木，零外部生图依赖、秒级出图；
-- **内核 B（防御型生图视觉包）**：内置 **8 大场景 × 15 种设计师级风格 = 120 张**无字无水印离线精选底图（以浅色明亮、建筑实景、扁平插画、丝绸陶瓷等现代高质感为主，含每场景 15 图编号速览墙），通过 6 大构图原型与防御式视窗挂载，并支持可选实时生图与自动熔断降级。
+- **内核 B（防御型生图视觉包）**：内置 **11 个场景共 305 张**无字无水印离线精选底图（以浅色明亮、建筑实景、扁平插画、丝绸陶瓷等现代高质感为主，含各场景编号速览墙），通过 6 大构图原型与防御式视窗挂载，并支持可选实时生图与自动熔断降级。
 
 ---
 
@@ -43,7 +47,7 @@
 │   └── font_loader.py               # 本地免费商用展示字体自动扫描挂载器
 ├── assets/
 │   ├── fonts/                       # 内置 4 款 SIL OFL 1.1 免费商用离线展示字体
-│   ├── curated_heroes/              # 120 张（8 场景 × 15 风格）离线精选无字底图 + manifest.json + 8 场景速览墙
+│   ├── curated_heroes/              # 305 张（11 个场景）离线精选无字底图 + manifest.json + 11 场景速览墙
 │   └── css/poster-craft.css         # 平面质感基础样式参考
 ├── template_library/                # 8 大场景 × 16 套自包含示范模板、预览图与选版 picker.png
 └── tests/                           # 单元测试、Phase 1.5/2 测试、端到端套件与 50 条黄金评测集
@@ -54,7 +58,7 @@
 ## 快速集成到桌面智能体
 1. **视觉工具开箱即用**：[SKILL.md](SKILL.md) 已直接绑定内部视觉工具：
    - `multimodal_understanding`：多模态视觉质检与方案择优；
-   - `text2img-drawer`：文生图工具（可选增强，仅当 120 张离线底图无法覆盖特殊主题时调用）。
+   - `text2img-drawer`：文生图工具（可选增强，仅当 305 张离线底图无法覆盖特殊主题时调用）。
 2. **本地运行环境要求**：Python 3.10+、`playwright`（无需下载 Chromium，自动复用员工本机自带的 Microsoft Edge / Google Chrome）。
 3. **一键运行自动化测试**：
    ```powershell

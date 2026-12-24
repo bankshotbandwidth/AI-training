@@ -1,7 +1,7 @@
 {
-  "version": "v2.4.0-bright-120",
+  "version": "v2.4.0-bright-305",
   "target_per_scenario": 15,
-  "currently_available": 120,
+  "currently_available": 305,
   "heroes": [
     {
       "id": "sc01_01",
@@ -1082,6 +1082,1486 @@
       "source": "seedream-5-5-batch3",
       "slot_style": "top_feather",
       "style_tag": "湖畔骑行跑步水彩插画"
+    },
+    {
+      "id": "sc01_16",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝天水池映出临水研发大楼和孤树，上方留白"
+    },
+    {
+      "id": "sc01_17",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色钢笔线描的拱顶桁架厂房，上方留白"
+    },
+    {
+      "id": "sc01_18",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "三位背包青年迎着暖阳走上蓝色坡道，上方留白"
+    },
+    {
+      "id": "sc01_19",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "风洞模型车身周围的气流轨迹，右侧留白"
+    },
+    {
+      "id": "sc01_20",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "夕阳水岸的红色造船龙门吊，上方留白"
+    },
+    {
+      "id": "sc01_21",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_21.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "薄荷绿纸浪上方的红色纸飞机，上方留白"
+    },
+    {
+      "id": "sc01_22",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖霞中临海的城市天际线与风机，右侧留白"
+    },
+    {
+      "id": "sc01_23",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_23.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "白橙机械臂夹取方块，上方留白"
+    },
+    {
+      "id": "sc01_24",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_24.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "云雾山谷中的高架桥，上方留白"
+    },
+    {
+      "id": "sc01_25",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_25.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晴空下仰视白钢悬挑楼角，上方留白"
+    },
+    {
+      "id": "sc01_26",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_26.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "白纸上的车辆悬架与气流线稿，上方留白"
+    },
+    {
+      "id": "sc01_27",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_27.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅青磨砂几何模块与小黄铜柱，上方留白"
+    },
+    {
+      "id": "sc01_28",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_28.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "淡彩校园林荫道与远处楼宇，上方留白"
+    },
+    {
+      "id": "sc01_29",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_29.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "米白图纸上的拱顶展馆透视线稿，左侧留白"
+    },
+    {
+      "id": "sc02_16",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "光斑洒在浅色石阶与扶手上，上方留白"
+    },
+    {
+      "id": "sc02_17",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "芯片分层结构与四周连线，上方留白"
+    },
+    {
+      "id": "sc02_18",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "员工穿过楼宇间的玻璃连桥，右侧留白"
+    },
+    {
+      "id": "sc02_19",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "原木和深蓝木块形成燕尾榫接口，上方留白"
+    },
+    {
+      "id": "sc02_20",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "半开的蓝门透入金色光束，左侧留白"
+    },
+    {
+      "id": "sc02_21",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_21.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "层叠纸山间穿过一条蓝色河流，上方留白"
+    },
+    {
+      "id": "sc02_22",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅色背景下成组的机柜模型，上方留白"
+    },
+    {
+      "id": "sc02_23",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_23.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "采光顶下的错层中庭与白墙，右侧留白"
+    },
+    {
+      "id": "sc02_24",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_24.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "底座上的蓝色双曲面线网模型，上方留白"
+    },
+    {
+      "id": "sc02_25",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_25.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "工程图纸上的双跨钢拱桥，上方留白"
+    },
+    {
+      "id": "sc02_26",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_26.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "白色与薄荷绿立方体相互嵌合，上方留白"
+    },
+    {
+      "id": "sc02_27",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_27.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "层叠模块与管线组成的轴测线稿，上方留白"
+    },
+    {
+      "id": "sc03_16",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色大屏与阶梯座椅面向舞台，右侧留白"
+    },
+    {
+      "id": "sc03_17",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "木讲台上竖起细杆话筒，左侧留白"
+    },
+    {
+      "id": "sc03_18",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "六张蓝椅环绕木圆桌，右侧留白"
+    },
+    {
+      "id": "sc03_19",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖色纸艺半圆露天剧场，上方留白"
+    },
+    {
+      "id": "sc03_20",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "临水会展中心的翼形屋盖线描，上方留白"
+    },
+    {
+      "id": "sc03_21",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_21.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝灰波形金属竖片排列成幕墙，右侧留白"
+    },
+    {
+      "id": "sc03_22",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色桌面麦克风与音频线，上方留白"
+    },
+    {
+      "id": "sc03_23",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_23.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "钢笔绘制的剧场剖面与声波弧线，上方留白"
+    },
+    {
+      "id": "sc03_24",
+      "scenario": "03_event_agenda",
+      "file": "03_event_agenda/hero_24.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "左侧素墙连接右侧木格栅采光厅，左侧留白"
+    },
+    {
+      "id": "sc04_16",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_16.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "黑色缎面上沿起伏的金边，上方留白"
+    },
+    {
+      "id": "sc04_17",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_17.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "绣金边的红绸从画面下方掠过，上方留白"
+    },
+    {
+      "id": "sc04_18",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "松树与湖畔小亭掩映在水墨山间，上方留白"
+    },
+    {
+      "id": "sc04_19",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "金色五角星与月桂枝组成勋章，上方留白"
+    },
+    {
+      "id": "sc04_20",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_20.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暗绿丝绒上陈列金色叶轮奖章，上方留白"
+    },
+    {
+      "id": "sc04_21",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_21.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深蓝云海托起圆月与金色桂花，上方留白，适合中秋邀请"
+    },
+    {
+      "id": "sc04_22",
+      "scenario": "04_invitation",
+      "file": "04_invitation/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "米白纸面压印扇形波纹与青瓷一角，上方留白"
+    },
+    {
+      "id": "sc05_16",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "竹影下带红书签的亚麻封面书，上方留白"
+    },
+    {
+      "id": "sc05_17",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖光照入赤陶色拱形壁龛与盆栽，左侧留白"
+    },
+    {
+      "id": "sc05_18",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖黄纸上层层舒展的书页插画，上方留白"
+    },
+    {
+      "id": "sc05_19",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "树影下两张扶手椅与圆茶几，右侧留白"
+    },
+    {
+      "id": "sc05_20",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "咖啡滤杯与玻璃分享壶的棕色水彩，上方留白"
+    },
+    {
+      "id": "sc05_21",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_21.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "桌面三角尺与圆规画出圆弧，上方留白"
+    },
+    {
+      "id": "sc05_22",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖光书房里的书桌与台灯，上方留白"
+    },
+    {
+      "id": "sc05_23",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_23.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "鹅黄色纸张折成发光灯泡造型，上方留白"
+    },
+    {
+      "id": "sc05_24",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_24.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "陶制茶壶向小杯倾茶的水墨小景，上方留白"
+    },
+    {
+      "id": "sc05_25",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_25.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "窗影下摊开的空白笔记本与卵石，上方留白"
+    },
+    {
+      "id": "sc05_26",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_26.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "米白背景下的赤陶色多层纸雕拱门，上方留白"
+    },
+    {
+      "id": "sc05_27",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_27.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "书页上方升起连线多面体的钢笔画，上方留白"
+    },
+    {
+      "id": "sc05_28",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_28.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "天光下弧形木楼梯与玻璃栏杆，上方留白"
+    },
+    {
+      "id": "sc05_29",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_29.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅色纸面上的玻璃茶壶与绿叶，上方留白"
+    },
+    {
+      "id": "sc06_16",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝天下的透明三棱镜投射彩虹，上方留白"
+    },
+    {
+      "id": "sc06_17",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色与透明圆盘分层悬浮，上方留白"
+    },
+    {
+      "id": "sc06_18",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_18.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "红色丝带和金色光点斜向上扬，上方留白"
+    },
+    {
+      "id": "sc06_19",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "透明书页围绕一颗琥珀色光球，上方留白"
+    },
+    {
+      "id": "sc06_20",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅蓝绸布遮覆展示台上的新品，上方留白"
+    },
+    {
+      "id": "sc06_21",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_21.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "金色圆球位于红色阶梯顶端，上方留白"
+    },
+    {
+      "id": "sc06_22",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色线条拆解芯片各层结构，上方留白"
+    },
+    {
+      "id": "sc06_23",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_23.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "雪山之巅一面红旗迎风飘扬，上方留白"
+    },
+    {
+      "id": "sc06_24",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_24.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "小型玻璃棱镜在石台上投下光谱，上方留白"
+    },
+    {
+      "id": "sc06_25",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_25.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深红色绸面上起伏的细金线，上方留白"
+    },
+    {
+      "id": "sc06_26",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_26.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "银灰曲面与浅蓝透明板的接合细节，上方留白"
+    },
+    {
+      "id": "sc06_27",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_27.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "冰蓝透明弧线沿右边缘汇聚，左侧留白"
+    },
+    {
+      "id": "sc07_16",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅褐色纸面上的长柱廊透视线稿，上方留白"
+    },
+    {
+      "id": "sc07_17",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_17.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暗蓝背景下的黄色安全帽与护目镜，上方留白"
+    },
+    {
+      "id": "sc07_18",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色盾牌立在透明防护墙前，上方留白"
+    },
+    {
+      "id": "sc07_19",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_19.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深色地面下沿的黄黑警戒条纹，上方留白"
+    },
+    {
+      "id": "sc07_20",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "左侧牛皮纸信封用暗红火漆密封，右侧留白"
+    },
+    {
+      "id": "sc07_21",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_21.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "仿古纸面上的等臂天平素描，上方留白"
+    },
+    {
+      "id": "sc07_22",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "数据中心机柜沿通道向远处延伸，右侧留白"
+    },
+    {
+      "id": "sc07_23",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_23.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "右侧深蓝挂绳连接空白工牌，左侧留白"
+    },
+    {
+      "id": "sc07_24",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_24.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "纸面右侧绘有墨竹与竹叶，左侧留白"
+    },
+    {
+      "id": "sc07_25",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_25.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深灰装甲折面上沿金色警示线，上方留白"
+    },
+    {
+      "id": "sc07_26",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_26.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "精密齿轮刻度盘的同心圆线描，上方留白"
+    },
+    {
+      "id": "sc07_27",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_27.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色透明方块置于白色台座，上方留白"
+    },
+    {
+      "id": "sc07_28",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_28.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "蓝天下排列有序的浅色立柱，上方留白"
+    },
+    {
+      "id": "sc07_29",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_29.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "对称柱廊与环形构造的建筑线稿，中央留白"
+    },
+    {
+      "id": "sc08_16",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "三位同事托举橙色纸飞机飞离流程图，上方留白，适合创意改善提案赛"
+    },
+    {
+      "id": "sc08_17",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "两队员工拉紧麻绳争夺中央红旗，上方留白，适合跨部门趣味拔河"
+    },
+    {
+      "id": "sc08_18",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "紫色机械臂为模型车装轮胎，两位工程师在旁调试，左侧留白，适合工程师创客日"
+    },
+    {
+      "id": "sc08_19",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_19.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "吉他与相机旁的小人演奏拍照和打球，上方留白，适合员工社团招新"
+    },
+    {
+      "id": "sc08_20",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_20.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "佩戴工牌的同事在纸箱边交换盆栽与唱片，上方留白，适合职工闲置交换日"
+    },
+    {
+      "id": "sc08_21",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_21.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "红橙渐变上白色篮球划过篮圈，上方留白，适合部门篮球联赛"
+    },
+    {
+      "id": "sc08_22",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_22.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "紫桃渐变中两支球拍交叉击出羽毛球，上方留白，适合职工羽毛球双打赛"
+    },
+    {
+      "id": "sc08_23",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_23.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "玫红底上白色复古话筒的线缆弯成声波，上方留白，适合员工歌手大赛"
+    },
+    {
+      "id": "sc08_24",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_24.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "靛蓝底上白色光标指向笔记本屏幕里的闪电，左侧留白，适合程序设计挑战赛"
+    },
+    {
+      "id": "sc08_25",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_25.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深绿渐变跑道上两只手交接荧光接力棒，上方留白，适合园区接力跑"
+    },
+    {
+      "id": "sc08_26",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_26.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "孩子在参观走廊听工程师讲解机械臂装配车身，左侧仅适合短标题，正文另排，适合员工家属开放日"
+    },
+    {
+      "id": "sc08_27",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_27.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "戴工牌的同事围坐窗边共读汽车设计图册，上方仅适合短标题，正文另排，适合园区午间读书会"
+    },
+    {
+      "id": "sc08_28",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_28.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红马甲志愿者在湖畔园区扶苗培土浇水，上方留白，适合员工志愿植树日"
+    },
+    {
+      "id": "sc08_29",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_29.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "夏日厂房外，志愿者向戴安全帽的工友递冰水，上方留白，适合一线员工送清凉"
+    },
+    {
+      "id": "sc08_30",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_30.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暮色中同事在办公楼前的草坪上围坐听吉他，上方留白，适合下班后草坪露营"
+    },
+    {
+      "id": "sc08_31",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_31.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "一家三口沿山间小路背包远行，上方留白"
+    },
+    {
+      "id": "sc08_32",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_32.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "彩带环绕三个彩色圆形展示台，上方留白"
+    },
+    {
+      "id": "sc08_33",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_33.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "两名选手在蓝色跑道上交接棒，上方留白"
+    },
+    {
+      "id": "sc08_34",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_34.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖阳下的吉他靠在露营椅和帐篷旁，右侧留白"
+    },
+    {
+      "id": "sc08_35",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_35.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "俯视青绿水面上的红色龙舟队，上方留白"
+    },
+    {
+      "id": "sc08_36",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_36.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "薄荷绿球场上的红色球拍与羽毛球，上方留白"
+    },
+    {
+      "id": "sc08_37",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_37.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "花树下的条纹帐篷与市集摊位，上方留白"
+    },
+    {
+      "id": "sc08_38",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_38.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "两人沿海岸公路骑行，右侧留白"
+    },
+    {
+      "id": "sc08_39",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_39.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "红底右侧悬挂成串花灯与梅枝，左侧留白"
+    },
+    {
+      "id": "sc08_40",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_40.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "家长与孩子在晴空草地放飞风筝，上方留白"
+    },
+    {
+      "id": "sc08_41",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_41.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "秋色湖山水彩与岸边步行小队，上方留白"
+    },
+    {
+      "id": "sc08_42",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_42.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖白纸张两侧垂下红绿彩带，中央留白"
+    },
+    {
+      "id": "sc08_43",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_43.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "晨光草坪上方是一片浅色天空，上方留白"
+    },
+    {
+      "id": "sc08_44",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_44.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "俯视蓝橙运动场地与白线，上方留白"
+    },
+    {
+      "id": "sc09_01",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_01.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红梅枝下悬垂红色中国结，上方留白"
+    },
+    {
+      "id": "sc09_02",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_02.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "橘子旁的红金醒狮头与雕花底座，上方留白"
+    },
+    {
+      "id": "sc09_03",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_03.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "雪后院墙挂起暖色灯笼，上方留白"
+    },
+    {
+      "id": "sc09_04",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_04.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "梅枝上的两只喜鹊，右侧留白"
+    },
+    {
+      "id": "sc09_05",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_05.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "窗格光影下的金橘盆栽与红包，上方留白"
+    },
+    {
+      "id": "sc09_06",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "金色托盘上一碗桂花汤圆，上方留白"
+    },
+    {
+      "id": "sc09_07",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_07.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "水岸夜色中游动的红色锦鲤灯，上方留白"
+    },
+    {
+      "id": "sc09_08",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "梅枝与六角花灯从右侧垂下，左侧留白"
+    },
+    {
+      "id": "sc09_09",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红灯花树下的人群走过石拱桥，右侧留白"
+    },
+    {
+      "id": "sc09_10",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_10.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "月轮前的金色带轮兔子灯，上方留白"
+    },
+    {
+      "id": "sc09_11",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_11.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "戴安全帽的产业工人站在厂区前，上方留白"
+    },
+    {
+      "id": "sc09_12",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_12.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "黄色安全帽放在手套和扳手旁，上方留白"
+    },
+    {
+      "id": "sc09_13",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_13.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "橙色机械臂与现场工人围绕车身装配，右侧留白"
+    },
+    {
+      "id": "sc09_14",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_14.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "戴手套的双手用卡尺测量齿轮，上方留白"
+    },
+    {
+      "id": "sc09_15",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_15.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "青瓷碟里的粽子与艾叶，上方留白"
+    },
+    {
+      "id": "sc09_16",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_16.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "队员在彩绘龙头后奋力划桨，右侧留白"
+    },
+    {
+      "id": "sc09_17",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_17.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "流苏刺绣香囊旁摆放艾草，上方留白"
+    },
+    {
+      "id": "sc09_18",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_18.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "水墨江南村落前划过长舟，上方留白"
+    },
+    {
+      "id": "sc09_19",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_19.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "俯拍两艘龙舟在碧水中竞速，上方留白"
+    },
+    {
+      "id": "sc09_20",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_20.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "金色圆月倒映深蓝湖面与桂枝，上方留白"
+    },
+    {
+      "id": "sc09_21",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_21.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "茶盏旁的整块与切开月饼，上方留白"
+    },
+    {
+      "id": "sc09_22",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_22.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "两只白兔在桂花与满月下并坐，右侧留白"
+    },
+    {
+      "id": "sc09_23",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_23.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "桂枝间的圆月与树下小白兔，上方留白"
+    },
+    {
+      "id": "sc09_24",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_24.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "家人在庭院月门中相伴赏月，上方留白"
+    },
+    {
+      "id": "sc09_25",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_25.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "红色群山间绵延的金色长城，上方留白"
+    },
+    {
+      "id": "sc09_26",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_26.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红绸与华表环绕滨江城市天际线，右侧留白"
+    },
+    {
+      "id": "sc09_27",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_27.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红墙金瓦屋檐下垂挂红灯笼，上方留白"
+    },
+    {
+      "id": "sc09_28",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_28.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红色剪纸天坛与白鸽松树，上方留白"
+    },
+    {
+      "id": "sc09_29",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_29.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "朝阳下高铁穿行在金色田野间，上方留白"
+    },
+    {
+      "id": "sc10_01",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_01.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "朝阳与现代楼群倒映在河面，上方留白"
+    },
+    {
+      "id": "sc10_02",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_02.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "滨江夜景上空绽放金色烟花，上方留白"
+    },
+    {
+      "id": "sc10_03",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_03.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "金色丝带与金属球在左侧盘旋，右侧留白"
+    },
+    {
+      "id": "sc10_04",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_04.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "雪中木屋与朝霞下的山间行人，上方留白"
+    },
+    {
+      "id": "sc10_05",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_05.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "金色时钟与红丝带放在透明底座上，上方留白"
+    },
+    {
+      "id": "sc10_06",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "不同年龄的三位女性并肩站立，上方留白"
+    },
+    {
+      "id": "sc10_07",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅粉色背景上的一瓶彩色鲜花，左侧留白"
+    },
+    {
+      "id": "sc10_08",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "女工程师在工作台前检查机械部件，右侧留白"
+    },
+    {
+      "id": "sc10_09",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "打开的书本旁有花枝与茶杯，上方留白"
+    },
+    {
+      "id": "sc10_10",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "舞者身着红橙长裙舒展起舞，上方留白"
+    },
+    {
+      "id": "sc11_01",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_01.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "两位开发者在显示器前结对编程，右侧留白"
+    },
+    {
+      "id": "sc11_02",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_02.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "像素浮岛上的笔记本电脑与橘猫，上方留白"
+    },
+    {
+      "id": "sc11_03",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_03.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "发条机器人用放大镜查看电路板上的瓢虫，上方留白"
+    },
+    {
+      "id": "sc11_04",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_04.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红色丝带拱起露出滨水城市，上方留白"
+    },
+    {
+      "id": "sc11_05",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_05.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深红背景中白瓷瓶与金属圆盘相映，上方留白"
+    },
+    {
+      "id": "sc11_06",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_06.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "集装箱船驶离港口并在蓝海留下航迹，右侧留白"
+    },
+    {
+      "id": "sc11_07",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_07.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "跑车模型在汽车草图与铅笔后方，上方留白"
+    },
+    {
+      "id": "sc11_08",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_08.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "红色折扇扇面绘有金色城市轮廓，上方留白"
+    },
+    {
+      "id": "sc11_09",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_09.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "精密齿轮总成爆炸图与工程辅助线，上方留白"
+    },
+    {
+      "id": "sc11_10",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_10.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "两位工程师在工作台共同调整机械臂，右侧留白"
+    },
+    {
+      "id": "sc11_11",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_11.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "橙色小型机械臂在工作台上装配，上方留白"
+    },
+    {
+      "id": "sc11_12",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_12.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "蓝图逐步转为夜间斜拉桥实景，上方留白"
+    },
+    {
+      "id": "sc11_13",
+      "scenario": "11_engineering_and_brand",
+      "file": "11_engineering_and_brand/hero_13.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "工程团队围绕大型电机剖面作业，上方留白"
+    },
+    {
+      "id": "sc07_30",
+      "scenario": "07_security_compliance",
+      "file": "07_security_compliance/hero_30.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "深蓝车间背景，右下黄色安全帽和透明护目镜，左侧暗部留白"
+    },
+    {
+      "id": "sc02_28",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_28.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "仓库货架与橙色搬运车向光延伸，左部虚化"
+    },
+    {
+      "id": "sc10_11",
+      "scenario": "10_new_year_and_care",
+      "file": "10_new_year_and_care/hero_11.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "青绿色园区接驳巴士与两位候车人，左上天空留白"
+    },
+    {
+      "id": "sc06_28",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_28.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "日出山谷，光伏板、储能柜和风机同时入画，天空明亮"
+    },
+    {
+      "id": "sc02_29",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_29.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "两个金属人偶面向阶梯和敞开的金色门，左上有留白"
+    },
+    {
+      "id": "sc05_30",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_30.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "学员背影和便签桌面，讲师面向白纸，左上墙面留白"
+    },
+    {
+      "id": "sc08_45",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_45.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暖金舞台话筒与暗红幕布，左侧暗色留白"
+    },
+    {
+      "id": "sc06_29",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_29.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "蓝紫色环境中的红色龙虾机器人操作电脑，原创通用视觉"
+    },
+    {
+      "id": "sc01_30",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_30.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "设计师侧脸与透明工业模型在右侧，左侧浅灰留白"
+    },
+    {
+      "id": "sc01_31",
+      "scenario": "01_external_recruitment",
+      "file": "01_external_recruitment/hero_31.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "蓝色拱门下两位毕业生迈上台阶，顶部深蓝留白"
+    },
+    {
+      "id": "sc02_30",
+      "scenario": "02_internal_recruitment",
+      "file": "02_internal_recruitment/hero_30.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "暖色桌面上的空白纸张、笔和面试者双手，左侧柔和日光"
+    },
+    {
+      "id": "sc05_31",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_31.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "右侧讲师向听众介绍模型，左侧墨绿墙面"
+    },
+    {
+      "id": "sc05_32",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_32.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "淡粉底与珊瑚色耳机，书本位于右下"
+    },
+    {
+      "id": "sc05_33",
+      "scenario": "05_training_promo",
+      "file": "05_training_promo/hero_33.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "工装人员手持金属件和卡尺的概念图，仅用于氛围，不作工法示范"
+    },
+    {
+      "id": "sc06_30",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_30.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "玻璃文件夹与橙色箭头在右侧，左侧为浅色光影"
+    },
+    {
+      "id": "sc06_31",
+      "scenario": "06_product_launch",
+      "file": "06_product_launch/hero_31.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "四根竖直玻璃柱和橙色圆球，示意插图不代表真实数据"
+    },
+    {
+      "id": "sc08_46",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_46.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "右侧草地上的摊位和人群，左上蓝天与缓坡"
+    },
+    {
+      "id": "sc08_47",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_47.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "暮蓝球场右侧的橙色篮球与篮筐特写"
+    },
+    {
+      "id": "sc08_48",
+      "scenario": "08_event_recruitment",
+      "file": "08_event_recruitment/hero_48.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "彩色纸带沿右缘与底部延伸，中央浅米色留白"
+    },
+    {
+      "id": "sc09_30",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_30.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "红纸金山、双灯笼与梅枝，左侧暗红留白"
+    },
+    {
+      "id": "sc09_31",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_31.jpg",
+      "tone": "dark",
+      "slot_style": "top_feather",
+      "style_tag": "完整圆月位于右上，右下层山与湖面倒影，左侧深蓝净空"
+    },
+    {
+      "id": "sc09_32",
+      "scenario": "09_festivals",
+      "file": "09_festivals/hero_32.jpg",
+      "tone": "light",
+      "slot_style": "top_feather",
+      "style_tag": "浅玉色背景，粽子和竹叶位于右下，左上留白"
     }
   ]
 }

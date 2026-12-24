@@ -27,10 +27,11 @@ def run_tests():
         [sys.executable, str(ROOT / "scripts/canvas_tools.py"), "list-heroes", "--scenario", "05_training_promo", "--copy-sheet", str(WORK)],
         text=True, encoding="utf-8"
     ))
-    assert r_ls["count"] == 15
+    assert r_ls["count"] == len(r_ls["heroes"]) == 33
+    assert [hero["id"] for hero in r_ls["heroes"]] == [f"sc05_{n:02d}" for n in range(1, 34)]
     assert "sheet_path" in r_ls and Path(r_ls["sheet_path"]).exists()
     hero_path = r_ls["heroes"][5]["path"]
-    print(f"[PASS] list-heroes: 15 heroes + sheet copied to {Path(r_ls['sheet_path']).name}")
+    print(f"[PASS] list-heroes: {r_ls['count']} heroes + sheet copied to {Path(r_ls['sheet_path']).name}")
 
     # 1b. clean-image (watermark mask + white-bg + 640x640)
     raw_prize = WORK / "raw_prize.png"
