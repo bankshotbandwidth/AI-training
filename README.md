@@ -1,6 +1,12 @@
-# 企业办公海报制作 Skill · v5.3
+# 企业办公海报制作 Skill
 
-[下载独立安装包](dist/byd-poster-maker-v5.3.zip) · [设计方法论](docs/enterprise_poster_design_blueprint.md) · [从 0 到 1 架构方案](docs/zero_to_one_skill_architecture.md) · [实施与演进计划](docs/v4_implementation_plan.md) · [部署指南](docs/DEPLOYMENT_GUIDE.md) · [规格手册](references/spec-schema.md) · [版本记录](CHANGELOG.md)
+**[直接下载 v6.1.0-rc.1 安装包（ZIP，96.65 MB）](https://github.com/bankshotbandwidth/AI-training/releases/download/v6.1.0-rc.1/byd-poster-maker-v6.1-rc.1.zip)**
+
+Windows 桌面模式预发布版 · [安装与自检](v6/byd-poster-maker-v6/references/desktop.md) · [下载 SHA-256 校验文件](https://github.com/bankshotbandwidth/AI-training/releases/download/v6.1.0-rc.1/byd-poster-maker-v6.1-rc.1.zip.sha256)
+
+## v5.3
+
+[v5.3 安装包](dist/byd-poster-maker-v5.3.zip) · [设计方法论](docs/enterprise_poster_design_blueprint.md) · [从 0 到 1 架构方案](docs/zero_to_one_skill_architecture.md) · [实施与演进计划](docs/v4_implementation_plan.md) · [部署指南](docs/DEPLOYMENT_GUIDE.md) · [规格手册](references/spec-schema.md) · [版本记录](CHANGELOG.md)
 
 本版基于 `exp/v4-architect`。智能体把需求提炼成 JSON，编译器负责排版，浏览器检查换行和越界，导出高清 PNG 和分享 JPG。字体、主视觉和图表都可离线使用。支持 9:16、3:4、1:1、4:3、16:9 和 2.35:1。
 
